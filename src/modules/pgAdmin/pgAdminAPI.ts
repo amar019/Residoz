@@ -1,0 +1,102 @@
+import { api } from "../../lib/axios";
+import type { ApiResponse } from "../../types/api.types";
+import type {
+  TenantDetails,
+  UpdatePgTenantDTO,
+  CreatePgUserDTO,
+  PgResidentUser,
+  UpdateProfileDTO,
+  UserStatus,
+} from "../../types/management.types";
+
+/**
+ * GET /api/pg/me
+ * Required Role: PG_ADMIN
+ * Get assigned PG tenant details.
+ */
+export const getPgMeAPI = async (): Promise<ApiResponse<TenantDetails>> => {
+  const response = await api.get<ApiResponse<TenantDetails>>("/api/pg/me");
+  return response.data;
+};
+
+/**
+ * PATCH /api/pg/me
+ * Required Role: PG_ADMIN
+ * Update assigned PG tenant name or contact phone.
+ */
+export const updatePgMeAPI = async (
+  data: UpdatePgTenantDTO,
+): Promise<ApiResponse<TenantDetails>> => {
+  const response = await api.patch<ApiResponse<TenantDetails>>("/api/pg/me", data);
+  return response.data;
+};
+
+/**
+ * POST /api/pg/users
+ * Required Role: PG_ADMIN
+ * Onboard a new tenant resident/seeker (PG_USER) into the PG Admin's tenant organization.
+ */
+export const createPgUserAPI = async (
+  userData: CreatePgUserDTO,
+): Promise<ApiResponse<PgResidentUser>> => {
+  const response = await api.post<ApiResponse<PgResidentUser>>("/api/pg/users", userData);
+  return response.data;
+};
+
+/**
+ * GET /api/pg/users
+ * Required Role: PG_ADMIN
+ * List all users belonging to the PG Admin's tenant organization.
+ * Optional query parameter: ?status=ACTIVE (ACTIVE, INACTIVE, SUSPENDED, PENDING)
+ */
+export const getPgUsersAPI = async (
+  status?: UserStatus | string,
+): Promise<ApiResponse<PgResidentUser[]>> => {
+  const params = status && status !== "ALL" ? { status } : undefined;
+  const response = await api.get<ApiResponse<PgResidentUser[]>>("/api/pg/users", { params });
+  return response.data;
+};
+
+/**
+ * GET /api/pg/users/:userId
+ * Required Role: PG_ADMIN
+ * Get details of a specific user inside the PG Admin's tenant. Returns 404 USER_NOT_FOUND if user belongs to a different tenant.
+ */
+export const getPgUserByIdAPI = async (
+  userId: string,
+): Promise<ApiResponse<PgResidentUser>> => {
+  const response = await api.get<ApiResponse<PgResidentUser>>(`/api/pg/users/${userId}`);
+  return response.data;
+};
+
+/**
+ * PATCH /api/pg/users/:userId
+ * Required Role: PG_ADMIN
+ * Update profile details of a user inside the PG Admin's tenant.
+ */
+export const updatePgUserAPI = async (
+  userId: string,
+  profileData: UpdateProfileDTO,
+): Promise<ApiResponse<PgResidentUser>> => {
+  const response = await api.patch<ApiResponse<PgResidentUser>>(
+    `/api/pg/users/${userId}`,
+    profileData,
+  );
+  return response.data;
+};
+
+/**
+ * PATCH /api/pg/users/:userId/status
+ * Required Role: PG_ADMIN
+ * Update user account status inside the PG Admin's tenant.
+ */
+export const updatePgUserStatusAPI = async (
+  userId: string,
+  status: UserStatus,
+): Promise<ApiResponse<PgResidentUser>> => {
+  const response = await api.patch<ApiResponse<PgResidentUser>>(
+    `/api/pg/users/${userId}/status`,
+    { status },
+  );
+  return response.data;
+};

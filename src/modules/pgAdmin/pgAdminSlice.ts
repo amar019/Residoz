@@ -1,0 +1,275 @@
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import {
+  getPgMeAPI,
+  updatePgMeAPI,
+  getPgUsersAPI,
+  createPgUserAPI,
+  getPgUserByIdAPI,
+  updatePgUserAPI,
+  updatePgUserStatusAPI,
+} from "./pgAdminAPI";
+import type {
+  TenantDetails,
+  UpdatePgTenantDTO,
+  CreatePgUserDTO,
+  PgResidentUser,
+  UpdateProfileDTO,
+  UserStatus,
+} from "../../types/management.types";
+
+export interface PgAdminState {
+  pgTenant: TenantDetails | null;
+  residents: PgResidentUser[];
+  selectedResident: PgResidentUser | null;
+  statusFilter: string;
+  isLoading: boolean;
+  isSubmitting: boolean;
+  error: string | null;
+  successMessage: string | null;
+}
+
+const initialState: PgAdminState = {
+  pgTenant: null,
+  residents: [],
+  selectedResident: null,
+  statusFilter: "ALL",
+  isLoading: false,
+  isSubmitting: false,
+  error: null,
+  successMessage: null,
+};
+
+// 4.1 GET /api/pg/me
+export const fetchPgMeThunk = createAsyncThunk<
+  TenantDetails,
+  void,
+  { rejectValue: string }
+>("pgAdmin/fetchPgMe", async (_, { rejectWithValue }) => {
+  try {
+    const res = await getPgMeAPI();
+    return res.data;
+  } catch (err: any) {
+    return rejectWithValue(
+      err.response?.data?.message || err.message || "Failed to load PG tenant details",
+    );
+  }
+});
+
+// 4.2 PATCH /api/pg/me
+export const updatePgMeThunk = createAsyncThunk<
+  TenantDetails,
+  UpdatePgTenantDTO,
+  { rejectValue: string }
+>("pgAdmin/updatePgMe", async (payload, { rejectWithValue }) => {
+  try {
+    const res = await updatePgMeAPI(payload);
+    return res.data;
+  } catch (err: any) {
+    return rejectWithValue(
+      err.response?.data?.message || err.message || "Failed to update PG tenant details",
+    );
+  }
+});
+
+// 4.3 GET /api/pg/users
+export const fetchPgUsersThunk = createAsyncThunk<
+  PgResidentUser[],
+  string | undefined,
+  { rejectValue: string }
+>("pgAdmin/fetchPgUsers", async (status, { rejectWithValue }) => {
+  try {
+    const res = await getPgUsersAPI(status);
+    return res.data;
+  } catch (err: any) {
+    return rejectWithValue(
+      err.response?.data?.message || err.message || "Failed to fetch residents",
+    );
+  }
+});
+
+// 4.4 POST /api/pg/users
+export const createPgUserThunk = createAsyncThunk<
+  PgResidentUser,
+  CreatePgUserDTO,
+  { rejectValue: string }
+>("pgAdmin/createPgUser", async (payload, { rejectWithValue }) => {
+  try {
+    const res = await createPgUserAPI(payload);
+    return res.data;
+  } catch (err: any) {
+    return rejectWithValue(
+      err.response?.data?.message || err.message || "Failed to onboard resident",
+    );
+  }
+});
+
+// 4.5 GET /api/pg/users/:userId
+export const fetchPgUserByIdThunk = createAsyncThunk<
+  PgResidentUser,
+  string,
+  { rejectValue: string }
+>("pgAdmin/fetchPgUserById", async (userId, { rejectWithValue }) => {
+  try {
+    const res = await getPgUserByIdAPI(userId);
+    return res.data;
+  } catch (err: any) {
+    return rejectWithValue(
+      err.response?.data?.message || err.message || "User not found in tenant",
+    );
+  }
+});
+
+// 4.6 PATCH /api/pg/users/:userId
+export const updatePgUserThunk = createAsyncThunk<
+  PgResidentUser,
+  { userId: string; profileData: UpdateProfileDTO },
+  { rejectValue: string }
+>("pgAdmin/updatePgUser", async ({ userId, profileData }, { rejectWithValue }) => {
+  try {
+    const res = await updatePgUserAPI(userId, profileData);
+    return res.data;
+  } catch (err: any) {
+    return rejectWithValue(
+      err.response?.data?.message || err.message || "Failed to update resident profile",
+    );
+  }
+});
+
+// 4.7 PATCH /api/pg/users/:userId/status
+export const updatePgUserStatusThunk = createAsyncThunk<
+  PgResidentUser,
+  { userId: string; status: UserStatus },
+  { rejectValue: string }
+>("pgAdmin/updatePgUserStatus", async ({ userId, status }, { rejectWithValue }) => {
+  try {
+    const res = await updatePgUserStatusAPI(userId, status);
+    return res.data;
+  } catch (err: any) {
+    return rejectWithValue(
+      err.response?.data?.message || err.message || "Failed to update resident status",
+    );
+  }
+});
+
+const pgAdminSlice = createSlice({
+  name: "pgAdmin",
+  initialState,
+  reducers: {
+    setStatusFilter: (state, action) => {
+      state.statusFilter = action.payload;
+    },
+    setSelectedResident: (state, action) => {
+      state.selectedResident = action.payload;
+    },
+    clearPgAdminMessages: (state) => {
+      state.error = null;
+      state.successMessage = null;
+    },
+  },
+  extraReducers: (builder) => {
+    // fetchPgMe
+    builder
+      .addCase(fetchPgMeThunk.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchPgMeThunk.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.pgTenant = action.payload;
+      })
+      .addCase(fetchPgMeThunk.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload || "Failed to load PG tenant";
+      });
+
+    // updatePgMe
+    builder
+      .addCase(updatePgMeThunk.pending, (state) => {
+        state.isSubmitting = true;
+        state.error = null;
+        state.successMessage = null;
+      })
+      .addCase(updatePgMeThunk.fulfilled, (state, action) => {
+        state.isSubmitting = false;
+        state.pgTenant = action.payload;
+        state.successMessage = "PG Organization details updated successfully!";
+      })
+      .addCase(updatePgMeThunk.rejected, (state, action) => {
+        state.isSubmitting = false;
+        state.error = action.payload || "Failed to update PG details";
+      });
+
+    // fetchPgUsers
+    builder
+      .addCase(fetchPgUsersThunk.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchPgUsersThunk.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.residents = action.payload;
+      })
+      .addCase(fetchPgUsersThunk.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload || "Failed to fetch residents";
+      });
+
+    // createPgUser
+    builder
+      .addCase(createPgUserThunk.pending, (state) => {
+        state.isSubmitting = true;
+        state.error = null;
+        state.successMessage = null;
+      })
+      .addCase(createPgUserThunk.fulfilled, (state, action) => {
+        state.isSubmitting = false;
+        state.residents.unshift(action.payload);
+        state.successMessage = "New resident onboarded successfully!";
+      })
+      .addCase(createPgUserThunk.rejected, (state, action) => {
+        state.isSubmitting = false;
+        state.error = action.payload || "Failed to onboard resident";
+      });
+
+    // fetchPgUserById
+    builder.addCase(fetchPgUserByIdThunk.fulfilled, (state, action) => {
+      state.selectedResident = action.payload;
+    });
+
+    // updatePgUser
+    builder
+      .addCase(updatePgUserThunk.pending, (state) => {
+        state.isSubmitting = true;
+        state.error = null;
+        state.successMessage = null;
+      })
+      .addCase(updatePgUserThunk.fulfilled, (state, action) => {
+        state.isSubmitting = false;
+        state.selectedResident = action.payload;
+        state.residents = state.residents.map((r) =>
+          r._id === action.payload._id ? action.payload : r,
+        );
+        state.successMessage = "Resident profile updated successfully!";
+      })
+      .addCase(updatePgUserThunk.rejected, (state, action) => {
+        state.isSubmitting = false;
+        state.error = action.payload || "Failed to update resident";
+      });
+
+    // updatePgUserStatus
+    builder
+      .addCase(updatePgUserStatusThunk.fulfilled, (state, action) => {
+        state.residents = state.residents.map((r) =>
+          r._id === action.payload._id ? { ...r, status: action.payload.status } : r,
+        );
+        if (state.selectedResident?._id === action.payload._id) {
+          state.selectedResident.status = action.payload.status;
+        }
+        state.successMessage = `Resident status updated to ${action.payload.status}`;
+      });
+  },
+});
+
+export const { setStatusFilter, setSelectedResident, clearPgAdminMessages } =
+  pgAdminSlice.actions;
+export default pgAdminSlice.reducer;

@@ -1,0 +1,22 @@
+import { configureStore } from "@reduxjs/toolkit";
+import { useDispatch, useSelector } from "react-redux";
+import type { TypedUseSelectorHook } from "react-redux";
+import authReducer from "../modules/auth/authSlice";
+import profileReducer from "../modules/profile/profileSlice";
+import pgAdminReducer from "../modules/pgAdmin/pgAdminSlice";
+import superAdminReducer from "../modules/superAdmin/superAdminSlice";
+
+export const store = configureStore({
+    reducer: {
+        auth: authReducer,
+        profile: profileReducer,
+        pgAdmin: pgAdminReducer,
+        superAdmin: superAdminReducer,
+    },
+});
+
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
+
+export const useAppDispatch: () => AppDispatch = useDispatch;
+export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
