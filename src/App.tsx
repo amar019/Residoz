@@ -1,11 +1,30 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import LoginPage from './modules/auth/pages/LoginPage'
 import DashboardPage from './modules/dashboard/DashboardPage'
 import SuperAdminPage from './modules/superAdmin/pages/SuperAdminPage'
-import { useAppSelector } from './Redux/store'
+import PropertiesPage from './modules/properties/pages/PropertiesPage'
+import Layout from './components/Layout/Layout'
+import { useAppDispatch, useAppSelector } from './Redux/store'
+import { clearAuth } from './modules/auth/authSlice'
 
 function App() {
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const { isAuthenticated, user } = useAppSelector((state) => state.auth)
+
+  // Listen for session expiration events dispatched by axios interceptor
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      dispatch(clearAuth())
+      navigate('/login', { replace: true })
+    }
+
+    window.addEventListener('residoz:session_expired', handleSessionExpired)
+    return () => {
+      window.removeEventListener('residoz:session_expired', handleSessionExpired)
+    }
+  }, [dispatch, navigate])
 
   const defaultRoute = user?.role === 'SUPER_ADMIN' ? '/admin' : '/dashboard'
 
@@ -16,12 +35,28 @@ function App() {
         element={isAuthenticated ? <Navigate to={defaultRoute} replace /> : <LoginPage />}
       />
 
-      {/* PG Admin & Resident Management Dashboard */}
+      {/* Dedicated PG Property Management Page */}
+      <Route
+        path="/properties"
+        element={
+          isAuthenticated ? (
+            <Layout activeItemId="properties" title="Properties">
+              <PropertiesPage />
+            </Layout>
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+
+      {/* PG Admin & Resident Management Dashboard wrapped in Layout */}
       <Route
         path="/dashboard"
         element={
           isAuthenticated ? (
-            <DashboardPage />
+            <Layout>
+              <DashboardPage />
+            </Layout>
           ) : (
             <Navigate to="/login" replace />
           )
@@ -34,7 +69,9 @@ function App() {
         element={
           isAuthenticated ? (
             user?.role === 'SUPER_ADMIN' ? (
-              <SuperAdminPage />
+              <Layout title="Platform Console">
+                <SuperAdminPage />
+              </Layout>
             ) : (
               <Navigate to="/dashboard" replace />
             )

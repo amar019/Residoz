@@ -5,6 +5,7 @@ import authReducer from "../modules/auth/authSlice";
 import profileReducer from "../modules/profile/profileSlice";
 import pgAdminReducer from "../modules/pgAdmin/pgAdminSlice";
 import superAdminReducer from "../modules/superAdmin/superAdminSlice";
+import propertyReducer from "../modules/properties/propertySlice";
 
 export const store = configureStore({
     reducer: {
@@ -12,6 +13,7 @@ export const store = configureStore({
         profile: profileReducer,
         pgAdmin: pgAdminReducer,
         superAdmin: superAdminReducer,
+        property: propertyReducer,
     },
 });
 

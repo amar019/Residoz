@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Building2,
-  LogOut,
   RefreshCw,
-  ShieldAlert,
   CheckCircle,
   Copy,
   Key,
   User,
   Users,
+  LogOut,
+  ShieldAlert,
+  Building2,
 } from "lucide-react";
 
 import { useAppDispatch, useAppSelector } from "../../Redux/store";
@@ -25,7 +25,7 @@ export default function DashboardPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const { user, profile, accessToken, refreshToken } = useAppSelector(
+  const { accessToken, refreshToken } = useAppSelector(
     (state) => state.auth,
   );
 
@@ -74,50 +74,19 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6 lg:p-8 font-sans">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Navigation Bar */}
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 bg-slate-900/80 border border-slate-800 rounded-3xl backdrop-blur-xl">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
-              <Building2 size={22} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base sm:text-lg font-bold text-white leading-tight">
-                  Residoz Portal
-                </h1>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                  {user?.role || "PG_ADMIN"}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">
-                {profile?.firstName ? `Logged in as ${profile.firstName}` : "Management Dashboard"}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleLogout}
-              className="px-3.5 py-2 rounded-xl bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
-            >
-              <LogOut size={14} /> Sign out
-            </button>
-          </div>
-        </header>
-
-        {/* Tab Navigation Menu */}
-        <nav
-          className="flex flex-wrap items-center gap-2 bg-slate-900/60 p-1.5 rounded-2xl border border-slate-800 backdrop-blur-xl"
-          aria-label="Dashboard views"
-        >
+    <div className="max-w-6xl mx-auto space-y-6">
+      {/* Tab Navigation Menu */}
+      <nav
+        className="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-2xl border border-slate-200/90 shadow-2xs"
+        aria-label="Dashboard views"
+      >
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setActiveTab("pgAdmin")}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
               activeTab === "pgAdmin"
-                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+                ? "bg-orange-600 text-white shadow-xs shadow-orange-600/20"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/60"
             }`}
           >
             <Users size={15} />
@@ -128,8 +97,8 @@ export default function DashboardPage() {
             onClick={() => setActiveTab("profile")}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
               activeTab === "profile"
-                ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+                ? "bg-orange-600 text-white shadow-xs shadow-orange-600/20"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/60"
             }`}
           >
             <User size={15} />
@@ -141,13 +110,22 @@ export default function DashboardPage() {
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
               activeTab === "tokens"
                 ? "bg-slate-800 text-white"
-                : "text-slate-400 hover:text-white hover:bg-slate-800/50"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/60"
             }`}
           >
             <Key size={15} />
             <span>Tokens & Session</span>
           </button>
-        </nav>
+        </div>
+
+        <button
+          onClick={() => navigate("/properties")}
+          className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100/80 border border-orange-200/80 transition cursor-pointer"
+        >
+          <Building2 size={15} />
+          <span>Property Portfolio →</span>
+        </button>
+      </nav>
 
         {/* Tab Content Panels */}
         <main>
@@ -311,6 +289,5 @@ export default function DashboardPage() {
           )}
         </main>
       </div>
-    </div>
   );
 }

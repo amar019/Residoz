@@ -254,9 +254,6 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              {/* Discreet One-Click Test Autofill Pill */}
-
-
               {/* API Error Alert */}
               {error && (
                 <div

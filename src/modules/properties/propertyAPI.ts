@@ -1,0 +1,205 @@
+import { api } from "../../lib/axios";
+import type { ApiResponse } from "../../types/api.types";
+import type {
+  Property,
+  CreatePropertyDTO,
+  UpdatePropertyDTO,
+  PropertyQueryParams,
+  PropertyStatus,
+  PropertyDashboardStats,
+} from "../../types/property.types";
+
+/**
+ * Helper to build FormData for property creation or update.
+ */
+function buildPropertyFormData(
+  data: CreatePropertyDTO | UpdatePropertyDTO,
+  files?: File[],
+): FormData {
+  const formData = new FormData();
+
+  if (data.name) formData.append("name", data.name);
+  if (data.pgType) formData.append("pgType", data.pgType);
+
+  if (data.address) {
+    formData.append("address", JSON.stringify(data.address));
+    // Also append flattened fields for backends expecting direct address keys
+    if (data.address.street) formData.append("address[street]", data.address.street);
+    if (data.address.city) formData.append("address[city]", data.address.city);
+    if (data.address.state) formData.append("address[state]", data.address.state);
+    if (data.address.zipCode) formData.append("address[zipCode]", data.address.zipCode);
+  }
+
+  if (data.contact) {
+    formData.append("contact", JSON.stringify(data.contact));
+    if (data.contact.phone) formData.append("contact[phone]", data.contact.phone);
+    if (data.contact.email) formData.append("contact[email]", data.contact.email);
+  }
+
+  if (data.amenities) {
+    formData.append("amenities", JSON.stringify(data.amenities));
+  }
+
+  if (data.rules) {
+    formData.append("rules", JSON.stringify(data.rules));
+  }
+
+  // Handle photo additions / removals / replacements
+  if ("photos" in data && data.photos && data.photos.length > 0) {
+    formData.append("photos", JSON.stringify(data.photos));
+  }
+  if ("addPhotos" in data && data.addPhotos && data.addPhotos.length > 0) {
+    formData.append("addPhotos", JSON.stringify(data.addPhotos));
+  }
+  if ("removePhotos" in data && data.removePhotos && data.removePhotos.length > 0) {
+    formData.append("removePhotos", JSON.stringify(data.removePhotos));
+  }
+
+  // Append binary image files (Array of image files, up to 10 files per request, max 5MB each)
+  if (files && files.length > 0) {
+    files.forEach((file) => {
+      formData.append("photos", file);
+    });
+  }
+
+  return formData;
+}
+
+/**
+ * POST /api/pg/properties
+ * Required Role: PG_ADMIN
+ * Create a new PG property. Accepts JSON or multipart/form-data for direct photo file uploads.
+ */
+export const createPropertyAPI = async (
+  payload: CreatePropertyDTO,
+): Promise<ApiResponse<Property>> => {
+  const hasFiles = payload.files && payload.files.length > 0;
+
+  if (hasFiles) {
+    const formData = buildPropertyFormData(payload, payload.files);
+    const response = await api.post<ApiResponse<Property>>("/api/pg/properties", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    return response.data;
+  }
+
+  // Pure JSON payload without binary files
+  const { files: _, ...jsonBody } = payload;
+  const response = await api.post<ApiResponse<Property>>("/api/pg/properties", jsonBody);
+  return response.data;
+};
+
+/**
+ * GET /api/pg/properties
+ * Required Role: PG_ADMIN
+ * List all properties belonging to caller's tenant.
+ * Query Params: ?status=ACTIVE&pgType=BOYS
+ */
+export const getPropertiesAPI = async (
+  queryParams?: PropertyQueryParams,
+): Promise<ApiResponse<Property[]>> => {
+  const params: Record<string, string> = {};
+
+  if (queryParams?.status && queryParams.status !== "ALL") {
+    params.status = queryParams.status;
+  }
+  if (queryParams?.pgType && queryParams.pgType !== "ALL") {
+    params.pgType = queryParams.pgType;
+  }
+
+  const response = await api.get<ApiResponse<Property[]>>("/api/pg/properties", { params });
+  return response.data;
+};
+
+/**
+ * GET /api/pg/properties/:propertyId
+ * Required Role: PG_ADMIN
+ * Get property details by property ID.
+ */
+export const getPropertyByIdAPI = async (
+  propertyId: string,
+): Promise<ApiResponse<Property>> => {
+  const response = await api.get<ApiResponse<Property>>(`/api/pg/properties/${propertyId}`);
+  return response.data;
+};
+
+/**
+ * PATCH /api/pg/properties/:propertyId
+ * Required Role: PG_ADMIN
+ * Update property details. Accepts JSON or multipart/form-data for uploading new photos directly.
+ * Supports photo additions (addPhotos), removals (removePhotos), or full photo array replacements (photos).
+ */
+export const updatePropertyAPI = async (
+  propertyId: string,
+  payload: UpdatePropertyDTO,
+): Promise<ApiResponse<Property>> => {
+  const hasFiles = payload.newFiles && payload.newFiles.length > 0;
+
+  if (hasFiles) {
+    const formData = buildPropertyFormData(payload, payload.newFiles);
+    const response = await api.patch<ApiResponse<Property>>(
+      `/api/pg/properties/${propertyId}`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      },
+    );
+    return response.data;
+  }
+
+  // Pure JSON update
+  const { newFiles: _, ...jsonBody } = payload;
+  const response = await api.patch<ApiResponse<Property>>(
+    `/api/pg/properties/${propertyId}`,
+    jsonBody,
+  );
+  return response.data;
+};
+
+/**
+ * PATCH /api/pg/properties/:propertyId/status
+ * Required Role: PG_ADMIN
+ * Change property status (ACTIVE or INACTIVE).
+ */
+export const updatePropertyStatusAPI = async (
+  propertyId: string,
+  status: PropertyStatus,
+): Promise<ApiResponse<Property>> => {
+  const response = await api.patch<ApiResponse<Property>>(
+    `/api/pg/properties/${propertyId}/status`,
+    { status },
+  );
+  return response.data;
+};
+
+/**
+ * DELETE /api/pg/properties/:propertyId
+ * Required Role: PG_ADMIN
+ * Delete property by ID.
+ */
+export const deletePropertyAPI = async (
+  propertyId: string,
+): Promise<ApiResponse<{ id: string; message: string }>> => {
+  const response = await api.delete<ApiResponse<{ id: string; message: string }>>(
+    `/api/pg/properties/${propertyId}`,
+  );
+  return response.data;
+};
+
+/**
+ * GET /api/pg/properties/:propertyId/dashboard
+ * Required Role: PG_ADMIN
+ * Retrieve per-property summary dashboard and statistics.
+ */
+export const getPropertyDashboardAPI = async (
+  propertyId: string,
+): Promise<ApiResponse<PropertyDashboardStats>> => {
+  const response = await api.get<ApiResponse<PropertyDashboardStats>>(
+    `/api/pg/properties/${propertyId}/dashboard`,
+  );
+  return response.data;
+};

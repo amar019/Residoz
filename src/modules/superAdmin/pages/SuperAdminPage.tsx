@@ -8,7 +8,7 @@ export default function SuperAdminPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const { user, profile } = useAppSelector((state) => state.auth);
+  const { profile } = useAppSelector((state) => state.auth);
 
   const handleLogout = async () => {
     await dispatch(logoutThunk());
