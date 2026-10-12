@@ -4,6 +4,10 @@ import LoginPage from './modules/auth/pages/LoginPage'
 import DashboardPage from './modules/dashboard/DashboardPage'
 import SuperAdminPage from './modules/superAdmin/pages/SuperAdminPage'
 import PropertiesPage from './modules/properties/pages/PropertiesPage'
+import BuildingsFloorsPage from './modules/buildingsFloors/pages/BuildingsFloorsPage'
+import RoomsBedsPage from './modules/roomsBeds/pages/RoomsBedsPage'
+import BedAllocationPage from './modules/bedAllocation/pages/BedAllocationPage'
+import RoomBedHistoryPage from './modules/history/pages/RoomBedHistoryPage'
 import Layout from './components/Layout/Layout'
 import { useAppDispatch, useAppSelector } from './Redux/store'
 import { clearAuth } from './modules/auth/authSlice'
@@ -42,6 +46,62 @@ function App() {
           isAuthenticated ? (
             <Layout activeItemId="properties" title="Properties">
               <PropertiesPage />
+            </Layout>
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+
+      {/* Buildings & Floor Hierarchy */}
+      <Route
+        path="/buildings-floors"
+        element={
+          isAuthenticated ? (
+            <Layout activeItemId="buildings-floors" title="Buildings & Floors">
+              <BuildingsFloorsPage />
+            </Layout>
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+
+      {/* Rooms & Beds Management */}
+      <Route
+        path="/rooms-beds"
+        element={
+          isAuthenticated ? (
+            <Layout activeItemId="rooms-beds" title="Rooms & Beds">
+              <RoomsBedsPage />
+            </Layout>
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+
+      {/* Bed Allocation and Release */}
+      <Route
+        path="/bed-allocation"
+        element={
+          isAuthenticated ? (
+            <Layout activeItemId="allocations" title="Bed Allocation">
+              <BedAllocationPage />
+            </Layout>
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+
+      {/* Room & Bed Audit History */}
+      <Route
+        path="/room-bed-history"
+        element={
+          isAuthenticated ? (
+            <Layout activeItemId="history" title="Room & Bed History">
+              <RoomBedHistoryPage />
             </Layout>
           ) : (
             <Navigate to="/login" replace />

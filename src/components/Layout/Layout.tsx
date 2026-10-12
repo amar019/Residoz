@@ -25,6 +25,9 @@ import {
   ShieldAlert,
   ChevronRight,
   User as UserIcon,
+  Layers,
+  DoorOpen,
+  History,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../Redux/store";
 import { logoutThunk } from "../../modules/auth/authThunks";
@@ -66,10 +69,11 @@ const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
     title: "OPERATIONS",
     items: [
       { id: "properties", label: "Properties", icon: Building2, path: "/properties" },
+      { id: "buildings-floors", label: "Buildings & Floors", icon: Layers, path: "/buildings-floors" },
+      { id: "rooms-beds", label: "Rooms & Beds", icon: DoorOpen, path: "/rooms-beds" },
+      { id: "allocations", label: "Bed Allocation", icon: BedDouble, path: "/bed-allocation" },
+      { id: "history", label: "Room & Bed History", icon: History, path: "/room-bed-history" },
       { id: "residents", label: "Resident Directory", icon: Users, path: "/dashboard" },
-      { id: "allocations", label: "Room Allocations", icon: BedDouble },
-      { id: "checkins", label: "Check-in Log", icon: ClipboardCheck },
-      { id: "passes", label: "Visitor Passes", icon: ShieldCheck },
     ],
   },
   {
