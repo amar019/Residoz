@@ -8,6 +8,9 @@ import BuildingsFloorsPage from './modules/buildingsFloors/pages/BuildingsFloors
 import RoomsBedsPage from './modules/roomsBeds/pages/RoomsBedsPage'
 import BedAllocationPage from './modules/bedAllocation/pages/BedAllocationPage'
 import RoomBedHistoryPage from './modules/history/pages/RoomBedHistoryPage'
+import RentManagementPage from './modules/rents/pages/RentManagementPage'
+import ResidentDashboardPage from './modules/resident/pages/ResidentDashboardPage'
+import ResidentBillsPage from './modules/resident/pages/ResidentBillsPage'
 import Layout from './components/Layout/Layout'
 import { useAppDispatch, useAppSelector } from './Redux/store'
 import { clearAuth } from './modules/auth/authSlice'
@@ -30,7 +33,12 @@ function App() {
     }
   }, [dispatch, navigate])
 
-  const defaultRoute = user?.role === 'SUPER_ADMIN' ? '/admin' : '/dashboard'
+  const defaultRoute =
+    user?.role === 'SUPER_ADMIN'
+      ? '/admin'
+      : user?.role === 'PG_USER'
+      ? '/resident'
+      : '/dashboard'
 
   return (
     <Routes>
@@ -109,13 +117,59 @@ function App() {
         }
       />
 
+      {/* Rent & Payment Management */}
+      <Route
+        path="/rents"
+        element={
+          isAuthenticated ? (
+            <Layout activeItemId="billing" title="Rent & Collections">
+              <RentManagementPage />
+            </Layout>
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+
       {/* PG Admin & Resident Management Dashboard wrapped in Layout */}
       <Route
         path="/dashboard"
         element={
           isAuthenticated ? (
-            <Layout>
-              <DashboardPage />
+            user?.role === 'PG_USER' ? (
+              <Navigate to="/resident" replace />
+            ) : (
+              <Layout>
+                <DashboardPage />
+              </Layout>
+            )
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+
+      {/* Resident Portal: Active Bed & Room Dashboard */}
+      <Route
+        path="/resident"
+        element={
+          isAuthenticated ? (
+            <Layout activeItemId="resident-stay" title="My Stay & Room">
+              <ResidentDashboardPage />
+            </Layout>
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+
+      {/* Resident Bills & Invoices History */}
+      <Route
+        path="/resident/bills"
+        element={
+          isAuthenticated ? (
+            <Layout activeItemId="resident-bills" title="My Rent & Bills">
+              <ResidentBillsPage />
             </Layout>
           ) : (
             <Navigate to="/login" replace />

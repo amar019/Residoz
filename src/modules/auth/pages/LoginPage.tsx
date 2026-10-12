@@ -18,6 +18,7 @@ import logoImg from "../../../assets/Logo.jpeg";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import { loginThunk } from "../authThunks";
 import { clearAuthError } from "../authSlice";
+import { ResidentRegisterModal } from "../../resident/components/ResidentRegisterModal";
 
 // Custom hook to cleanly strip black background from Logo.jpeg for crisp rendering on white/dark
 function useProcessedLogo(src: string) {
@@ -79,6 +80,7 @@ export default function LoginPage() {
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotSubmitted, setForgotSubmitted] = useState(false);
   const [forgotMobile, setForgotMobile] = useState("");
+  const [showResidentRegisterModal, setShowResidentRegisterModal] = useState(false);
 
   // Clear global redux error when inputs change
   useEffect(() => {
@@ -87,10 +89,15 @@ export default function LoginPage() {
     }
   }, [mobile, password]);
 
-  // If already authenticated or on successful login, directly navigate to dashboard or admin
+  // If already authenticated or on successful login, directly navigate to dashboard, admin, or resident
   useEffect(() => {
     if (isAuthenticated) {
-      const destination = user?.role === "SUPER_ADMIN" ? "/admin" : "/dashboard";
+      const destination =
+        user?.role === "SUPER_ADMIN"
+          ? "/admin"
+          : user?.role === "PG_USER"
+          ? "/resident"
+          : "/dashboard";
       navigate(destination, { replace: true });
     }
   }, [isAuthenticated, user?.role, navigate]);
@@ -198,7 +205,12 @@ export default function LoginPage() {
 
     if (loginThunk.fulfilled.match(result)) {
       console.log("Login successful:", result.payload.user);
-      const destination = result.payload.user.role === "SUPER_ADMIN" ? "/admin" : "/dashboard";
+      const destination =
+        result.payload.user.role === "SUPER_ADMIN"
+          ? "/admin"
+          : result.payload.user.role === "PG_USER"
+          ? "/resident"
+          : "/dashboard";
       navigate(destination, { replace: true });
     }
   };
@@ -430,8 +442,20 @@ export default function LoginPage() {
                 </button>
               </form>
 
+              {/* Resident Self-Registration Callout */}
+              <div className="pt-3 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowResidentRegisterModal(true)}
+                  className="text-xs text-emerald-700 hover:text-emerald-800 font-semibold hover:underline cursor-pointer inline-flex items-center gap-1.5 transition"
+                >
+                  <span>New Resident? Register with Tenant Code</span>
+                  <ArrowRight size={13} />
+                </button>
+              </div>
+
               {/* Security Reassurance Message */}
-              <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 pt-4 mt-4 border-t border-slate-100">
+              <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 pt-3 mt-3 border-t border-slate-100">
                 <ShieldCheck size={15} className="text-emerald-600 flex-shrink-0" />
                 <span>Secure access to your Residoz account</span>
               </div>
@@ -535,6 +559,15 @@ export default function LoginPage() {
           </div>
         </div>
       )}
+
+      {/* Resident Self-Registration Modal */}
+      <ResidentRegisterModal
+        isOpen={showResidentRegisterModal}
+        onClose={() => setShowResidentRegisterModal(false)}
+        onSuccess={(regMobile) => {
+          setMobile(regMobile);
+        }}
+      />
     </div>
   );
 }

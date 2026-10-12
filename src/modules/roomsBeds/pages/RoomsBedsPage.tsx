@@ -20,6 +20,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
+import type { PgResidentUser } from "../../../types/management.types";
 import type {
   Building,
   Floor,
@@ -33,6 +34,7 @@ import { COMMON_ROOM_TYPES } from "../../../types/roomBed.types";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
 import { getBuildingsAPI } from "../../buildings/buildingsAPI";
 import { getFloorsAPI } from "../../floors/floorsAPI";
+import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
 import {
   getRoomsAPI,
   getRoomsFloorWiseAPI,
@@ -46,7 +48,6 @@ import {
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import {
   showToastSuccess,
-  showToastError,
   showToastInfo,
   showConfirmDialog,
   showErrorAlert,
@@ -76,6 +77,42 @@ export const RoomsBedsPage: React.FC = () => {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [beds, setBeds] = useState<Bed[]>([]);
   const [floorWiseData, setFloorWiseData] = useState<FloorWiseData[]>([]);
+  const [users, setUsers] = useState<PgResidentUser[]>([]);
+
+  // Lookup map of users to resolve resident names for occupied beds
+  const userMap = useMemo(() => new Map(users.map((u) => [u._id, u])), [users]);
+
+  // Robust occupant name resolver for beds
+  const getBedOccupantName = useCallback(
+    (bed: Bed) => {
+      if (typeof bed.userId === "object" && bed.userId) {
+        const fn = bed.userId.profile?.firstName || "";
+        const ln = bed.userId.profile?.lastName || "";
+        return `${fn} ${ln}`.trim() || bed.userId.mobile || "Resident";
+      }
+      if (typeof bed.allocation?.userId === "object" && bed.allocation.userId) {
+        const u = bed.allocation.userId as any;
+        const fn = u.profile?.firstName || "";
+        const ln = u.profile?.lastName || "";
+        return `${fn} ${ln}`.trim() || u.mobile || "Resident";
+      }
+      const rawUserId =
+        (typeof bed.userId === "string" ? bed.userId : null) ||
+        (typeof bed.allocatedTo === "string" ? bed.allocatedTo : null) ||
+        (typeof bed.allocation?.userId === "string" ? bed.allocation.userId : null);
+
+      if (rawUserId) {
+        const matched = userMap.get(rawUserId);
+        if (matched) {
+          const fn = matched.profile?.firstName || "";
+          const ln = matched.profile?.lastName || "";
+          return `${fn} ${ln}`.trim() || matched.mobile || "Resident";
+        }
+      }
+      return "";
+    },
+    [userMap],
+  );
 
   // Filter states
   const [selectedPropertyId, setSelectedPropertyId] = useState<string>(initialPropertyId);
@@ -160,8 +197,8 @@ export const RoomsBedsPage: React.FC = () => {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      // Parallel fetch: flat rooms, beds, and structured floor-wise
-      const [roomsRes, bedsRes, floorWiseRes] = await Promise.all([
+      // Parallel fetch: flat rooms, beds, structured floor-wise, and users
+      const [roomsRes, bedsRes, floorWiseRes, usersRes] = await Promise.allSettled([
         getRoomsAPI({
           propertyId: selectedPropertyId || undefined,
           buildingId: selectedBuildingId || undefined,
@@ -187,16 +224,20 @@ export const RoomsBedsPage: React.FC = () => {
             status: statusFilter !== "ALL" ? statusFilter : undefined,
             roomType: roomTypeFilter !== "ALL" ? roomTypeFilter : undefined,
           }),
+        getPgUsersAPI(),
       ]);
 
-      if (roomsRes.success && Array.isArray(roomsRes.data)) {
-        setRooms(roomsRes.data);
+      if (roomsRes.status === "fulfilled" && roomsRes.value?.success && Array.isArray(roomsRes.value.data)) {
+        setRooms(roomsRes.value.data);
       }
-      if (bedsRes.success && Array.isArray(bedsRes.data)) {
-        setBeds(bedsRes.data);
+      if (bedsRes.status === "fulfilled" && bedsRes.value?.success && Array.isArray(bedsRes.value.data)) {
+        setBeds(bedsRes.value.data);
       }
-      if (floorWiseRes.success && Array.isArray(floorWiseRes.data)) {
-        setFloorWiseData(floorWiseRes.data);
+      if (floorWiseRes.status === "fulfilled" && floorWiseRes.value?.success && Array.isArray(floorWiseRes.value.data)) {
+        setFloorWiseData(floorWiseRes.value.data);
+      }
+      if (usersRes.status === "fulfilled" && usersRes.value?.success && Array.isArray(usersRes.value.data)) {
+        setUsers(usersRes.value.data);
       }
     } catch (err: unknown) {
       const msg = extractApiErrorMessage(err, "Failed to load rooms or bed hierarchy");
@@ -612,6 +653,24 @@ export const RoomsBedsPage: React.FC = () => {
               ))}
             </select>
           </div>
+
+          {/* Bed Status */}
+          <div>
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              Bed Status
+            </label>
+            <select
+              value={bedStatusFilter}
+              onChange={(e) => setBedStatusFilter(e.target.value as BedStatus | "ALL")}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+            >
+              <option value="ALL">All Bed Statuses</option>
+              <option value="AVAILABLE">AVAILABLE</option>
+              <option value="OCCUPIED">OCCUPIED</option>
+              <option value="RESERVED">RESERVED</option>
+              <option value="MAINTENANCE">MAINTENANCE</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -702,7 +761,6 @@ export const RoomsBedsPage: React.FC = () => {
                       const occupiedCount =
                         room.occupiedBeds ??
                         roomBeds.filter((b) => b.status === "OCCUPIED").length;
-                      const totalBedsCount = room.totalBeds ?? roomBeds.length;
 
                       return (
                         <div
@@ -794,6 +852,14 @@ export const RoomsBedsPage: React.FC = () => {
                                     <BedDouble size={12} className="text-slate-400" />
                                     <span>{bed.bedNumber}</span>
                                     {renderBedBadge(bed.status)}
+                                    {bed.status === "OCCUPIED" && (
+                                      <span
+                                        className="text-[10px] text-orange-700 font-bold bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200 truncate max-w-[110px]"
+                                        title={getBedOccupantName(bed) ? `Occupant: ${getBedOccupantName(bed)}` : "Occupied Bed"}
+                                      >
+                                        👤 {getBedOccupantName(bed) || "Occupied"}
+                                      </span>
+                                    )}
 
                                     {/* Quick Actions Hover/Menu */}
                                     <div className="flex items-center gap-0.5 ml-1">
@@ -1024,6 +1090,14 @@ export const RoomsBedsPage: React.FC = () => {
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-slate-800">{bed.bedNumber}</span>
                                     {renderBedBadge(bed.status)}
+                                    {bed.status === "OCCUPIED" && (
+                                      <span
+                                        className="text-[10px] text-orange-700 font-bold bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200"
+                                        title={getBedOccupantName(bed) ? `Occupant: ${getBedOccupantName(bed)}` : "Occupied Bed"}
+                                      >
+                                        👤 {getBedOccupantName(bed) || "Occupied"}
+                                      </span>
+                                    )}
                                   </div>
 
                                   <div className="flex items-center gap-1">

@@ -28,7 +28,6 @@ import {
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import {
   showToastSuccess,
-  showToastError,
   showToastInfo,
   showConfirmDialog,
   showErrorAlert,
@@ -60,7 +59,6 @@ export const BuildingsFloorsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"buildings" | "floors">("buildings");
 
   // Loading & error states
-  const [isLoadingProperties, setIsLoadingProperties] = useState(false);
   const [isLoadingBuildings, setIsLoadingBuildings] = useState(false);
   const [isLoadingFloors, setIsLoadingFloors] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -76,7 +74,6 @@ export const BuildingsFloorsPage: React.FC = () => {
 
   // 1. Fetch properties
   const loadProperties = useCallback(async () => {
-    setIsLoadingProperties(true);
     try {
       const res = await getPropertiesAPI();
       if (res.success && Array.isArray(res.data)) {
@@ -87,8 +84,6 @@ export const BuildingsFloorsPage: React.FC = () => {
       }
     } catch (err) {
       console.error("Failed to load properties:", err);
-    } finally {
-      setIsLoadingProperties(false);
     }
   }, [selectedPropertyId]);
 

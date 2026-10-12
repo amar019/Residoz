@@ -28,7 +28,7 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
   onClose,
 }) => {
   const dispatch = useAppDispatch();
-  const { currentDashboard, isDashboardLoading, error } = useAppSelector(
+  const { currentDashboard, isDashboardLoading } = useAppSelector(
     (state) => state.property,
   );
 

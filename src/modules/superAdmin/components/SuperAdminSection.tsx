@@ -229,7 +229,7 @@ export default function SuperAdminSection() {
             <Layers size={14} className="text-purple-400" />
             <span>Manage all PG Organizations registered across Residoz.</span>
           </div>
-          <span className="text-[11px] font-mono text-slate-500">Endpoints: /api/admin/*</span>
+          <span className="text-xs text-slate-500 font-medium">Platform Administration</span>
         </div>
       </div>
 
@@ -257,7 +257,7 @@ export default function SuperAdminSection() {
               Registered PG Tenants
             </h3>
             <span className="text-xs text-slate-400">
-              Platform-wide tenant inventory (<code>GET /api/admin/tenants</code>).
+              Platform-wide tenant inventory and properties overview.
             </span>
           </div>
 
@@ -338,21 +338,21 @@ export default function SuperAdminSection() {
                         <button
                           onClick={() => openViewAdminsModal(t)}
                           className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium inline-flex items-center gap-1 transition cursor-pointer"
-                          title="View PG Admins (GET /api/admin/tenants/:tenantId/admins)"
+                          title="View assigned PG Admins"
                         >
                           <Users size={12} /> Admins
                         </button>
                         <button
                           onClick={() => openAssignAdminModal(t)}
                           className="px-2.5 py-1.5 rounded-lg bg-indigo-950/50 hover:bg-indigo-900/60 text-indigo-300 border border-indigo-500/30 text-xs font-medium inline-flex items-center gap-1 transition cursor-pointer"
-                          title="Assign PG Admin (POST /api/admin/tenants/:tenantId/admins)"
+                          title="Assign PG Admin"
                         >
                           <UserPlus size={12} /> Assign Admin
                         </button>
                         <button
                           onClick={() => openEditTenantModal(t)}
                           className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium inline-flex items-center gap-1 transition cursor-pointer"
-                          title="Edit Tenant (PATCH /api/admin/tenants/:tenantId)"
+                          title="Edit Tenant Details"
                         >
                           <Edit size={12} /> Edit
                         </button>
@@ -381,9 +381,7 @@ export default function SuperAdminSection() {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-white">Onboard PG Tenant</h3>
-                  <span className="text-[10px] text-slate-500 font-mono">
-                    POST /api/admin/tenants
-                  </span>
+                  <p className="text-xs text-slate-400">Register new PG organization into the platform</p>
                 </div>
               </div>
               <button
@@ -471,9 +469,7 @@ export default function SuperAdminSection() {
                   <h3 className="text-base font-bold text-white">
                     Edit Tenant ({selectedTenant.code})
                   </h3>
-                  <span className="text-[10px] text-slate-500 font-mono">
-                    PATCH /api/admin/tenants/{selectedTenant._id}
-                  </span>
+                  <p className="text-xs text-slate-400">Update organization details and operational status</p>
                 </div>
               </div>
               <button
@@ -560,9 +556,7 @@ export default function SuperAdminSection() {
                   <h3 className="text-base font-bold text-white">
                     Assign Admin to {selectedTenant.name}
                   </h3>
-                  <span className="text-[10px] text-slate-500 font-mono">
-                    POST /api/admin/tenants/{selectedTenant._id}/admins
-                  </span>
+                  <p className="text-xs text-slate-400">Create administrative credentials for this PG</p>
                 </div>
               </div>
               <button
@@ -665,9 +659,7 @@ export default function SuperAdminSection() {
                   <h3 className="text-base font-bold text-white">
                     PG Admins for {selectedTenant.name}
                   </h3>
-                  <span className="text-[10px] text-slate-500 font-mono">
-                    GET /api/admin/tenants/{selectedTenant._id}/admins
-                  </span>
+                  <p className="text-xs text-slate-400">Assigned organization administrators</p>
                 </div>
               </div>
               <button
@@ -730,9 +722,7 @@ export default function SuperAdminSection() {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-white">Global User Status</h3>
-                  <span className="text-[10px] text-slate-500 font-mono">
-                    PATCH /api/admin/users/:userId/status
-                  </span>
+                  <p className="text-xs text-slate-400">Update user account state across the platform</p>
                 </div>
               </div>
               <button

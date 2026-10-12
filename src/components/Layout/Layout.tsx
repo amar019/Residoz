@@ -4,8 +4,6 @@ import {
   LayoutGrid,
   Users,
   BedDouble,
-  ClipboardCheck,
-  ShieldCheck,
   CreditCard,
   Receipt,
   Wallet,
@@ -80,8 +78,8 @@ const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
     id: "finance",
     title: "FINANCE",
     items: [
-      { id: "billing", label: "Rent & Collections", icon: CreditCard },
-      { id: "invoices", label: "Invoices & Receipts", icon: Receipt },
+      { id: "billing", label: "Rent & Collections", icon: CreditCard, path: "/rents" },
+      { id: "invoices", label: "Invoices & Receipts", icon: Receipt, path: "/rents" },
       { id: "expenses", label: "Operating Expenses", icon: Wallet },
       { id: "analytics", label: "Revenue Analytics", icon: TrendingUp },
     ],
@@ -105,6 +103,17 @@ const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
   },
 ];
 
+const RESIDENT_NAV_GROUPS: NavGroupConfig[] = [
+  {
+    id: "resident-residency",
+    title: "MY STAY",
+    items: [
+      { id: "resident-stay", label: "My Stay & Room", icon: BedDouble, path: "/resident" },
+      { id: "resident-bills", label: "My Rent & Bills", icon: Receipt, path: "/resident/bills" },
+    ],
+  },
+];
+
 export const Layout: React.FC<LayoutProps> = ({
   children,
   activeItemId: controlledActiveId,
@@ -120,8 +129,13 @@ export const Layout: React.FC<LayoutProps> = ({
   // Auth Redux state
   const { user, profile } = useAppSelector((state) => state.auth);
 
+  const effectiveNavGroups =
+    navGroups === DEFAULT_NAV_GROUPS && user?.role === "PG_USER"
+      ? RESIDENT_NAV_GROUPS
+      : navGroups;
+
   // Layout interactive states
-  const matchedItem = navGroups.flatMap((g) => g.items).find((i) => i.path === location.pathname);
+  const matchedItem = effectiveNavGroups.flatMap((g) => g.items).find((i) => i.path === location.pathname);
   const [internalActiveItem, setInternalActiveItem] = useState<string>("properties");
   const activeItem = controlledActiveId ?? (matchedItem ? matchedItem.id : internalActiveItem);
 
@@ -191,7 +205,7 @@ export const Layout: React.FC<LayoutProps> = ({
   const getActiveLabel = () => {
     if (title) return title;
     if (activeItem === "dashboard") return "Dashboard";
-    for (const group of navGroups) {
+    for (const group of effectiveNavGroups) {
       const found = group.items.find((i) => i.id === activeItem);
       if (found) return found.label;
     }
@@ -244,49 +258,51 @@ export const Layout: React.FC<LayoutProps> = ({
 
         {/* Scrollable Navigation Menu */}
         <div className="flex-1 overflow-y-auto px-3 py-4 space-y-4 custom-scrollbar">
-          {/* Top Standalone Dashboard Item */}
-          <div className="space-y-1">
-            <button
-              onClick={() =>
-                handleItemClick({
-                  id: "dashboard",
-                  label: "Dashboard",
-                  icon: LayoutGrid,
-                  path: "/dashboard",
-                })
-              }
-              title={isSidebarCollapsed ? "Dashboard" : undefined}
-              className={`w-full flex items-center transition-all cursor-pointer ${
-                isSidebarCollapsed ? "justify-center p-2.5 rounded-xl" : "px-3.5 py-2.5 rounded-2xl gap-3"
-              } ${
-                activeItem === "dashboard"
-                  ? "text-orange-600 font-semibold bg-orange-50/70 border border-orange-500 shadow-[0_2px_8px_rgba(249,115,22,0.08)]"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/60 font-medium"
-              }`}
-            >
-              <LayoutGrid
-                size={19}
-                className={
-                  activeItem === "dashboard"
-                    ? "text-orange-600 shrink-0"
-                    : "text-slate-500 shrink-0"
+          {/* Top Standalone Dashboard Item (Only for non-residents) */}
+          {user?.role !== "PG_USER" && (
+            <div className="space-y-1">
+              <button
+                onClick={() =>
+                  handleItemClick({
+                    id: "dashboard",
+                    label: "Dashboard",
+                    icon: LayoutGrid,
+                    path: "/dashboard",
+                  })
                 }
-              />
-              {!isSidebarCollapsed && (
-                <>
-                  <span className="text-[13.5px] truncate flex-1 text-left">
-                    Dashboard
-                  </span>
-                  {activeItem === "dashboard" && (
-                    <span className="w-2 h-2 rounded-full bg-orange-500 shrink-0" />
-                  )}
-                </>
-              )}
-            </button>
-          </div>
+                title={isSidebarCollapsed ? "Dashboard" : undefined}
+                className={`w-full flex items-center transition-all cursor-pointer ${
+                  isSidebarCollapsed ? "justify-center p-2.5 rounded-xl" : "px-3.5 py-2.5 rounded-2xl gap-3"
+                } ${
+                  activeItem === "dashboard"
+                    ? "text-orange-600 font-semibold bg-orange-50/70 border border-orange-500 shadow-[0_2px_8px_rgba(249,115,22,0.08)]"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/60 font-medium"
+                }`}
+              >
+                <LayoutGrid
+                  size={19}
+                  className={
+                    activeItem === "dashboard"
+                      ? "text-orange-600 shrink-0"
+                      : "text-slate-500 shrink-0"
+                  }
+                />
+                {!isSidebarCollapsed && (
+                  <>
+                    <span className="text-[13.5px] truncate flex-1 text-left">
+                      Dashboard
+                    </span>
+                    {activeItem === "dashboard" && (
+                      <span className="w-2 h-2 rounded-full bg-orange-500 shrink-0" />
+                    )}
+                  </>
+                )}
+              </button>
+            </div>
+          )}
 
           {/* Categorized Nav Groups */}
-          {navGroups.map((group) => (
+          {effectiveNavGroups.map((group) => (
             <div key={group.id} className="space-y-1">
               {/* Category Header */}
               {!isSidebarCollapsed ? (
@@ -536,16 +552,29 @@ export const Layout: React.FC<LayoutProps> = ({
                   </div>
 
                   <div className="p-2 space-y-0.5">
-                    <button
-                      onClick={() => {
-                        setShowProfileMenu(false);
-                        navigate("/dashboard");
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100/70 rounded-xl transition cursor-pointer"
-                    >
-                      <Building2 size={15} className="text-slate-500" />
-                      <span>Dashboard</span>
-                    </button>
+                    {user?.role === "PG_USER" ? (
+                      <button
+                        onClick={() => {
+                          setShowProfileMenu(false);
+                          navigate("/resident");
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100/70 rounded-xl transition cursor-pointer"
+                      >
+                        <BedDouble size={15} className="text-slate-500" />
+                        <span>Resident Portal</span>
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          setShowProfileMenu(false);
+                          navigate("/dashboard");
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100/70 rounded-xl transition cursor-pointer"
+                      >
+                        <Building2 size={15} className="text-slate-500" />
+                        <span>Dashboard</span>
+                      </button>
+                    )}
 
                     {user?.role === "SUPER_ADMIN" && (
                       <button

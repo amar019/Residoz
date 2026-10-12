@@ -207,7 +207,7 @@ const pgAdminSlice = createSlice({
       })
       .addCase(fetchPgUsersThunk.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.residents = action.payload;
+        state.residents = Array.isArray(action.payload) ? action.payload : [];
       })
       .addCase(fetchPgUsersThunk.rejected, (state, action) => {
         state.isLoading = false;
@@ -223,7 +223,10 @@ const pgAdminSlice = createSlice({
       })
       .addCase(createPgUserThunk.fulfilled, (state, action) => {
         state.isSubmitting = false;
-        state.residents.unshift(action.payload);
+        if (action.payload && typeof action.payload === "object") {
+          const userPayload = (action.payload as any).user || action.payload;
+          state.residents.unshift(userPayload);
+        }
         state.successMessage = "New resident onboarded successfully!";
       })
       .addCase(createPgUserThunk.rejected, (state, action) => {
