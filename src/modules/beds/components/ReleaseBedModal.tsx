@@ -9,6 +9,7 @@ interface ReleaseBedModalProps {
   isOpen: boolean;
   onClose: () => void;
   bed: Bed | null;
+  occupantName?: string;
   onSuccess: () => void;
 }
 
@@ -16,6 +17,7 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
   isOpen,
   onClose,
   bed,
+  occupantName,
   onSuccess,
 }) => {
   const [remarks, setRemarks] = useState("");
@@ -25,13 +27,14 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
   if (!isOpen || !bed) return null;
 
   const residentName =
-    typeof bed.userId === "object" && bed.userId?.profile?.firstName
+    occupantName ||
+    (typeof bed.userId === "object" && bed.userId?.profile?.firstName
       ? `${bed.userId.profile.firstName} ${bed.userId.profile.lastName || ""}`.trim()
       : typeof bed.allocation?.userId === "object" && bed.allocation.userId?.profile?.firstName
       ? `${bed.allocation.userId.profile.firstName} ${bed.allocation.userId.profile.lastName || ""}`.trim()
       : typeof bed.userId === "object" && bed.userId?.mobile
       ? bed.userId.mobile
-      : "Current Resident";
+      : "Current Resident");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

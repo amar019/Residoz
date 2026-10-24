@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Search,
   AlertCircle,
+  AlertTriangle,
   Edit,
   Trash2,
   ChevronDown,
@@ -39,6 +40,7 @@ import {
   getRoomsAPI,
   getRoomsFloorWiseAPI,
   getPropertyRoomsFloorWiseAPI,
+  updateRoomAPI,
   deleteRoomAPI,
 } from "../../rooms/roomsAPI";
 import {
@@ -60,6 +62,7 @@ import { CreateBedModal } from "../../beds/components/CreateBedModal";
 import { EditBedModal } from "../../beds/components/EditBedModal";
 import { UpdateBedStatusModal } from "../../beds/components/UpdateBedStatusModal";
 import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";
+import { RoomCard } from "../../rooms/components/RoomCard";
 
 export const RoomsBedsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -85,28 +88,72 @@ export const RoomsBedsPage: React.FC = () => {
   // Robust occupant name resolver for beds
   const getBedOccupantName = useCallback(
     (bed: Bed) => {
-      if (typeof bed.userId === "object" && bed.userId) {
-        const fn = bed.userId.profile?.firstName || "";
-        const ln = bed.userId.profile?.lastName || "";
-        return `${fn} ${ln}`.trim() || bed.userId.mobile || "Resident";
+      // 1. Direct fields from API response (e.g. residentFullName or residentName)
+      const directName =
+        (bed as any).residentFullName ||
+        (bed as any).residentName ||
+        (bed as any).resident?.fullName ||
+        (bed as any).resident?.name;
+      if (directName && typeof directName === "string" && directName.trim()) {
+        return directName.trim();
       }
+
+      // 2. bed.allocatedTo as an object with fullName or profile
+      if (typeof bed.allocatedTo === "object" && bed.allocatedTo) {
+        const alloc = bed.allocatedTo as any;
+        const fullName = alloc.fullName || alloc.name;
+        if (fullName && typeof fullName === "string" && fullName.trim()) {
+          return fullName.trim();
+        }
+        const pFn = alloc.profile?.firstName || "";
+        const pLn = alloc.profile?.lastName || "";
+        const profileName = `${pFn} ${pLn}`.trim();
+        if (profileName) return profileName;
+        if (alloc.mobile) return alloc.mobile;
+      }
+
+      // 3. bed.userId as an object
+      if (typeof bed.userId === "object" && bed.userId) {
+        const u = bed.userId as any;
+        const fullName = u.fullName || u.name;
+        if (fullName && typeof fullName === "string" && fullName.trim()) {
+          return fullName.trim();
+        }
+        const pFn = u.profile?.firstName || "";
+        const pLn = u.profile?.lastName || "";
+        const profileName = `${pFn} ${pLn}`.trim();
+        if (profileName) return profileName;
+        if (u.mobile) return u.mobile;
+      }
+
+      // 4. bed.allocation?.userId as an object
       if (typeof bed.allocation?.userId === "object" && bed.allocation.userId) {
         const u = bed.allocation.userId as any;
-        const fn = u.profile?.firstName || "";
-        const ln = u.profile?.lastName || "";
-        return `${fn} ${ln}`.trim() || u.mobile || "Resident";
+        const fullName = u.fullName || u.name;
+        if (fullName && typeof fullName === "string" && fullName.trim()) {
+          return fullName.trim();
+        }
+        const pFn = u.profile?.firstName || "";
+        const pLn = u.profile?.lastName || "";
+        const profileName = `${pFn} ${pLn}`.trim();
+        if (profileName) return profileName;
+        if (u.mobile) return u.mobile;
       }
-      const rawUserId =
-        (typeof bed.userId === "string" ? bed.userId : null) ||
-        (typeof bed.allocatedTo === "string" ? bed.allocatedTo : null) ||
-        (typeof bed.allocation?.userId === "string" ? bed.allocation.userId : null);
 
-      if (rawUserId) {
+      // 5. Look up by user ID in userMap
+      const rawUserId =
+        (typeof bed.userId === "object" ? bed.userId?._id : bed.userId) ||
+        (typeof bed.allocatedTo === "object" ? (bed.allocatedTo as any)?._id : bed.allocatedTo) ||
+        (typeof bed.allocation?.userId === "object" ? (bed.allocation.userId as any)?._id : bed.allocation?.userId);
+
+      if (rawUserId && typeof rawUserId === "string") {
         const matched = userMap.get(rawUserId);
         if (matched) {
-          const fn = matched.profile?.firstName || "";
-          const ln = matched.profile?.lastName || "";
-          return `${fn} ${ln}`.trim() || matched.mobile || "Resident";
+          const fn = (matched as any).fullName || (matched as any).name;
+          if (fn && typeof fn === "string" && fn.trim()) return fn.trim();
+          const pFn = matched.profile?.firstName || "";
+          const pLn = matched.profile?.lastName || "";
+          return `${pFn} ${pLn}`.trim() || matched.mobile || "Resident";
         }
       }
       return "";
@@ -343,6 +390,138 @@ export const RoomsBedsPage: React.FC = () => {
       return matchQuery && matchBedStatus;
     });
   }, [rooms, searchQuery, bedStatusFilter, bedsByRoomId]);
+
+  // Quick action: Move room to correct floor
+  const handleQuickMoveRoomFloor = async (
+    room: Room,
+    targetFloorId: string,
+    targetFloorName: string,
+  ) => {
+    try {
+      showToastInfo(`Moving Room ${room.roomNumber} to ${targetFloorName}...`);
+      const res = await updateRoomAPI(room._id, {
+        floorId: targetFloorId,
+      });
+      if (res.success) {
+        showToastSuccess(`Room ${room.roomNumber} moved to ${targetFloorName} successfully!`);
+        await loadRoomsAndBeds();
+      }
+    } catch (err: unknown) {
+      showErrorAlert("Failed to Move Room", extractApiErrorMessage(err));
+    }
+  };
+
+  // Structured Floor-Wise Hierarchy strictly filtered and grouped
+  const displayFloorGroups = useMemo(() => {
+    // 1. Determine active floors based on building and floor filters
+    let targetFloors = [...floors];
+
+    if (selectedBuildingId) {
+      targetFloors = targetFloors.filter((f) => {
+        const bId = typeof f.buildingId === "object" ? f.buildingId._id : f.buildingId;
+        return bId === selectedBuildingId;
+      });
+    }
+
+    if (selectedFloorId) {
+      targetFloors = targetFloors.filter((f) => f._id === selectedFloorId);
+    }
+
+    // Sort floors logically by floorNumber ascending
+    targetFloors.sort((a, b) => (a.floorNumber ?? 0) - (b.floorNumber ?? 0));
+
+    // If floors are loaded, group filteredRooms by floor
+    if (targetFloors.length > 0) {
+      return targetFloors
+        .map((floor) => {
+          const fId = floor._id;
+          const fNum = floor.floorNumber;
+
+          // Rooms belonging to this floor
+          const matchingRooms = filteredRooms.filter((r) => {
+            const rFloorId =
+              typeof r.floorId === "object" ? r.floorId?._id : r.floorId;
+            if (rFloorId && rFloorId === fId) return true;
+            if (typeof r.floorId === "object" && r.floorId?.floorNumber === fNum) return true;
+            return false;
+          });
+
+          const bldg =
+            typeof floor.buildingId === "object"
+              ? floor.buildingId
+              : buildings.find((b) => b._id === floor.buildingId);
+
+          return {
+            floorId: fId,
+            floorNumber: fNum,
+            floorName: floor.name,
+            buildingId: bldg?._id || "",
+            buildingName: bldg?.name || "",
+            floor,
+            rooms: matchingRooms,
+          };
+        })
+        .filter((group) => {
+          // If a specific floor is selected in filter, always show it even if empty
+          if (selectedFloorId) return true;
+          // When searching or filtering by bed/status, only show floors that have matching rooms
+          if (searchQuery.trim() || bedStatusFilter !== "ALL") {
+            return group.rooms.length > 0;
+          }
+          return true;
+        });
+    }
+
+    // Fallback if floors list hasn't loaded: use floorWiseData with filter guards
+    let data = [...floorWiseData];
+    if (selectedBuildingId) {
+      data = data.filter((g) => {
+        const bId =
+          g.buildingId ||
+          (typeof g.floor?.buildingId === "object"
+            ? g.floor?.buildingId?._id
+            : g.floor?.buildingId);
+        return !bId || bId === selectedBuildingId;
+      });
+    }
+    if (selectedFloorId) {
+      data = data.filter((g) => {
+        const fId = g.floorId || g._id || g.floor?._id;
+        return fId === selectedFloorId;
+      });
+    }
+
+    return data
+      .map((g) => ({
+        ...g,
+        rooms: (g.rooms || []).filter((r) => {
+          const matchQuery =
+            !searchQuery.trim() ||
+            r.roomNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            r.roomType.toLowerCase().includes(searchQuery.toLowerCase());
+          const matchBed =
+            bedStatusFilter === "ALL" ||
+            (bedsByRoomId[r._id] &&
+              bedsByRoomId[r._id].some((b) => b.status === bedStatusFilter));
+          return matchQuery && matchBed;
+        }),
+      }))
+      .filter((g) => {
+        if (selectedFloorId) return true;
+        if (searchQuery.trim() || bedStatusFilter !== "ALL") return g.rooms.length > 0;
+        return true;
+      });
+  }, [
+    floors,
+    buildings,
+    filteredRooms,
+    floorWiseData,
+    selectedBuildingId,
+    selectedFloorId,
+    searchQuery,
+    bedStatusFilter,
+    bedsByRoomId,
+  ]);
 
   // Action: Delete Room
   const handleDeleteRoom = async (room: Room) => {
@@ -683,7 +862,7 @@ export const RoomsBedsPage: React.FC = () => {
               <RefreshCw size={24} className="animate-spin text-orange-500 mx-auto mb-3" />
               <p className="text-xs font-semibold text-slate-600">Loading structured floor layout...</p>
             </div>
-          ) : floorWiseData.length === 0 && filteredRooms.length === 0 ? (
+          ) : displayFloorGroups.length === 0 ? (
             <div className="p-12 text-center bg-white rounded-3xl border border-slate-200/90 shadow-2xs space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center mx-auto border border-orange-100">
                 <Columns3 size={24} />
@@ -695,260 +874,114 @@ export const RoomsBedsPage: React.FC = () => {
 
             </div>
           ) : (
-            (floorWiseData.length > 0
-              ? floorWiseData
-              : // Fallback: group flat filteredRooms by floor
-              Object.values(
-                filteredRooms.reduce<Record<string, FloorWiseData>>((acc, room) => {
-                  const fId =
-                    typeof room.floorId === "object" ? room.floorId._id : room.floorId;
-                  const fName =
-                    typeof room.floorId === "object"
-                      ? room.floorId.name
-                      : floors.find((f) => f._id === fId)?.name || "Floor";
-                  const bName =
-                    typeof room.buildingId === "object"
-                      ? room.buildingId.name
-                      : buildings.find((b) => b._id === (typeof room.buildingId === "object" ? room.buildingId._id : room.buildingId))?.name || "";
-
-                  if (!acc[fId]) {
-                    acc[fId] = {
-                      floorId: fId,
-                      floorName: fName,
-                      buildingName: bName,
-                      rooms: [],
-                    };
-                  }
-                  acc[fId].rooms.push(room);
-                  return acc;
-                }, {}),
-              )
-            ).map((group, groupIdx) => {
+            displayFloorGroups.map((group, groupIdx) => {
               const floorTitle =
                 group.floorName ||
                 group.floor?.name ||
                 (group.floorNumber !== undefined ? `Floor ${group.floorNumber}` : `Level ${groupIdx + 1}`);
 
+              const floorBeds = group.rooms.flatMap(
+                (r) => bedsByRoomId[r._id] || r.beds || [],
+              );
+              const floorOccupied = floorBeds.filter((b) => b.status === "OCCUPIED").length;
+              const floorAvailable = floorBeds.filter((b) => b.status === "AVAILABLE").length;
+
               return (
                 <div
                   key={group.floorId || groupIdx}
-                  className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden"
+                  className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200"
                 >
                   {/* Floor Level Header */}
-                  <div className="flex items-center justify-between p-4 sm:p-5 bg-gradient-to-r from-slate-50 to-orange-50/30 border-b border-slate-100">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-2xl bg-orange-100 text-orange-700 flex items-center justify-center font-black text-xs border border-orange-200 shadow-2xs">
-                        <Layers size={18} />
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 bg-gradient-to-r from-slate-50 via-orange-50/20 to-white border-b border-slate-100">
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-sm shadow-md shadow-orange-500/20 shrink-0">
+                        <Layers size={20} />
                       </div>
                       <div>
-                        <h2 className="text-sm font-black text-slate-900 tracking-tight">
-                          {floorTitle}
-                        </h2>
-                        <span className="text-[11px] text-slate-500 font-medium">
-                          {group.buildingName ? `${group.buildingName} • ` : ""}
-                          {group.rooms.length} Rooms Configured
-                        </span>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h2 className="text-base font-black text-slate-900 tracking-tight">
+                            {floorTitle}
+                          </h2>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800 border border-orange-200">
+                            {group.rooms.length} Rooms
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 mt-0.5 text-xs text-slate-500 font-medium flex-wrap">
+                          {group.buildingName ? (
+                            <>
+                              <span className="font-semibold text-slate-700">{group.buildingName}</span>
+                              <span>•</span>
+                            </>
+                          ) : null}
+                          <span>{floorBeds.length} Total Beds</span>
+                          <span>•</span>
+                          <span className="text-orange-700 font-bold">{floorOccupied} Occupied</span>
+                          <span>•</span>
+                          <span className="text-emerald-700 font-bold">{floorAvailable} Available</span>
+                        </div>
                       </div>
                     </div>
 
-
+                    {/* Quick Add Room to this specific Floor */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (group.floorId) {
+                          setSelectedFloorId(group.floorId);
+                        }
+                        setIsCreateRoomOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-orange-50 text-orange-700 text-xs font-bold border border-orange-200/90 hover:border-orange-300 transition cursor-pointer shadow-2xs self-start sm:self-auto"
+                    >
+                      <Plus size={14} className="text-orange-600" />
+                      <span>Add Room to {floorTitle}</span>
+                    </button>
                   </div>
 
                   {/* Rooms within this floor */}
-                  <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {group.rooms.map((room) => {
-                      const roomBeds = bedsByRoomId[room._id] || room.beds || [];
-                      const occupiedCount =
-                        room.occupiedBeds ??
-                        roomBeds.filter((b) => b.status === "OCCUPIED").length;
-
-                      return (
-                        <div
-                          key={room._id}
-                          className="p-4 rounded-2xl border border-slate-200 bg-white hover:border-orange-300 transition-all space-y-3 shadow-2xs"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <span className="text-sm font-black text-slate-900">
-                                  Room {room.roomNumber}
-                                </span>
-                                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700">
-                                  {room.roomType}
-                                </span>
-                              </div>
-                              <span className="text-[11px] text-slate-500 font-medium">
-                                Capacity: {room.sharingCount} beds
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-1.5">
-                              <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${room.status === "ACTIVE"
-                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                  : room.status === "MAINTENANCE"
-                                    ? "bg-amber-50 text-amber-700 border-amber-200"
-                                    : "bg-rose-50 text-rose-700 border-rose-200"
-                                  }`}
-                              >
-                                {room.status}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Occupancy Indicator */}
-                          <div className="space-y-1">
-                            <div className="flex justify-between text-[11px] font-semibold text-slate-600">
-                              <span>Occupancy:</span>
-                              <span className="text-slate-900 font-bold">
-                                {occupiedCount} / {room.sharingCount} Occupied
-                              </span>
-                            </div>
-                            <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                              <div
-                                className={`h-full rounded-full transition-all ${occupiedCount >= room.sharingCount
-                                  ? "bg-rose-500"
-                                  : occupiedCount > 0
-                                    ? "bg-amber-500"
-                                    : "bg-emerald-500"
-                                  }`}
-                                style={{
-                                  width: `${Math.min(
-                                    100,
-                                    (occupiedCount / (room.sharingCount || 1)) * 100,
-                                  )}%`,
-                                }}
-                              />
-                            </div>
-                          </div>
-
-                          {/* Bed Chips */}
-                          <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                            <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                              <span>Beds ({roomBeds.length}):</span>
-                              <button
-                                onClick={() => {
-                                  setActiveRoomForNewBed(room);
-                                  setIsCreateBedOpen(true);
-                                }}
-                                className="text-orange-600 hover:text-orange-700 flex items-center gap-0.5 text-[11px] cursor-pointer"
-                              >
-                                <Plus size={12} />
-                                <span>Add Bed</span>
-                              </button>
-                            </div>
-
-                            {roomBeds.length === 0 ? (
-                              <p className="text-[11px] text-slate-400 italic">
-                                No beds added yet. Click &quot;Add Bed&quot;.
-                              </p>
-                            ) : (
-                              <div className="flex flex-wrap gap-1.5">
-                                {roomBeds.map((bed) => (
-                                  <div
-                                    key={bed._id}
-                                    className="group relative flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] font-semibold hover:bg-white hover:border-orange-300 transition"
-                                  >
-                                    <BedDouble size={12} className="text-slate-400" />
-                                    <span>{bed.bedNumber}</span>
-                                    {renderBedBadge(bed.status)}
-                                    {bed.status === "OCCUPIED" && (
-                                      <span
-                                        className="text-[10px] text-orange-700 font-bold bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200 truncate max-w-[110px]"
-                                        title={getBedOccupantName(bed) ? `Occupant: ${getBedOccupantName(bed)}` : "Occupied Bed"}
-                                      >
-                                        👤 {getBedOccupantName(bed) || "Occupied"}
-                                      </span>
-                                    )}
-
-                                    {/* Quick Actions Hover/Menu */}
-                                    <div className="flex items-center gap-0.5 ml-1">
-                                      {bed.status === "AVAILABLE" && (
-                                        <button
-                                          onClick={() =>
-                                            navigate(`/bed-allocation?bedId=${bed._id}`)
-                                          }
-                                          title="Allocate Bed"
-                                          className="p-1 rounded text-orange-600 hover:bg-orange-100 transition cursor-pointer"
-                                        >
-                                          <UserCheck size={12} />
-                                        </button>
-                                      )}
-                                      {bed.status === "OCCUPIED" && (
-                                        <button
-                                          onClick={() => {
-                                            setActiveBedToRelease(bed);
-                                            setIsReleaseBedOpen(true);
-                                          }}
-                                          title="Release Bed"
-                                          className="p-1 rounded text-rose-600 hover:bg-rose-100 transition cursor-pointer"
-                                        >
-                                          <UserMinus size={12} />
-                                        </button>
-                                      )}
-                                      <button
-                                        onClick={() => {
-                                          setActiveBedForStatus(bed);
-                                          setIsUpdateBedStatusOpen(true);
-                                        }}
-                                        title="Change Bed Status"
-                                        className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition cursor-pointer"
-                                      >
-                                        <SlidersHorizontal size={11} />
-                                      </button>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Room Actions */}
-                          <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                            <div className="flex items-center gap-1">
-                              <button
-                                onClick={() => {
-                                  setActiveRoomForStatus(room);
-                                  setIsUpdateRoomStatusOpen(true);
-                                }}
-                                className="px-2 py-1 rounded-lg text-[10px] font-bold border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer"
-                              >
-                                Status
-                              </button>
-                              <button
-                                onClick={() => {
-                                  navigate(`/room-bed-history?roomId=${room._id}`);
-                                }}
-                                title="Room Audit History"
-                                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                              >
-                                <History size={13} />
-                              </button>
-                            </div>
-
-                            <div className="flex items-center gap-1">
-                              <button
-                                onClick={() => {
-                                  setActiveRoomToEdit(room);
-                                  setIsEditRoomOpen(true);
-                                }}
-                                title="Edit Room"
-                                className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition cursor-pointer"
-                              >
-                                <Edit size={13} />
-                              </button>
-                              <button
-                                onClick={() => handleDeleteRoom(room)}
-                                title="Delete Room"
-                                className="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                              >
-                                <Trash2 size={13} />
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
+                  <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {group.rooms.map((room) => (
+                      <RoomCard
+                        key={room._id}
+                        room={room}
+                        floorTitle={floorTitle}
+                        floorNumber={group.floorNumber}
+                        beds={bedsByRoomId[room._id] || room.beds || []}
+                        floors={floors}
+                        getBedOccupantName={getBedOccupantName}
+                        onAllocateBed={(bed) => navigate(`/bed-allocation?bedId=${bed._id}`)}
+                        onReleaseBed={(bed) => {
+                          setActiveBedToRelease(bed);
+                          setIsReleaseBedOpen(true);
+                        }}
+                        onUpdateBedStatus={(bed) => {
+                          setActiveBedForStatus(bed);
+                          setIsUpdateBedStatusOpen(true);
+                        }}
+                        onEditBed={(bed) => {
+                          setActiveBedToEdit(bed);
+                          setIsEditBedOpen(true);
+                        }}
+                        onDeleteBed={(bed) => handleDeleteBed(bed)}
+                        onAddBed={(targetRoom) => {
+                          setActiveRoomForNewBed(targetRoom);
+                          setIsCreateBedOpen(true);
+                        }}
+                        onUpdateRoomStatus={(targetRoom) => {
+                          setActiveRoomForStatus(targetRoom);
+                          setIsUpdateRoomStatusOpen(true);
+                        }}
+                        onEditRoom={(targetRoom) => {
+                          setActiveRoomToEdit(targetRoom);
+                          setIsEditRoomOpen(true);
+                        }}
+                        onDeleteRoom={(targetRoom) => handleDeleteRoom(targetRoom)}
+                        onViewHistory={(targetRoom) =>
+                          navigate(`/room-bed-history?roomId=${targetRoom._id}`)
+                        }
+                        onQuickMoveFloor={handleQuickMoveRoomFloor}
+                      />
+                    ))}
                   </div>
                 </div>
               );
@@ -975,232 +1008,57 @@ export const RoomsBedsPage: React.FC = () => {
 
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {filteredRooms.map((room) => {
-                const roomBeds = bedsByRoomId[room._id] || [];
-                const occupiedCount = roomBeds.filter((b) => b.status === "OCCUPIED").length;
-                const isExpanded = !!expandedRoomIds[room._id];
+                const floorObj =
+                  typeof room.floorId === "object" ? room.floorId : null;
+                const floorName =
+                  floorObj?.name ||
+                  (floorObj?.floorNumber !== undefined
+                    ? `Floor ${floorObj.floorNumber}`
+                    : undefined);
 
                 return (
-                  <div
+                  <RoomCard
                     key={room._id}
-                    className="p-5 bg-white rounded-3xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center font-bold text-xs border border-orange-100 shrink-0">
-                            <DoorOpen size={20} />
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <h3 className="text-sm font-bold text-slate-900 leading-tight">
-                                Room {room.roomNumber}
-                              </h3>
-                              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700">
-                                {room.roomType}
-                              </span>
-                            </div>
-                            <span className="text-[11px] text-slate-500 font-medium">
-                              Sharing Capacity: {room.sharingCount} beds
-                            </span>
-                          </div>
-                        </div>
-
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${room.status === "ACTIVE"
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                            : room.status === "MAINTENANCE"
-                              ? "bg-amber-50 text-amber-700 border-amber-200"
-                              : "bg-rose-50 text-rose-700 border-rose-200"
-                            }`}
-                        >
-                          {room.status}
-                        </span>
-                      </div>
-
-                      {/* Amenities chips */}
-                      {Array.isArray(room.amenities) && room.amenities.length > 0 && (
-                        <div className="flex flex-wrap gap-1">
-                          {room.amenities.slice(0, 3).map((a) => (
-                            <span
-                              key={a}
-                              className="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-[10px] text-slate-600 font-medium"
-                            >
-                              {a}
-                            </span>
-                          ))}
-                          {room.amenities.length > 3 && (
-                            <span className="px-1.5 py-0.5 rounded-md bg-slate-50 text-[10px] text-slate-400 font-medium">
-                              +{room.amenities.length - 3} more
-                            </span>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Occupancy Indicator */}
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-[11px] font-semibold text-slate-600">
-                          <span>Live Occupancy:</span>
-                          <span className="text-slate-900 font-bold">
-                            {occupiedCount} / {room.sharingCount} Occupied
-                          </span>
-                        </div>
-                        <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full transition-all ${occupiedCount >= room.sharingCount
-                              ? "bg-rose-500"
-                              : occupiedCount > 0
-                                ? "bg-amber-500"
-                                : "bg-emerald-500"
-                              }`}
-                            style={{
-                              width: `${Math.min(
-                                100,
-                                (occupiedCount / (room.sharingCount || 1)) * 100,
-                              )}%`,
-                            }}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Expandable Bed List */}
-                      <div className="pt-2 border-t border-slate-100">
-                        <button
-                          onClick={() => toggleRoomExpansion(room._id)}
-                          className="w-full flex items-center justify-between text-xs font-bold text-slate-700 hover:text-orange-600 cursor-pointer"
-                        >
-                          <span className="flex items-center gap-1.5">
-                            <BedDouble size={14} />
-                            <span>Beds in Room ({roomBeds.length})</span>
-                          </span>
-                          {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                        </button>
-
-                        {isExpanded && (
-                          <div className="mt-2 space-y-1.5 pt-2 border-t border-slate-100">
-                            {roomBeds.length === 0 ? (
-                              <p className="text-xs text-slate-400 italic">No beds added yet.</p>
-                            ) : (
-                              roomBeds.map((bed) => (
-                                <div
-                                  key={bed._id}
-                                  className="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs"
-                                >
-                                  <div className="flex items-center gap-2">
-                                    <span className="font-bold text-slate-800">{bed.bedNumber}</span>
-                                    {renderBedBadge(bed.status)}
-                                    {bed.status === "OCCUPIED" && (
-                                      <span
-                                        className="text-[10px] text-orange-700 font-bold bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200"
-                                        title={getBedOccupantName(bed) ? `Occupant: ${getBedOccupantName(bed)}` : "Occupied Bed"}
-                                      >
-                                        👤 {getBedOccupantName(bed) || "Occupied"}
-                                      </span>
-                                    )}
-                                  </div>
-
-                                  <div className="flex items-center gap-1">
-                                    {bed.status === "AVAILABLE" && (
-                                      <button
-                                        onClick={() =>
-                                          navigate(`/bed-allocation?bedId=${bed._id}`)
-                                        }
-                                        className="px-2 py-0.5 rounded-lg bg-orange-50 border border-orange-200 text-orange-700 text-[10px] font-bold hover:bg-orange-100 transition cursor-pointer"
-                                      >
-                                        Allocate
-                                      </button>
-                                    )}
-                                    {bed.status === "OCCUPIED" && (
-                                      <button
-                                        onClick={() => {
-                                          setActiveBedToRelease(bed);
-                                          setIsReleaseBedOpen(true);
-                                        }}
-                                        className="px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold hover:bg-rose-100 transition cursor-pointer"
-                                      >
-                                        Release
-                                      </button>
-                                    )}
-                                    <button
-                                      onClick={() => {
-                                        setActiveBedToEdit(bed);
-                                        setIsEditBedOpen(true);
-                                      }}
-                                      title="Edit Bed Number"
-                                      className="p-1 text-slate-400 hover:text-slate-700 rounded transition cursor-pointer"
-                                    >
-                                      <Edit size={12} />
-                                    </button>
-                                    <button
-                                      onClick={() => handleDeleteBed(bed)}
-                                      title="Delete Bed"
-                                      className="p-1 text-rose-400 hover:text-rose-600 rounded transition cursor-pointer"
-                                    >
-                                      <Trash2 size={12} />
-                                    </button>
-                                  </div>
-                                </div>
-                              ))
-                            )}
-
-                            <button
-                              onClick={() => {
-                                setActiveRoomForNewBed(room);
-                                setIsCreateBedOpen(true);
-                              }}
-                              className="w-full mt-2 py-1.5 rounded-xl border border-dashed border-orange-300 text-orange-600 hover:bg-orange-50 text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer"
-                            >
-                              <Plus size={13} />
-                              <span>Add Bed to Room</span>
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Room Footer Actions */}
-                    <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => {
-                            setActiveRoomForStatus(room);
-                            setIsUpdateRoomStatusOpen(true);
-                          }}
-                          className="px-2.5 py-1 rounded-xl text-xs font-bold border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer"
-                        >
-                          Change Status
-                        </button>
-                        <button
-                          onClick={() => navigate(`/room-bed-history?roomId=${room._id}`)}
-                          title="View Room History"
-                          className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                        >
-                          <History size={14} />
-                        </button>
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => {
-                            setActiveRoomToEdit(room);
-                            setIsEditRoomOpen(true);
-                          }}
-                          title="Edit Room"
-                          className="p-1.5 rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition cursor-pointer"
-                        >
-                          <Edit size={14} />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteRoom(room)}
-                          title="Delete Room"
-                          className="p-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                    room={room}
+                    floorTitle={floorName}
+                    floorNumber={floorObj?.floorNumber}
+                    beds={bedsByRoomId[room._id] || room.beds || []}
+                    floors={floors}
+                    getBedOccupantName={getBedOccupantName}
+                    onAllocateBed={(bed) => navigate(`/bed-allocation?bedId=${bed._id}`)}
+                    onReleaseBed={(bed) => {
+                      setActiveBedToRelease(bed);
+                      setIsReleaseBedOpen(true);
+                    }}
+                    onUpdateBedStatus={(bed) => {
+                      setActiveBedForStatus(bed);
+                      setIsUpdateBedStatusOpen(true);
+                    }}
+                    onEditBed={(bed) => {
+                      setActiveBedToEdit(bed);
+                      setIsEditBedOpen(true);
+                    }}
+                    onDeleteBed={(bed) => handleDeleteBed(bed)}
+                    onAddBed={(targetRoom) => {
+                      setActiveRoomForNewBed(targetRoom);
+                      setIsCreateBedOpen(true);
+                    }}
+                    onUpdateRoomStatus={(targetRoom) => {
+                      setActiveRoomForStatus(targetRoom);
+                      setIsUpdateRoomStatusOpen(true);
+                    }}
+                    onEditRoom={(targetRoom) => {
+                      setActiveRoomToEdit(targetRoom);
+                      setIsEditRoomOpen(true);
+                    }}
+                    onDeleteRoom={(targetRoom) => handleDeleteRoom(targetRoom)}
+                    onViewHistory={(targetRoom) =>
+                      navigate(`/room-bed-history?roomId=${targetRoom._id}`)
+                    }
+                    onQuickMoveFloor={handleQuickMoveRoomFloor}
+                  />
                 );
               })}
             </div>
@@ -1228,6 +1086,8 @@ export const RoomsBedsPage: React.FC = () => {
           setActiveRoomToEdit(null);
         }}
         room={activeRoomToEdit}
+        buildings={buildings}
+        floors={floors}
         onSuccess={loadRoomsAndBeds}
       />
 

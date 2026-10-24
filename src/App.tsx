@@ -11,34 +11,68 @@ import RoomBedHistoryPage from './modules/history/pages/RoomBedHistoryPage'
 import RentManagementPage from './modules/rents/pages/RentManagementPage'
 import ResidentDashboardPage from './modules/resident/pages/ResidentDashboardPage'
 import ResidentBillsPage from './modules/resident/pages/ResidentBillsPage'
+import ResidentDirectoryPage from './modules/residents/pages/ResidentDirectoryPage'
+import SettingsPage from './modules/settings/pages/SettingsPage'
 import Layout from './components/Layout/Layout'
 import { useAppDispatch, useAppSelector } from './Redux/store'
 import { clearAuth } from './modules/auth/authSlice'
 
+interface ProtectedRouteProps {
+  children: React.ReactNode;
+  allowedRoles?: ("SUPER_ADMIN" | "PG_ADMIN" | "PG_USER")[];
+}
+
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles }) => {
+  const { isAuthenticated, user } = useAppSelector((state) => state.auth);
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // Super Admin is strictly isolated to platform administration
+  if (user?.role === "SUPER_ADMIN" && (!allowedRoles || !allowedRoles.includes("SUPER_ADMIN"))) {
+    return <Navigate to="/admin" replace />;
+  }
+
+  // Residents are strictly isolated to the resident portal
+  if (user?.role === "PG_USER" && (!allowedRoles || !allowedRoles.includes("PG_USER"))) {
+    return <Navigate to="/resident" replace />;
+  }
+
+  // PG Admins are not permitted to access platform super admin console
+  if (allowedRoles && user?.role && !allowedRoles.includes(user.role as any)) {
+    const fallback =
+      user.role === "SUPER_ADMIN" ? "/admin" : user.role === "PG_USER" ? "/resident" : "/dashboard";
+    return <Navigate to={fallback} replace />;
+  }
+
+  return <>{children}</>;
+};
+
 function App() {
-  const dispatch = useAppDispatch()
-  const navigate = useNavigate()
-  const { isAuthenticated, user } = useAppSelector((state) => state.auth)
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const { isAuthenticated, user } = useAppSelector((state) => state.auth);
 
   // Listen for session expiration events dispatched by axios interceptor
   useEffect(() => {
     const handleSessionExpired = () => {
-      dispatch(clearAuth())
-      navigate('/login', { replace: true })
-    }
+      dispatch(clearAuth());
+      navigate("/login", { replace: true });
+    };
 
-    window.addEventListener('residoz:session_expired', handleSessionExpired)
+    window.addEventListener("residoz:session_expired", handleSessionExpired);
     return () => {
-      window.removeEventListener('residoz:session_expired', handleSessionExpired)
-    }
-  }, [dispatch, navigate])
+      window.removeEventListener("residoz:session_expired", handleSessionExpired);
+    };
+  }, [dispatch, navigate]);
 
   const defaultRoute =
-    user?.role === 'SUPER_ADMIN'
-      ? '/admin'
-      : user?.role === 'PG_USER'
-      ? '/resident'
-      : '/dashboard'
+    user?.role === "SUPER_ADMIN"
+      ? "/admin"
+      : user?.role === "PG_USER"
+      ? "/resident"
+      : "/dashboard";
 
   return (
     <Routes>
@@ -51,13 +85,11 @@ function App() {
       <Route
         path="/properties"
         element={
-          isAuthenticated ? (
+          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
             <Layout activeItemId="properties" title="Properties">
               <PropertiesPage />
             </Layout>
-          ) : (
-            <Navigate to="/login" replace />
-          )
+          </ProtectedRoute>
         }
       />
 
@@ -65,13 +97,11 @@ function App() {
       <Route
         path="/buildings-floors"
         element={
-          isAuthenticated ? (
+          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
             <Layout activeItemId="buildings-floors" title="Buildings & Floors">
               <BuildingsFloorsPage />
             </Layout>
-          ) : (
-            <Navigate to="/login" replace />
-          )
+          </ProtectedRoute>
         }
       />
 
@@ -79,13 +109,11 @@ function App() {
       <Route
         path="/rooms-beds"
         element={
-          isAuthenticated ? (
+          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
             <Layout activeItemId="rooms-beds" title="Rooms & Beds">
               <RoomsBedsPage />
             </Layout>
-          ) : (
-            <Navigate to="/login" replace />
-          )
+          </ProtectedRoute>
         }
       />
 
@@ -93,13 +121,11 @@ function App() {
       <Route
         path="/bed-allocation"
         element={
-          isAuthenticated ? (
+          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
             <Layout activeItemId="allocations" title="Bed Allocation">
               <BedAllocationPage />
             </Layout>
-          ) : (
-            <Navigate to="/login" replace />
-          )
+          </ProtectedRoute>
         }
       />
 
@@ -107,13 +133,11 @@ function App() {
       <Route
         path="/room-bed-history"
         element={
-          isAuthenticated ? (
+          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
             <Layout activeItemId="history" title="Room & Bed History">
               <RoomBedHistoryPage />
             </Layout>
-          ) : (
-            <Navigate to="/login" replace />
-          )
+          </ProtectedRoute>
         }
       />
 
@@ -121,13 +145,23 @@ function App() {
       <Route
         path="/rents"
         element={
-          isAuthenticated ? (
+          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
             <Layout activeItemId="billing" title="Rent & Collections">
               <RentManagementPage />
             </Layout>
-          ) : (
-            <Navigate to="/login" replace />
-          )
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Dedicated Resident Directory Page */}
+      <Route
+        path="/residents"
+        element={
+          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
+            <Layout activeItemId="residents" title="Resident Directory">
+              <ResidentDirectoryPage />
+            </Layout>
+          </ProtectedRoute>
         }
       />
 
@@ -135,17 +169,23 @@ function App() {
       <Route
         path="/dashboard"
         element={
-          isAuthenticated ? (
-            user?.role === 'PG_USER' ? (
-              <Navigate to="/resident" replace />
-            ) : (
-              <Layout>
-                <DashboardPage />
-              </Layout>
-            )
-          ) : (
-            <Navigate to="/login" replace />
-          )
+          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
+            <Layout activeItemId="residents" title="Resident Directory">
+              <ResidentDirectoryPage />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Admin Settings & PG Organization Profile */}
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
+            <Layout activeItemId="settings" title="Settings & Profile">
+              <SettingsPage />
+            </Layout>
+          </ProtectedRoute>
         }
       />
 
@@ -153,13 +193,11 @@ function App() {
       <Route
         path="/resident"
         element={
-          isAuthenticated ? (
+          <ProtectedRoute allowedRoles={["PG_USER"]}>
             <Layout activeItemId="resident-stay" title="My Stay & Room">
               <ResidentDashboardPage />
             </Layout>
-          ) : (
-            <Navigate to="/login" replace />
-          )
+          </ProtectedRoute>
         }
       />
 
@@ -167,13 +205,11 @@ function App() {
       <Route
         path="/resident/bills"
         element={
-          isAuthenticated ? (
+          <ProtectedRoute allowedRoles={["PG_USER"]}>
             <Layout activeItemId="resident-bills" title="My Rent & Bills">
               <ResidentBillsPage />
             </Layout>
-          ) : (
-            <Navigate to="/login" replace />
-          )
+          </ProtectedRoute>
         }
       />
 
@@ -181,17 +217,11 @@ function App() {
       <Route
         path="/admin"
         element={
-          isAuthenticated ? (
-            user?.role === 'SUPER_ADMIN' ? (
-              <Layout title="Platform Console">
-                <SuperAdminPage />
-              </Layout>
-            ) : (
-              <Navigate to="/dashboard" replace />
-            )
-          ) : (
-            <Navigate to="/login" replace />
-          )
+          <ProtectedRoute allowedRoles={["SUPER_ADMIN"]}>
+            <Layout title="Platform Console">
+              <SuperAdminPage />
+            </Layout>
+          </ProtectedRoute>
         }
       />
 
@@ -200,7 +230,7 @@ function App() {
         element={<Navigate to={isAuthenticated ? defaultRoute : "/login"} replace />}
       />
     </Routes>
-  )
+  );
 }
 
 export default App

@@ -124,6 +124,18 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
     }
   };
 
+  const handleRoomNumberChange = (val: string) => {
+    setRoomNumber(val);
+    const match = val.trim().match(/^(\d)/);
+    if (match) {
+      const leadingDigit = parseInt(match[1], 10);
+      const matchingFloor = filteredFloors.find((f) => f.floorNumber === leadingDigit);
+      if (matchingFloor && matchingFloor._id !== floorId) {
+        setFloorId(matchingFloor._id);
+      }
+    }
+  };
+
   const toggleAmenity = (amenity: string) => {
     setSelectedAmenities((prev) =>
       prev.includes(amenity) ? prev.filter((a) => a !== amenity) : [...prev, amenity],
@@ -299,7 +311,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                 type="text"
                 placeholder="e.g. 101, 202-A"
                 value={roomNumber}
-                onChange={(e) => setRoomNumber(e.target.value)}
+                onChange={(e) => handleRoomNumberChange(e.target.value)}
                 required
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
               />

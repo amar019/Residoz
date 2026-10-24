@@ -238,7 +238,23 @@ export interface Bed {
       lastName?: string;
     };
   };
+  allocatedTo?: string | {
+    _id: string;
+    mobile?: string;
+    role?: string;
+    fullName?: string;
+    profile?: {
+      firstName?: string;
+      lastName?: string;
+    };
+  };
+  rentAmount?: number;
+  depositAmount?: number;
+  maintenanceAmount?: number;
+  dueDayOfMonth?: number;
   allocation?: BedAllocationDetails;
+  residentName?: string;
+  residentFullName?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -297,18 +313,29 @@ export interface RoomBedHistoryItem {
   _id: string;
   tenantId?: string;
   propertyId?: string | { _id: string; name: string };
+  buildingId?: string | { _id: string; name: string };
+  floorId?: string | { _id: string; name: string; floorNumber?: number };
   roomId?: string | { _id: string; roomNumber: string };
   bedId?: string | { _id: string; bedNumber: string };
   userId?: string | {
     _id: string;
     mobile?: string;
     role?: string;
+    status?: string;
+    fullName?: string;
+    name?: string;
     profile?: {
       firstName?: string;
       lastName?: string;
+      gender?: string;
+      profilePhoto?: string;
     };
   };
+  residentName?: string;
+  residentFullName?: string;
   action: string;
+  previousStatus?: string;
+  newStatus?: string;
   remarks?: string;
   details?: Record<string, unknown>;
   performedBy?: string | {

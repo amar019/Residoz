@@ -18,6 +18,7 @@ import type {
   PGType,
   PropertyDashboardStats,
 } from "../../types/property.types";
+import { extractApiErrorMessage } from "../../utils/apiErrorHandler";
 
 export interface PropertyState {
   properties: Property[];
@@ -56,10 +57,8 @@ export const fetchPropertiesThunk = createAsyncThunk<
   try {
     const res = await getPropertiesAPI(params);
     return res.data;
-  } catch (err: any) {
-    return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to load properties",
-    );
+  } catch (err: unknown) {
+    return rejectWithValue(extractApiErrorMessage(err, "Failed to load properties"));
   }
 });
 
@@ -72,10 +71,8 @@ export const fetchPropertyByIdThunk = createAsyncThunk<
   try {
     const res = await getPropertyByIdAPI(propertyId);
     return res.data;
-  } catch (err: any) {
-    return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to fetch property details",
-    );
+  } catch (err: unknown) {
+    return rejectWithValue(extractApiErrorMessage(err, "Failed to fetch property details"));
   }
 });
 
@@ -88,10 +85,8 @@ export const createPropertyThunk = createAsyncThunk<
   try {
     const res = await createPropertyAPI(payload);
     return res.data;
-  } catch (err: any) {
-    return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to create property",
-    );
+  } catch (err: unknown) {
+    return rejectWithValue(extractApiErrorMessage(err, "Failed to create property"));
   }
 });
 
@@ -104,10 +99,8 @@ export const updatePropertyThunk = createAsyncThunk<
   try {
     const res = await updatePropertyAPI(propertyId, payload);
     return res.data;
-  } catch (err: any) {
-    return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to update property",
-    );
+  } catch (err: unknown) {
+    return rejectWithValue(extractApiErrorMessage(err, "Failed to update property"));
   }
 });
 
@@ -120,10 +113,8 @@ export const updatePropertyStatusThunk = createAsyncThunk<
   try {
     const res = await updatePropertyStatusAPI(propertyId, status);
     return res.data;
-  } catch (err: any) {
-    return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to update property status",
-    );
+  } catch (err: unknown) {
+    return rejectWithValue(extractApiErrorMessage(err, "Failed to update property status"));
   }
 });
 
@@ -136,10 +127,8 @@ export const deletePropertyThunk = createAsyncThunk<
   try {
     await deletePropertyAPI(propertyId);
     return propertyId;
-  } catch (err: any) {
-    return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to delete property",
-    );
+  } catch (err: unknown) {
+    return rejectWithValue(extractApiErrorMessage(err, "Failed to delete property"));
   }
 });
 
@@ -152,10 +141,8 @@ export const fetchPropertyDashboardThunk = createAsyncThunk<
   try {
     const res = await getPropertyDashboardAPI(propertyId);
     return res.data;
-  } catch (err: any) {
-    return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to load property dashboard",
-    );
+  } catch (err: unknown) {
+    return rejectWithValue(extractApiErrorMessage(err, "Failed to load property dashboard"));
   }
 });
 

@@ -69,6 +69,39 @@ export interface CreatePgUserDTO {
   dateOfBirth?: string;
 }
 
+export interface ResidentBedAllocation {
+  _id: string;
+  bedNumber: string;
+  rentAmount: number;
+  depositAmount: number;
+  maintenanceAmount?: number;
+  dueDayOfMonth: number;
+  allocatedAt: string;
+}
+
+export interface ResidentRoomAllocation {
+  _id: string;
+  roomNumber: string;
+  roomType?: string;
+  sharingCount?: number;
+}
+
+export interface ResidentCurrentAllocation {
+  bed: ResidentBedAllocation;
+  room: ResidentRoomAllocation;
+}
+
+export interface ResidentCurrentProperty {
+  _id: string;
+  name: string;
+  pgType?: string;
+}
+
+export interface ResidentCurrentPg {
+  _id: string;
+  name: string;
+}
+
 export interface PgResidentUser {
   _id: string;
   mobile: string;
@@ -76,6 +109,10 @@ export interface PgResidentUser {
   status: UserStatus;
   tenantId: string;
   profile?: UserProfileDetails;
+  currentProperty?: ResidentCurrentProperty;
+  currentPg?: ResidentCurrentPg;
+  currentAllocation?: ResidentCurrentAllocation | null;
+  lastLoginAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }

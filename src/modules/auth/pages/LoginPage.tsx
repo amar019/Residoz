@@ -76,11 +76,33 @@ export default function LoginPage() {
   const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberPassword, setRememberPassword] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("residoz_remember_me") !== "false";
+    } catch {
+      return true;
+    }
+  });
   const [clientErrors, setClientErrors] = useState<{ mobile?: string; password?: string }>({});
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotSubmitted, setForgotSubmitted] = useState(false);
   const [forgotMobile, setForgotMobile] = useState("");
   const [showResidentRegisterModal, setShowResidentRegisterModal] = useState(false);
+
+  // Pre-fill remembered credentials on mount
+  useEffect(() => {
+    try {
+      const isRemembered = localStorage.getItem("residoz_remember_me");
+      if (isRemembered !== "false") {
+        const savedMobile = localStorage.getItem("residoz_remember_mobile");
+        const savedPassword = localStorage.getItem("residoz_remember_password");
+        if (savedMobile) setMobile(savedMobile);
+        if (savedPassword) setPassword(savedPassword);
+      }
+    } catch {
+      // Ignore localStorage access restrictions
+    }
+  }, []);
 
   // Clear global redux error when inputs change
   useEffect(() => {
@@ -204,6 +226,20 @@ export default function LoginPage() {
     );
 
     if (loginThunk.fulfilled.match(result)) {
+      try {
+        if (rememberPassword) {
+          localStorage.setItem("residoz_remember_mobile", mobile.trim());
+          localStorage.setItem("residoz_remember_password", password);
+          localStorage.setItem("residoz_remember_me", "true");
+        } else {
+          localStorage.removeItem("residoz_remember_mobile");
+          localStorage.removeItem("residoz_remember_password");
+          localStorage.setItem("residoz_remember_me", "false");
+        }
+      } catch {
+        // Ignore localStorage errors
+      }
+
       console.log("Login successful:", result.payload.user);
       const destination =
         result.payload.user.role === "SUPER_ADMIN"
@@ -296,7 +332,15 @@ export default function LoginPage() {
               )}
 
               {/* Main Login Form */}
-              <form className="space-y-3.5" onSubmit={handleSubmit} noValidate>
+              <form
+                id="login-form"
+                name="login"
+                method="POST"
+                action="#"
+                className="space-y-3.5"
+                onSubmit={handleSubmit}
+                autoComplete="on"
+              >
                 {/* Mobile Number Input */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
@@ -332,6 +376,7 @@ export default function LoginPage() {
                     </div>
                     <input
                       id="login-mobile"
+                      name="username"
                       type="tel"
                       inputMode="numeric"
                       pattern="[0-9]*"
@@ -340,7 +385,7 @@ export default function LoginPage() {
                       onChange={handleMobileChange}
                       onBlur={handleMobileBlur}
                       placeholder="Enter 10-digit number"
-                      autoComplete="tel-national"
+                      autoComplete="username"
                       disabled={isLoading}
                       aria-invalid={Boolean(clientErrors.mobile)}
                       aria-describedby={clientErrors.mobile ? "mobile-error" : undefined}
@@ -377,6 +422,7 @@ export default function LoginPage() {
                     </div>
                     <input
                       id="login-password"
+                      name="password"
                       type={showPassword ? "text" : "password"}
                       value={password}
                       onChange={(e) => {
@@ -409,8 +455,23 @@ export default function LoginPage() {
                   )}
                 </div>
 
-                {/* Forgot Password Link */}
-                <div className="flex justify-end">
+                {/* Remember Password Checkbox & Forgot Password Link */}
+                <div className="flex items-center justify-between pt-0.5">
+                  <label
+                    htmlFor="remember-password"
+                    className="flex items-center gap-2 cursor-pointer select-none text-xs text-slate-600 hover:text-slate-900 transition"
+                  >
+                    <input
+                      type="checkbox"
+                      id="remember-password"
+                      name="remember"
+                      checked={rememberPassword}
+                      onChange={(e) => setRememberPassword(e.target.checked)}
+                      className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer accent-emerald-600"
+                    />
+                    <span className="font-medium">Remember password</span>
+                  </label>
+
                   <button
                     type="button"
                     onClick={() => setShowForgotModal(true)}

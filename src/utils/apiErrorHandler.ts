@@ -22,6 +22,25 @@ interface AxiosLikeError {
   message?: string;
 }
 
+export function extractApiFieldErrors(err: unknown): Record<string, string> {
+  const fieldErrors: Record<string, string> = {};
+  if (!err) return fieldErrors;
+
+  const axiosError = err as AxiosLikeError;
+  const data = axiosError.response?.data;
+
+  if (data?.error && typeof data.error === "object" && Array.isArray((data.error as any).details)) {
+    const details = (data.error as any).details as Array<{ field?: string; message?: string }>;
+    for (const item of details) {
+      if (item.field && item.message) {
+        fieldErrors[item.field] = item.message;
+      }
+    }
+  }
+
+  return fieldErrors;
+}
+
 export function extractApiErrorMessage(err: unknown, fallbackMessage = "An unexpected error occurred"): string {
   if (!err) return fallbackMessage;
 
@@ -35,6 +54,17 @@ export function extractApiErrorMessage(err: unknown, fallbackMessage = "An unexp
     errorCode = data.error.code || "";
   } else if (typeof data?.error === "string") {
     errorCode = data.error;
+  }
+
+  // Check structured backend field validation details first
+  if (data?.error && typeof data.error === "object" && Array.isArray((data.error as any).details)) {
+    const details = (data.error as any).details as Array<{ field?: string; message?: string }>;
+    const messages = details
+      .map((d) => d.message)
+      .filter((m): m is string => Boolean(m && typeof m === "string" && m.trim()));
+    if (messages.length > 0) {
+      return messages.join(". ");
+    }
   }
 
   // Handle specific known error codes

@@ -62,28 +62,31 @@ export interface LayoutProps {
 }
 
 const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
-  {
-    id: "operations",
-    title: "OPERATIONS",
-    items: [
-      { id: "properties", label: "Properties", icon: Building2, path: "/properties" },
-      { id: "buildings-floors", label: "Buildings & Floors", icon: Layers, path: "/buildings-floors" },
-      { id: "rooms-beds", label: "Rooms & Beds", icon: DoorOpen, path: "/rooms-beds" },
-      { id: "allocations", label: "Bed Allocation", icon: BedDouble, path: "/bed-allocation" },
-      { id: "history", label: "Room & Bed History", icon: History, path: "/room-bed-history" },
-      { id: "residents", label: "Resident Directory", icon: Users, path: "/dashboard" },
-    ],
-  },
+
+
   {
     id: "finance",
     title: "FINANCE",
     items: [
       { id: "billing", label: "Rent & Collections", icon: CreditCard, path: "/rents" },
-      { id: "invoices", label: "Invoices & Receipts", icon: Receipt, path: "/rents" },
-      { id: "expenses", label: "Operating Expenses", icon: Wallet },
       { id: "analytics", label: "Revenue Analytics", icon: TrendingUp },
     ],
   },
+  {
+    id: "operations",
+    title: "OPERATIONS",
+    items: [
+      { id: "residents", label: "Resident Directory", icon: Users, path: "/residents" },
+      { id: "allocations", label: "Bed Allocation", icon: BedDouble, path: "/bed-allocation" },
+      { id: "properties", label: "Properties", icon: Building2, path: "/properties" },
+      { id: "buildings-floors", label: "Buildings & Floors", icon: Layers, path: "/buildings-floors" },
+      { id: "rooms-beds", label: "Rooms & Beds", icon: DoorOpen, path: "/rooms-beds" },
+
+      { id: "history", label: "Room & Bed History", icon: History, path: "/room-bed-history" },
+
+    ],
+  },
+
   {
     id: "facility",
     title: "FACILITY SERVICES",
@@ -98,7 +101,7 @@ const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
     title: "MASTERS",
     items: [
       { id: "staff", label: "Staff & Roster", icon: UserCheck },
-      { id: "settings", label: "Branch Settings", icon: Settings },
+      { id: "settings", label: "Settings & Profile", icon: Settings, path: "/settings" },
     ],
   },
 ];
@@ -110,6 +113,17 @@ const RESIDENT_NAV_GROUPS: NavGroupConfig[] = [
     items: [
       { id: "resident-stay", label: "My Stay & Room", icon: BedDouble, path: "/resident" },
       { id: "resident-bills", label: "My Rent & Bills", icon: Receipt, path: "/resident/bills" },
+    ],
+  },
+];
+
+const SUPER_ADMIN_NAV_GROUPS: NavGroupConfig[] = [
+  {
+    id: "platform-governance",
+    title: "PLATFORM CONSOLE",
+    items: [
+      { id: "platform-tenants", label: "Tenant Organizations", icon: Building2, path: "/admin" },
+      { id: "platform-users", label: "Global User Status", icon: ShieldAlert, path: "/admin" },
     ],
   },
 ];
@@ -130,8 +144,12 @@ export const Layout: React.FC<LayoutProps> = ({
   const { user, profile } = useAppSelector((state) => state.auth);
 
   const effectiveNavGroups =
-    navGroups === DEFAULT_NAV_GROUPS && user?.role === "PG_USER"
-      ? RESIDENT_NAV_GROUPS
+    navGroups === DEFAULT_NAV_GROUPS
+      ? user?.role === "SUPER_ADMIN"
+        ? SUPER_ADMIN_NAV_GROUPS
+        : user?.role === "PG_USER"
+          ? RESIDENT_NAV_GROUPS
+          : DEFAULT_NAV_GROUPS
       : navGroups;
 
   // Layout interactive states
@@ -195,8 +213,8 @@ export const Layout: React.FC<LayoutProps> = ({
   const userInitial = profile?.firstName
     ? profile.firstName.charAt(0).toUpperCase()
     : user?.mobile
-    ? user.mobile.replace(/\D/g, "").slice(-1)
-    : "";
+      ? user.mobile.replace(/\D/g, "").slice(-1)
+      : "";
 
   const userFullName = profile?.firstName
     ? `${profile.firstName} ${profile.lastName || ""}`.trim()
@@ -227,11 +245,9 @@ export const Layout: React.FC<LayoutProps> = ({
 
       {/* Side Navbar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-slate-200/90 shadow-sm transition-all duration-300 ease-in-out lg:static lg:z-auto ${
-          isSidebarCollapsed ? "w-20" : "w-64"
-        } ${
-          isSidebarOpenMobile ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-slate-200/90 shadow-sm transition-all duration-300 ease-in-out lg:static lg:z-auto ${isSidebarCollapsed ? "w-20" : "w-64"
+          } ${isSidebarOpenMobile ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          }`}
       >
         {/* Brand Header */}
         <div className="flex items-center justify-between h-16 px-4 border-b border-slate-100 shrink-0">
@@ -271,13 +287,11 @@ export const Layout: React.FC<LayoutProps> = ({
                   })
                 }
                 title={isSidebarCollapsed ? "Dashboard" : undefined}
-                className={`w-full flex items-center transition-all cursor-pointer ${
-                  isSidebarCollapsed ? "justify-center p-2.5 rounded-xl" : "px-3.5 py-2.5 rounded-2xl gap-3"
-                } ${
-                  activeItem === "dashboard"
+                className={`w-full flex items-center transition-all cursor-pointer ${isSidebarCollapsed ? "justify-center p-2.5 rounded-xl" : "px-3.5 py-2.5 rounded-2xl gap-3"
+                  } ${activeItem === "dashboard"
                     ? "text-orange-600 font-semibold bg-orange-50/70 border border-orange-500 shadow-[0_2px_8px_rgba(249,115,22,0.08)]"
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/60 font-medium"
-                }`}
+                  }`}
               >
                 <LayoutGrid
                   size={19}
@@ -328,15 +342,13 @@ export const Layout: React.FC<LayoutProps> = ({
                       key={item.id}
                       onClick={() => handleItemClick(item)}
                       title={isSidebarCollapsed ? item.label : undefined}
-                      className={`w-full flex items-center transition-all cursor-pointer ${
-                        isSidebarCollapsed
-                          ? "justify-center p-2.5 rounded-xl"
-                          : "px-3.5 py-2.5 rounded-2xl gap-3"
-                      } ${
-                        isActive
+                      className={`w-full flex items-center transition-all cursor-pointer ${isSidebarCollapsed
+                        ? "justify-center p-2.5 rounded-xl"
+                        : "px-3.5 py-2.5 rounded-2xl gap-3"
+                        } ${isActive
                           ? "text-orange-600 font-semibold bg-orange-50/70 border border-orange-500 shadow-[0_2px_8px_rgba(249,115,22,0.08)]"
                           : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/60 font-medium"
-                      }`}
+                        }`}
                     >
                       <IconComponent
                         size={19}
@@ -377,11 +389,10 @@ export const Layout: React.FC<LayoutProps> = ({
           <button
             onClick={handleLogout}
             title={isSidebarCollapsed ? "Logout" : undefined}
-            className={`w-full flex items-center text-slate-600 hover:text-rose-600 hover:bg-rose-50/70 transition-all cursor-pointer ${
-              isSidebarCollapsed
-                ? "justify-center p-2.5 rounded-xl"
-                : "px-3.5 py-2.5 rounded-2xl gap-3 text-[13.5px] font-medium"
-            }`}
+            className={`w-full flex items-center text-slate-600 hover:text-rose-600 hover:bg-rose-50/70 transition-all cursor-pointer ${isSidebarCollapsed
+              ? "justify-center p-2.5 rounded-xl"
+              : "px-3.5 py-2.5 rounded-2xl gap-3 text-[13.5px] font-medium"
+              }`}
           >
             <LogOut size={19} className="text-slate-500 shrink-0" />
             {!isSidebarCollapsed && <span>Logout</span>}
@@ -473,9 +484,8 @@ export const Layout: React.FC<LayoutProps> = ({
                       notifications.map((item) => (
                         <div
                           key={item.id}
-                          className={`p-3 hover:bg-slate-50 transition cursor-pointer ${
-                            item.unread ? "bg-orange-50/20" : ""
-                          }`}
+                          className={`p-3 hover:bg-slate-50 transition cursor-pointer ${item.unread ? "bg-orange-50/20" : ""
+                            }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <p className="text-xs font-semibold text-slate-800 leading-snug">
@@ -515,9 +525,8 @@ export const Layout: React.FC<LayoutProps> = ({
                 </div>
                 <ChevronDown
                   size={14}
-                  className={`text-slate-400 group-hover:text-slate-600 transition-transform duration-200 ${
-                    showProfileMenu ? "rotate-180" : ""
-                  }`}
+                  className={`text-slate-400 group-hover:text-slate-600 transition-transform duration-200 ${showProfileMenu ? "rotate-180" : ""
+                    }`}
                 />
               </button>
 
@@ -542,7 +551,14 @@ export const Layout: React.FC<LayoutProps> = ({
                         )}
                         {user?.role && (
                           <div className="mt-1">
-                            <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-orange-50 text-orange-700 border border-orange-200/70 inline-block">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold inline-block ${user.role === "SUPER_ADMIN"
+                                ? "bg-orange-50 text-orange-700 border border-orange-200"
+                                : user.role === "PG_USER"
+                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                  : "bg-orange-50 text-orange-700 border border-orange-200/70"
+                                }`}
+                            >
                               {user.role}
                             </span>
                           </div>
@@ -552,7 +568,18 @@ export const Layout: React.FC<LayoutProps> = ({
                   </div>
 
                   <div className="p-2 space-y-0.5">
-                    {user?.role === "PG_USER" ? (
+                    {user?.role === "SUPER_ADMIN" ? (
+                      <button
+                        onClick={() => {
+                          setShowProfileMenu(false);
+                          navigate("/admin");
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-orange-700 hover:bg-orange-50 rounded-xl transition cursor-pointer"
+                      >
+                        <ShieldAlert size={15} className="text-orange-600" />
+                        <span>Platform Console</span>
+                      </button>
+                    ) : user?.role === "PG_USER" ? (
                       <button
                         onClick={() => {
                           setShowProfileMenu(false);
@@ -564,40 +591,39 @@ export const Layout: React.FC<LayoutProps> = ({
                         <span>Resident Portal</span>
                       </button>
                     ) : (
-                      <button
-                        onClick={() => {
-                          setShowProfileMenu(false);
-                          navigate("/dashboard");
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100/70 rounded-xl transition cursor-pointer"
-                      >
-                        <Building2 size={15} className="text-slate-500" />
-                        <span>Dashboard</span>
-                      </button>
+                      <>
+                        <button
+                          onClick={() => {
+                            setShowProfileMenu(false);
+                            navigate("/settings?tab=profile");
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100/70 rounded-xl transition cursor-pointer"
+                        >
+                          <UserIcon size={15} className="text-slate-500" />
+                          <span>Admin Profile</span>
+                        </button>
+                        <button
+                          onClick={() => {
+                            setShowProfileMenu(false);
+                            navigate("/residents");
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100/70 rounded-xl transition cursor-pointer"
+                        >
+                          <Users size={15} className="text-slate-500" />
+                          <span>Resident Directory</span>
+                        </button>
+                        <button
+                          onClick={() => {
+                            setShowProfileMenu(false);
+                            navigate("/settings");
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100/70 rounded-xl transition cursor-pointer"
+                        >
+                          <Settings size={15} className="text-slate-500" />
+                          <span>Settings & Profile</span>
+                        </button>
+                      </>
                     )}
-
-                    {user?.role === "SUPER_ADMIN" && (
-                      <button
-                        onClick={() => {
-                          setShowProfileMenu(false);
-                          navigate("/admin");
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-purple-700 hover:bg-purple-50 rounded-xl transition cursor-pointer"
-                      >
-                        <ShieldAlert size={15} className="text-purple-600" />
-                        <span>Platform Console</span>
-                      </button>
-                    )}
-
-                    <button
-                      onClick={() => {
-                        setShowProfileMenu(false);
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100/70 rounded-xl transition cursor-pointer"
-                    >
-                      <Settings size={15} className="text-slate-500" />
-                      <span>Settings</span>
-                    </button>
                   </div>
 
                   <div className="p-2 border-t border-slate-100 bg-slate-50">

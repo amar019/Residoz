@@ -8,6 +8,7 @@ import type {
   PropertyStatus,
   PropertyDashboardStats,
 } from "../../types/property.types";
+import { sanitizeStringList } from "./propertyUtils";
 
 /**
  * Helper to build FormData for property creation or update.
@@ -36,23 +37,44 @@ function buildPropertyFormData(
     if (data.contact.email) formData.append("contact[email]", data.contact.email);
   }
 
+  // Append array items properly for multipart/form-data (avoid JSON.stringify string conversion)
   if (data.amenities) {
-    formData.append("amenities", JSON.stringify(data.amenities));
+    const cleanAmenities = sanitizeStringList(data.amenities);
+    cleanAmenities.forEach((item) => {
+      formData.append("amenities", item);
+      formData.append("amenities[]", item);
+    });
   }
 
   if (data.rules) {
-    formData.append("rules", JSON.stringify(data.rules));
+    const cleanRules = sanitizeStringList(data.rules);
+    cleanRules.forEach((item) => {
+      formData.append("rules", item);
+      formData.append("rules[]", item);
+    });
   }
 
   // Handle photo additions / removals / replacements
   if ("photos" in data && data.photos && data.photos.length > 0) {
-    formData.append("photos", JSON.stringify(data.photos));
+    const cleanPhotos = sanitizeStringList(data.photos);
+    cleanPhotos.forEach((photo) => {
+      formData.append("photos", photo);
+      formData.append("photos[]", photo);
+    });
   }
   if ("addPhotos" in data && data.addPhotos && data.addPhotos.length > 0) {
-    formData.append("addPhotos", JSON.stringify(data.addPhotos));
+    const cleanAddPhotos = sanitizeStringList(data.addPhotos);
+    cleanAddPhotos.forEach((photo) => {
+      formData.append("addPhotos", photo);
+      formData.append("addPhotos[]", photo);
+    });
   }
   if ("removePhotos" in data && data.removePhotos && data.removePhotos.length > 0) {
-    formData.append("removePhotos", JSON.stringify(data.removePhotos));
+    const cleanRemovePhotos = sanitizeStringList(data.removePhotos);
+    cleanRemovePhotos.forEach((photo) => {
+      formData.append("removePhotos", photo);
+      formData.append("removePhotos[]", photo);
+    });
   }
 
   // Append binary image files (Array of image files, up to 10 files per request, max 5MB each)
@@ -77,9 +99,10 @@ export const createPropertyAPI = async (
 
   if (hasFiles) {
     const formData = buildPropertyFormData(payload, payload.files);
+    // Let browser and axios set the multipart boundary automatically
     const response = await api.post<ApiResponse<Property>>("/api/pg/properties", formData, {
       headers: {
-        "Content-Type": "multipart/form-data",
+        "Content-Type": undefined,
       },
     });
     return response.data;
@@ -87,7 +110,13 @@ export const createPropertyAPI = async (
 
   // Pure JSON payload without binary files
   const { files: _, ...jsonBody } = payload;
-  const response = await api.post<ApiResponse<Property>>("/api/pg/properties", jsonBody);
+  const formattedBody = {
+    ...jsonBody,
+    amenities: sanitizeStringList(jsonBody.amenities),
+    rules: sanitizeStringList(jsonBody.rules),
+    photos: jsonBody.photos ? sanitizeStringList(jsonBody.photos) : [],
+  };
+  const response = await api.post<ApiResponse<Property>>("/api/pg/properties", formattedBody);
   return response.data;
 };
 
@@ -144,7 +173,7 @@ export const updatePropertyAPI = async (
       formData,
       {
         headers: {
-          "Content-Type": "multipart/form-data",
+          "Content-Type": undefined,
         },
       },
     );
@@ -153,9 +182,17 @@ export const updatePropertyAPI = async (
 
   // Pure JSON update
   const { newFiles: _, ...jsonBody } = payload;
+  const formattedBody = {
+    ...jsonBody,
+    ...(jsonBody.amenities ? { amenities: sanitizeStringList(jsonBody.amenities) } : {}),
+    ...(jsonBody.rules ? { rules: sanitizeStringList(jsonBody.rules) } : {}),
+    ...(jsonBody.photos ? { photos: sanitizeStringList(jsonBody.photos) } : {}),
+    ...(jsonBody.addPhotos ? { addPhotos: sanitizeStringList(jsonBody.addPhotos) } : {}),
+    ...(jsonBody.removePhotos ? { removePhotos: sanitizeStringList(jsonBody.removePhotos) } : {}),
+  };
   const response = await api.patch<ApiResponse<Property>>(
     `/api/pg/properties/${propertyId}`,
-    jsonBody,
+    formattedBody,
   );
   return response.data;
 };

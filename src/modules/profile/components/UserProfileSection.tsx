@@ -306,7 +306,7 @@ export default function UserProfileSection() {
             <div className="p-6 text-center rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
               <Building size={28} className="mx-auto text-slate-400" />
               <p className="text-xs text-slate-600 font-medium">
-                {tenant?.name || "No organization linked to this account"}
+                No organization linked to this account
               </p>
               <button
                 onClick={() => dispatch(fetchMyTenantThunk())}

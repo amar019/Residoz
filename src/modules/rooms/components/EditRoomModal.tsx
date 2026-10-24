@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { X, DoorOpen, Loader2, Check } from "lucide-react";
-import type { Room } from "../../../types/roomBed.types";
+import { X, DoorOpen, Loader2, Check, AlertTriangle, Building as BuildingIcon, Layers } from "lucide-react";
+import type { Room, Building, Floor } from "../../../types/roomBed.types";
 import { COMMON_ROOM_TYPES, COMMON_AMENITIES } from "../../../types/roomBed.types";
 import { updateRoomAPI } from "../roomsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
@@ -10,6 +10,8 @@ interface EditRoomModalProps {
   isOpen: boolean;
   onClose: () => void;
   room: Room | null;
+  buildings?: Building[];
+  floors?: Floor[];
   onSuccess: () => void;
 }
 
@@ -17,8 +19,12 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
   isOpen,
   onClose,
   room,
+  buildings = [],
+  floors = [],
   onSuccess,
 }) => {
+  const [buildingId, setBuildingId] = useState("");
+  const [floorId, setFloorId] = useState("");
   const [roomNumber, setRoomNumber] = useState("");
   const [roomType, setRoomType] = useState<string>("DOUBLE");
   const [sharingCount, setSharingCount] = useState<number>(2);
@@ -27,17 +33,46 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
+  // Available floors filtered by building
+  const filteredFloors = floors.filter((f) => {
+    if (!buildingId) return true;
+    const bId = typeof f.buildingId === "object" ? f.buildingId._id : f.buildingId;
+    return bId === buildingId;
+  });
+
   useEffect(() => {
     if (isOpen && room) {
+      const bId =
+        typeof room.buildingId === "object"
+          ? room.buildingId._id
+          : room.buildingId || (buildings.length > 0 ? buildings[0]._id : "");
+      const fId =
+        typeof room.floorId === "object"
+          ? room.floorId._id
+          : room.floorId || (floors.length > 0 ? floors[0]._id : "");
+
+      setBuildingId(bId);
+      setFloorId(fId);
       setRoomNumber(room.roomNumber || "");
       setRoomType(room.roomType || "DOUBLE");
       setSharingCount(room.sharingCount || 2);
       setSelectedAmenities(Array.isArray(room.amenities) ? room.amenities : []);
       setFormError(null);
     }
-  }, [isOpen, room]);
+  }, [isOpen, room, buildings, floors]);
 
   if (!isOpen || !room) return null;
+
+  // Check if room number suggests a different floor than currently selected
+  const roomNumMatch = roomNumber.trim().match(/^(\d)/);
+  const leadingDigit = roomNumMatch ? parseInt(roomNumMatch[1], 10) : null;
+  const currentFloor = floors.find((f) => f._id === floorId);
+  const suggestedFloor =
+    leadingDigit !== null &&
+    currentFloor &&
+    currentFloor.floorNumber !== leadingDigit
+      ? filteredFloors.find((f) => f.floorNumber === leadingDigit)
+      : null;
 
   const toggleAmenity = (amenity: string) => {
     setSelectedAmenities((prev) =>
@@ -68,6 +103,8 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
     setIsSubmitting(true);
     try {
       const res = await updateRoomAPI(room._id, {
+        buildingId: buildingId || undefined,
+        floorId: floorId || undefined,
         roomNumber: roomNumber.trim(),
         roomType,
         sharingCount: Number(sharingCount),
@@ -101,7 +138,7 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-900">Edit Room</h2>
-              <p className="text-xs text-slate-500">Update room number, type, beds, and amenities</p>
+              <p className="text-xs text-slate-500">Update floor assignment, room number, type, beds, and amenities</p>
             </div>
           </div>
           <button
@@ -120,6 +157,80 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
             </div>
           )}
 
+          {/* Building & Floor Assignment */}
+          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {buildings.length > 0 && (
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+                    <BuildingIcon size={12} className="text-orange-600" />
+                    Building
+                  </label>
+                  <select
+                    value={buildingId}
+                    onChange={(e) => {
+                      const newBId = e.target.value;
+                      setBuildingId(newBId);
+                      const bFloors = floors.filter((f) => {
+                        const b = typeof f.buildingId === "object" ? f.buildingId._id : f.buildingId;
+                        return b === newBId;
+                      });
+                      if (bFloors.length > 0) {
+                        setFloorId(bFloors[0]._id);
+                      }
+                    }}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 font-medium"
+                  >
+                    {buildings.map((b) => (
+                      <option key={b._id} value={b._id}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {floors.length > 0 && (
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+                    <Layers size={12} className="text-orange-600" />
+                    Floor Level
+                  </label>
+                  <select
+                    value={floorId}
+                    onChange={(e) => setFloorId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 font-medium"
+                  >
+                    {filteredFloors.map((f) => (
+                      <option key={f._id} value={f._id}>
+                        {f.name} (FL {f.floorNumber})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+
+            {/* Smart Floor Detection Banner */}
+            {suggestedFloor && (
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs animate-in fade-in">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle size={14} className="text-amber-600 shrink-0" />
+                  <span>
+                    Room number <b>{roomNumber}</b> starts with <b>{leadingDigit}</b>. Did you mean <b>{suggestedFloor.name}</b>?
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFloorId(suggestedFloor._id)}
+                  className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition cursor-pointer shrink-0"
+                >
+                  Switch to {suggestedFloor.name}
+                </button>
+              </div>
+            )}
+          </div>
+
           {/* Room Number, Type, Sharing */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
@@ -131,7 +242,7 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
                 value={roomNumber}
                 onChange={(e) => setRoomNumber(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 font-bold"
               />
             </div>
 

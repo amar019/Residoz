@@ -46,7 +46,7 @@ import {
 import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";
 
 export const BedAllocationPage: React.FC = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const preselectedBedId = searchParams.get("bedId") || "";
   const preselectedUserId = searchParams.get("userId") || "";
   const initialTab = searchParams.get("tab") === "occupied" ? "occupied" : "allocate";
@@ -80,6 +80,7 @@ export const BedAllocationPage: React.FC = () => {
   // Search & filter
   const [userSearchQuery, setUserSearchQuery] = useState("");
   const [occupiedSearchQuery, setOccupiedSearchQuery] = useState(initialSearch);
+  const [showAllocatedUsers, setShowAllocatedUsers] = useState(false);
 
   // Loading & submission
   const [isLoading, setIsLoading] = useState(false);
@@ -375,40 +376,113 @@ export const BedAllocationPage: React.FC = () => {
     return users.find((u) => u._id === selectedUserId) || null;
   }, [users, selectedUserId]);
 
-  // Filter eligible users (active residents / seekers)
+  // Set of user IDs that already have an allocated bed
+  const allocatedUserIdSet = useMemo(() => {
+    const set = new Set<string>();
+
+    // 1. From users' currentAllocation
+    for (const u of users) {
+      if (u.currentAllocation && u.currentAllocation.bed) {
+        set.add(String(u._id));
+      }
+    }
+
+    // 2. From occupiedBeds
+    for (const b of occupiedBeds) {
+      const rawUserId =
+        (typeof b.userId === "object" ? b.userId?._id : b.userId) ||
+        (typeof b.allocatedTo === "string" ? b.allocatedTo : null) ||
+        (typeof b.allocation?.userId === "object" ? (b.allocation.userId as any)?._id : b.allocation?.userId);
+      if (rawUserId) {
+        set.add(String(rawUserId));
+      }
+    }
+
+    return set;
+  }, [users, occupiedBeds]);
+
+  // Map of users for O(1) resident lookup
+  const userMap = useMemo(() => new Map(users.map((u) => [u._id, u])), [users]);
+
+  // Reverse lookup: bedId -> resident user (from resident.currentAllocation)
+  const bedIdToUserMap = useMemo(() => {
+    const map = new Map<string, PgResidentUser>();
+    for (const u of users) {
+      const allocBedId = u.currentAllocation?.bed?._id;
+      if (allocBedId) {
+        map.set(String(allocBedId), u);
+      }
+    }
+    return map;
+  }, [users]);
+
+  // Filter eligible users (exclude already allocated residents unless showAllocatedUsers is on)
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {
+      const isAlreadyAllocated = allocatedUserIdSet.has(String(u._id));
+      if (!showAllocatedUsers && isAlreadyAllocated && u._id !== selectedUserId) {
+        return false;
+      }
+
       const name = `${u.profile?.firstName || ""} ${u.profile?.lastName || ""}`.toLowerCase();
       const mobile = u.mobile.toLowerCase();
       const query = userSearchQuery.toLowerCase();
       return name.includes(query) || mobile.includes(query);
     });
-  }, [users, userSearchQuery]);
-
-  // Map of users for O(1) resident lookup
-  const userMap = useMemo(() => new Map(users.map((u) => [u._id, u])), [users]);
+  }, [users, allocatedUserIdSet, showAllocatedUsers, selectedUserId, userSearchQuery]);
 
   // Robust occupant resolver for occupied beds
   const getOccupantDetails = useCallback(
     (bed: Bed) => {
-      // 1. If populated object on bed.userId
+      // 1. Direct reverse lookup from users' currentAllocation by bed ID
+      const userFromAlloc = bedIdToUserMap.get(String(bed._id));
+      if (userFromAlloc) {
+        const fn = userFromAlloc.profile?.firstName || "";
+        const ln = userFromAlloc.profile?.lastName || "";
+        const name = `${fn} ${ln}`.trim() || userFromAlloc.mobile || "Resident";
+        return { name, mobile: userFromAlloc.mobile || "", user: userFromAlloc };
+      }
+
+      // 2. Fallback: match by bedNumber and room from users' currentAllocation
+      const bedRoomId = typeof bed.roomId === "object" ? bed.roomId?._id : bed.roomId;
+      const bedRoom = bedRoomId ? roomMap.get(bedRoomId) : (typeof bed.roomId === "object" ? (bed.roomId as any) : null);
+      const bedRoomNum = bedRoom?.roomNumber ? String(bedRoom.roomNumber).trim() : "";
+
+      for (const u of users) {
+        if (u.currentAllocation?.bed?.bedNumber === bed.bedNumber) {
+          const userRoomNum = u.currentAllocation?.room?.roomNumber ? String(u.currentAllocation.room.roomNumber).trim() : "";
+          const userRoomId = u.currentAllocation?.room?._id;
+          if (
+            (bedRoomId && userRoomId && String(bedRoomId) === String(userRoomId)) ||
+            (bedRoomNum && userRoomNum && bedRoomNum === userRoomNum) ||
+            (!bedRoomNum && !userRoomNum)
+          ) {
+            const fn = u.profile?.firstName || "";
+            const ln = u.profile?.lastName || "";
+            const name = `${fn} ${ln}`.trim() || u.mobile || "Resident";
+            return { name, mobile: u.mobile || "", user: u };
+          }
+        }
+      }
+
+      // 3. If populated object on bed.userId
       if (typeof bed.userId === "object" && bed.userId) {
         const fn = bed.userId.profile?.firstName || "";
         const ln = bed.userId.profile?.lastName || "";
         const name = `${fn} ${ln}`.trim() || bed.userId.mobile || "Resident";
-        return { name, mobile: bed.userId.mobile || "" };
+        return { name, mobile: bed.userId.mobile || "", user: bed.userId as any };
       }
 
-      // 2. If populated on bed.allocation.userId
+      // 4. If populated on bed.allocation.userId
       if (typeof bed.allocation?.userId === "object" && bed.allocation.userId) {
         const u = bed.allocation.userId as any;
         const fn = u.profile?.firstName || "";
         const ln = u.profile?.lastName || "";
         const name = `${fn} ${ln}`.trim() || u.mobile || "Resident";
-        return { name, mobile: u.mobile || "" };
+        return { name, mobile: u.mobile || "", user: u };
       }
 
-      // 3. If raw string ID on userId, allocatedTo, or allocation.userId
+      // 5. If raw string ID on userId, allocatedTo, or allocation.userId
       const rawUserId =
         (typeof bed.userId === "string" ? bed.userId : null) ||
         (typeof bed.allocatedTo === "string" ? bed.allocatedTo : null) ||
@@ -420,13 +494,13 @@ export const BedAllocationPage: React.FC = () => {
           const fn = matchedUser.profile?.firstName || "";
           const ln = matchedUser.profile?.lastName || "";
           const name = `${fn} ${ln}`.trim() || matchedUser.mobile || "Resident";
-          return { name, mobile: matchedUser.mobile || "" };
+          return { name, mobile: matchedUser.mobile || "", user: matchedUser };
         }
       }
 
-      return { name: "Resident", mobile: "" };
+      return { name: "Resident", mobile: "", user: null };
     },
-    [userMap],
+    [bedIdToUserMap, users, roomMap, userMap],
   );
 
   // Filter occupied beds with full details search
@@ -857,9 +931,20 @@ export const BedAllocationPage: React.FC = () => {
 
               {/* Resident Selector */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700">
-                  Resident Account <span className="text-rose-500">*</span>
-                </label>
+                <div className="flex items-center justify-between text-xs">
+                  <label className="font-bold text-slate-700">
+                    Resident Account <span className="text-rose-500">*</span>
+                  </label>
+                  <label className="text-[11px] text-slate-500 flex items-center gap-1.5 cursor-pointer select-none hover:text-slate-800 transition">
+                    <input
+                      type="checkbox"
+                      checked={showAllocatedUsers}
+                      onChange={(e) => setShowAllocatedUsers(e.target.checked)}
+                      className="rounded text-orange-600 focus:ring-orange-500 cursor-pointer"
+                    />
+                    <span>Show already assigned</span>
+                  </label>
+                </div>
                 <select
                   value={selectedUserId}
                   onChange={(e) => setSelectedUserId(e.target.value)}
@@ -873,9 +958,16 @@ export const BedAllocationPage: React.FC = () => {
                     const fullName = u.profile?.firstName
                       ? `${u.profile.firstName} ${u.profile.lastName || ""}`.trim()
                       : u.mobile;
+                    const isAlloc = allocatedUserIdSet.has(String(u._id));
+                    const bedNum = u.currentAllocation?.bed?.bedNumber;
+                    const roomNum = u.currentAllocation?.room?.roomNumber;
+                    const allocTag = isAlloc
+                      ? ` • [ASSIGNED: ${bedNum ? `${bedNum} (Room ${roomNum || ""})` : "Bed assigned"}]`
+                      : "";
+
                     return (
                       <option key={u._id} value={u._id}>
-                        {fullName} ({u.mobile}) - {u.status}
+                        {fullName} ({u.mobile}) - {u.status}{allocTag}
                       </option>
                     );
                   })}
@@ -903,6 +995,17 @@ export const BedAllocationPage: React.FC = () => {
                       {selectedUser.role} • {selectedUser.status}
                     </span>
                   </div>
+
+                  {allocatedUserIdSet.has(String(selectedUser._id)) && (
+                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] flex items-center gap-2 mt-2">
+                      <AlertCircle size={14} className="text-amber-600 shrink-0" />
+                      <span>
+                        <b>Notice:</b> This resident already has an assigned bed (
+                        <b>{selectedUser.currentAllocation?.bed?.bedNumber || "Assigned Bed"}</b> in{" "}
+                        <b>Room {selectedUser.currentAllocation?.room?.roomNumber || ""}</b>).
+                      </span>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
@@ -1183,18 +1286,39 @@ export const BedAllocationPage: React.FC = () => {
                           </td>
 
                           <td className="px-5 py-4">
-                            {bed.allocation?.rentAmount ? (
-                              <div className="space-y-0.5 text-[11px]">
-                                <span className="font-bold text-slate-900 block">
-                                  INR {bed.allocation.rentAmount} / month
-                                </span>
-                                <span className="text-slate-500">
-                                  Due on {bed.allocation.dueDayOfMonth || 5}th
-                                </span>
-                              </div>
-                            ) : (
-                              <span className="text-slate-400 italic text-[11px]">Active Lease</span>
-                            )}
+                            {(() => {
+                              const rent =
+                                occupant.user?.currentAllocation?.bed?.rentAmount ??
+                                bed.allocation?.rentAmount ??
+                                bed.rentAmount;
+                              const dueDay =
+                                occupant.user?.currentAllocation?.bed?.dueDayOfMonth ??
+                                bed.allocation?.dueDayOfMonth ??
+                                bed.dueDayOfMonth;
+                              const deposit =
+                                occupant.user?.currentAllocation?.bed?.depositAmount ??
+                                bed.allocation?.depositAmount ??
+                                bed.depositAmount;
+
+                              return rent ? (
+                                <div className="space-y-0.5 text-[11px]">
+                                  <span className="font-bold text-emerald-700 block">
+                                    ₹{Number(rent).toLocaleString()} / month
+                                  </span>
+                                  <div className="flex items-center gap-1.5 text-slate-500 text-[10px]">
+                                    {dueDay && <span>Due {getOrdinalSuffix(Number(dueDay))}</span>}
+                                    {deposit ? (
+                                      <>
+                                        <span>•</span>
+                                        <span>₹{Number(deposit).toLocaleString()} Deposit</span>
+                                      </>
+                                    ) : null}
+                                  </div>
+                                </div>
+                              ) : (
+                                <span className="text-slate-400 italic text-[11px]">Active Lease</span>
+                              );
+                            })()}
                           </td>
 
                           <td className="px-5 py-4 text-right">
@@ -1228,6 +1352,7 @@ export const BedAllocationPage: React.FC = () => {
           setActiveBedToRelease(null);
         }}
         bed={activeBedToRelease}
+        occupantName={activeBedToRelease ? getOccupantDetails(activeBedToRelease).name : undefined}
         onSuccess={loadAllocationData}
       />
     </div>

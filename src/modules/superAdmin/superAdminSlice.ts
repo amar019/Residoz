@@ -16,6 +16,7 @@ import type {
   TenantAdminUser,
   UserStatus,
 } from "../../types/management.types";
+import { extractApiErrorMessage } from "../../utils/apiErrorHandler";
 
 export interface SuperAdminState {
   tenants: TenantDetails[];
@@ -23,6 +24,7 @@ export interface SuperAdminState {
   tenantAdmins: Record<string, TenantAdminUser[]>;
   statusFilter: string;
   isLoading: boolean;
+  isLoadingDetails: boolean;
   isSubmitting: boolean;
   error: string | null;
   successMessage: string | null;
@@ -34,6 +36,7 @@ const initialState: SuperAdminState = {
   tenantAdmins: {},
   statusFilter: "ALL",
   isLoading: false,
+  isLoadingDetails: false,
   isSubmitting: false,
   error: null,
   successMessage: null,
@@ -48,10 +51,8 @@ export const createTenantThunk = createAsyncThunk<
   try {
     const res = await createTenantAPI(payload);
     return res.data;
-  } catch (err: any) {
-    return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to onboard new tenant",
-    );
+  } catch (err: unknown) {
+    return rejectWithValue(extractApiErrorMessage(err, "Failed to onboard new tenant"));
   }
 });
 
@@ -64,10 +65,8 @@ export const fetchTenantsThunk = createAsyncThunk<
   try {
     const res = await getTenantsAPI(status);
     return res.data;
-  } catch (err: any) {
-    return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to load platform tenants",
-    );
+  } catch (err: unknown) {
+    return rejectWithValue(extractApiErrorMessage(err, "Failed to load platform tenants"));
   }
 });
 
@@ -80,10 +79,8 @@ export const fetchTenantByIdThunk = createAsyncThunk<
   try {
     const res = await getTenantByIdAPI(tenantId);
     return res.data;
-  } catch (err: any) {
-    return rejectWithValue(
-      err.response?.data?.message || err.message || "Tenant not found",
-    );
+  } catch (err: unknown) {
+    return rejectWithValue(extractApiErrorMessage(err, "Tenant not found"));
   }
 });
 
@@ -96,10 +93,8 @@ export const updateTenantThunk = createAsyncThunk<
   try {
     const res = await updateTenantAPI(tenantId, data);
     return res.data;
-  } catch (err: any) {
-    return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to update tenant details",
-    );
+  } catch (err: unknown) {
+    return rejectWithValue(extractApiErrorMessage(err, "Failed to update tenant details"));
   }
 });
 
@@ -112,10 +107,8 @@ export const createTenantAdminThunk = createAsyncThunk<
   try {
     const res = await createTenantAdminAPI(tenantId, adminData);
     return { tenantId, admin: res.data };
-  } catch (err: any) {
-    return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to assign PG Admin",
-    );
+  } catch (err: unknown) {
+    return rejectWithValue(extractApiErrorMessage(err, "Failed to assign PG Admin"));
   }
 });
 
@@ -128,10 +121,8 @@ export const fetchTenantAdminsThunk = createAsyncThunk<
   try {
     const res = await getTenantAdminsAPI(tenantId);
     return { tenantId, admins: res.data };
-  } catch (err: any) {
-    return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to fetch tenant admins",
-    );
+  } catch (err: unknown) {
+    return rejectWithValue(extractApiErrorMessage(err, "Failed to fetch tenant admins"));
   }
 });
 
@@ -200,9 +191,22 @@ const superAdminSlice = createSlice({
       });
 
     // fetchTenantById
-    builder.addCase(fetchTenantByIdThunk.fulfilled, (state, action) => {
-      state.selectedTenant = action.payload;
-    });
+    builder
+      .addCase(fetchTenantByIdThunk.pending, (state) => {
+        state.isLoadingDetails = true;
+      })
+      .addCase(fetchTenantByIdThunk.fulfilled, (state, action) => {
+        state.isLoadingDetails = false;
+        state.selectedTenant = action.payload;
+        // Also update the tenant in the tenants array if present
+        state.tenants = state.tenants.map((t) =>
+          t._id === action.payload._id ? action.payload : t,
+        );
+      })
+      .addCase(fetchTenantByIdThunk.rejected, (state, action) => {
+        state.isLoadingDetails = false;
+        state.error = action.payload || "Failed to load tenant details";
+      });
 
     // updateTenant
     builder
@@ -249,6 +253,12 @@ const superAdminSlice = createSlice({
     // updateUserStatusGlobally
     builder.addCase(updateUserStatusGloballyThunk.fulfilled, (state, action) => {
       state.successMessage = `Global status updated for user ID ${action.payload.userId} to ${action.payload.status}`;
+      // Synchronize in tenant admins roster
+      Object.keys(state.tenantAdmins).forEach((tId) => {
+        state.tenantAdmins[tId] = state.tenantAdmins[tId].map((adm) =>
+          adm._id === action.payload.userId ? { ...adm, status: action.payload.status } : adm,
+        );
+      });
     });
   },
 });
