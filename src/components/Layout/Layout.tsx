@@ -6,7 +6,6 @@ import {
   BedDouble,
   CreditCard,
   Receipt,
-  Wallet,
   TrendingUp,
   Wrench,
   UtensilsCrossed,
@@ -29,6 +28,8 @@ import {
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../Redux/store";
 import { logoutThunk } from "../../modules/auth/authThunks";
+import logoImg from "../../assets/Logo.jpeg";
+import { useProcessedLogo } from "../../utils/useProcessedLogo";
 
 export interface NavItemConfig {
   id: string;
@@ -140,6 +141,19 @@ export const Layout: React.FC<LayoutProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Processed transparent official brand logo
+  const logoTransparent = useProcessedLogo(logoImg);
+
+  const handleBrandClick = () => {
+    const destination =
+      user?.role === "SUPER_ADMIN"
+        ? "/admin"
+        : user?.role === "PG_USER"
+          ? "/resident"
+          : "/dashboard";
+    navigate(destination);
+  };
+
   // Auth Redux state
   const { user, profile } = useAppSelector((state) => state.auth);
 
@@ -245,31 +259,56 @@ export const Layout: React.FC<LayoutProps> = ({
 
       {/* Side Navbar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-slate-200/90 shadow-sm transition-all duration-300 ease-in-out lg:static lg:z-auto ${isSidebarCollapsed ? "w-20" : "w-64"
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-[#E8E0D8] shadow-sm transition-all duration-300 ease-in-out lg:static lg:z-auto ${isSidebarCollapsed ? "w-20" : "w-64"
           } ${isSidebarOpenMobile ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
           }`}
       >
-        {/* Brand Header */}
-        <div className="flex items-center justify-between h-16 px-4 border-b border-slate-100 shrink-0">
-          <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white shadow-md shadow-orange-500/20 shrink-0">
-              <Building2 size={20} />
+        {/* Brand Header — Premium Official Identity */}
+        <div
+          className={`flex items-center h-16 border-b border-[#E8E0D8] shrink-0 transition-all duration-300 ${
+            isSidebarCollapsed ? "justify-center px-2" : "justify-between px-4"
+          }`}
+        >
+          <div
+            onClick={handleBrandClick}
+            className="flex items-center gap-3 overflow-hidden cursor-pointer group select-none"
+            title="Residoz - Smarter PG Management"
+          >
+            {/* Premium Logo Tile with Official RZ Emblem */}
+            <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FAF7F2] via-white to-[#F7EEE5] border border-[#E8E0D8] p-1.5 flex items-center justify-center shadow-2xs group-hover:border-[#285F49]/40 group-hover:shadow-sm group-hover:shadow-[#285F49]/15 group-hover:scale-105 transition-all duration-200 shrink-0">
+              <img
+                src={logoTransparent}
+                alt="Residoz Logo"
+                className="w-full h-full object-contain filter drop-shadow-[0_1px_2px_rgba(40,95,73,0.18)]"
+              />
             </div>
+
+            {/* Brand Typography & Tagline */}
             {!isSidebarCollapsed && (
-              <span className="font-extrabold text-[17px] text-slate-900 tracking-tight leading-none">
-                Residoz
-              </span>
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-black text-[17.5px] text-[#111827] tracking-tight leading-none group-hover:text-[#285F49] transition-colors">
+                    Residoz
+                  </span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#285F49] opacity-80" />
+                </div>
+                <span className="text-[10px] font-semibold tracking-wide text-slate-500 mt-1 truncate">
+                  Smarter PG Management
+                </span>
+              </div>
             )}
           </div>
 
           {/* Mobile close button */}
-          <button
-            onClick={() => setIsSidebarOpenMobile(false)}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 lg:hidden cursor-pointer"
-            aria-label="Close sidebar"
-          >
-            <X size={18} />
-          </button>
+          {!isSidebarCollapsed && (
+            <button
+              onClick={() => setIsSidebarOpenMobile(false)}
+              className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-[#F7EEE5]/60 lg:hidden cursor-pointer"
+              aria-label="Close sidebar"
+            >
+              <X size={18} />
+            </button>
+          )}
         </div>
 
         {/* Scrollable Navigation Menu */}
@@ -289,15 +328,15 @@ export const Layout: React.FC<LayoutProps> = ({
                 title={isSidebarCollapsed ? "Dashboard" : undefined}
                 className={`w-full flex items-center transition-all cursor-pointer ${isSidebarCollapsed ? "justify-center p-2.5 rounded-xl" : "px-3.5 py-2.5 rounded-2xl gap-3"
                   } ${activeItem === "dashboard"
-                    ? "text-orange-600 font-semibold bg-orange-50/70 border border-orange-500 shadow-[0_2px_8px_rgba(249,115,22,0.08)]"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/60 font-medium"
+                    ? "text-[#285F49] font-bold bg-[#F7EEE5] border border-[#E8E0D8] shadow-xs"
+                    : "text-slate-600 hover:text-[#111827] hover:bg-[#F7EEE5]/50 font-medium"
                   }`}
               >
                 <LayoutGrid
                   size={19}
                   className={
                     activeItem === "dashboard"
-                      ? "text-orange-600 shrink-0"
+                      ? "text-[#285F49] shrink-0"
                       : "text-slate-500 shrink-0"
                   }
                 />
@@ -307,7 +346,7 @@ export const Layout: React.FC<LayoutProps> = ({
                       Dashboard
                     </span>
                     {activeItem === "dashboard" && (
-                      <span className="w-2 h-2 rounded-full bg-orange-500 shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-[#285F49] shrink-0" />
                     )}
                   </>
                 )}
@@ -320,14 +359,14 @@ export const Layout: React.FC<LayoutProps> = ({
             <div key={group.id} className="space-y-1">
               {/* Category Header */}
               {!isSidebarCollapsed ? (
-                <div className="flex items-center gap-2 px-2 pt-3 pb-1.5 text-[11px] font-bold tracking-wider text-orange-600 select-none">
-                  <span className="w-1.5 h-1.5 rounded-full bg-orange-600 shrink-0" />
+                <div className="flex items-center gap-2 px-2 pt-3 pb-1.5 text-[11px] font-bold tracking-wider text-[#285F49]/80 select-none">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#285F49] shrink-0" />
                   <span className="uppercase">{group.title}</span>
-                  <span className="h-px flex-1 bg-slate-200/80 ml-1" />
+                  <span className="h-px flex-1 bg-[#E8E0D8] ml-1" />
                 </div>
               ) : (
                 <div className="flex justify-center py-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-orange-500/60" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#285F49]/60" />
                 </div>
               )}
 
@@ -346,15 +385,15 @@ export const Layout: React.FC<LayoutProps> = ({
                         ? "justify-center p-2.5 rounded-xl"
                         : "px-3.5 py-2.5 rounded-2xl gap-3"
                         } ${isActive
-                          ? "text-orange-600 font-semibold bg-orange-50/70 border border-orange-500 shadow-[0_2px_8px_rgba(249,115,22,0.08)]"
-                          : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/60 font-medium"
+                          ? "text-[#285F49] font-bold bg-[#F7EEE5] border border-[#E8E0D8] shadow-xs"
+                          : "text-slate-600 hover:text-[#111827] hover:bg-[#F7EEE5]/50 font-medium"
                         }`}
                     >
                       <IconComponent
                         size={19}
                         className={
                           isActive
-                            ? "text-orange-600 shrink-0"
+                            ? "text-[#285F49] shrink-0"
                             : "text-slate-500 shrink-0"
                         }
                       />
@@ -366,13 +405,13 @@ export const Layout: React.FC<LayoutProps> = ({
                           </span>
 
                           {item.badge !== undefined && (
-                            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 mr-1">
+                            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F0D8C0]/60 text-[#285F49] border border-[#E8E0D8] mr-1">
                               {item.badge}
                             </span>
                           )}
 
                           {isActive && (
-                            <span className="w-2 h-2 rounded-full bg-orange-500 shrink-0 ml-auto" />
+                            <span className="w-2 h-2 rounded-full bg-[#285F49] shrink-0 ml-auto" />
                           )}
                         </>
                       )}
@@ -385,7 +424,7 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
 
         {/* Bottom Pinned Footer */}
-        <div className="p-3 border-t border-slate-100 bg-white shrink-0">
+        <div className="p-3 border-t border-[#E8E0D8] bg-white shrink-0">
           <button
             onClick={handleLogout}
             title={isSidebarCollapsed ? "Logout" : undefined}
@@ -403,7 +442,7 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* Main Layout Container */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top Navbar */}
-        <header className="h-16 bg-white border-b border-slate-200/90 px-4 sm:px-6 flex items-center justify-between gap-3 z-30 shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+        <header className="h-16 bg-white border-b border-[#E8E0D8] px-4 sm:px-6 flex items-center justify-between gap-3 z-30 shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
           {/* Left section: Hamburger button & Search bar & Breadcrumb */}
           <div className="flex items-center gap-3 sm:gap-4 flex-1 max-w-2xl">
             {/* Hamburger Toggle Button */}
@@ -415,22 +454,40 @@ export const Layout: React.FC<LayoutProps> = ({
                   setIsSidebarCollapsed(!isSidebarCollapsed);
                 }
               }}
-              className="w-9 h-9 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 hover:border-slate-300 flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors shadow-2xs shrink-0 cursor-pointer"
+              className="w-9 h-9 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#F7EEE5]/50 flex items-center justify-center text-slate-600 hover:text-[#285F49] transition-colors shadow-2xs shrink-0 cursor-pointer"
               aria-label="Toggle Navigation"
               title="Toggle Menu"
             >
               <Menu size={18} />
             </button>
 
+            {/* Mobile Official Brand Identity (Visible when sidebar is closed on small viewports) */}
+            <div
+              onClick={handleBrandClick}
+              className="flex items-center gap-2 lg:hidden cursor-pointer shrink-0 select-none"
+              title="Residoz"
+            >
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FAF7F2] to-white border border-[#E8E0D8] p-1 flex items-center justify-center shadow-2xs">
+                <img
+                  src={logoTransparent}
+                  alt="Residoz"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <span className="font-black text-base text-[#111827] tracking-tight">
+                Residoz
+              </span>
+            </div>
+
             {/* Pill Search Input */}
-            <div className="relative flex items-center flex-1 max-w-md rounded-full bg-slate-50/80 border border-slate-200/90 hover:border-slate-300 focus-within:bg-white focus-within:border-orange-400 focus-within:ring-3 focus-within:ring-orange-500/10 transition-all px-3.5 py-1.5 shadow-2xs">
+            <div className="relative flex items-center flex-1 max-w-md rounded-full bg-[#F7EEE5]/40 border border-[#E8E0D8] hover:border-[#285F49]/40 focus-within:bg-white focus-within:border-[#285F49] focus-within:ring-2 focus-within:ring-[#285F49]/15 transition-all px-3.5 py-1.5 shadow-2xs">
               <Search size={16} className="text-slate-400 shrink-0 mr-2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search..."
-                className="w-full bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                className="w-full bg-transparent text-xs text-[#111827] placeholder:text-slate-400 focus:outline-none"
               />
               {searchQuery && (
                 <button
@@ -444,9 +501,9 @@ export const Layout: React.FC<LayoutProps> = ({
 
             {/* Breadcrumb / Title */}
             {currentLabel && (
-              <div className="hidden xl:flex items-center gap-1.5 text-xs text-slate-400 border-l border-slate-200 pl-3">
+              <div className="hidden xl:flex items-center gap-1.5 text-xs text-slate-400 border-l border-[#E8E0D8] pl-3">
                 <ChevronRight size={13} className="text-slate-300" />
-                <span className="font-semibold text-slate-700">{currentLabel}</span>
+                <span className="font-semibold text-[#111827]">{currentLabel}</span>
               </div>
             )}
           </div>
@@ -460,7 +517,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   setShowNotifications(!showNotifications);
                   setShowProfileMenu(false);
                 }}
-                className="w-9 h-9 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 hover:border-slate-300 flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors shadow-2xs relative cursor-pointer"
+                className="w-9 h-9 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#F7EEE5]/50 flex items-center justify-center text-slate-600 hover:text-[#285F49] transition-colors shadow-2xs relative cursor-pointer"
                 aria-label="Notifications"
                 title="Notifications"
               >
@@ -474,21 +531,21 @@ export const Layout: React.FC<LayoutProps> = ({
 
               {/* Notifications Popover */}
               {showNotifications && (
-                <div className="absolute right-0 mt-2 w-80 bg-white border border-slate-200/90 rounded-2xl shadow-xl shadow-slate-900/10 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
-                  <div className="p-3.5 border-b border-slate-100 flex items-center justify-between">
-                    <span className="font-bold text-xs text-slate-900">Notifications</span>
+                <div className="absolute right-0 mt-2 w-80 bg-white border border-[#E8E0D8] rounded-2xl shadow-xl shadow-slate-900/10 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="p-3.5 border-b border-[#E8E0D8] flex items-center justify-between bg-[#F7EEE5]/40">
+                    <span className="font-bold text-xs text-[#111827]">Notifications</span>
                   </div>
 
-                  <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 custom-scrollbar">
+                  <div className="max-h-72 overflow-y-auto divide-y divide-[#E8E0D8] custom-scrollbar">
                     {notifications.length > 0 ? (
                       notifications.map((item) => (
                         <div
                           key={item.id}
-                          className={`p-3 hover:bg-slate-50 transition cursor-pointer ${item.unread ? "bg-orange-50/20" : ""
+                          className={`p-3 hover:bg-[#F7EEE5]/40 transition cursor-pointer ${item.unread ? "bg-[#F7EEE5]/30" : ""
                             }`}
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <p className="text-xs font-semibold text-slate-800 leading-snug">
+                            <p className="text-xs font-semibold text-[#111827] leading-snug">
                               {item.title}
                             </p>
                             <span className="text-[10px] text-slate-400 whitespace-nowrap">
@@ -517,11 +574,11 @@ export const Layout: React.FC<LayoutProps> = ({
                   setShowProfileMenu(!showProfileMenu);
                   setShowNotifications(false);
                 }}
-                className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50/80 hover:border-slate-300 transition shadow-2xs cursor-pointer group"
+                className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full border border-[#E8E0D8] bg-white hover:bg-[#F7EEE5]/60 hover:border-[#285F49]/40 transition shadow-2xs cursor-pointer group"
                 aria-label="User profile menu"
               >
-                <div className="w-7 h-7 rounded-full bg-orange-100 border border-orange-200 text-orange-700 font-bold text-xs flex items-center justify-center shrink-0">
-                  {userInitial ? userInitial : <UserIcon size={14} className="text-orange-700" />}
+                <div className="w-7 h-7 rounded-full bg-[#F0D8C0] border border-[#E8E0D8] text-[#285F49] font-bold text-xs flex items-center justify-center shrink-0">
+                  {userInitial ? userInitial : <UserIcon size={14} className="text-[#285F49]" />}
                 </div>
                 <ChevronDown
                   size={14}
@@ -532,15 +589,15 @@ export const Layout: React.FC<LayoutProps> = ({
 
               {/* User Profile Popover */}
               {showProfileMenu && (
-                <div className="absolute right-0 mt-2 w-64 bg-white border border-slate-200/90 rounded-2xl shadow-xl shadow-slate-900/10 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
-                  <div className="p-4 border-b border-slate-100 bg-gradient-to-b from-slate-50 to-white">
+                <div className="absolute right-0 mt-2 w-64 bg-white border border-[#E8E0D8] rounded-2xl shadow-xl shadow-slate-900/10 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="p-4 border-b border-[#E8E0D8] bg-gradient-to-b from-[#F7EEE5]/60 to-white">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-orange-100 border border-orange-200 text-orange-700 font-bold text-sm flex items-center justify-center shrink-0 shadow-2xs">
-                        {userInitial ? userInitial : <UserIcon size={18} className="text-orange-700" />}
+                      <div className="w-10 h-10 rounded-full bg-[#F0D8C0] border border-[#E8E0D8] text-[#285F49] font-bold text-sm flex items-center justify-center shrink-0 shadow-2xs">
+                        {userInitial ? userInitial : <UserIcon size={18} className="text-[#285F49]" />}
                       </div>
                       <div className="min-w-0 flex-1">
                         {userFullName && (
-                          <p className="text-xs font-bold text-slate-900 truncate">
+                          <p className="text-xs font-bold text-[#111827] truncate">
                             {userFullName}
                           </p>
                         )}
@@ -553,10 +610,10 @@ export const Layout: React.FC<LayoutProps> = ({
                           <div className="mt-1">
                             <span
                               className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold inline-block ${user.role === "SUPER_ADMIN"
-                                ? "bg-orange-50 text-orange-700 border border-orange-200"
+                                ? "bg-[#F0D8C0]/60 text-[#285F49] border border-[#E8E0D8]"
                                 : user.role === "PG_USER"
-                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                  : "bg-orange-50 text-orange-700 border border-orange-200/70"
+                                  ? "bg-[#285F49]/10 text-[#285F49] border border-[#285F49]/20"
+                                  : "bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]"
                                 }`}
                             >
                               {user.role}
@@ -574,9 +631,9 @@ export const Layout: React.FC<LayoutProps> = ({
                           setShowProfileMenu(false);
                           navigate("/admin");
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-orange-700 hover:bg-orange-50 rounded-xl transition cursor-pointer"
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#285F49] hover:bg-[#F7EEE5] rounded-xl transition cursor-pointer"
                       >
-                        <ShieldAlert size={15} className="text-orange-600" />
+                        <ShieldAlert size={15} className="text-[#285F49]" />
                         <span>Platform Console</span>
                       </button>
                     ) : user?.role === "PG_USER" ? (
@@ -585,9 +642,9 @@ export const Layout: React.FC<LayoutProps> = ({
                           setShowProfileMenu(false);
                           navigate("/resident");
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100/70 rounded-xl transition cursor-pointer"
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#111827] hover:bg-[#F7EEE5] rounded-xl transition cursor-pointer"
                       >
-                        <BedDouble size={15} className="text-slate-500" />
+                        <BedDouble size={15} className="text-[#285F49]" />
                         <span>Resident Portal</span>
                       </button>
                     ) : (
@@ -597,7 +654,7 @@ export const Layout: React.FC<LayoutProps> = ({
                             setShowProfileMenu(false);
                             navigate("/settings?tab=profile");
                           }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100/70 rounded-xl transition cursor-pointer"
+                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-[#111827] hover:bg-[#F7EEE5]/70 rounded-xl transition cursor-pointer"
                         >
                           <UserIcon size={15} className="text-slate-500" />
                           <span>Admin Profile</span>
@@ -607,7 +664,7 @@ export const Layout: React.FC<LayoutProps> = ({
                             setShowProfileMenu(false);
                             navigate("/residents");
                           }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100/70 rounded-xl transition cursor-pointer"
+                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-[#111827] hover:bg-[#F7EEE5]/70 rounded-xl transition cursor-pointer"
                         >
                           <Users size={15} className="text-slate-500" />
                           <span>Resident Directory</span>
@@ -617,7 +674,7 @@ export const Layout: React.FC<LayoutProps> = ({
                             setShowProfileMenu(false);
                             navigate("/settings");
                           }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100/70 rounded-xl transition cursor-pointer"
+                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:text-[#111827] hover:bg-[#F7EEE5]/70 rounded-xl transition cursor-pointer"
                         >
                           <Settings size={15} className="text-slate-500" />
                           <span>Settings & Profile</span>
@@ -626,7 +683,7 @@ export const Layout: React.FC<LayoutProps> = ({
                     )}
                   </div>
 
-                  <div className="p-2 border-t border-slate-100 bg-slate-50">
+                  <div className="p-2 border-t border-[#E8E0D8] bg-[#F7EEE5]/20">
                     <button
                       onClick={handleLogout}
                       className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer"
@@ -642,7 +699,7 @@ export const Layout: React.FC<LayoutProps> = ({
         </header>
 
         {/* Content Area */}
-        <main className="flex-1 overflow-y-auto bg-slate-50/70 p-4 sm:p-6 lg:p-8 custom-scrollbar">
+        <main className="flex-1 overflow-y-auto bg-[#FAF7F2] p-4 sm:p-6 lg:p-8 custom-scrollbar">
           {children ? children : <Outlet />}
         </main>
       </div>

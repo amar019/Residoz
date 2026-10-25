@@ -314,20 +314,20 @@ export const BuildingsFloorsPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       {/* 1. Header Banner */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white rounded-3xl border border-slate-200/90 shadow-2xs">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-orange-500/25 shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#285F49] flex items-center justify-center text-white shadow-lg shadow-[#285F49]/20 shrink-0">
             <Building2 size={24} />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-none">
+              <h1 className="text-lg sm:text-xl font-black text-[#111827] tracking-tight leading-none">
                 Buildings & Floor Hierarchy
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-orange-50 text-orange-700 border border-orange-200">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#F0D8C0]/50 text-[#285F49] border border-[#E8E0D8]">
                 PG_ADMIN
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FAF7F2] text-slate-600 border border-[#E8E0D8]">
                 Tenant Isolated
               </span>
             </div>
@@ -341,7 +341,7 @@ export const BuildingsFloorsPage: React.FC = () => {
           <button
             onClick={handleRefreshAll}
             disabled={isLoadingBuildings || isLoadingFloors}
-            className="h-10 px-3.5 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+            className="h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
             title="Refresh Catalog"
           >
             <RefreshCw
@@ -353,7 +353,7 @@ export const BuildingsFloorsPage: React.FC = () => {
 
           <button
             onClick={() => setIsCreateBuildingOpen(true)}
-            className="h-10 px-4 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-orange-500/20 transition cursor-pointer"
+            className="h-10 px-4 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#285F49]/20 transition cursor-pointer"
           >
             <Plus size={16} />
             <span>Add Building</span>
@@ -361,7 +361,7 @@ export const BuildingsFloorsPage: React.FC = () => {
 
           <button
             onClick={() => setIsCreateFloorOpen(true)}
-            className="h-10 px-4 rounded-xl border border-orange-300 bg-orange-50 hover:bg-orange-100 text-orange-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+            className="h-10 px-4 rounded-xl border border-[#E8E0D8] bg-[#F7EEE5] hover:bg-[#eedfcb] text-[#285F49] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
           >
             <Layers size={16} />
             <span>Add Floor</span>
@@ -386,16 +386,16 @@ export const BuildingsFloorsPage: React.FC = () => {
       )}
 
       {/* 3. Filters & Search Bar */}
-      <div className="p-4 sm:p-5 bg-white rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
+      <div className="p-4 sm:p-5 bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Tabs */}
-          <div className="flex items-center p-1 bg-slate-100 rounded-2xl w-fit">
+          <div className="flex items-center p-1 bg-[#FAF7F2] border border-[#E8E0D8] rounded-2xl w-fit">
             <button
               onClick={() => setActiveTab("buildings")}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                 activeTab === "buildings"
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#285F49] text-white shadow-xs"
+                  : "text-slate-600 hover:text-[#111827]"
               }`}
             >
               <Building2 size={15} />
@@ -405,8 +405,8 @@ export const BuildingsFloorsPage: React.FC = () => {
               onClick={() => setActiveTab("floors")}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                 activeTab === "floors"
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-[#285F49] text-white shadow-xs"
+                  : "text-slate-600 hover:text-[#111827]"
               }`}
             >
               <Layers size={15} />
@@ -425,13 +425,13 @@ export const BuildingsFloorsPage: React.FC = () => {
               placeholder={`Search ${activeTab === "buildings" ? "buildings" : "floors"}...`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+              className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
             />
           </div>
         </div>
 
         {/* Dropdown Selectors */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#E8E0D8]">
           {/* Property Selector */}
           <div>
             <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
@@ -440,7 +440,7 @@ export const BuildingsFloorsPage: React.FC = () => {
             <select
               value={selectedPropertyId}
               onChange={(e) => handlePropertyFilterChange(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+              className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
             >
               <option value="">All Properties</option>
               {properties.map((p) => (
@@ -459,7 +459,7 @@ export const BuildingsFloorsPage: React.FC = () => {
             <select
               value={selectedBuildingId}
               onChange={(e) => handleBuildingFilterChange(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+              className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
             >
               <option value="">All Buildings</option>
               {buildings
@@ -483,7 +483,7 @@ export const BuildingsFloorsPage: React.FC = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as EntityStatus | "ALL")}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+              className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
             >
               <option value="ALL">All Statuses</option>
               <option value="ACTIVE">ACTIVE</option>
@@ -498,22 +498,22 @@ export const BuildingsFloorsPage: React.FC = () => {
         /* Buildings List */
         <div className="space-y-4">
           {isLoadingBuildings ? (
-            <div className="p-12 text-center bg-white rounded-3xl border border-slate-200/90 shadow-2xs">
-              <RefreshCw size={24} className="animate-spin text-orange-500 mx-auto mb-3" />
+            <div className="p-12 text-center bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs">
+              <RefreshCw size={24} className="animate-spin text-[#285F49] mx-auto mb-3" />
               <p className="text-xs font-semibold text-slate-600">Loading buildings catalog...</p>
             </div>
           ) : filteredBuildings.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-3xl border border-slate-200/90 shadow-2xs space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center mx-auto border border-orange-100">
+            <div className="p-12 text-center bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center mx-auto border border-[#E8E0D8]">
                 <Building2 size={24} />
               </div>
-              <h3 className="text-sm font-bold text-slate-800">No Buildings Found</h3>
+              <h3 className="text-sm font-bold text-[#111827]">No Buildings Found</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
                 No buildings match your current filters. Add your first building or change the selected property.
               </p>
               <button
                 onClick={() => setIsCreateBuildingOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition shadow-md shadow-orange-600/20 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] text-white text-xs font-bold transition shadow-md shadow-[#285F49]/20 cursor-pointer"
               >
                 <Plus size={14} />
                 <span>Add Building</span>
@@ -535,16 +535,16 @@ export const BuildingsFloorsPage: React.FC = () => {
                 return (
                   <div
                     key={building._id}
-                    className="p-5 bg-white rounded-3xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                    className="p-5 bg-white rounded-3xl border border-[#E8E0D8] hover:border-[#285F49]/40 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4"
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center border border-orange-100 shrink-0">
+                          <div className="w-10 h-10 rounded-xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center border border-[#E8E0D8] shrink-0">
                             <Building2 size={20} />
                           </div>
                           <div>
-                            <h3 className="text-sm font-bold text-slate-900 leading-tight">
+                            <h3 className="text-sm font-bold text-[#111827] leading-tight">
                               {building.name}
                             </h3>
                             <span className="text-[11px] text-slate-500 font-medium">{propName}</span>
@@ -566,22 +566,22 @@ export const BuildingsFloorsPage: React.FC = () => {
                         <p className="text-xs text-slate-600 line-clamp-2">{building.description}</p>
                       )}
 
-                      <div className="flex items-center gap-3 text-xs text-slate-500 pt-2 border-t border-slate-100">
-                        <span className="flex items-center gap-1 font-semibold text-slate-700">
-                          <Layers size={13} className="text-orange-500" />
+                      <div className="flex items-center gap-3 text-xs text-slate-500 pt-2 border-t border-[#E8E0D8]">
+                        <span className="flex items-center gap-1 font-semibold text-[#111827]">
+                          <Layers size={13} className="text-[#285F49]" />
                           {buildingFloorsCount} Floors Configured
                         </span>
                       </div>
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center justify-between pt-3 border-t border-slate-100 gap-2">
+                    <div className="flex items-center justify-between pt-3 border-t border-[#E8E0D8] gap-2">
                       <button
                         onClick={() => {
                           setSelectedBuildingId(building._id);
                           setActiveTab("floors");
                         }}
-                        className="text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-[#285F49] hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <span>View Floors</span>
                         <ChevronRight size={14} />
@@ -606,7 +606,7 @@ export const BuildingsFloorsPage: React.FC = () => {
                             setIsEditBuildingOpen(true);
                           }}
                           title="Edit Building"
-                          className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition cursor-pointer"
+                          className="p-1.5 rounded-lg border border-[#E8E0D8] text-slate-600 hover:text-[#111827] hover:bg-[#FAF7F2] transition cursor-pointer"
                         >
                           <Edit size={14} />
                         </button>
@@ -630,22 +630,22 @@ export const BuildingsFloorsPage: React.FC = () => {
         /* Floors List */
         <div className="space-y-4">
           {isLoadingFloors ? (
-            <div className="p-12 text-center bg-white rounded-3xl border border-slate-200/90 shadow-2xs">
-              <RefreshCw size={24} className="animate-spin text-orange-500 mx-auto mb-3" />
+            <div className="p-12 text-center bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs">
+              <RefreshCw size={24} className="animate-spin text-[#285F49] mx-auto mb-3" />
               <p className="text-xs font-semibold text-slate-600">Loading floor levels...</p>
             </div>
           ) : filteredFloors.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-3xl border border-slate-200/90 shadow-2xs space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center mx-auto border border-orange-100">
+            <div className="p-12 text-center bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center mx-auto border border-[#E8E0D8]">
                 <Layers size={24} />
               </div>
-              <h3 className="text-sm font-bold text-slate-800">No Floors Found</h3>
+              <h3 className="text-sm font-bold text-[#111827]">No Floors Found</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
                 No floors match the current filters. Add a floor to the selected building.
               </p>
               <button
                 onClick={() => setIsCreateFloorOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition shadow-md shadow-orange-600/20 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] text-white text-xs font-bold transition shadow-md shadow-[#285F49]/20 cursor-pointer"
               >
                 <Plus size={14} />
                 <span>Add Floor</span>
@@ -666,16 +666,16 @@ export const BuildingsFloorsPage: React.FC = () => {
                 return (
                   <div
                     key={floor._id}
-                    className="p-5 bg-white rounded-3xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                    className="p-5 bg-white rounded-3xl border border-[#E8E0D8] hover:border-[#285F49]/40 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4"
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-xs border border-amber-200 shrink-0">
+                          <div className="w-10 h-10 rounded-xl bg-[#F0D8C0]/50 text-[#285F49] flex items-center justify-center font-bold text-xs border border-[#E8E0D8] shrink-0">
                             FL {floor.floorNumber}
                           </div>
                           <div>
-                            <h3 className="text-sm font-bold text-slate-900 leading-tight">
+                            <h3 className="text-sm font-bold text-[#111827] leading-tight">
                               {floor.name}
                             </h3>
                             <span className="text-[11px] text-slate-500 font-medium">
@@ -697,7 +697,7 @@ export const BuildingsFloorsPage: React.FC = () => {
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center justify-between pt-3 border-t border-slate-100 gap-2">
+                    <div className="flex items-center justify-between pt-3 border-t border-[#E8E0D8] gap-2">
                       <button
                         onClick={() => {
                           const propId =
@@ -712,7 +712,7 @@ export const BuildingsFloorsPage: React.FC = () => {
                             `/rooms-beds?propertyId=${propId}&buildingId=${bldgId}&floorId=${floor._id}`,
                           );
                         }}
-                        className="text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-[#285F49] hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <span>View Rooms</span>
                         <ChevronRight size={14} />
@@ -737,7 +737,7 @@ export const BuildingsFloorsPage: React.FC = () => {
                             setIsEditFloorOpen(true);
                           }}
                           title="Edit Floor"
-                          className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition cursor-pointer"
+                          className="p-1.5 rounded-lg border border-[#E8E0D8] text-slate-600 hover:text-[#111827] hover:bg-[#FAF7F2] transition cursor-pointer"
                         >
                           <Edit size={14} />
                         </button>

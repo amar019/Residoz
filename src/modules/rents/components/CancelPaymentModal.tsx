@@ -132,17 +132,17 @@ export const CancelPaymentModal: React.FC<CancelPaymentModalProps> = ({
               onChange={(e) => setReason(e.target.value)}
               required
               placeholder="e.g. Bounced cheque, erroneous duplicate entry, resident UPI refund requested"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-xs font-medium text-slate-800"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-xs font-medium text-slate-800"
             />
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E8E0D8]">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-[#F7EEE5] text-xs font-semibold transition cursor-pointer"
             >
               Cancel
             </button>

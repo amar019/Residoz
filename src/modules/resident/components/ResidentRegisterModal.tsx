@@ -104,16 +104,16 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-md w-full overflow-hidden">
+      <div className="bg-white rounded-3xl shadow-2xl border border-[#E8E0D8] max-w-md w-full overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-5 bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 text-white flex items-center justify-between">
+        <div className="px-6 py-5 bg-[#285F49] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-white shadow-xs">
               <User size={22} />
             </div>
             <div>
               <h2 className="text-base font-bold">New Resident Registration</h2>
-              <p className="text-xs text-orange-100">
+              <p className="text-xs text-[#F0D8C0]">
                 Create your resident profile to access the portal
               </p>
             </div>
@@ -130,10 +130,10 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
         {/* Content Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
           {/* Tenant Context Note */}
-          <div className="p-3 bg-orange-50/80 border border-orange-200/90 rounded-2xl flex items-start gap-2.5 text-xs text-slate-800">
-            <ShieldCheck size={16} className="text-orange-600 shrink-0 mt-0.5" />
+          <div className="p-3 bg-[#F7EEE5] border border-[#E8E0D8] rounded-2xl flex items-start gap-2.5 text-xs text-[#111827]">
+            <ShieldCheck size={16} className="text-[#285F49] shrink-0 mt-0.5" />
             <div className="space-y-0.5">
-              <p className="font-bold text-slate-900">Tenant Code Attachment</p>
+              <p className="font-bold text-[#111827]">Tenant Code Attachment</p>
               <p className="text-slate-600 text-[11px] leading-relaxed">
                 Enter the unique code provided by your PG manager (e.g., PG-DELHI-01) to link your account to your accommodation.
               </p>
@@ -149,7 +149,7 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
 
           {/* Tenant Code */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-[#111827] uppercase tracking-wider mb-1">
               Tenant Code *
             </label>
             <div className="relative">
@@ -160,7 +160,7 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
                 onChange={(e) => setTenantCode(e.target.value.toUpperCase())}
                 required
                 placeholder="e.g. PG-RESIDOZ-01"
-                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 uppercase"
+                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-mono font-bold text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] uppercase"
               />
             </div>
           </div>
@@ -168,7 +168,7 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
           {/* First Name & Last Name */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-bold text-[#111827] uppercase tracking-wider mb-1">
                 First Name *
               </label>
               <input
@@ -177,11 +177,11 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
                 onChange={(e) => setFirstName(e.target.value)}
                 required
                 placeholder="e.g. John"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-bold text-[#111827] uppercase tracking-wider mb-1">
                 Last Name *
               </label>
               <input
@@ -190,14 +190,14 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
                 onChange={(e) => setLastName(e.target.value)}
                 required
                 placeholder="e.g. Doe"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
               />
             </div>
           </div>
 
           {/* Mobile Number */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-[#111827] uppercase tracking-wider mb-1">
               Mobile Number (Login ID) *
             </label>
             <div className="relative">
@@ -208,14 +208,14 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
                 onChange={(e) => setMobile(e.target.value)}
                 required
                 placeholder="10-digit mobile number"
-                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
               />
             </div>
           </div>
 
           {/* Password */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-[#111827] uppercase tracking-wider mb-1">
               Set Password *
             </label>
             <div className="relative">
@@ -226,7 +226,7 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 placeholder="At least 6 characters"
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
               />
               <button
                 type="button"
@@ -244,7 +244,7 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-11 bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md shadow-orange-600/20 transition cursor-pointer disabled:opacity-50"
+              className="w-full h-11 bg-[#285F49] hover:bg-[#1F4B39] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md shadow-[#285F49]/20 transition cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

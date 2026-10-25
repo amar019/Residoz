@@ -2,23 +2,13 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   DoorOpen,
-  BedDouble,
   Layers,
   Plus,
   RefreshCw,
   Search,
   AlertCircle,
-  AlertTriangle,
-  Edit,
-  Trash2,
-  ChevronDown,
-  ChevronUp,
-  History,
-  UserCheck,
-  UserMinus,
   LayoutGrid,
   Columns3,
-  SlidersHorizontal,
 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
 import type { PgResidentUser } from "../../../types/management.types";
@@ -176,9 +166,6 @@ export const RoomsBedsPage: React.FC = () => {
   // Loading & error
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // Expanded room IDs to show their beds
-  const [expandedRoomIds, setExpandedRoomIds] = useState<Record<string, boolean>>({});
 
   // Modals
   const [isCreateRoomOpen, setIsCreateRoomOpen] = useState(false);
@@ -351,14 +338,6 @@ export const RoomsBedsPage: React.FC = () => {
     showToastInfo("Refreshing room & bed data...");
     await loadRoomsAndBeds();
     showToastSuccess("Refreshed successfully");
-  };
-
-  // Toggle room beds expansion
-  const toggleRoomExpansion = (roomId: string) => {
-    setExpandedRoomIds((prev) => ({
-      ...prev,
-      [roomId]: !prev[roomId],
-    }));
   };
 
   // Associate beds with rooms
@@ -586,59 +565,25 @@ export const RoomsBedsPage: React.FC = () => {
     }
   };
 
-  // Bed status badge helper
-  const renderBedBadge = (status: BedStatus) => {
-    switch (status) {
-      case "AVAILABLE":
-        return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            AVAILABLE
-          </span>
-        );
-      case "OCCUPIED":
-        return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-            OCCUPIED
-          </span>
-        );
-      case "RESERVED":
-        return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
-            RESERVED
-          </span>
-        );
-      case "MAINTENANCE":
-        return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-            MAINTENANCE
-          </span>
-        );
-      default:
-        return (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200">
-            {status}
-          </span>
-        );
-    }
-  };
+
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       {/* 1. Header Banner */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white rounded-3xl border border-slate-200/90 shadow-2xs">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-orange-500/25 shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#285F49] flex items-center justify-center text-white shadow-lg shadow-[#285F49]/20 shrink-0">
             <DoorOpen size={24} />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-none">
+              <h1 className="text-lg sm:text-xl font-black text-[#111827] tracking-tight leading-none">
                 Rooms & Beds Management
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-orange-50 text-orange-700 border border-orange-200">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#F0D8C0]/50 text-[#285F49] border border-[#E8E0D8]">
                 PG_ADMIN
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FAF7F2] text-slate-600 border border-[#E8E0D8]">
                 Tenant Isolated
               </span>
             </div>
@@ -652,7 +597,7 @@ export const RoomsBedsPage: React.FC = () => {
           <button
             onClick={handleRefresh}
             disabled={isLoading}
-            className="h-10 px-3.5 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+            className="h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
             title="Refresh Rooms and Beds"
           >
             <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
@@ -661,7 +606,7 @@ export const RoomsBedsPage: React.FC = () => {
 
           <button
             onClick={() => setIsCreateRoomOpen(true)}
-            className="h-10 px-4 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:from-amber-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-orange-500/20 transition cursor-pointer"
+            className="h-10 px-4 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#285F49]/20 transition cursor-pointer"
           >
             <Plus size={16} />
             <span>Add Room</span>
@@ -686,26 +631,28 @@ export const RoomsBedsPage: React.FC = () => {
       )}
 
       {/* 3. Filters Toolbar */}
-      <div className="p-4 sm:p-5 bg-white rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
+      <div className="p-4 sm:p-5 bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* View Mode Toggle */}
-          <div className="flex items-center p-1 bg-slate-100 rounded-2xl w-fit">
+          <div className="flex items-center p-1 bg-[#FAF7F2] border border-[#E8E0D8] rounded-2xl w-fit">
             <button
               onClick={() => setViewLayout("floor-wise")}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${viewLayout === "floor-wise"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
-                }`}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                viewLayout === "floor-wise"
+                  ? "bg-[#285F49] text-white shadow-xs"
+                  : "text-slate-600 hover:text-[#111827]"
+              }`}
             >
               <Columns3 size={15} />
               <span>Floor-wise Hierarchy</span>
             </button>
             <button
               onClick={() => setViewLayout("catalog")}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${viewLayout === "catalog"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
-                }`}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                viewLayout === "catalog"
+                  ? "bg-[#285F49] text-white shadow-xs"
+                  : "text-slate-600 hover:text-[#111827]"
+              }`}
             >
               <LayoutGrid size={15} />
               <span>Rooms Grid ({filteredRooms.length})</span>
@@ -723,13 +670,13 @@ export const RoomsBedsPage: React.FC = () => {
               placeholder="Search by room number, type, or amenity..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+              className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
             />
           </div>
         </div>
 
         {/* Dynamic Dropdowns Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 pt-2 border-t border-slate-100">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 pt-2 border-t border-[#E8E0D8]">
           {/* Property */}
           <div>
             <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
@@ -738,7 +685,7 @@ export const RoomsBedsPage: React.FC = () => {
             <select
               value={selectedPropertyId}
               onChange={(e) => handlePropertyChange(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+              className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
             >
               <option value="">All Properties</option>
               {properties.map((p) => (
@@ -757,7 +704,7 @@ export const RoomsBedsPage: React.FC = () => {
             <select
               value={selectedBuildingId}
               onChange={(e) => handleBuildingChange(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+              className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
             >
               <option value="">All Buildings</option>
               {buildings
@@ -781,7 +728,7 @@ export const RoomsBedsPage: React.FC = () => {
             <select
               value={selectedFloorId}
               onChange={(e) => handleFloorChange(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+              className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
             >
               <option value="">All Floors</option>
               {floors
@@ -805,7 +752,7 @@ export const RoomsBedsPage: React.FC = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as RoomStatus | "ALL")}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+              className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
             >
               <option value="ALL">All Room Statuses</option>
               <option value="ACTIVE">ACTIVE</option>
@@ -822,7 +769,7 @@ export const RoomsBedsPage: React.FC = () => {
             <select
               value={roomTypeFilter}
               onChange={(e) => setRoomTypeFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+              className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
             >
               <option value="ALL">All Room Types</option>
               {COMMON_ROOM_TYPES.map((t) => (
@@ -841,7 +788,7 @@ export const RoomsBedsPage: React.FC = () => {
             <select
               value={bedStatusFilter}
               onChange={(e) => setBedStatusFilter(e.target.value as BedStatus | "ALL")}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+              className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
             >
               <option value="ALL">All Bed Statuses</option>
               <option value="AVAILABLE">AVAILABLE</option>
@@ -858,20 +805,19 @@ export const RoomsBedsPage: React.FC = () => {
         /* Structured Floor-Wise Layout View */
         <div className="space-y-6">
           {isLoading ? (
-            <div className="p-12 text-center bg-white rounded-3xl border border-slate-200/90 shadow-2xs">
-              <RefreshCw size={24} className="animate-spin text-orange-500 mx-auto mb-3" />
+            <div className="p-12 text-center bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs">
+              <RefreshCw size={24} className="animate-spin text-[#285F49] mx-auto mb-3" />
               <p className="text-xs font-semibold text-slate-600">Loading structured floor layout...</p>
             </div>
           ) : displayFloorGroups.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-3xl border border-slate-200/90 shadow-2xs space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center mx-auto border border-orange-100">
+            <div className="p-12 text-center bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center mx-auto border border-[#E8E0D8]">
                 <Columns3 size={24} />
               </div>
-              <h3 className="text-sm font-bold text-slate-800">No Floor Data Available</h3>
+              <h3 className="text-sm font-bold text-[#111827]">No Floor Data Available</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
                 No floor-wise layout found for selected filters. Add buildings, floors, and rooms.
               </p>
-
             </div>
           ) : (
             displayFloorGroups.map((group, groupIdx) => {
@@ -889,33 +835,33 @@ export const RoomsBedsPage: React.FC = () => {
               return (
                 <div
                   key={group.floorId || groupIdx}
-                  className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-200"
+                  className="bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs overflow-hidden transition-all duration-200"
                 >
                   {/* Floor Level Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 bg-gradient-to-r from-slate-50 via-orange-50/20 to-white border-b border-slate-100">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 bg-gradient-to-r from-[#F7EEE5]/60 via-white to-[#F7EEE5]/30 border-b border-[#E8E0D8]">
                     <div className="flex items-center gap-3.5">
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-sm shadow-md shadow-orange-500/20 shrink-0">
+                      <div className="w-11 h-11 rounded-2xl bg-[#285F49] text-white flex items-center justify-center font-black text-sm shadow-md shadow-[#285F49]/20 shrink-0">
                         <Layers size={20} />
                       </div>
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="text-base font-black text-slate-900 tracking-tight">
+                          <h2 className="text-base font-black text-[#111827] tracking-tight">
                             {floorTitle}
                           </h2>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800 border border-orange-200">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F0D8C0]/50 text-[#285F49] border border-[#E8E0D8]">
                             {group.rooms.length} Rooms
                           </span>
                         </div>
                         <div className="flex items-center gap-2 mt-0.5 text-xs text-slate-500 font-medium flex-wrap">
                           {group.buildingName ? (
                             <>
-                              <span className="font-semibold text-slate-700">{group.buildingName}</span>
+                              <span className="font-semibold text-[#111827]">{group.buildingName}</span>
                               <span>•</span>
                             </>
                           ) : null}
                           <span>{floorBeds.length} Total Beds</span>
                           <span>•</span>
-                          <span className="text-orange-700 font-bold">{floorOccupied} Occupied</span>
+                          <span className="text-[#285F49] font-bold">{floorOccupied} Occupied</span>
                           <span>•</span>
                           <span className="text-emerald-700 font-bold">{floorAvailable} Available</span>
                         </div>
@@ -931,9 +877,9 @@ export const RoomsBedsPage: React.FC = () => {
                         }
                         setIsCreateRoomOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-orange-50 text-orange-700 text-xs font-bold border border-orange-200/90 hover:border-orange-300 transition cursor-pointer shadow-2xs self-start sm:self-auto"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#FAF7F2] text-[#285F49] text-xs font-bold border border-[#E8E0D8] hover:border-[#285F49]/40 transition cursor-pointer shadow-2xs self-start sm:self-auto"
                     >
-                      <Plus size={14} className="text-orange-600" />
+                      <Plus size={14} className="text-[#285F49]" />
                       <span>Add Room to {floorTitle}</span>
                     </button>
                   </div>
@@ -992,20 +938,19 @@ export const RoomsBedsPage: React.FC = () => {
         /* Rooms Catalog Grid View */
         <div className="space-y-4">
           {isLoading ? (
-            <div className="p-12 text-center bg-white rounded-3xl border border-slate-200/90 shadow-2xs">
-              <RefreshCw size={24} className="animate-spin text-orange-500 mx-auto mb-3" />
+            <div className="p-12 text-center bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs">
+              <RefreshCw size={24} className="animate-spin text-[#285F49] mx-auto mb-3" />
               <p className="text-xs font-semibold text-slate-600">Loading rooms catalog...</p>
             </div>
           ) : filteredRooms.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-3xl border border-slate-200/90 shadow-2xs space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center mx-auto border border-orange-100">
+            <div className="p-12 text-center bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center mx-auto border border-[#E8E0D8]">
                 <DoorOpen size={24} />
               </div>
-              <h3 className="text-sm font-bold text-slate-800">No Rooms Found</h3>
+              <h3 className="text-sm font-bold text-[#111827]">No Rooms Found</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
                 No rooms match the selected filters.
               </p>
-
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

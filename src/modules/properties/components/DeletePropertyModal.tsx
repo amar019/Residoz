@@ -28,17 +28,17 @@ export const DeletePropertyModal: React.FC<DeletePropertyModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-md bg-white rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-md bg-white rounded-3xl border border-[#E8E0D8] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         <div className="p-6 text-center space-y-4">
           <div className="w-14 h-14 rounded-2xl bg-rose-100 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto shadow-sm">
             <Trash2 size={26} />
           </div>
 
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-slate-900">Delete Property?</h3>
+            <h3 className="text-base font-bold text-[#111827]">Delete Property?</h3>
             <p className="text-xs text-slate-500 leading-relaxed">
               Are you sure you want to permanently delete{" "}
-              <span className="font-semibold text-slate-800">"{property.name}"</span>?
+              <span className="font-semibold text-[#111827]">"{property.name}"</span>?
             </p>
           </div>
 
@@ -55,7 +55,7 @@ export const DeletePropertyModal: React.FC<DeletePropertyModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="flex-1 h-10 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition cursor-pointer"
+              className="flex-1 h-10 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-[#FAF7F2] text-xs font-semibold transition cursor-pointer"
             >
               Cancel
             </button>

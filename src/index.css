@@ -2,6 +2,37 @@
 
 @theme {
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  /* FlatX Brand Colors */
+  --color-primary-green: #285F49;
+  --color-primary-green-hover: #1F4B39;
+  --color-primary-green-active: #17372A;
+  --color-primary-green-light: #347A5E;
+
+  --color-warm-cream: #F7EEE5;
+  --color-warm-cream-light: #FBF6F0;
+  --color-warm-cream-dark: #EDE0D2;
+
+  --color-soft-peach: #F0D8C0;
+  --color-soft-peach-light: #FAF2EB;
+  --color-soft-peach-dark: #E4C3A3;
+
+  --color-warm-border: #E8E0D8;
+  --color-warm-border-light: #F2ECE5;
+
+  --color-primary-text: #111827;
+}
+
+:root {
+  --primary-green: #285F49;
+  --primary-green-hover: #1F4B39;
+  --primary-green-active: #17372A;
+  --warm-cream: #F7EEE5;
+  --primary-text: #111827;
+  --white-surface: #FFFFFF;
+  --soft-peach: #F0D8C0;
+  --warm-border: #E8E0D8;
 }
 
 html, body, #root {
@@ -10,6 +41,8 @@ html, body, #root {
   padding: 0;
   overflow: hidden;
   font-family: var(--font-sans);
+  color: #111827;
+  background-color: #FFFFFF;
 }
 
 /* Custom slim scrollbar */
@@ -21,10 +54,9 @@ html, body, #root {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #e2e8f0;
+  background: #E8E0D8;
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #cbd5e1;
+  background: #D9CEC3;
 }
-

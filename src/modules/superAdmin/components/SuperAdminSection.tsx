@@ -448,23 +448,23 @@ export default function SuperAdminSection() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* 1. Radiant Orange & White Hero Header */}
-      <div className="relative overflow-hidden bg-white rounded-3xl border border-orange-200/90 shadow-[0_4px_24px_rgba(249,115,22,0.06)] p-6 sm:p-7 space-y-6">
+      {/* 1. Forest Green & Warm Cream Hero Header */}
+      <div className="relative overflow-hidden bg-white rounded-3xl border border-[#E8E0D8] shadow-[0_4px_24px_rgba(40,95,73,0.06)] p-6 sm:p-7 space-y-6">
         {/* Soft background ambient gradient glow */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-orange-400/10 via-amber-300/5 to-transparent rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-        <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-orange-500/5 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-[#285F49]/10 via-[#F0D8C0]/20 to-transparent rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+        <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-[#285F49]/5 rounded-full blur-2xl pointer-events-none" />
 
         <div className="relative flex flex-col xl:flex-row xl:items-center justify-between gap-5">
           <div className="flex items-start sm:items-center gap-4 flex-1 min-w-0">
-            <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-orange-500/25 shrink-0">
+            <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-[#285F49] to-[#1e4938] flex items-center justify-center text-white shadow-lg shadow-[#285F49]/25 shrink-0">
               <Building2 size={26} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-black text-[#111827] tracking-tight">
                   Tenant Organizations
                 </h1>
-                <span className="px-3 py-0.5 rounded-full text-[11px] font-mono font-bold bg-orange-100/90 text-orange-800 border border-orange-300/80 shadow-2xs shrink-0">
+                <span className="px-3 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] shadow-2xs shrink-0">
                   SUPER_ADMIN
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
@@ -483,21 +483,21 @@ export default function SuperAdminSection() {
             <button
               onClick={loadTenants}
               disabled={isLoading}
-              className="p-2.5 rounded-xl bg-white hover:bg-orange-50/80 text-slate-700 hover:text-orange-600 border border-slate-200 hover:border-orange-300 transition-all shadow-2xs cursor-pointer shrink-0"
+              className="p-2.5 rounded-xl bg-white hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] border border-[#E8E0D8] hover:border-[#285F49]/30 transition-all shadow-2xs cursor-pointer shrink-0"
               title="Refresh tenants"
             >
-              <RefreshCw size={16} className={isLoading ? "animate-spin text-orange-600" : ""} />
+              <RefreshCw size={16} className={isLoading ? "animate-spin text-[#285F49]" : ""} />
             </button>
             <button
               onClick={() => setIsGlobalStatusModalOpen(true)}
-              className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-white hover:bg-orange-50/80 text-slate-700 hover:text-orange-700 border border-slate-200 hover:border-orange-300 text-xs font-bold flex items-center gap-2 transition-all shadow-2xs cursor-pointer whitespace-nowrap shrink-0"
+              className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-white hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] border border-[#E8E0D8] hover:border-[#285F49]/30 text-xs font-bold flex items-center gap-2 transition-all shadow-2xs cursor-pointer whitespace-nowrap shrink-0"
             >
-              <KeyRound size={15} className="text-orange-600" />
+              <KeyRound size={15} className="text-[#285F49]" />
               <span>Global User Status</span>
             </button>
             <button
               onClick={() => setIsOnboardTenantOpen(true)}
-              className="px-4 sm:px-4.5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 active:bg-orange-700 text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-orange-600/25 hover:shadow-orange-600/35 hover:-translate-y-0.5 transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="px-4 sm:px-4.5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1e4938] active:bg-[#153427] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#285F49]/25 hover:shadow-[#285F49]/35 hover:-translate-y-0.5 transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
               <PlusCircle size={15} />
               <span>Onboard New Tenant</span>
@@ -508,10 +508,10 @@ export default function SuperAdminSection() {
         {/* KPI Metrics Cards */}
         <div className="relative grid grid-cols-2 sm:grid-cols-4 gap-3.5 pt-1">
           {/* Total */}
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-orange-50/70 via-white to-white border border-orange-200/80 shadow-2xs hover:shadow-md hover:border-orange-300 transition-all">
+          <div className="p-4 rounded-2xl bg-gradient-to-br from-[#FAF7F2] via-white to-white border border-[#E8E0D8] shadow-2xs hover:shadow-md hover:border-[#285F49]/40 transition-all">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total PGs</span>
-              <div className="w-7 h-7 rounded-lg bg-orange-500/10 text-orange-600 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-[#285F49]/10 text-[#285F49] flex items-center justify-center">
                 <Building size={14} />
               </div>
             </div>
@@ -589,11 +589,11 @@ export default function SuperAdminSection() {
       )}
 
       {/* 2. Platform Tenants Directory & Controls */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-6 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-6 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E8E0D8]">
           <div>
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Building2 className="text-orange-600" size={19} />
+            <h2 className="text-base font-bold text-[#111827] flex items-center gap-2">
+              <Building2 className="text-[#285F49]" size={19} />
               Registered PG Organizations
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -610,7 +610,7 @@ export default function SuperAdminSection() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search code, name, phone..."
-                className="pl-9.5 pr-8 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-3 focus:ring-orange-500/15 focus:border-orange-500 w-full sm:w-64 transition shadow-2xs"
+                className="pl-9.5 pr-8 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] w-full sm:w-64 transition shadow-2xs"
               />
               {searchQuery && (
                 <button
@@ -622,16 +622,16 @@ export default function SuperAdminSection() {
               )}
             </div>
 
-            {/* Status Filter Tabs (Orange Accent) */}
-            <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60">
+            {/* Status Filter Tabs (Forest Green Accent) */}
+            <div className="flex items-center gap-1 bg-[#FAF7F2] p-1 rounded-2xl border border-[#E8E0D8]">
               {(["ALL", "ACTIVE", "INACTIVE", "SUSPENDED"] as const).map((status) => (
                 <button
                   key={status}
                   onClick={() => dispatch(setSuperAdminStatusFilter(status))}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     statusFilter === status
-                      ? "bg-orange-600 text-white shadow-xs shadow-orange-600/30"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                      ? "bg-[#285F49] text-white shadow-xs shadow-[#285F49]/30"
+                      : "text-slate-600 hover:text-[#111827] hover:bg-white/80"
                   }`}
                 >
                   {status}
@@ -644,12 +644,12 @@ export default function SuperAdminSection() {
         {/* 3. Table of Tenants */}
         {isLoading && tenants.length === 0 ? (
           <div className="p-16 text-center text-slate-500 text-xs">
-            <RefreshCw size={26} className="animate-spin mx-auto text-orange-600 mb-3" />
+            <RefreshCw size={26} className="animate-spin mx-auto text-[#285F49] mb-3" />
             <span className="font-semibold text-slate-700">Loading PG tenant organizations...</span>
           </div>
         ) : filteredTenants.length === 0 ? (
-          <div className="p-14 text-center rounded-2xl bg-orange-50/20 border border-orange-100 space-y-3">
-            <div className="w-13 h-13 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center mx-auto border border-orange-200 shadow-2xs">
+          <div className="p-14 text-center rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-3">
+            <div className="w-13 h-13 rounded-2xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center mx-auto border border-[#E8E0D8] shadow-2xs">
               <Building2 size={26} />
             </div>
             <h3 className="text-sm font-bold text-slate-800">No Tenant Organizations Found</h3>
@@ -660,15 +660,15 @@ export default function SuperAdminSection() {
             </p>
             <button
               onClick={() => setIsOnboardTenantOpen(true)}
-              className="mt-2 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-md shadow-orange-600/20"
+              className="mt-2 px-4 py-2 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-md shadow-[#285F49]/20"
             >
               <PlusCircle size={14} /> Onboard New Tenant
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto border border-slate-200/80 rounded-2xl shadow-2xs">
+          <div className="overflow-x-auto border border-[#E8E0D8] rounded-2xl shadow-2xs">
             <table className="w-full text-left text-xs text-slate-700">
-              <thead className="bg-orange-50/40 text-[10.5px] uppercase font-bold text-slate-500 tracking-wider border-b border-orange-100/80">
+              <thead className="bg-[#FAF7F2] text-[10.5px] uppercase font-bold text-slate-500 tracking-wider border-b border-[#E8E0D8]">
                 <tr>
                   <th className="py-3.5 px-4.5">Code</th>
                   <th className="py-3.5 px-4.5">Organization Name</th>
@@ -679,9 +679,9 @@ export default function SuperAdminSection() {
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white">
                 {filteredTenants.map((t) => (
-                  <tr key={t._id || t.code} className="hover:bg-orange-50/30 transition-colors duration-150 group">
+                  <tr key={t._id || t.code} className="hover:bg-[#F7EEE5]/30 transition-colors duration-150 group">
                     <td className="py-3.5 px-4.5">
-                      <span className="font-mono font-bold text-orange-700 bg-orange-50 border border-orange-200/90 px-2.5 py-1 rounded-xl text-xs inline-block shadow-2xs">
+                      <span className="font-mono font-bold text-[#285F49] bg-[#F7EEE5] border border-[#E8E0D8] px-2.5 py-1 rounded-xl text-xs inline-block shadow-2xs">
                         {t.code}
                       </span>
                     </td>
@@ -689,7 +689,7 @@ export default function SuperAdminSection() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => openTenantDetailsModal(t)}
-                          className="font-bold text-slate-900 hover:text-orange-600 transition text-left cursor-pointer text-sm"
+                          className="font-bold text-slate-900 hover:text-[#285F49] transition text-left cursor-pointer text-sm"
                         >
                           {t.name}
                         </button>
@@ -697,7 +697,7 @@ export default function SuperAdminSection() {
                           <button
                             onClick={() => copyToClipboard(t._id!)}
                             title="Copy Tenant ID"
-                            className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-orange-600 transition cursor-pointer p-0.5"
+                            className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-[#285F49] transition cursor-pointer p-0.5"
                           >
                             {copiedId === t._id ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
                           </button>
@@ -707,7 +707,7 @@ export default function SuperAdminSection() {
                     <td className="py-3.5 px-4.5 text-slate-600 font-medium">
                       {t.contactMobile ? (
                         <span className="flex items-center gap-1.5">
-                          <Phone size={12} className="text-orange-600/70" />
+                          <Phone size={12} className="text-[#285F49]/70" />
                           {t.contactMobile}
                         </span>
                       ) : (
@@ -737,7 +737,7 @@ export default function SuperAdminSection() {
                         {/* Details Dossier */}
                         <button
                           onClick={() => openTenantDetailsModal(t)}
-                          className="px-2.5 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/80 text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-xl bg-[#F7EEE5] hover:bg-[#F0D8C0] text-[#285F49] border border-[#E8E0D8] text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer"
                           title="View Tenant Dossier & Details"
                         >
                           <Eye size={12} /> Dossier
@@ -746,7 +746,7 @@ export default function SuperAdminSection() {
                         {/* View Admins */}
                         <button
                           onClick={() => openViewAdminsModal(t)}
-                          className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 text-xs font-semibold inline-flex items-center gap-1 transition cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 border border-[#E8E0D8] text-xs font-semibold inline-flex items-center gap-1 transition cursor-pointer"
                           title="View assigned PG Admins"
                         >
                           <Users size={12} /> Admins
@@ -807,20 +807,20 @@ export default function SuperAdminSection() {
           aria-modal="true"
           className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
         >
-          <div className="w-full max-w-md bg-white border border-slate-100 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+          <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-200/80 text-orange-600 flex items-center justify-center shadow-2xs">
+                <div className="w-11 h-11 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shadow-2xs">
                   <Building size={20} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">Onboard PG Tenant</h3>
+                  <h3 className="text-base font-bold text-[#111827]">Onboard PG Tenant</h3>
                   <p className="text-xs text-slate-500">Register new organization on Residoz</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsOnboardTenantOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-[#FAF7F2] transition cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -829,7 +829,7 @@ export default function SuperAdminSection() {
             <form onSubmit={handleCreateTenant} className="space-y-4">
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  Tenant Code <span className="text-orange-600">*</span>
+                  Tenant Code <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -837,14 +837,14 @@ export default function SuperAdminSection() {
                   placeholder="e.g. PG002"
                   value={newTenantData.code}
                   onChange={(e) => setNewTenantData({ ...newTenantData, code: e.target.value.toUpperCase() })}
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-3 focus:ring-orange-500/15 focus:border-orange-500 shadow-2xs transition"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
                 />
                 <p className="text-[10px] text-slate-400">Unique identifier for this organization across the system.</p>
               </div>
 
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  Organization Name <span className="text-orange-600">*</span>
+                  Organization Name <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -852,13 +852,13 @@ export default function SuperAdminSection() {
                   placeholder="e.g. Beta Paying Guest"
                   value={newTenantData.name}
                   onChange={(e) => setNewTenantData({ ...newTenantData, name: e.target.value })}
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-orange-500/15 focus:border-orange-500 shadow-2xs transition"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
                 />
               </div>
 
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  Contact Mobile <span className="text-orange-600">*</span>
+                  Contact Mobile <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="tel"
@@ -868,7 +868,7 @@ export default function SuperAdminSection() {
                   onChange={(e) =>
                     setNewTenantData({ ...newTenantData, contactMobile: e.target.value })
                   }
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:ring-3 focus:ring-orange-500/15 focus:border-orange-500 shadow-2xs transition"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
                 />
                 <p className="text-[10px] text-slate-400">Official contact mobile for organizational alerts.</p>
               </div>
@@ -877,14 +877,14 @@ export default function SuperAdminSection() {
                 <button
                   type="button"
                   onClick={() => setIsOnboardTenantOpen(false)}
-                  className="flex-1 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+                  className="flex-1 h-11 rounded-xl bg-[#FAF7F2] hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer border border-[#E8E0D8]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 h-11 rounded-xl bg-orange-600 hover:bg-orange-500 active:bg-orange-700 disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shadow-md shadow-orange-600/25"
+                  className="flex-1 h-11 rounded-xl bg-[#285F49] hover:bg-[#1e4938] active:bg-[#153427] disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shadow-md shadow-[#285F49]/25"
                 >
                   {isSubmitting ? "Onboarding..." : "Register Organization"}
                 </button>
@@ -903,15 +903,15 @@ export default function SuperAdminSection() {
           aria-modal="true"
           className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
         >
-          <div className="w-full max-w-2xl bg-white border border-slate-100 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+          <div className="w-full max-w-2xl bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-600 to-amber-500 text-white flex items-center justify-center font-mono font-bold text-sm shadow-md shadow-orange-500/20">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#285F49] to-[#1e4938] text-white flex items-center justify-center font-mono font-bold text-sm shadow-md shadow-[#285F49]/20">
                   {selectedTenant.code}
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-bold text-slate-900">{selectedTenant.name}</h3>
+                    <h3 className="text-lg font-bold text-[#111827]">{selectedTenant.name}</h3>
                     <span
                       className={`px-3 py-0.5 rounded-full text-[10.5px] font-bold border inline-block ${getStatusBadge(
                         selectedTenant.status,
@@ -925,7 +925,7 @@ export default function SuperAdminSection() {
               </div>
               <button
                 onClick={() => setIsTenantDetailsOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-[#FAF7F2] transition cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -933,14 +933,14 @@ export default function SuperAdminSection() {
 
             {isLoadingDetails ? (
               <div className="p-12 text-center text-slate-500 text-xs">
-                <RefreshCw size={24} className="animate-spin mx-auto text-orange-600 mb-2" />
+                <RefreshCw size={24} className="animate-spin mx-auto text-[#285F49] mb-2" />
                 Fetching fresh tenant dossier...
               </div>
             ) : (
               <div className="space-y-5">
                 {/* Dossier Information Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div className="p-4 rounded-2xl bg-orange-50/30 border border-orange-100 space-y-1">
+                  <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-1">
                     <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Tenant Database ID</span>
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-xs font-bold text-slate-800 truncate">
@@ -948,7 +948,7 @@ export default function SuperAdminSection() {
                       </span>
                       <button
                         onClick={() => copyToClipboard(selectedTenant._id || "")}
-                        className="text-slate-400 hover:text-orange-600 cursor-pointer p-1"
+                        className="text-slate-400 hover:text-[#285F49] cursor-pointer p-1"
                         title="Copy ID"
                       >
                         <Copy size={13} />
@@ -956,7 +956,7 @@ export default function SuperAdminSection() {
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-orange-50/30 border border-orange-100 space-y-1">
+                  <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-1">
                     <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Contact Phone</span>
                     <span className="text-xs font-semibold text-slate-800 block">
                       {selectedTenant.contactMobile || "—"}
@@ -981,8 +981,8 @@ export default function SuperAdminSection() {
                 {/* Assigned Admins Section */}
                 <div className="space-y-3 pt-1">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                      <Users size={15} className="text-orange-600" />
+                    <h4 className="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-1.5">
+                      <Users size={15} className="text-[#285F49]" />
                       Assigned PG Admins ({(tenantAdmins[selectedTenant._id || ""] || []).length})
                     </h4>
                     <button
@@ -990,7 +990,7 @@ export default function SuperAdminSection() {
                         setIsTenantDetailsOpen(false);
                         openAssignAdminModal(selectedTenant);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition"
+                      className="px-3 py-1.5 rounded-xl bg-[#F7EEE5] hover:bg-[#F0D8C0] text-[#285F49] border border-[#E8E0D8] text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition"
                     >
                       <UserPlus size={13} /> Assign Admin
                     </button>
@@ -998,14 +998,14 @@ export default function SuperAdminSection() {
 
                   <div className="space-y-2.5 max-h-56 overflow-y-auto">
                     {(tenantAdmins[selectedTenant._id || ""] || []).length === 0 ? (
-                      <div className="p-6 text-center text-xs text-slate-400 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div className="p-6 text-center text-xs text-slate-400 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8]">
                         No PG Admins assigned to this tenant yet.
                       </div>
                     ) : (
                       tenantAdmins[selectedTenant._id || ""].map((adm) => (
                         <div
                           key={adm._id}
-                          className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-100 flex items-center justify-between text-xs hover:border-orange-200 transition"
+                          className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center justify-between text-xs hover:border-[#285F49]/40 transition"
                         >
                           <div>
                             <span className="font-bold text-slate-900 block text-sm">
@@ -1030,7 +1030,7 @@ export default function SuperAdminSection() {
                                   adm.status,
                                 );
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-white hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-[11px] font-bold text-orange-700 cursor-pointer shadow-2xs transition"
+                              className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#F7EEE5] border border-[#E8E0D8] hover:border-[#285F49]/40 text-[11px] font-bold text-[#285F49] cursor-pointer shadow-2xs transition"
                             >
                               Change Status
                             </button>
@@ -1042,7 +1042,7 @@ export default function SuperAdminSection() {
                 </div>
 
                 {/* Footer Controls */}
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+                <div className="flex items-center justify-between pt-3 border-t border-[#E8E0D8]">
                   <div className="flex items-center gap-2">
                     {selectedTenant.status === "ACTIVE" ? (
                       <button
@@ -1070,7 +1070,7 @@ export default function SuperAdminSection() {
                         setIsTenantDetailsOpen(false);
                         openEditTenantModal(selectedTenant);
                       }}
-                      className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-[#FAF7F2] hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer border border-[#E8E0D8]"
                     >
                       <Edit size={13} /> Edit Info
                     </button>
@@ -1098,14 +1098,14 @@ export default function SuperAdminSection() {
           aria-modal="true"
           className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
         >
-          <div className="w-full max-w-md bg-white border border-slate-100 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+          <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-200/80 text-orange-600 flex items-center justify-center shadow-2xs">
+                <div className="w-11 h-11 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shadow-2xs">
                   <Edit size={20} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-[#111827]">
                     Edit Tenant ({selectedTenant.code})
                   </h3>
                   <p className="text-xs text-slate-500">Update organization details and operational status</p>
@@ -1113,7 +1113,7 @@ export default function SuperAdminSection() {
               </div>
               <button
                 onClick={() => setIsEditTenantOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-[#FAF7F2] transition cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -1129,7 +1129,7 @@ export default function SuperAdminSection() {
                   required
                   value={editTenantData.name || ""}
                   onChange={(e) => setEditTenantData({ ...editTenantData, name: e.target.value })}
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-orange-500/15 focus:border-orange-500 shadow-2xs transition"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
                 />
               </div>
 
@@ -1144,7 +1144,7 @@ export default function SuperAdminSection() {
                   onChange={(e) =>
                     setEditTenantData({ ...editTenantData, contactMobile: e.target.value })
                   }
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:ring-3 focus:ring-orange-500/15 focus:border-orange-500 shadow-2xs transition"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
                 />
               </div>
 
@@ -1157,7 +1157,7 @@ export default function SuperAdminSection() {
                   onChange={(e) =>
                     setEditTenantData({ ...editTenantData, status: e.target.value as any })
                   }
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-orange-500/15 focus:border-orange-500 shadow-2xs transition"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
                 >
                   <option value="ACTIVE">ACTIVE (Operational)</option>
                   <option value="INACTIVE">INACTIVE (Temporarily Closed)</option>
@@ -1172,14 +1172,14 @@ export default function SuperAdminSection() {
                 <button
                   type="button"
                   onClick={() => setIsEditTenantOpen(false)}
-                  className="flex-1 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+                  className="flex-1 h-11 rounded-xl bg-[#FAF7F2] hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer border border-[#E8E0D8]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 h-11 rounded-xl bg-orange-600 hover:bg-orange-500 active:bg-orange-700 disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shadow-md shadow-orange-600/25"
+                  className="flex-1 h-11 rounded-xl bg-[#285F49] hover:bg-[#1e4938] active:bg-[#153427] disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shadow-md shadow-[#285F49]/25"
                 >
                   {isSubmitting ? "Updating..." : "Save Changes"}
                 </button>
@@ -1198,14 +1198,14 @@ export default function SuperAdminSection() {
           aria-modal="true"
           className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
         >
-          <div className="w-full max-w-md bg-white border border-slate-100 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+          <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-200/80 text-orange-600 flex items-center justify-center shadow-2xs">
+                <div className="w-11 h-11 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shadow-2xs">
                   <UserPlus size={20} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-[#111827]">
                     Assign Admin to {selectedTenant.name}
                   </h3>
                   <p className="text-xs text-slate-500">Create new PG_ADMIN credentials for this tenant</p>
@@ -1213,19 +1213,19 @@ export default function SuperAdminSection() {
               </div>
               <button
                 onClick={() => setIsAssignAdminOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-[#FAF7F2] transition cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
 
             <form onSubmit={handleAssignAdmin} className="space-y-4">
-              <div className="p-3.5 rounded-2xl bg-orange-50/60 border border-orange-200/80 flex items-center justify-between text-xs">
+              <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center justify-between text-xs">
                 <div>
                   <span className="font-bold text-slate-900 block">{selectedTenant.name}</span>
-                  <span className="font-mono text-[11px] text-orange-700 font-bold">Code: {selectedTenant.code}</span>
+                  <span className="font-mono text-[11px] text-[#285F49] font-bold">Code: {selectedTenant.code}</span>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-orange-100 text-orange-800 border border-orange-200">
+                <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
                   Role: PG_ADMIN
                 </span>
               </div>
@@ -1233,7 +1233,7 @@ export default function SuperAdminSection() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                    First Name <span className="text-orange-600">*</span>
+                    First Name <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -1249,7 +1249,7 @@ export default function SuperAdminSection() {
                     className={`w-full h-11 px-3.5 rounded-xl border bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 shadow-2xs transition ${
                       adminFormErrors.firstName
                         ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
-                        : "border-slate-200 focus:border-orange-500 focus:ring-orange-500/15"
+                        : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-[#285F49]/20"
                     }`}
                   />
                   {adminFormErrors.firstName && (
@@ -1260,7 +1260,7 @@ export default function SuperAdminSection() {
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                    Last Name <span className="text-orange-600">*</span>
+                    Last Name <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -1276,7 +1276,7 @@ export default function SuperAdminSection() {
                     className={`w-full h-11 px-3.5 rounded-xl border bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 shadow-2xs transition ${
                       adminFormErrors.lastName
                         ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
-                        : "border-slate-200 focus:border-orange-500 focus:ring-orange-500/15"
+                        : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-[#285F49]/20"
                     }`}
                   />
                   {adminFormErrors.lastName && (
@@ -1289,7 +1289,7 @@ export default function SuperAdminSection() {
 
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  Mobile Number <span className="text-orange-600">*</span>
+                  Mobile Number <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="tel"
@@ -1305,7 +1305,7 @@ export default function SuperAdminSection() {
                   className={`w-full h-11 px-3.5 rounded-xl border bg-white text-xs text-slate-900 focus:outline-none focus:ring-3 shadow-2xs transition ${
                     adminFormErrors.mobile
                       ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
-                      : "border-slate-200 focus:border-orange-500 focus:ring-orange-500/15"
+                      : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-[#285F49]/20"
                   }`}
                 />
                 {adminFormErrors.mobile && (
@@ -1318,7 +1318,7 @@ export default function SuperAdminSection() {
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
                   <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                    Password <span className="text-orange-600">*</span>
+                    Password <span className="text-rose-500">*</span>
                   </label>
                   <span
                     className={`text-[10.5px] font-mono font-bold transition-colors ${
@@ -1349,13 +1349,13 @@ export default function SuperAdminSection() {
                     className={`w-full h-11 pl-3.5 pr-12 rounded-xl border bg-white text-xs text-slate-900 focus:outline-none focus:ring-3 shadow-2xs transition ${
                       adminFormErrors.password
                         ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
-                        : "border-slate-200 focus:border-orange-500 focus:ring-orange-500/15"
+                        : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-[#285F49]/20"
                     }`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowAdminPassword(!showAdminPassword)}
-                    className="absolute right-3.5 text-slate-400 hover:text-orange-600 text-xs font-semibold cursor-pointer"
+                    className="absolute right-3.5 text-slate-400 hover:text-[#285F49] text-xs font-semibold cursor-pointer"
                   >
                     {showAdminPassword ? "Hide" : "Show"}
                   </button>
@@ -1376,14 +1376,14 @@ export default function SuperAdminSection() {
                 <button
                   type="button"
                   onClick={() => setIsAssignAdminOpen(false)}
-                  className="flex-1 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+                  className="flex-1 h-11 rounded-xl bg-[#FAF7F2] hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer border border-[#E8E0D8]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 h-11 rounded-xl bg-orange-600 hover:bg-orange-500 active:bg-orange-700 disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shadow-md shadow-orange-600/25"
+                  className="flex-1 h-11 rounded-xl bg-[#285F49] hover:bg-[#1e4938] active:bg-[#153427] disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shadow-md shadow-[#285F49]/25"
                 >
                   {isSubmitting ? "Assigning..." : "Assign PG Admin"}
                 </button>
@@ -1402,14 +1402,14 @@ export default function SuperAdminSection() {
           aria-modal="true"
           className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
         >
-          <div className="w-full max-w-lg bg-white border border-slate-100 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+          <div className="w-full max-w-lg bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-200/80 text-orange-600 flex items-center justify-center shadow-2xs">
+                <div className="w-11 h-11 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shadow-2xs">
                   <Users size={20} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-[#111827]">
                     PG Admins — {selectedTenant.name}
                   </h3>
                   <p className="text-xs text-slate-500">Administrators assigned to manage this tenant</p>
@@ -1417,7 +1417,7 @@ export default function SuperAdminSection() {
               </div>
               <button
                 onClick={() => setIsAdminsListOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-[#FAF7F2] transition cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -1425,7 +1425,7 @@ export default function SuperAdminSection() {
 
             <div className="space-y-3 max-h-80 overflow-y-auto">
               {(tenantAdmins[selectedTenant._id || ""] || []).length === 0 ? (
-                <div className="p-10 text-center text-xs text-slate-400 border border-slate-100 rounded-2xl bg-slate-50 space-y-2">
+                <div className="p-10 text-center text-xs text-slate-400 border border-[#E8E0D8] rounded-2xl bg-[#FAF7F2] space-y-2">
                   <Users size={24} className="mx-auto text-slate-300" />
                   <p className="font-semibold text-slate-600">No PG Admins assigned yet</p>
                   <p className="text-slate-400 text-[11px]">Click "Assign New Admin" to onboard one.</p>
@@ -1434,14 +1434,14 @@ export default function SuperAdminSection() {
                 tenantAdmins[selectedTenant._id || ""].map((adm) => (
                   <div
                     key={adm._id}
-                    className="p-4 rounded-2xl bg-orange-50/20 border border-orange-100 flex items-center justify-between text-xs hover:border-orange-200 transition"
+                    className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center justify-between text-xs hover:border-[#285F49]/40 transition"
                   >
                     <div>
                       <span className="font-bold text-slate-900 block text-sm">
                         {adm.profile ? `${adm.profile.firstName} ${adm.profile.lastName}` : "PG Admin"}
                       </span>
                       <span className="text-[11px] text-slate-500 font-medium flex items-center gap-1.5 mt-0.5">
-                        <Phone size={11} className="text-orange-600" />
+                        <Phone size={11} className="text-[#285F49]" />
                         {adm.mobile}
                       </span>
                       <span className="text-[10px] font-mono text-slate-400 block mt-0.5">
@@ -1466,7 +1466,7 @@ export default function SuperAdminSection() {
                             adm.status,
                           );
                         }}
-                        className="px-2.5 py-1 rounded-xl bg-white hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-[11px] font-bold text-orange-700 cursor-pointer shadow-2xs transition"
+                        className="px-2.5 py-1 rounded-xl bg-white hover:bg-[#F7EEE5] border border-[#E8E0D8] hover:border-[#285F49]/40 text-[11px] font-bold text-[#285F49] cursor-pointer shadow-2xs transition"
                       >
                         Change Status
                       </button>
@@ -1476,13 +1476,13 @@ export default function SuperAdminSection() {
               )}
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+            <div className="flex items-center justify-between pt-3 border-t border-[#E8E0D8]">
               <button
                 onClick={() => {
                   setIsAdminsListOpen(false);
                   openAssignAdminModal(selectedTenant);
                 }}
-                className="px-3.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition"
+                className="px-3.5 py-2 rounded-xl bg-[#F7EEE5] hover:bg-[#F0D8C0] text-[#285F49] border border-[#E8E0D8] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition"
               >
                 <UserPlus size={13} /> Assign Another Admin
               </button>
@@ -1507,20 +1507,20 @@ export default function SuperAdminSection() {
           aria-modal="true"
           className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
         >
-          <div className="w-full max-w-md bg-white border border-slate-100 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+          <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-200/80 text-orange-600 flex items-center justify-center shadow-2xs">
+                <div className="w-11 h-11 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shadow-2xs">
                   <Shield size={20} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">Global User Status</h3>
+                  <h3 className="text-base font-bold text-[#111827]">Global User Status</h3>
                   <p className="text-xs text-slate-500">Update account operational status platform-wide</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsGlobalStatusModalOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-[#FAF7F2] transition cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -1528,12 +1528,12 @@ export default function SuperAdminSection() {
 
             <form onSubmit={handleGlobalStatusSubmit} className="space-y-4">
               {globalStatusData.userName && (
-                <div className="p-3.5 rounded-2xl bg-orange-50/60 border border-orange-200/80 flex items-center justify-between text-xs">
+                <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center justify-between text-xs">
                   <div>
                     <span className="font-bold text-slate-900 block">{globalStatusData.userName}</span>
-                    <span className="font-mono text-[11px] text-orange-700 font-bold">Target Account</span>
+                    <span className="font-mono text-[11px] text-[#285F49] font-bold">Target Account</span>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-orange-100 text-orange-800 border border-orange-200">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
                     Platform User
                   </span>
                 </div>
@@ -1541,7 +1541,7 @@ export default function SuperAdminSection() {
 
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  Target User Database ID <span className="text-orange-600">*</span>
+                  Target User Database ID <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -1551,7 +1551,7 @@ export default function SuperAdminSection() {
                   onChange={(e) =>
                     setGlobalStatusData({ ...globalStatusData, userId: e.target.value })
                   }
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 font-mono font-bold focus:outline-none focus:ring-3 focus:ring-orange-500/15 focus:border-orange-500 shadow-2xs transition"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-900 font-mono font-bold focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
                 />
                 <p className="text-[10px] text-slate-400">
                   Global MongoDB ObjectId of the user account to update.
@@ -1560,7 +1560,7 @@ export default function SuperAdminSection() {
 
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  New Account Status <span className="text-orange-600">*</span>
+                  New Account Status <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={globalStatusData.status}
@@ -1570,7 +1570,7 @@ export default function SuperAdminSection() {
                       status: e.target.value as UserStatus,
                     })
                   }
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-orange-500/15 focus:border-orange-500 shadow-2xs transition"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
                 >
                   <option value="ACTIVE">ACTIVE (Authorized & Operational)</option>
                   <option value="INACTIVE">INACTIVE (Temporarily Disabled)</option>
@@ -1591,14 +1591,14 @@ export default function SuperAdminSection() {
                 <button
                   type="button"
                   onClick={() => setIsGlobalStatusModalOpen(false)}
-                  className="flex-1 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+                  className="flex-1 h-11 rounded-xl bg-[#FAF7F2] hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer border border-[#E8E0D8]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 h-11 rounded-xl bg-orange-600 hover:bg-orange-500 active:bg-orange-700 disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shadow-md shadow-orange-600/25"
+                  className="flex-1 h-11 rounded-xl bg-[#285F49] hover:bg-[#1e4938] active:bg-[#153427] disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shadow-md shadow-[#285F49]/25"
                 >
                   {isSubmitting ? "Updating..." : "Update Status Globally"}
                 </button>

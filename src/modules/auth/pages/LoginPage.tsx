@@ -19,49 +19,7 @@ import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import { loginThunk } from "../authThunks";
 import { clearAuthError } from "../authSlice";
 import { ResidentRegisterModal } from "../../resident/components/ResidentRegisterModal";
-
-// Custom hook to cleanly strip black background from Logo.jpeg for crisp rendering on white/dark
-function useProcessedLogo(src: string) {
-  const [processedSrc, setProcessedSrc] = useState<string>(src);
-
-  useEffect(() => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.src = src;
-    img.onload = () => {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = img.width;
-        canvas.height = img.height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        ctx.drawImage(img, 0, 0);
-
-        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const data = imgData.data;
-
-        for (let i = 0; i < data.length; i += 4) {
-          const r = data[i];
-          const g = data[i + 1];
-          const b = data[i + 2];
-          // Determine black background luminance threshold
-          const maxVal = Math.max(r, g, b);
-          if (maxVal < 40) {
-            data[i + 3] = Math.round((maxVal / 40) * data[i + 3]);
-          }
-        }
-
-        ctx.putImageData(imgData, 0, 0);
-        setProcessedSrc(canvas.toDataURL("image/png"));
-      } catch {
-        // Fallback to original image if canvas manipulation is blocked
-        setProcessedSrc(src);
-      }
-    };
-  }, [src]);
-
-  return processedSrc;
-}
+import { useProcessedLogo } from "../../../utils/useProcessedLogo";
 
 export default function LoginPage() {
   const dispatch = useAppDispatch();
@@ -252,7 +210,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="h-screen w-full flex flex-col lg:flex-row font-sans bg-white selection:bg-emerald-100 selection:text-emerald-900 overflow-hidden">
+    <div className="h-screen w-full flex flex-col lg:flex-row font-sans bg-[#F7EEE5] selection:bg-[#285F49]/20 selection:text-[#285F49] overflow-hidden">
 
       {/* ============================================================== */}
       {/* LEFT PANEL — Property Showcase (50% split)                    */}
@@ -266,15 +224,16 @@ export default function LoginPage() {
           alt="Residoz Property Showcase"
           className="w-full h-full object-cover object-[70%_center] block select-none"
         />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
       </section>
 
       {/* ============================================================== */}
       {/* RIGHT PANEL — Login Form (50% split, strictly fits viewport)   */}
       {/* ============================================================== */}
-      <section className="w-full lg:w-1/2 h-full bg-white flex flex-col justify-between px-6 py-4 sm:px-10 sm:py-6 lg:px-12 lg:py-6 xl:px-16 xl:py-7 overflow-hidden">
+      <section className="w-full lg:w-1/2 h-full bg-[#FAF7F2] flex flex-col justify-between px-6 py-4 sm:px-10 sm:py-6 lg:px-12 lg:py-6 xl:px-16 xl:py-7 overflow-hidden">
 
         {/* Form Container: Centered vertically and horizontally */}
-        <div className="w-full max-w-[390px] mx-auto my-auto">
+        <div className="w-full max-w-[420px] mx-auto my-auto bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8] shadow-sm">
           {/* Residoz Brand Logo at top of form */}
               <div className="flex items-center gap-3 mb-4 sm:mb-5">
                 <img
@@ -283,7 +242,7 @@ export default function LoginPage() {
                   className="h-11 sm:h-12 w-auto object-contain"
                 />
                 <div className="flex flex-col">
-                  <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 leading-none">
+                  <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827] leading-none">
                     Residoz
                   </span>
                   <span className="text-[11px] font-medium tracking-wide text-slate-500 mt-1">
@@ -294,7 +253,7 @@ export default function LoginPage() {
 
               {/* Form Title & Subtitle */}
               <div className="mb-4 sm:mb-5">
-                <h2 className="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight leading-tight">
+                <h2 className="text-2xl sm:text-[26px] font-extrabold text-[#111827] tracking-tight leading-tight">
                   Welcome back
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 mt-1 font-normal">
@@ -326,8 +285,6 @@ export default function LoginPage() {
                       <X size={14} />
                     </button>
                   </div>
-
-
                 </div>
               )}
 
@@ -344,13 +301,13 @@ export default function LoginPage() {
                 {/* Mobile Number Input */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <label htmlFor="login-mobile" className="block text-xs font-semibold text-slate-800">
+                    <label htmlFor="login-mobile" className="block text-xs font-semibold text-[#111827]">
                       Mobile number
                     </label>
                     <span
                       className={`text-[10px] font-medium transition-colors ${
                         mobile.length === 10 && !clientErrors.mobile
-                          ? "text-emerald-600 font-semibold"
+                          ? "text-[#285F49] font-bold"
                           : "text-slate-400"
                       }`}
                     >
@@ -366,11 +323,11 @@ export default function LoginPage() {
                           clientErrors.mobile
                             ? "text-rose-500"
                             : mobile.length === 10 && !clientErrors.mobile
-                            ? "text-emerald-600"
-                            : "text-slate-400 group-focus-within:text-emerald-600"
+                            ? "text-[#285F49]"
+                            : "text-slate-400 group-focus-within:text-[#285F49]"
                         }`}
                       />
-                      <span className="text-xs font-bold text-slate-700 pl-1 border-r border-slate-200 pr-2">
+                      <span className="text-xs font-bold text-slate-700 pl-1 border-r border-[#E8E0D8] pr-2">
                         +91
                       </span>
                     </div>
@@ -389,17 +346,17 @@ export default function LoginPage() {
                       disabled={isLoading}
                       aria-invalid={Boolean(clientErrors.mobile)}
                       aria-describedby={clientErrors.mobile ? "mobile-error" : undefined}
-                      className={`w-full h-11 bg-white rounded-xl pl-20 pr-10 text-sm font-medium tracking-wide text-slate-900 placeholder:text-slate-400 placeholder:tracking-normal placeholder:font-normal focus:outline-none transition shadow-2xs disabled:bg-slate-50 ${
+                      className={`w-full h-11 bg-white rounded-xl pl-20 pr-10 text-sm font-medium tracking-wide text-[#111827] placeholder:text-slate-400 placeholder:tracking-normal placeholder:font-normal focus:outline-none transition shadow-2xs disabled:bg-slate-50 ${
                         clientErrors.mobile
                           ? "border border-rose-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15"
                           : mobile.length === 10 && !clientErrors.mobile
-                          ? "border border-emerald-500 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/15"
-                          : "border border-slate-200 hover:border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/15"
+                          ? "border border-[#285F49] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                          : "border border-[#E8E0D8] hover:border-slate-300 focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
                       }`}
                     />
                     {/* Visual checkmark badge when 10 valid digits entered */}
                     {mobile.length === 10 && !clientErrors.mobile && (
-                      <div className="absolute right-3.5 text-emerald-600 pointer-events-none animate-in fade-in duration-150">
+                      <div className="absolute right-3.5 text-[#285F49] pointer-events-none animate-in fade-in duration-150">
                         <CheckCircle2 size={16} />
                       </div>
                     )}
@@ -413,7 +370,7 @@ export default function LoginPage() {
 
                 {/* Password Input */}
                 <div className="space-y-1">
-                  <label htmlFor="login-password" className="block text-xs font-semibold text-slate-800">
+                  <label htmlFor="login-password" className="block text-xs font-semibold text-[#111827]">
                     Password
                   </label>
                   <div className="relative flex items-center">
@@ -436,7 +393,7 @@ export default function LoginPage() {
                       disabled={isLoading}
                       aria-invalid={Boolean(clientErrors.password)}
                       aria-describedby={clientErrors.password ? "password-error" : undefined}
-                      className="w-full h-11 bg-white border border-slate-200 rounded-xl pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition shadow-2xs disabled:bg-slate-50"
+                      className="w-full h-11 bg-white border border-[#E8E0D8] rounded-xl pl-10 pr-10 text-sm text-[#111827] placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 transition shadow-2xs disabled:bg-slate-50"
                     />
                     <button
                       type="button"
@@ -459,7 +416,7 @@ export default function LoginPage() {
                 <div className="flex items-center justify-between pt-0.5">
                   <label
                     htmlFor="remember-password"
-                    className="flex items-center gap-2 cursor-pointer select-none text-xs text-slate-600 hover:text-slate-900 transition"
+                    className="flex items-center gap-2 cursor-pointer select-none text-xs text-slate-600 hover:text-[#111827] transition"
                   >
                     <input
                       type="checkbox"
@@ -467,7 +424,7 @@ export default function LoginPage() {
                       name="remember"
                       checked={rememberPassword}
                       onChange={(e) => setRememberPassword(e.target.checked)}
-                      className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer accent-emerald-600"
+                      className="w-4 h-4 rounded border-[#E8E0D8] text-[#285F49] focus:ring-[#285F49] cursor-pointer accent-[#285F49]"
                     />
                     <span className="font-medium">Remember password</span>
                   </label>
@@ -475,19 +432,19 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowForgotModal(true)}
-                    className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition cursor-pointer"
+                    className="text-xs font-semibold text-[#285F49] hover:text-[#1F4B39] transition cursor-pointer"
                     id="forgot-password-link"
                   >
                     Forgot password?
                   </button>
                 </div>
 
-                {/* Full-width Emerald Sign In Button */}
+                {/* Full-width FlatX Primary Green Sign In Button */}
                 <button
                   type="submit"
                   disabled={isLoading}
                   id="login-submit-btn"
-                  className="w-full h-11 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-xs transition duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-1"
+                  className="w-full h-11 bg-[#285F49] hover:bg-[#1F4B39] active:bg-[#17372A] text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-[#285F49]/20 transition duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-1"
                 >
                   {isLoading ? (
                     <>
@@ -508,7 +465,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowResidentRegisterModal(true)}
-                  className="text-xs text-emerald-700 hover:text-emerald-800 font-semibold hover:underline cursor-pointer inline-flex items-center gap-1.5 transition"
+                  className="text-xs text-[#285F49] hover:text-[#1F4B39] font-semibold hover:underline cursor-pointer inline-flex items-center gap-1.5 transition"
                 >
                   <span>New Resident? Register with Tenant Code</span>
                   <ArrowRight size={13} />
@@ -516,8 +473,8 @@ export default function LoginPage() {
               </div>
 
               {/* Security Reassurance Message */}
-              <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 pt-3 mt-3 border-t border-slate-100">
-                <ShieldCheck size={15} className="text-emerald-600 flex-shrink-0" />
+              <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 pt-3 mt-3 border-t border-[#E8E0D8]">
+                <ShieldCheck size={15} className="text-[#285F49] flex-shrink-0" />
                 <span>Secure access to your Residoz account</span>
               </div>
         </div>
@@ -536,13 +493,13 @@ export default function LoginPage() {
           aria-labelledby="forgot-modal-title"
           className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
         >
-          <div className="w-full max-w-sm bg-white rounded-2xl p-6 shadow-2xl border border-slate-100 space-y-4 animate-in fade-in duration-150">
+          <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-[#E8E0D8] space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#F0D8C0]/50 text-[#285F49] border border-[#E8E0D8] flex items-center justify-center">
                   <KeyRound size={17} />
                 </div>
-                <h3 id="forgot-modal-title" className="text-base font-bold text-slate-900">
+                <h3 id="forgot-modal-title" className="text-base font-bold text-[#111827]">
                   Reset Password
                 </h3>
               </div>
@@ -561,13 +518,13 @@ export default function LoginPage() {
 
             {forgotSubmitted ? (
               <div className="text-center py-4 space-y-3">
-                <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                <div className="w-12 h-12 rounded-full bg-[#F7EEE5] text-[#285F49] flex items-center justify-center mx-auto border border-[#E8E0D8]">
                   <CheckCircle2 size={26} />
                 </div>
-                <h4 className="text-sm font-bold text-slate-900">OTP Code Sent</h4>
+                <h4 className="text-sm font-bold text-[#111827]">OTP Code Sent</h4>
                 <p className="text-xs text-slate-500 leading-relaxed">
                   We have dispatched a verification code to{" "}
-                  <strong className="text-slate-800">{forgotMobile || mobile || "your mobile"}</strong>.
+                  <strong className="text-[#111827]">{forgotMobile || mobile || "your mobile"}</strong>.
                 </p>
                 <button
                   type="button"
@@ -575,7 +532,7 @@ export default function LoginPage() {
                     setShowForgotModal(false);
                     setForgotSubmitted(false);
                   }}
-                  className="w-full h-10 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-semibold transition cursor-pointer"
+                  className="w-full h-10 bg-[#285F49] hover:bg-[#1F4B39] text-white rounded-xl text-xs font-semibold transition cursor-pointer"
                 >
                   Return to Login
                 </button>
@@ -595,7 +552,7 @@ export default function LoginPage() {
                     value={forgotMobile || mobile}
                     onChange={(e) => setForgotMobile(e.target.value)}
                     placeholder="Enter your mobile number"
-                    className="w-full h-11 bg-white border border-slate-200 rounded-xl pl-10 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+                    className="w-full h-11 bg-white border border-[#E8E0D8] rounded-xl pl-10 pr-3 text-xs text-[#111827] placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
                   />
                 </div>
 
@@ -603,14 +560,14 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowForgotModal(false)}
-                    className="flex-1 h-10 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
+                    className="flex-1 h-10 bg-[#F7EEE5] hover:bg-[#EFE2D4] text-[#111827] border border-[#E8E0D8] rounded-xl text-xs font-medium transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={() => setForgotSubmitted(true)}
-                    className="flex-1 h-10 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-semibold transition cursor-pointer"
+                    className="flex-1 h-10 bg-[#285F49] hover:bg-[#1F4B39] text-white rounded-xl text-xs font-semibold transition cursor-pointer shadow-sm shadow-[#285F49]/20"
                   >
                     Send OTP
                   </button>

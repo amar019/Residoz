@@ -302,17 +302,17 @@ export const RentManagementPage: React.FC = () => {
   return (
     <div className="space-y-6 pb-12">
       {/* Top Header Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-96 h-full bg-gradient-to-l from-orange-500/10 to-transparent pointer-events-none" />
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8] shadow-sm relative overflow-hidden">
+        <div className="absolute right-0 top-0 w-96 h-full bg-gradient-to-l from-[#285F49]/10 to-transparent pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-orange-100 text-orange-800 tracking-wider uppercase">
+              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] tracking-wider uppercase">
                 Finance & Billing
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight">
               Rent & Invoices Management
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 max-w-2xl leading-relaxed">
@@ -326,15 +326,15 @@ export const RentManagementPage: React.FC = () => {
                 if (activeTab === "bills") loadBills();
               }}
               disabled={isLoading}
-              className="px-4 py-2.5 rounded-2xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold flex items-center gap-2 transition cursor-pointer"
+              className="px-4 py-2.5 rounded-2xl border border-[#E8E0D8] bg-white hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold flex items-center gap-2 transition cursor-pointer shadow-2xs"
             >
-              <RefreshCw size={15} className={isLoading ? "animate-spin text-orange-600" : ""} />
+              <RefreshCw size={15} className={isLoading ? "animate-spin text-[#285F49]" : ""} />
               Refresh
             </button>
 
             <button
               onClick={() => setIsGenerateModalOpen(true)}
-              className="px-5 py-2.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-md shadow-orange-600/20 flex items-center gap-2 transition cursor-pointer"
+              className="px-5 py-2.5 rounded-2xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer"
             >
               <FileCheck2 size={16} />
               Generate Monthly Bills
@@ -343,7 +343,7 @@ export const RentManagementPage: React.FC = () => {
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-2 mt-6 pt-6 border-t border-slate-100">
+        <div className="flex items-center gap-2 mt-6 pt-6 border-t border-[#E8E0D8]">
           <button
             onClick={() => {
               setActiveTab("bills");
@@ -351,15 +351,15 @@ export const RentManagementPage: React.FC = () => {
             }}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
               activeTab === "bills"
-                ? "bg-slate-900 text-white shadow-sm"
-                : "text-slate-600 hover:bg-slate-100"
+                ? "bg-[#285F49] text-white shadow-sm"
+                : "text-slate-600 hover:bg-[#F7EEE5] hover:text-[#285F49]"
             }`}
           >
             <Receipt size={15} />
             <span>Rent Invoices & Bills</span>
             <span
               className={`px-2 py-0.5 rounded-full text-[10px] ${
-                activeTab === "bills" ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
+                activeTab === "bills" ? "bg-white/20 text-white" : "bg-[#FAF7F2] text-slate-700 border border-[#E8E0D8]"
               }`}
             >
               {bills.length}
@@ -373,11 +373,11 @@ export const RentManagementPage: React.FC = () => {
             }}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
               activeTab === "reminders"
-                ? "bg-slate-900 text-white shadow-sm"
-                : "text-slate-600 hover:bg-slate-100"
+                ? "bg-[#285F49] text-white shadow-sm"
+                : "text-slate-600 hover:bg-[#F7EEE5] hover:text-[#285F49]"
             }`}
           >
-            <Bell size={15} className="text-orange-500" />
+            <Bell size={15} className={activeTab === "reminders" ? "text-[#F0D8C0]" : "text-[#285F49]"} />
             <span>Overdue Reminders Tracker</span>
             {stats.overdueCount > 0 && (
               <span className="px-2 py-0.5 rounded-full text-[10px] bg-rose-500 text-white font-bold">
@@ -391,17 +391,17 @@ export const RentManagementPage: React.FC = () => {
       {/* KPI Stats Overview Cards (Visible on Bills Tab) */}
       {activeTab === "bills" && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm space-y-1">
+          <div className="bg-white p-5 rounded-3xl border border-[#E8E0D8] shadow-sm space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Total Invoiced ({monthPeriod || "All Time"})
             </span>
-            <p className="text-2xl font-black text-slate-900 tracking-tight">
+            <p className="text-2xl font-black text-[#111827] tracking-tight">
               ₹{stats.totalInvoiced.toLocaleString()}
             </p>
             <p className="text-[11px] text-slate-500">{stats.billsCount} bills generated</p>
           </div>
 
-          <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm space-y-1">
+          <div className="bg-white p-5 rounded-3xl border border-[#E8E0D8] shadow-sm space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600">
               Total Collected
             </span>
@@ -413,17 +413,17 @@ export const RentManagementPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-orange-600">
+          <div className="bg-white p-5 rounded-3xl border border-[#E8E0D8] shadow-sm space-y-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#285F49]">
               Outstanding Dues
             </span>
-            <p className="text-2xl font-black text-orange-600 tracking-tight">
+            <p className="text-2xl font-black text-[#285F49] tracking-tight">
               ₹{stats.totalOutstanding.toLocaleString()}
             </p>
             <p className="text-[11px] text-slate-500">Pending or partial payments</p>
           </div>
 
-          <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm space-y-1">
+          <div className="bg-white p-5 rounded-3xl border border-[#E8E0D8] shadow-sm space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600">
               Overdue Invoices
             </span>
@@ -446,7 +446,7 @@ export const RentManagementPage: React.FC = () => {
       ) : (
         <div className="space-y-4">
           {/* Filter Bar */}
-          <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm space-y-4">
+          <div className="bg-white p-5 rounded-3xl border border-[#E8E0D8] shadow-sm space-y-4">
             <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
               {/* Search Field */}
               <div className="relative flex-1">
@@ -456,7 +456,7 @@ export const RentManagementPage: React.FC = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by resident name, mobile, bill #, room..."
-                  className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 bg-slate-50/50"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-[#E8E0D8] text-xs focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] bg-[#FAF7F2]"
                 />
               </div>
 
@@ -469,7 +469,7 @@ export const RentManagementPage: React.FC = () => {
                     setSelectedPropertyId(e.target.value);
                     updateUrlParams("propertyId", e.target.value);
                   }}
-                  className="px-3 py-2.5 rounded-2xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                  className="px-3 py-2.5 rounded-2xl border border-[#E8E0D8] text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
                 >
                   <option value="">All Properties</option>
                   {properties.map((p) => (
@@ -486,7 +486,7 @@ export const RentManagementPage: React.FC = () => {
                     setSelectedUserId(e.target.value);
                     updateUrlParams("userId", e.target.value);
                   }}
-                  className="px-3 py-2.5 rounded-2xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                  className="px-3 py-2.5 rounded-2xl border border-[#E8E0D8] text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
                 >
                   <option value="">All Residents</option>
                   {residents.map((r) => {
@@ -509,7 +509,7 @@ export const RentManagementPage: React.FC = () => {
                     setStatusFilter(val);
                     updateUrlParams("status", val);
                   }}
-                  className="px-3 py-2.5 rounded-2xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                  className="px-3 py-2.5 rounded-2xl border border-[#E8E0D8] text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="PENDING">Pending</option>
@@ -520,7 +520,7 @@ export const RentManagementPage: React.FC = () => {
                 </select>
 
                 {/* Overdue Checkbox Toggle */}
-                <label className="flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <label className="flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-[#E8E0D8] bg-white text-xs font-semibold text-slate-700 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={isOverdueOnly}
@@ -528,7 +528,7 @@ export const RentManagementPage: React.FC = () => {
                       setIsOverdueOnly(e.target.checked);
                       updateUrlParams("isOverdue", e.target.checked ? "true" : "");
                     }}
-                    className="accent-orange-600 rounded cursor-pointer"
+                    className="accent-[#285F49] rounded cursor-pointer"
                   />
                   <span>Overdue Only</span>
                 </label>
@@ -536,7 +536,7 @@ export const RentManagementPage: React.FC = () => {
             </div>
 
             {/* Quick Period Selector Row */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E8E0D8] text-xs">
               <div className="flex items-center gap-2">
                 <span className="font-bold text-slate-500 uppercase tracking-wider text-[10px]">
                   Billing Period:
@@ -548,7 +548,7 @@ export const RentManagementPage: React.FC = () => {
                     setMonthPeriod(e.target.value);
                     updateUrlParams("monthPeriod", e.target.value);
                   }}
-                  className="px-2.5 py-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                  className="px-2.5 py-1 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
                 />
               </div>
 
@@ -557,8 +557,8 @@ export const RentManagementPage: React.FC = () => {
                   onClick={() => handleSetQuickPeriod(currentMonthPeriod)}
                   className={`px-2.5 py-1 rounded-xl font-semibold transition cursor-pointer text-xs ${
                     monthPeriod === currentMonthPeriod
-                      ? "bg-orange-600 text-white shadow-sm"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      ? "bg-[#285F49] text-white shadow-sm"
+                      : "bg-[#FAF7F2] text-slate-700 hover:bg-[#F7EEE5] hover:text-[#285F49] border border-[#E8E0D8]"
                   }`}
                 >
                   Current Month ({currentMonthPeriod})
@@ -567,8 +567,8 @@ export const RentManagementPage: React.FC = () => {
                   onClick={() => handleSetQuickPeriod(getLastMonthPeriod())}
                   className={`px-2.5 py-1 rounded-xl font-semibold transition cursor-pointer text-xs ${
                     monthPeriod === getLastMonthPeriod()
-                      ? "bg-orange-600 text-white shadow-sm"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      ? "bg-[#285F49] text-white shadow-sm"
+                      : "bg-[#FAF7F2] text-slate-700 hover:bg-[#F7EEE5] hover:text-[#285F49] border border-[#E8E0D8]"
                   }`}
                 >
                   Last Month
@@ -577,8 +577,8 @@ export const RentManagementPage: React.FC = () => {
                   onClick={() => handleSetQuickPeriod("")}
                   className={`px-2.5 py-1 rounded-xl font-semibold transition cursor-pointer text-xs ${
                     monthPeriod === ""
-                      ? "bg-orange-600 text-white shadow-sm"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      ? "bg-[#285F49] text-white shadow-sm"
+                      : "bg-[#FAF7F2] text-slate-700 hover:bg-[#F7EEE5] hover:text-[#285F49] border border-[#E8E0D8]"
                   }`}
                 >
                   All Months
@@ -595,26 +595,26 @@ export const RentManagementPage: React.FC = () => {
           )}
 
           {/* Bills Data Table */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-sm overflow-hidden">
             {isLoading ? (
               <div className="py-20 text-center text-slate-400 space-y-3">
-                <div className="w-8 h-8 border-3 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto" />
+                <div className="w-8 h-8 border-3 border-[#285F49] border-t-transparent rounded-full animate-spin mx-auto" />
                 <p className="text-xs font-semibold">Fetching rent bills from server...</p>
               </div>
             ) : filteredBills.length === 0 ? (
               <div className="py-20 text-center p-8 space-y-4">
-                <div className="w-16 h-16 rounded-full bg-orange-50 text-orange-600 mx-auto flex items-center justify-center">
+                <div className="w-16 h-16 rounded-full bg-[#F7EEE5] text-[#285F49] mx-auto flex items-center justify-center border border-[#E8E0D8]">
                   <Receipt size={30} />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-sm font-bold text-slate-900">No Rent Bills Found</h3>
+                  <h3 className="text-sm font-bold text-[#111827]">No Rent Bills Found</h3>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">
                     No rent bills match the selected period or filters. You can batch generate invoices for all occupied beds now.
                   </p>
                 </div>
                 <button
                   onClick={() => setIsGenerateModalOpen(true)}
-                  className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-md shadow-orange-600/20 inline-flex items-center gap-2 cursor-pointer transition"
+                  className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 inline-flex items-center gap-2 cursor-pointer transition"
                 >
                   <Plus size={16} /> Generate Monthly Rent Bills
                 </button>
@@ -622,7 +622,7 @@ export const RentManagementPage: React.FC = () => {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200/80">
+                  <thead className="bg-[#FAF7F2] text-slate-500 font-bold uppercase tracking-wider border-b border-[#E8E0D8]">
                     <tr>
                       <th className="px-5 py-3.5">Bill / Period</th>
                       <th className="px-5 py-3.5">Resident</th>
@@ -635,7 +635,7 @@ export const RentManagementPage: React.FC = () => {
                       <th className="px-5 py-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                  <tbody className="divide-y divide-[#E8E0D8] text-slate-700">
                     {filteredBills.map((b) => {
                       const residentName =
                         typeof b.userId === "object" && b.userId?.profile
@@ -661,11 +661,11 @@ export const RentManagementPage: React.FC = () => {
                       return (
                         <tr
                           key={b._id}
-                          className="hover:bg-slate-50/70 transition-colors group"
+                          className="hover:bg-[#FAF7F2]/70 transition-colors group"
                         >
                           {/* Bill / Period */}
                           <td className="px-5 py-4">
-                            <span className="font-mono font-bold text-slate-900 block">
+                            <span className="font-mono font-bold text-[#111827] block">
                               #{b.billNumber || b._id.slice(-6)}
                             </span>
                             <span className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
@@ -675,7 +675,7 @@ export const RentManagementPage: React.FC = () => {
 
                           {/* Resident */}
                           <td className="px-5 py-4">
-                            <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                            <div className="font-bold text-[#111827] flex items-center gap-1.5">
                               <User size={13} className="text-slate-400" />
                               <span>{residentName}</span>
                             </div>
@@ -696,7 +696,7 @@ export const RentManagementPage: React.FC = () => {
 
                           {/* Rent + Maint */}
                           <td className="px-5 py-4 text-right">
-                            <span className="font-semibold text-slate-900">
+                            <span className="font-semibold text-[#111827]">
                               ₹{(b.baseRent + (b.maintenanceAmount || 0)).toLocaleString()}
                             </span>
                             <span className="block text-[10px] text-slate-400">
@@ -727,7 +727,7 @@ export const RentManagementPage: React.FC = () => {
 
                           {/* Total Amount */}
                           <td className="px-5 py-4 text-right">
-                            <span className="font-black text-slate-900 text-sm">
+                            <span className="font-black text-[#111827] text-sm">
                               ₹{b.totalAmount.toLocaleString()}
                             </span>
                             <span className="block text-[10px] text-slate-400">
@@ -739,7 +739,7 @@ export const RentManagementPage: React.FC = () => {
                           <td className="px-5 py-4 text-right">
                             <span
                               className={`font-black text-sm ${
-                                balance > 0 ? "text-orange-600" : "text-emerald-700"
+                                balance > 0 ? "text-[#285F49]" : "text-emerald-700"
                               }`}
                             >
                               ₹{balance.toLocaleString()}
@@ -766,7 +766,7 @@ export const RentManagementPage: React.FC = () => {
                                 <Clock size={11} /> PARTIAL
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
                                 <Clock size={11} /> PENDING
                               </span>
                             )}
@@ -778,7 +778,7 @@ export const RentManagementPage: React.FC = () => {
                               {balance > 0 && (
                                 <button
                                   onClick={() => handleOpenRecordPayment(b)}
-                                  className="p-1.5 rounded-lg hover:bg-orange-50 text-slate-600 hover:text-orange-600 transition cursor-pointer"
+                                  className="p-1.5 rounded-lg hover:bg-[#F7EEE5] text-slate-600 hover:text-[#285F49] transition cursor-pointer"
                                   title="Record Payment"
                                 >
                                   <CreditCard size={16} />
@@ -787,7 +787,7 @@ export const RentManagementPage: React.FC = () => {
                               {(b.paidAmount > 0 || b.status === "PAID") && (
                                 <button
                                   onClick={() => handleOpenReceiptForBill(b)}
-                                  className="p-1.5 rounded-lg hover:bg-orange-50 text-orange-600 transition cursor-pointer"
+                                  className="p-1.5 rounded-lg hover:bg-[#F7EEE5] text-[#285F49] transition cursor-pointer"
                                   title="View & Download Payment Receipt"
                                 >
                                   <FileCheck2 size={16} />
@@ -795,14 +795,14 @@ export const RentManagementPage: React.FC = () => {
                               )}
                               <button
                                 onClick={() => handleOpenDetails(b)}
-                                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition cursor-pointer"
+                                className="p-1.5 rounded-lg hover:bg-[#F7EEE5] text-slate-600 hover:text-[#285F49] transition cursor-pointer"
                                 title="View Bill Record"
                               >
                                 <Eye size={16} />
                               </button>
                               <button
                                 onClick={() => handleOpenAdjust(b)}
-                                className="p-1.5 rounded-lg hover:bg-orange-50 text-slate-600 hover:text-orange-600 transition cursor-pointer"
+                                className="p-1.5 rounded-lg hover:bg-[#F7EEE5] text-slate-600 hover:text-[#285F49] transition cursor-pointer"
                                 title="Adjust Charges & Late Fees"
                               >
                                 <Sliders size={16} />

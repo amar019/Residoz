@@ -55,20 +55,20 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-4xl bg-white rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-4xl bg-white rounded-3xl border border-[#E8E0D8] shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="px-6 py-5 bg-gradient-to-r from-orange-50/50 via-white to-amber-50/30 border-b border-slate-100 flex items-center justify-between">
+        <div className="px-6 py-5 bg-gradient-to-r from-[#F7EEE5]/70 via-white to-[#F7EEE5]/30 border-b border-[#E8E0D8] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-orange-500/10 border border-orange-200 text-orange-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-[#F0D8C0]/50 border border-[#E8E0D8] text-[#285F49] flex items-center justify-center">
               <Building2 size={20} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-slate-900">{property.name}</h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-700">
+                <h2 className="text-base font-bold text-[#111827]">{property.name}</h2>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F0D8C0]/60 text-[#285F49] border border-[#E8E0D8]">
                   {property.pgType}
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EEF4F1] text-[#285F49] border border-[#C5DCCE]">
                   {property.status}
                 </span>
               </div>
@@ -84,7 +84,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
                 onClose();
                 onEdit(property);
               }}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+              className="px-3 py-1.5 rounded-xl border border-[#E8E0D8] text-slate-600 hover:text-[#111827] hover:bg-[#FAF7F2] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
             >
               <Edit size={13} /> Edit
             </button>
@@ -93,13 +93,13 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
                 onClose();
                 onOpenDashboard(property);
               }}
-              className="px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-xs shadow-[#285F49]/20"
             >
               <BarChart3 size={13} /> Dashboard
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-[#FAF7F2] transition cursor-pointer"
             >
               <X size={18} />
             </button>
@@ -149,7 +149,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
                       onClick={() => setActivePhotoIdx(idx)}
                       className={`relative w-20 h-14 rounded-xl overflow-hidden shrink-0 border-2 transition cursor-pointer ${
                         activePhotoIdx === idx
-                          ? "border-orange-500 scale-105 shadow-sm"
+                          ? "border-[#285F49] scale-105 shadow-sm"
                           : "border-transparent opacity-60 hover:opacity-100"
                       }`}
                     >
@@ -164,7 +164,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
               )}
             </div>
           ) : (
-            <div className="h-44 rounded-2xl bg-slate-100 border border-slate-200/80 flex flex-col items-center justify-center text-slate-400">
+            <div className="h-44 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex flex-col items-center justify-center text-slate-400">
               <ImageIcon size={36} className="mb-1 text-slate-300" />
               <span className="text-xs">No photos attached to this property.</span>
             </div>
@@ -174,9 +174,9 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Address & Contact */}
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  <MapPin size={15} className="text-orange-500" />
+              <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#111827] uppercase tracking-wider">
+                  <MapPin size={15} className="text-[#285F49]" />
                   <span>Physical Address</span>
                 </div>
                 <p className="text-xs text-slate-700 leading-relaxed font-medium">
@@ -189,8 +189,8 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-                <div className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+              <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2.5">
+                <div className="text-xs font-bold text-[#111827] uppercase tracking-wider">
                   Contact Information
                 </div>
 
@@ -198,9 +198,9 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
                   {property.contact?.phone && (
                     <a
                       href={`tel:${property.contact.phone}`}
-                      className="flex items-center gap-2 text-slate-700 hover:text-orange-600 transition"
+                      className="flex items-center gap-2 text-slate-700 hover:text-[#285F49] transition"
                     >
-                      <Phone size={14} className="text-orange-500" />
+                      <Phone size={14} className="text-[#285F49]" />
                       <span>{property.contact.phone}</span>
                     </a>
                   )}
@@ -208,9 +208,9 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
                   {property.contact?.email && (
                     <a
                       href={`mailto:${property.contact.email}`}
-                      className="flex items-center gap-2 text-slate-700 hover:text-orange-600 transition"
+                      className="flex items-center gap-2 text-slate-700 hover:text-[#285F49] transition"
                     >
-                      <Mail size={14} className="text-orange-500" />
+                      <Mail size={14} className="text-[#285F49]" />
                       <span>{property.contact.email}</span>
                     </a>
                   )}
@@ -221,9 +221,9 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
             {/* Amenities & House Rules */}
             <div className="space-y-4">
               {/* Amenities */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  <CheckCircle size={15} className="text-orange-500" />
+              <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#111827] uppercase tracking-wider">
+                  <CheckCircle size={15} className="text-[#285F49]" />
                   <span>Provided Amenities</span>
                 </div>
 
@@ -232,7 +232,7 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
                     cleanAmenities.map((item, idx) => (
                       <span
                         key={idx}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-700 border border-slate-200 shadow-2xs"
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-[#111827] border border-[#E8E0D8] shadow-2xs"
                       >
                         {item}
                       </span>
@@ -244,9 +244,9 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
               </div>
 
               {/* Rules */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  <ShieldAlert size={15} className="text-orange-500" />
+              <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#111827] uppercase tracking-wider">
+                  <ShieldAlert size={15} className="text-[#285F49]" />
                   <span>Hostel / PG Rules</span>
                 </div>
 

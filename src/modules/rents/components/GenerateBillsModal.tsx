@@ -117,14 +117,14 @@ export const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
       <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-5 bg-gradient-to-r from-orange-600 to-amber-600 text-white flex items-center justify-between">
+        <div className="px-6 py-5 bg-[#285F49] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-white">
               <FileCheck2 size={22} />
             </div>
             <div>
               <h2 className="text-base font-bold">Generate Monthly Rent Bills</h2>
-              <p className="text-xs text-orange-100">
+              <p className="text-xs text-[#F0D8C0]">
                 Auto-calculate dues and issue invoices for active residents
               </p>
             </div>
@@ -141,11 +141,11 @@ export const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({
         {/* Content */}
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {/* Workflow Callout */}
-          <div className="p-3.5 bg-orange-50 border border-orange-200/80 rounded-2xl flex items-start gap-3">
-            <ShieldCheck className="text-orange-600 shrink-0 mt-0.5" size={18} />
-            <div className="text-xs text-orange-900 space-y-1">
-              <p className="font-semibold">Automated Bed Financials & Duplicate Protection</p>
-              <p className="text-orange-800 leading-relaxed">
+          <div className="p-3.5 bg-[#F7EEE5] border border-[#E8E0D8] rounded-2xl flex items-start gap-3">
+            <ShieldCheck className="text-[#285F49] shrink-0 mt-0.5" size={18} />
+            <div className="text-xs text-slate-800 space-y-1">
+              <p className="font-bold text-[#111827]">Automated Bed Financials & Duplicate Protection</p>
+              <p className="text-slate-600 leading-relaxed">
                 Rent, maintenance, and due dates are automatically drawn from occupied bed agreement terms. Residents who already have an invoice for this period are safely protected against duplicate billing.
               </p>
             </div>
@@ -169,7 +169,7 @@ export const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({
                 value={monthPeriod}
                 onChange={(e) => setMonthPeriod(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 text-sm font-semibold text-slate-800 bg-slate-50/50"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-sm font-semibold text-slate-800 bg-[#FAF7F2]"
               />
               <Calendar className="absolute right-3.5 top-3 text-slate-400 pointer-events-none" size={16} />
             </div>
@@ -189,8 +189,8 @@ export const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({
                 onClick={() => setScope("ALL")}
                 className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer text-center ${
                   scope === "ALL"
-                    ? "bg-orange-500 text-white border-orange-500 shadow-sm shadow-orange-500/20"
-                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                    ? "bg-[#285F49] text-white border-[#285F49] shadow-sm shadow-[#285F49]/20"
+                    : "bg-[#FAF7F2] text-slate-700 border-[#E8E0D8] hover:bg-[#F7EEE5]"
                 }`}
               >
                 All Properties
@@ -200,8 +200,8 @@ export const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({
                 onClick={() => setScope("PROPERTY")}
                 className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer text-center ${
                   scope === "PROPERTY"
-                    ? "bg-orange-500 text-white border-orange-500 shadow-sm shadow-orange-500/20"
-                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                    ? "bg-[#285F49] text-white border-[#285F49] shadow-sm shadow-[#285F49]/20"
+                    : "bg-[#FAF7F2] text-slate-700 border-[#E8E0D8] hover:bg-[#F7EEE5]"
                 }`}
               >
                 Single Property
@@ -211,8 +211,8 @@ export const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({
                 onClick={() => setScope("RESIDENT")}
                 className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer text-center ${
                   scope === "RESIDENT"
-                    ? "bg-orange-500 text-white border-orange-500 shadow-sm shadow-orange-500/20"
-                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                    ? "bg-[#285F49] text-white border-[#285F49] shadow-sm shadow-[#285F49]/20"
+                    : "bg-[#FAF7F2] text-slate-700 border-[#E8E0D8] hover:bg-[#F7EEE5]"
                 }`}
               >
                 Single Resident
@@ -231,7 +231,7 @@ export const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({
                   value={selectedPropertyId}
                   onChange={(e) => setSelectedPropertyId(e.target.value)}
                   required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 text-sm font-medium text-slate-800 bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-sm font-medium text-slate-800 bg-white"
                 >
                   <option value="">-- Choose PG Property --</option>
                   {properties.map((prop) => (
@@ -256,7 +256,7 @@ export const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({
                   value={selectedUserId}
                   onChange={(e) => setSelectedUserId(e.target.value)}
                   required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 text-sm font-medium text-slate-800 bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-sm font-medium text-slate-800 bg-white"
                 >
                   <option value="">-- Choose Resident User --</option>
                   {residents.map((u) => {
@@ -276,19 +276,19 @@ export const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({
           )}
 
           {/* Modal Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E8E0D8]">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-[#F7EEE5] text-xs font-semibold transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-md shadow-orange-600/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

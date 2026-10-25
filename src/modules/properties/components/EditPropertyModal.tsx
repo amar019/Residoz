@@ -227,13 +227,13 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-3xl bg-white rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="px-6 py-5 bg-gradient-to-r from-orange-50/50 via-white to-amber-50/30 border-b border-slate-100 flex items-center justify-between">
+        <div className="px-6 py-5 bg-[#F7EEE5]/70 border-b border-[#E8E0D8] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-orange-500/10 border border-orange-200 text-orange-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-[#285F49]/10 border border-[#285F49]/20 text-[#285F49] flex items-center justify-center">
               <Building2 size={20} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-[#111827]">
                 Edit Property Details & Photos
               </h2>
               <p className="text-xs text-slate-500">
@@ -260,8 +260,8 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
 
           {/* Section 1: Basic Information */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+            <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#285F49]" />
               Basic Information
             </h3>
 
@@ -275,7 +275,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 transition"
+                  className="w-full h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10 transition"
                 />
               </div>
 
@@ -291,8 +291,8 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                       onClick={() => setPgType(type)}
                       className={`h-10 rounded-xl text-xs font-bold transition flex items-center justify-center border cursor-pointer ${
                         pgType === type
-                          ? "bg-orange-50 border-orange-500 text-orange-600 shadow-2xs"
-                          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                          ? "bg-[#285F49] border-[#285F49] text-white shadow-2xs"
+                          : "bg-white border-[#E8E0D8] text-slate-600 hover:bg-[#FAF7F2]"
                       }`}
                     >
                       {type === "BOYS" ? "Boys" : type === "GIRLS" ? "Girls" : "Co-Ed"}
@@ -305,8 +305,8 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
 
           {/* Section 2: Address */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <MapPin size={14} className="text-orange-500" />
+            <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-2">
+              <MapPin size={14} className="text-[#285F49]" />
               Address Details
             </h3>
 
@@ -319,7 +319,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                   type="text"
                   value={street}
                   onChange={(e) => setStreet(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-orange-500"
+                  className="w-full h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10"
                 />
               </div>
 
@@ -330,7 +330,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-orange-500"
+                    className="w-full h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10"
                   />
                 </div>
                 <div>
@@ -339,7 +339,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                     type="text"
                     value={state}
                     onChange={(e) => setState(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-orange-500"
+                    className="w-full h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10"
                   />
                 </div>
                 <div>
@@ -348,7 +348,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                     type="text"
                     value={zipCode}
                     onChange={(e) => setZipCode(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-orange-500"
+                    className="w-full h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10"
                   />
                 </div>
               </div>
@@ -357,8 +357,8 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
 
           {/* Section 3: Contact */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <Phone size={14} className="text-orange-500" />
+            <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-2">
+              <Phone size={14} className="text-[#285F49]" />
               Contact Details
             </h3>
 
@@ -369,7 +369,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-orange-500"
+                  className="w-full h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10"
                 />
               </div>
               <div>
@@ -378,7 +378,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-orange-500"
+                  className="w-full h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10"
                 />
               </div>
             </div>
@@ -387,8 +387,8 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
           {/* Section 4: Photo Manager (Existing Photos, removePhotos & addPhotos) */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <Upload size={14} className="text-orange-500" />
+              <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-2">
+                <Upload size={14} className="text-[#285F49]" />
                 Manage Photos (removePhotos / addPhotos)
               </h3>
               <span className="text-[11px] text-slate-500">
@@ -412,7 +412,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                         className={`relative rounded-xl border overflow-hidden shadow-2xs group transition-all ${
                           isMarkedForRemoval
                             ? "border-rose-400 opacity-50 bg-rose-50"
-                            : "border-slate-200 bg-white"
+                            : "border-[#E8E0D8] bg-white"
                         }`}
                       >
                         <img
@@ -454,14 +454,14 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
             )}
 
             {/* Upload New Files */}
-            <div className="space-y-2 pt-2 border-t border-slate-100">
+            <div className="space-y-2 pt-2 border-t border-[#E8E0D8]">
               <span className="text-[11px] font-semibold text-slate-700 block">
                 Upload Additional Photos Directly:
               </span>
 
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="p-4 border-2 border-dashed border-orange-200/80 hover:border-orange-400 rounded-2xl bg-orange-50/20 text-center cursor-pointer group"
+                className="p-4 border-2 border-dashed border-[#E8E0D8] hover:border-[#285F49] rounded-2xl bg-[#FAF7F2] text-center cursor-pointer group transition-colors"
               >
                 <input
                   ref={fileInputRef}
@@ -471,8 +471,8 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                   className="hidden"
                   onChange={(e) => handleFileSelect(e.target.files)}
                 />
-                <Upload size={18} className="text-orange-500 mx-auto mb-1 group-hover:scale-110 transition-transform" />
-                <span className="text-xs font-semibold text-slate-700">
+                <Upload size={18} className="text-[#285F49] mx-auto mb-1 group-hover:scale-110 transition-transform" />
+                <span className="text-xs font-semibold text-[#111827]">
                   Select new image files to upload
                 </span>
                 <span className="text-[10px] text-slate-400 block">Up to 5MB each</span>
@@ -517,7 +517,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                   placeholder="https://res.cloudinary.com/.../new.webp"
                   value={customUrl}
                   onChange={(e) => setCustomUrl(e.target.value)}
-                  className="flex-1 h-9 px-3 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-orange-500"
+                  className="flex-1 h-9 px-3 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10"
                 />
                 <button
                   type="button"
@@ -552,8 +552,8 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
 
           {/* Section 5: Amenities */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <Check size={14} className="text-orange-500" />
+            <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-2">
+              <Check size={14} className="text-[#285F49]" />
               Amenities
             </h3>
 
@@ -567,8 +567,8 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                     onClick={() => toggleAmenity(amenity)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition border flex items-center gap-1.5 cursor-pointer ${
                       isSelected
-                        ? "bg-orange-500 text-white border-orange-500 shadow-2xs"
-                        : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+                        ? "bg-[#285F49] text-white border-[#285F49] shadow-2xs"
+                        : "bg-white text-slate-600 border-[#E8E0D8] hover:border-[#285F49]/40"
                     }`}
                   >
                     {isSelected && <Check size={13} />}
@@ -590,7 +590,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                     handleAddCustomAmenity();
                   }
                 }}
-                className="flex-1 h-8 px-3 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-orange-500"
+                className="flex-1 h-8 px-3 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10"
               />
               <button
                 type="button"
@@ -604,8 +604,8 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
 
           {/* Section 6: Rules */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <ShieldAlert size={14} className="text-orange-500" />
+            <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-2">
+              <ShieldAlert size={14} className="text-[#285F49]" />
               House Rules
             </h3>
 
@@ -619,8 +619,8 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                     onClick={() => toggleRule(rule)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition border flex items-center gap-1.5 cursor-pointer ${
                       isSelected
-                        ? "bg-slate-800 text-white border-slate-800 shadow-2xs"
-                        : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+                        ? "bg-[#111827] text-white border-[#111827] shadow-2xs"
+                        : "bg-white text-slate-600 border-[#E8E0D8] hover:border-slate-300"
                     }`}
                   >
                     {isSelected && <Check size={13} />}
@@ -642,7 +642,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                     handleAddCustomRule();
                   }
                 }}
-                className="flex-1 h-8 px-3 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-orange-500"
+                className="flex-1 h-8 px-3 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10"
               />
               <button
                 type="button"
@@ -655,12 +655,12 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-[#E8E0D8] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-slate-600 hover:bg-slate-100 text-xs font-semibold transition cursor-pointer"
             >
               Cancel
             </button>
@@ -668,7 +668,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-orange-600/20 transition flex items-center gap-2 cursor-pointer"
+              className="px-6 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition flex items-center gap-2 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

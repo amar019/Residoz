@@ -151,14 +151,14 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
       <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
         {/* Modal Top Header (Hidden on Print) */}
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0 print:hidden">
+        <div className="px-6 py-4 bg-[#285F49] text-white flex items-center justify-between shrink-0 print:hidden">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-orange-400">
+            <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#F0D8C0]">
               <Receipt size={18} />
             </div>
             <div>
               <h2 className="text-sm font-bold">Rent Bill & Invoice Record</h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#F0D8C0]/80">
                 Detailed statement of rent, utilities, and dues
               </p>
             </div>
@@ -166,13 +166,13 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition text-xs flex items-center gap-1 px-2.5 cursor-pointer"
+              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white transition text-xs flex items-center gap-1 px-2.5 cursor-pointer"
             >
               <Printer size={14} /> Print
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-white/10 text-slate-200 hover:text-white transition cursor-pointer"
             >
               <X size={18} />
             </button>
@@ -183,7 +183,7 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
         <div className="p-6 md:p-8 overflow-y-auto space-y-6 flex-1 text-slate-800 print:p-0">
           {isLoading && !bill && (
             <div className="py-16 text-center text-slate-400 space-y-3">
-              <Loader2 size={32} className="animate-spin mx-auto text-orange-600" />
+              <Loader2 size={32} className="animate-spin mx-auto text-[#285F49]" />
               <p className="text-xs font-semibold">Loading rent bill details...</p>
             </div>
           )}
@@ -198,13 +198,13 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
           {bill && (
             <>
               {/* Invoice Brand Header */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-[#E8E0D8]">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-extrabold text-xl text-orange-600 tracking-tight">
+                    <span className="font-extrabold text-xl text-[#285F49] tracking-tight">
                       RESIDOZ
                     </span>
-                    <span className="text-xs uppercase tracking-wider text-slate-400 font-bold px-2 py-0.5 rounded bg-slate-100">
+                    <span className="text-xs uppercase tracking-wider text-[#285F49] font-bold px-2 py-0.5 rounded bg-[#F7EEE5] border border-[#E8E0D8]">
                       RENT INVOICE
                     </span>
                   </div>
@@ -229,12 +229,12 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
               </div>
 
               {/* Resident & Room Details Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50/80 border border-slate-100 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-xs">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
                     Billed Resident
                   </span>
-                  <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                  <div className="flex items-center gap-2 font-bold text-[#111827] text-sm">
                     <User size={15} className="text-slate-500" />
                     <span>{residentName}</span>
                   </div>
@@ -248,8 +248,8 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                     Room & Bed Details
                   </span>
                   <div className="space-y-1 text-slate-700">
-                    <p className="flex items-center gap-1.5 font-semibold text-slate-900">
-                      <Building2 size={14} className="text-orange-600" />
+                    <p className="flex items-center gap-1.5 font-semibold text-[#111827]">
+                      <Building2 size={14} className="text-[#285F49]" />
                       {propertyName}
                     </p>
                     <p className="flex items-center gap-1.5">
@@ -336,12 +336,12 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                         </tr>
                       )}
                     </tbody>
-                    <tfoot className="bg-slate-50 border-t border-slate-200">
+                    <tfoot className="bg-[#FAF7F2] border-t border-[#E8E0D8]">
                       <tr>
-                        <td colSpan={2} className="px-4 py-2.5 font-bold text-slate-900">
+                        <td colSpan={2} className="px-4 py-2.5 font-bold text-[#111827]">
                           Total Invoiced Amount
                         </td>
-                        <td className="px-4 py-2.5 text-right font-extrabold text-sm text-slate-900">
+                        <td className="px-4 py-2.5 text-right font-extrabold text-sm text-[#111827]">
                           ₹{bill.totalAmount.toLocaleString()}
                         </td>
                       </tr>
@@ -353,11 +353,11 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                           ₹{(bill.paidAmount || 0).toLocaleString()}
                         </td>
                       </tr>
-                      <tr className="border-t border-slate-200 bg-orange-50/80">
-                        <td colSpan={2} className="px-4 py-3 font-bold text-orange-950 text-sm">
+                      <tr className="border-t border-[#E8E0D8] bg-[#F7EEE5]">
+                        <td colSpan={2} className="px-4 py-3 font-bold text-[#285F49] text-sm">
                           Net Balance Due
                         </td>
-                        <td className="px-4 py-3 text-right font-extrabold text-base text-orange-600">
+                        <td className="px-4 py-3 text-right font-extrabold text-base text-[#285F49]">
                           ₹{outstanding.toLocaleString()}
                         </td>
                       </tr>
@@ -368,8 +368,8 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
 
               {/* Notes */}
               {bill.notes && (
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600">
-                  <span className="font-bold text-slate-700 block mb-0.5">Notes:</span>
+                <div className="p-3 bg-[#FAF7F2] rounded-xl border border-[#E8E0D8] text-xs text-slate-600">
+                  <span className="font-bold text-[#111827] block mb-0.5">Notes:</span>
                   {bill.notes}
                 </div>
               )}
@@ -383,7 +383,7 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                   {outstanding > 0 && onOpenRecordPayment && (
                     <button
                       onClick={() => onOpenRecordPayment(bill)}
-                      className="text-xs text-emerald-700 font-bold hover:underline flex items-center gap-1 cursor-pointer print:hidden"
+                      className="text-xs text-[#285F49] font-bold hover:underline flex items-center gap-1 cursor-pointer print:hidden"
                     >
                       <CreditCard size={13} /> + Record New Payment
                     </button>
@@ -445,7 +445,7 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                             {onOpenReceiptModal && (
                               <button
                                 onClick={() => onOpenReceiptModal(receiptId)}
-                                className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1 transition cursor-pointer shadow-2xs"
+                                className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E8E0D8] hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold flex items-center gap-1 transition cursor-pointer shadow-2xs"
                                 title="View structured receipt"
                               >
                                 <Eye size={12} /> Receipt
@@ -454,11 +454,11 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                             <button
                               onClick={() => handleDownloadPdfReceipt(receiptId)}
                               disabled={downloadingReceiptId === receiptId}
-                              className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1 transition cursor-pointer shadow-2xs disabled:opacity-50"
+                              className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E8E0D8] hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold flex items-center gap-1 transition cursor-pointer shadow-2xs disabled:opacity-50"
                               title="Download A4 PDF receipt"
                             >
                               {downloadingReceiptId === receiptId ? (
-                                <Loader2 size={12} className="animate-spin text-orange-600" />
+                                <Loader2 size={12} className="animate-spin text-[#285F49]" />
                               ) : (
                                 <Download size={12} />
                               )}
@@ -485,7 +485,7 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                     })}
                   </div>
                 ) : (
-                  <div className="p-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-500">
+                  <div className="p-4 bg-[#FAF7F2] rounded-2xl border border-dashed border-[#E8E0D8] text-center text-xs text-slate-500">
                     No payment records recorded yet for this invoice.
                   </div>
                 )}
@@ -495,12 +495,12 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
         </div>
 
         {/* Modal Bottom Footer (Hidden on Print) */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0 print:hidden">
+        <div className="px-6 py-4 bg-[#FAF7F2] border-t border-[#E8E0D8] flex items-center justify-between shrink-0 print:hidden">
           <div className="flex items-center gap-2">
             {bill && outstanding > 0 && onOpenRecordPayment && (
               <button
                 onClick={() => onOpenRecordPayment(bill)}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer shadow-md shadow-emerald-600/20"
+                className="px-4 py-2 rounded-xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer shadow-md shadow-[#285F49]/20"
               >
                 <CreditCard size={14} /> Record Payment (₹{outstanding.toLocaleString()})
               </button>
@@ -516,7 +516,7 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-white text-xs font-semibold transition cursor-pointer"
+            className="px-5 py-2 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-white text-xs font-semibold transition cursor-pointer"
           >
             Close
           </button>

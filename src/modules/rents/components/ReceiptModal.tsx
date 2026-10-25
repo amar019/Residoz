@@ -137,7 +137,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             <button
               onClick={handleDownloadPdf}
               disabled={isDownloading || !receipt}
-              className="p-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white transition text-xs flex items-center gap-1 px-2.5 cursor-pointer disabled:opacity-50 font-bold"
+              className="p-1.5 rounded-lg bg-[#285F49] hover:bg-[#1e4837] text-white transition text-xs flex items-center gap-1 px-2.5 cursor-pointer disabled:opacity-50 font-bold"
               title="Download A4 PDF"
             >
               {isDownloading ? (
@@ -175,13 +175,13 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
           {receipt && (
             <div className="space-y-6">
               {/* Receipt Header Banner */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-[#E8E0D8]">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-black text-xl text-orange-600 tracking-tight">
+                    <span className="font-black text-xl text-[#285F49] tracking-tight">
                       RESIDOZ
                     </span>
-                    <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                    <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
                       OFFICIAL RECEIPT
                     </span>
                   </div>
@@ -245,12 +245,12 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
               </div>
 
               {/* Resident & Property Details */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-xs">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
                     Received From
                   </span>
-                  <p className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                  <p className="font-bold text-[#111827] text-sm flex items-center gap-1.5">
                     <User size={14} className="text-slate-400" />
                     {residentName}
                   </p>
@@ -261,8 +261,8 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
                     Property Location
                   </span>
-                  <p className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-                    <Building2 size={14} className="text-orange-600" />
+                  <p className="font-bold text-[#111827] text-sm flex items-center gap-1.5">
+                    <Building2 size={14} className="text-[#285F49]" />
                     {propertyName}
                   </p>
                   {receipt.bill && (
@@ -275,14 +275,14 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
               {/* Associated Bill Statement */}
               {receipt.bill && (
-                <div className="p-4 rounded-2xl border border-slate-200 text-xs space-y-2">
+                <div className="p-4 rounded-2xl border border-[#E8E0D8] text-xs space-y-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                     Associated Rent Bill Status
                   </span>
                   <div className="grid grid-cols-3 gap-2 text-slate-700">
                     <div>
                       <span className="text-slate-400 block text-[10px]">Invoiced Total</span>
-                      <span className="font-bold text-slate-900">
+                      <span className="font-bold text-[#111827]">
                         ₹{(receipt.bill.totalAmount || 0).toLocaleString()}
                       </span>
                     </div>
@@ -294,7 +294,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[10px]">Remaining Balance</span>
-                      <span className="font-bold text-orange-600">
+                      <span className="font-bold text-[#285F49]">
                         ₹{(receipt.bill.remainingBalance ?? receipt.bill.outstandingAmount ?? 0).toLocaleString()}
                       </span>
                     </div>
@@ -304,14 +304,14 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
               {/* Notes */}
               {receipt.notes && (
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600">
-                  <span className="font-bold text-slate-700 block mb-0.5">Remarks / Notes:</span>
+                <div className="p-3 bg-[#FAF7F2] rounded-xl border border-[#E8E0D8] text-xs text-slate-600">
+                  <span className="font-bold text-[#111827] block mb-0.5">Remarks / Notes:</span>
                   {receipt.notes}
                 </div>
               )}
 
               {/* Digital Verification Footer */}
-              <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-400">
+              <div className="pt-4 border-t border-[#E8E0D8] flex items-center justify-between text-[11px] text-slate-400">
                 <div className="flex items-center gap-1.5">
                   <ShieldCheck size={14} className="text-emerald-600" />
                   <span>Computer-generated authenticated receipt.</span>

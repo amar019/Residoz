@@ -16,8 +16,6 @@ import {
   Bath,
   Tv,
   User,
-  ChevronDown,
-  ChevronUp,
 } from "lucide-react";
 import type { Room, Bed, Floor, BedStatus } from "../../../types/roomBed.types";
 
@@ -162,21 +160,21 @@ export const RoomCard: React.FC<RoomCardProps> = ({
   const remainingAmenitiesCount = amenitiesList.length - initialVisibleCount;
 
   return (
-    <div className="group relative flex flex-col justify-between bg-white rounded-2xl border border-slate-200/90 hover:border-emerald-300 hover:shadow-md transition-all duration-200 overflow-hidden shadow-2xs">
+    <div className="group relative flex flex-col justify-between bg-white rounded-2xl border border-[#E8E0D8] hover:border-[#285F49]/50 hover:shadow-md transition-all duration-200 overflow-hidden shadow-2xs">
       {/* 1. Header & Occupancy & Amenities Section */}
-      <div className="p-4 space-y-3 border-b border-slate-100">
+      <div className="p-4 space-y-3 border-b border-[#E8E0D8]">
         {/* Room Header */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] flex items-center justify-center shrink-0">
               <DoorClosed size={16} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <h3 className="text-sm font-extrabold text-slate-900 tracking-tight leading-none">
+                <h3 className="text-sm font-extrabold text-[#111827] tracking-tight leading-none">
                   Room {room.roomNumber}
                 </h3>
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200/80 uppercase">
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#FAF7F2] text-slate-700 border border-[#E8E0D8] uppercase">
                   {room.roomType || "Standard"}
                 </span>
               </div>
@@ -233,19 +231,19 @@ export const RoomCard: React.FC<RoomCardProps> = ({
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-500 font-medium">
               Occupancy{" "}
-              <strong className="text-slate-900 font-bold">
+              <strong className="text-[#111827] font-bold">
                 {occupiedCount} / {totalCapacity} occupied
               </strong>
             </span>
-            <span className="font-semibold text-emerald-600 text-[11px]">
+            <span className="font-semibold text-[#285F49] text-[11px]">
               {availableCount} beds available
             </span>
           </div>
 
-          {/* Thin Accurate Progress Bar (Green indicates occupied beds) */}
+          {/* Thin Accurate Progress Bar */}
           <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
             <div
-              className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+              className="h-full rounded-full bg-[#285F49] transition-all duration-300"
               style={{ width: `${occupancyPercentage}%` }}
             />
           </div>
@@ -259,7 +257,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                 <span
                   key={idx}
                   title={amenity}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/80 text-[10px] font-medium text-slate-600 max-w-[140px] truncate"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FAF7F2] border border-[#E8E0D8] text-[10px] font-medium text-slate-700 max-w-[140px] truncate"
                 >
                   {getAmenityIcon(amenity)}
                   <span className="truncate">{amenity}</span>
@@ -270,7 +268,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAllAmenities(true)}
-                  className="text-[10px] font-bold text-emerald-700 hover:text-emerald-800 hover:underline px-1 py-0.5 rounded transition cursor-pointer"
+                  className="text-[10px] font-bold text-[#285F49] hover:underline px-1 py-0.5 rounded transition cursor-pointer"
                 >
                   +{remainingAmenitiesCount} more
                 </button>
@@ -293,14 +291,14 @@ export const RoomCard: React.FC<RoomCardProps> = ({
       {/* 4. Beds Section */}
       <div className="p-4 space-y-2.5 flex-1 bg-white">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-            <BedDouble size={14} className="text-emerald-600" />
+          <span className="text-xs font-bold text-[#111827] flex items-center gap-1.5">
+            <BedDouble size={14} className="text-[#285F49]" />
             <span>Beds ({beds.length})</span>
           </span>
           <button
             type="button"
             onClick={() => onAddBed(room)}
-            className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200/70 transition cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#285F49] hover:bg-[#F7EEE5] px-2 py-0.5 rounded-lg border border-[#E8E0D8] transition cursor-pointer"
           >
             <Plus size={12} />
             <span>Add Bed</span>
@@ -310,14 +308,14 @@ export const RoomCard: React.FC<RoomCardProps> = ({
         {/* Bed Cards List */}
         <div className="space-y-2">
           {beds.length === 0 ? (
-            <div className="p-3.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 text-center space-y-1.5">
+            <div className="p-3.5 rounded-xl border border-dashed border-[#E8E0D8] bg-[#FAF7F2] text-center space-y-1.5">
               <p className="text-xs font-semibold text-slate-600">
                 No beds configured in this room
               </p>
               <button
                 type="button"
                 onClick={() => onAddBed(room)}
-                className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-[#285F49] hover:bg-[#1f4b39] text-white font-bold text-[11px] transition cursor-pointer shadow-xs"
               >
                 + Add Bed
               </button>
@@ -340,10 +338,10 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                   key={bed._id}
                   className={`p-2.5 rounded-xl border transition-all duration-150 space-y-1.5 ${
                     isOccupied
-                      ? "bg-slate-50/60 border-slate-200"
+                      ? "bg-[#FAF7F2] border-[#E8E0D8]"
                       : isAvailable
-                        ? "bg-emerald-50/20 border-emerald-200/80 hover:border-emerald-300"
-                        : "bg-slate-50/40 border-slate-200"
+                        ? "bg-[#F7EEE5]/30 border-[#E8E0D8] hover:border-[#285F49]/40"
+                        : "bg-slate-50/40 border-[#E8E0D8]"
                   }`}
                 >
                   {/* Top Row: Bed identity & Status on Left, Actions on Right */}
@@ -352,15 +350,15 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                       <div
                         className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 border ${
                           isOccupied
-                            ? "bg-blue-50 text-blue-700 border-blue-200"
+                            ? "bg-slate-100 text-[#111827] border-[#E8E0D8]"
                             : isAvailable
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                              : "bg-slate-100 text-slate-600 border-slate-200"
+                              ? "bg-[#F7EEE5] text-[#285F49] border-[#E8E0D8]"
+                              : "bg-slate-100 text-slate-600 border-[#E8E0D8]"
                         }`}
                       >
                         <BedDouble size={13} />
                       </div>
-                      <span className="text-xs font-bold text-slate-900 truncate">
+                      <span className="text-xs font-bold text-[#111827] truncate">
                         {bed.bedNumber}
                       </span>
                       {renderBedBadge(bed.status)}
@@ -402,12 +400,12 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                   </div>
 
                   {/* Bottom Row: Occupant / Vacant label & Rent on Left, Primary Allocate/Release on Right */}
-                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100/90">
+                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E8E0D8]">
                     <div className="text-[11px] min-w-0 text-slate-600 font-medium flex-1">
                       {isOccupied ? (
                         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                           <span
-                            className="flex items-center gap-1 font-bold text-slate-900 truncate"
+                            className="flex items-center gap-1 font-bold text-[#111827] truncate"
                             title={occupantName || "Occupied Resident"}
                           >
                             <User size={13} className="text-slate-500 shrink-0" />
@@ -417,19 +415,19 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                           </span>
 
                           {rent !== undefined && rent !== null && Number(rent) > 0 && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/90 font-bold text-[10.5px] shrink-0 shadow-2xs">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#F0D8C0]/50 text-[#285F49] border border-[#E8E0D8] font-bold text-[10.5px] shrink-0 shadow-2xs">
                               ₹{Number(rent).toLocaleString()}/mo
                             </span>
                           )}
                         </div>
                       ) : isAvailable ? (
                         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                          <span className="inline-flex items-center gap-1 text-emerald-600 font-medium">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          <span className="inline-flex items-center gap-1 text-[#285F49] font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#285F49]" />
                             <span>Vacant</span>
                           </span>
                           {rent !== undefined && rent !== null && Number(rent) > 0 && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200/80 font-semibold text-[10px] shrink-0">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#FAF7F2] text-slate-700 border border-[#E8E0D8] font-semibold text-[10px] shrink-0">
                               ₹{Number(rent).toLocaleString()}/mo
                             </span>
                           )}
@@ -441,13 +439,13 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                       )}
                     </div>
 
-                    {/* Primary Action Button (Never overlaps!) */}
+                    {/* Primary Action Button */}
                     {isAvailable && (
                       <button
                         type="button"
                         onClick={() => onAllocateBed(bed)}
                         title="Allocate Bed to Resident"
-                        className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center gap-1 shadow-2xs transition cursor-pointer shrink-0"
+                        className="px-2.5 py-1 rounded-lg bg-[#285F49] hover:bg-[#1f4b39] text-white font-bold text-[11px] flex items-center gap-1 shadow-2xs transition cursor-pointer shrink-0"
                       >
                         <UserCheck size={12} />
                         <span>Allocate</span>
@@ -474,13 +472,13 @@ export const RoomCard: React.FC<RoomCardProps> = ({
       </div>
 
       {/* 5. Footer Actions */}
-      <div className="px-4 py-2.5 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-2">
+      <div className="px-4 py-2.5 bg-[#FAF7F2] border-t border-[#E8E0D8] flex items-center justify-between gap-2">
         {/* Left: Status & History */}
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => onUpdateRoomStatus(room)}
-            className="h-7 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+            className="h-7 px-2.5 rounded-lg border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
           >
             <span
               className={`w-1.5 h-1.5 rounded-full ${
@@ -498,7 +496,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
             type="button"
             onClick={() => onViewHistory(room)}
             title="Room History"
-            className="h-7 w-7 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer shadow-2xs"
+            className="h-7 w-7 rounded-lg border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-[#111827] flex items-center justify-center transition cursor-pointer shadow-2xs"
           >
             <History size={13} />
           </button>
@@ -510,7 +508,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
             type="button"
             onClick={() => onEditRoom(room)}
             title="Edit Room"
-            className="h-7 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1 transition cursor-pointer shadow-2xs"
+            className="h-7 px-2.5 rounded-lg border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold flex items-center gap-1 transition cursor-pointer shadow-2xs"
           >
             <Edit size={12} className="text-slate-500" />
             <span>Edit</span>

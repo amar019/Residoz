@@ -171,7 +171,7 @@ function App() {
         element={
           <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
             <Layout activeItemId="residents" title="Resident Directory">
-              <ResidentDirectoryPage />
+              <DashboardPage />
             </Layout>
           </ProtectedRoute>
         }
