@@ -15,7 +15,6 @@ import {
   Sparkles,
   CheckCircle2,
   ArrowRight,
-  ExternalLink,
 } from "lucide-react";
 import type { CreatePropertyDTO, PGType, Property } from "../../../types/property.types";
 import { showToastError, showToastSuccess } from "../../../lib/sweetalert";

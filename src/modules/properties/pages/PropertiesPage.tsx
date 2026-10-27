@@ -37,7 +37,6 @@ import {
   showToastSuccess,
   showToastError,
   showToastInfo,
-  showSuccessAlert,
   showErrorAlert,
   showConfirmDialog,
 } from "../../../lib/sweetalert";
@@ -76,12 +75,15 @@ export const PropertiesPage: React.FC = () => {
   // Load properties on mount and whenever filters change
   useEffect(() => {
     let isMounted = true;
-    dispatch(
-      fetchPropertiesThunk({
-        status: statusFilter,
-        pgType: pgTypeFilter,
-      }),
-    );
+    (async () => {
+      await dispatch(
+        fetchPropertiesThunk({
+          status: statusFilter,
+          pgType: pgTypeFilter,
+        }),
+      );
+      if (!isMounted) return;
+    })();
     return () => {
       isMounted = false;
     };

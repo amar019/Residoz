@@ -194,7 +194,10 @@ export const PropertyDetailPage: React.FC = () => {
 
   useEffect(() => {
     let isMounted = true;
-    loadPropertyData();
+    (async () => {
+      await loadPropertyData();
+      if (!isMounted) return;
+    })();
     return () => {
       isMounted = false;
     };
@@ -264,9 +267,11 @@ export const PropertyDetailPage: React.FC = () => {
   const propertyCode = getPropertyCode(property);
 
   // Occupancy metrics
-  const totalBeds = property?.totalBeds ?? 0;
-  const occupiedBeds = property?.occupiedBeds ?? 0;
-  const availableBeds = property?.availableBeds ?? Math.max(0, totalBeds - occupiedBeds);
+  const totalBeds = property?.totalBeds ?? beds.length;
+  const occupiedBeds =
+    property?.occupiedBeds ?? beds.filter((b) => b.status === "OCCUPIED").length;
+  const availableBeds =
+    property?.availableBeds ?? beds.filter((b) => b.status === "AVAILABLE").length;
   const occupancyRate =
     totalBeds > 0 ? Math.round((occupiedBeds / totalBeds) * 100) : 0;
 
@@ -607,7 +612,7 @@ export const PropertyDetailPage: React.FC = () => {
                   No photos uploaded for this property yet.
                 </span>
                 <button
-                  onClick={() => setIsEditModalOpen(true)}
+                  onClick={() => navigate(`/properties/${property._id}/edit`)}
                   className="px-3.5 py-1.5 rounded-xl bg-white border border-[#E8E0D8] text-xs font-bold text-[#285F49] hover:bg-[#F7EEE5] transition cursor-pointer"
                 >
                   Upload Photos

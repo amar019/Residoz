@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Building2,
@@ -15,7 +15,6 @@ import {
   Undo2,
   X,
   Save,
-  Image as ImageIcon,
   Copy,
   Share2,
   Sparkles,
@@ -143,7 +142,10 @@ export const EditPropertyPage: React.FC = () => {
 
   useEffect(() => {
     let isMounted = true;
-    fetchProperty();
+    (async () => {
+      await fetchProperty();
+      if (!isMounted) return;
+    })();
     return () => {
       isMounted = false;
     };
