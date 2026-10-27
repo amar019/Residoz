@@ -90,7 +90,6 @@ export default function SuperAdminSection() {
 
   const [newAdminData, setNewAdminData] = useState<CreateTenantAdminDTO>({
     mobile: "",
-    password: "",
     firstName: "",
     lastName: "",
   });
@@ -98,9 +97,7 @@ export default function SuperAdminSection() {
     firstName?: string;
     lastName?: string;
     mobile?: string;
-    password?: string;
   }>({});
-  const [showAdminPassword, setShowAdminPassword] = useState(false);
 
   const [globalStatusData, setGlobalStatusData] = useState<{
     userId: string;
@@ -159,10 +156,13 @@ export default function SuperAdminSection() {
       return;
     }
 
-    let mobile = newTenantData.contactMobile.trim();
-    if (/^\d{10}$/.test(mobile)) {
-      mobile = `+91${mobile}`;
+    const rawMobile = newTenantData.contactMobile.trim();
+    if (!/^\d{10}$/.test(rawMobile)) {
+      showToastError("Validation Error", "Contact mobile must be exactly 10 digits");
+      return;
     }
+
+    const mobile = `+91${rawMobile}`;
 
     try {
       const result = await dispatch(
@@ -200,9 +200,11 @@ export default function SuperAdminSection() {
   // 3. PATCH /api/admin/tenants/:tenantId (Edit Details)
   const openEditTenantModal = (tenant: TenantDetails) => {
     dispatch(setSelectedTenant(tenant));
+    const rawMobile = tenant.contactMobile || "";
+    const cleanMobile = rawMobile.replace(/^\+91/, "").replace(/\D/g, "").slice(0, 10);
     setEditTenantData({
       name: tenant.name,
-      contactMobile: tenant.contactMobile || "",
+      contactMobile: cleanMobile,
       status: tenant.status || "ACTIVE",
     });
     setIsEditTenantOpen(true);
@@ -212,10 +214,17 @@ export default function SuperAdminSection() {
     e.preventDefault();
     if (!selectedTenant?._id) return;
 
-    let mobile = editTenantData.contactMobile?.trim() || "";
-    if (/^\d{10}$/.test(mobile)) {
-      mobile = `+91${mobile}`;
+    const rawMobile = editTenantData.contactMobile?.trim() || "";
+    if (!rawMobile) {
+      showToastError("Validation Error", "Contact mobile is required");
+      return;
     }
+    if (!/^\d{10}$/.test(rawMobile)) {
+      showToastError("Validation Error", "Contact mobile must be exactly 10 digits");
+      return;
+    }
+
+    const mobile = `+91${rawMobile}`;
 
     try {
       const result = await dispatch(
@@ -280,9 +289,8 @@ export default function SuperAdminSection() {
   // 4. POST /api/admin/tenants/:tenantId/admins (Onboard & Assign PG Admin)
   const openAssignAdminModal = (tenant: TenantDetails) => {
     dispatch(setSelectedTenant(tenant));
-    setNewAdminData({ mobile: "", password: "", firstName: "", lastName: "" });
+    setNewAdminData({ mobile: "", firstName: "", lastName: "" });
     setAdminFormErrors({});
-    setShowAdminPassword(false);
     setIsAssignAdminOpen(true);
   };
 
@@ -295,7 +303,6 @@ export default function SuperAdminSection() {
       firstName?: string;
       lastName?: string;
       mobile?: string;
-      password?: string;
     } = {};
 
     if (!newAdminData.firstName.trim()) {
@@ -309,20 +316,15 @@ export default function SuperAdminSection() {
     const rawMobile = newAdminData.mobile.trim();
     if (!rawMobile) {
       errors.mobile = "Mobile number is required";
-    } else if (!/^(?:\+91)?[6-9]\d{9}$/.test(rawMobile)) {
-      errors.mobile = "Please enter a valid 10-digit mobile number";
-    }
-
-    // Required validation: Initial password must be at least 8 characters long
-    if (!newAdminData.password || newAdminData.password.trim().length < 8) {
-      errors.password = "Initial password must be at least 8 characters long";
+    } else if (!/^\d{10}$/.test(rawMobile)) {
+      errors.mobile = "Mobile number must be exactly 10 digits";
     }
 
     if (Object.keys(errors).length > 0) {
       setAdminFormErrors(errors);
       showToastError(
         "Validation Failed",
-        errors.password || errors.mobile || "Please check the form inputs.",
+        errors.firstName || errors.lastName || errors.mobile || "Please check the form inputs.",
       );
       return;
     }
@@ -337,7 +339,8 @@ export default function SuperAdminSection() {
         createTenantAdminThunk({
           tenantId: selectedTenant._id,
           adminData: {
-            ...newAdminData,
+            firstName: newAdminData.firstName.trim(),
+            lastName: newAdminData.lastName.trim(),
             mobile,
           },
         }),
@@ -346,38 +349,61 @@ export default function SuperAdminSection() {
       if (createTenantAdminThunk.fulfilled.match(result)) {
         setIsAssignAdminOpen(false);
         setAdminFormErrors({});
+
+        const credentials = result.payload.credentials;
+        const plainPassword =
+          credentials?.plainPassword ||
+          (result.payload.admin as any)?.password ||
+          (result.payload.admin as any)?.tempPassword;
+        const whatsAppShareLink = credentials?.whatsAppShareLink;
+        const adminFullName = `${newAdminData.firstName} ${newAdminData.lastName}`.trim();
+
         showSuccessAlert(
-          "PG Admin Assigned",
-          `<p><b>${newAdminData.firstName} ${newAdminData.lastName}</b> (${mobile}) has been appointed as PG Admin for <b>${selectedTenant.name}</b>.</p>`,
+          "PG Admin Appointed",
+          `<div class="text-left space-y-3 mt-2 font-sans">
+            <p class="text-xs text-slate-700">
+              <b>${adminFullName}</b> (${mobile}) has been successfully appointed as <b>PG Admin</b> for <b>${selectedTenant.name}</b>.
+            </p>
+            
+            <div class="p-3.5 bg-[#FAF7F2] border border-[#E8E0D8] rounded-2xl space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Auto-Generated Password</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#285F49]/10 text-[#285F49] border border-[#285F49]/20">Active</span>
+              </div>
+              <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-[#E8E0D8]">
+                <code class="font-mono text-sm font-bold text-[#111827] select-all">${plainPassword || "—"}</code>
+              </div>
+              <p class="text-[10.5px] text-slate-500">
+                Please share this initial password securely. The administrator should change it upon first login.
+              </p>
+            </div>
+
+            ${
+              whatsAppShareLink
+                ? `<a
+                    href="${whatsAppShareLink}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px 16px; background-color: #25D366; color: white; font-weight: 700; border-radius: 14px; font-size: 12px; text-decoration: none; text-align: center; box-sizing: border-box; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);"
+                  >
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.073.376-.044.101-.116.433-.506.549-.68.116-.173.231-.144.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.164.577 4.195 1.583 5.952l-1.68 6.136 6.302-1.653c1.706.93 3.662 1.465 5.795 1.465 6.627 0 12-5.373 12-12s-5.373-12-12-12z"/>
+                    </svg>
+                    <span>Share Details via WhatsApp</span>
+                  </a>`
+                : ""
+            }
+          </div>`,
         );
         dispatch(fetchTenantAdminsThunk(selectedTenant._id));
       } else {
         const errorMsg = result.payload || "Failed to assign PG Admin";
-        if (
-          errorMsg.toLowerCase().includes("password") ||
-          errorMsg.toLowerCase().includes("8 characters")
-        ) {
-          setAdminFormErrors((prev) => ({
-            ...prev,
-            password: errorMsg,
-          }));
-        }
-        showToastError("Validation Failed", errorMsg);
+        showToastError("Assignment Failed", errorMsg);
       }
     } catch (err: unknown) {
       const fieldErrors = extractApiFieldErrors(err);
       const errorMsg = extractApiErrorMessage(err, "Failed to assign PG Admin");
-
-      if (fieldErrors.password || errorMsg.toLowerCase().includes("password")) {
-        setAdminFormErrors((prev) => ({
-          ...prev,
-          ...fieldErrors,
-          password: fieldErrors.password || errorMsg,
-        }));
-      } else {
-        setAdminFormErrors((prev) => ({ ...prev, ...fieldErrors }));
-      }
-
+      setAdminFormErrors((prev) => ({ ...prev, ...fieldErrors }));
       showToastError("Validation Error", errorMsg);
     }
   };
@@ -805,7 +831,7 @@ export default function SuperAdminSection() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
         >
           <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
             <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
@@ -863,14 +889,19 @@ export default function SuperAdminSection() {
                 <input
                   type="tel"
                   required
-                  placeholder="+919888888888"
+                  maxLength={10}
+                  pattern="[0-9]{10}"
+                  inputMode="numeric"
+                  title="Please enter a 10-digit mobile number"
+                  placeholder="e.g. 9888888888"
                   value={newTenantData.contactMobile}
-                  onChange={(e) =>
-                    setNewTenantData({ ...newTenantData, contactMobile: e.target.value })
-                  }
+                  onChange={(e) => {
+                    const onlyNums = e.target.value.replace(/\D/g, "").slice(0, 10);
+                    setNewTenantData({ ...newTenantData, contactMobile: onlyNums });
+                  }}
                   className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
                 />
-                <p className="text-[10px] text-slate-400">Official contact mobile for organizational alerts.</p>
+                <p className="text-[10px] text-slate-400">10-digit contact mobile for organizational alerts.</p>
               </div>
 
               <div className="flex gap-3 pt-3">
@@ -901,7 +932,7 @@ export default function SuperAdminSection() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
         >
           <div className="w-full max-w-2xl bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
@@ -1096,7 +1127,7 @@ export default function SuperAdminSection() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
         >
           <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
             <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
@@ -1135,17 +1166,24 @@ export default function SuperAdminSection() {
 
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  Contact Mobile
+                  Contact Mobile <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="tel"
                   required
+                  maxLength={10}
+                  pattern="[0-9]{10}"
+                  inputMode="numeric"
+                  title="Please enter a 10-digit mobile number"
+                  placeholder="e.g. 9888888888"
                   value={editTenantData.contactMobile || ""}
-                  onChange={(e) =>
-                    setEditTenantData({ ...editTenantData, contactMobile: e.target.value })
-                  }
+                  onChange={(e) => {
+                    const onlyNums = e.target.value.replace(/\D/g, "").slice(0, 10);
+                    setEditTenantData({ ...editTenantData, contactMobile: onlyNums });
+                  }}
                   className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
                 />
+                <p className="text-[10px] text-slate-400">10-digit contact mobile for organizational alerts.</p>
               </div>
 
               <div className="space-y-1">
@@ -1196,7 +1234,7 @@ export default function SuperAdminSection() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
         >
           <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
             <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
@@ -1294,10 +1332,15 @@ export default function SuperAdminSection() {
                 <input
                   type="tel"
                   required
-                  placeholder="+919888888888"
+                  maxLength={10}
+                  pattern="[0-9]{10}"
+                  inputMode="numeric"
+                  title="Please enter a 10-digit mobile number"
+                  placeholder="e.g. 9888888888"
                   value={newAdminData.mobile}
                   onChange={(e) => {
-                    setNewAdminData({ ...newAdminData, mobile: e.target.value });
+                    const onlyNums = e.target.value.replace(/\D/g, "").slice(0, 10);
+                    setNewAdminData({ ...newAdminData, mobile: onlyNums });
                     if (adminFormErrors.mobile) {
                       setAdminFormErrors((prev) => ({ ...prev, mobile: undefined }));
                     }
@@ -1308,68 +1351,32 @@ export default function SuperAdminSection() {
                       : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-[#285F49]/20"
                   }`}
                 />
-                {adminFormErrors.mobile && (
+                {adminFormErrors.mobile ? (
                   <p className="text-[10.5px] text-rose-600 font-semibold flex items-center gap-1 mt-0.5">
                     <AlertCircle size={11} /> {adminFormErrors.mobile}
+                  </p>
+                ) : (
+                  <p className="text-[10px] text-slate-400 mt-1">
+                    10-digit mobile number for administrative login.
                   </p>
                 )}
               </div>
 
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                    Password <span className="text-rose-500">*</span>
-                  </label>
-                  <span
-                    className={`text-[10.5px] font-mono font-bold transition-colors ${
-                      (newAdminData.password || "").length >= 8
-                        ? "text-emerald-600"
-                        : (newAdminData.password || "").length > 0
-                        ? "text-amber-600"
-                        : "text-slate-400"
-                    }`}
-                  >
-                    {(newAdminData.password || "").length >= 8
-                      ? `✓ ${(newAdminData.password || "").length} chars`
-                      : `${(newAdminData.password || "").length}/8 min chars`}
-                  </span>
+              <div className="p-3.5 rounded-2xl bg-[#F7EEE5]/70 border border-[#E8E0D8] flex items-start gap-3 text-xs">
+                <div className="w-9 h-9 rounded-xl bg-white border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                  <KeyRound size={17} />
                 </div>
-                <div className="relative flex items-center">
-                  <input
-                    type={showAdminPassword ? "text" : "password"}
-                    required
-                    placeholder="Min 8 characters (e.g. AdminPassword123!)"
-                    value={newAdminData.password || ""}
-                    onChange={(e) => {
-                      setNewAdminData({ ...newAdminData, password: e.target.value });
-                      if (adminFormErrors.password) {
-                        setAdminFormErrors((prev) => ({ ...prev, password: undefined }));
-                      }
-                    }}
-                    className={`w-full h-11 pl-3.5 pr-12 rounded-xl border bg-white text-xs text-slate-900 focus:outline-none focus:ring-3 shadow-2xs transition ${
-                      adminFormErrors.password
-                        ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
-                        : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-[#285F49]/20"
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowAdminPassword(!showAdminPassword)}
-                    className="absolute right-3.5 text-slate-400 hover:text-[#285F49] text-xs font-semibold cursor-pointer"
-                  >
-                    {showAdminPassword ? "Hide" : "Show"}
-                  </button>
+                <div className="space-y-0.5 flex-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-800 text-xs">Password Auto-Generated</span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#285F49]/10 text-[#285F49] border border-[#285F49]/20">
+                      Auto by Backend
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 leading-relaxed">
+                    A secure password will be automatically generated by the backend and assigned to this administrator upon registration.
+                  </p>
                 </div>
-                {adminFormErrors.password ? (
-                  <p className="text-[11px] text-rose-600 font-semibold flex items-center gap-1.5 mt-1.5 p-2 rounded-xl bg-rose-50 border border-rose-200 animate-in fade-in">
-                    <AlertCircle size={13} className="shrink-0 text-rose-500" />
-                    <span>{adminFormErrors.password}</span>
-                  </p>
-                ) : (
-                  <p className="text-[10.5px] text-slate-400 mt-1">
-                    Initial password must be at least 8 characters long.
-                  </p>
-                )}
               </div>
 
               <div className="flex gap-3 pt-3">
@@ -1400,7 +1407,7 @@ export default function SuperAdminSection() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
         >
           <div className="w-full max-w-lg bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
             <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
@@ -1505,7 +1512,7 @@ export default function SuperAdminSection() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
         >
           <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
             <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">

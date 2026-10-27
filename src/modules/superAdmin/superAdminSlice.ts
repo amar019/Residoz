@@ -100,13 +100,45 @@ export const updateTenantThunk = createAsyncThunk<
 
 // 5.5 POST /api/admin/tenants/:tenantId/admins
 export const createTenantAdminThunk = createAsyncThunk<
-  { tenantId: string; admin: TenantAdminUser },
+  {
+    tenantId: string;
+    admin: TenantAdminUser;
+    credentials?: {
+      plainPassword: string;
+      whatsAppShareLink?: string;
+    };
+  },
   { tenantId: string; adminData: CreateTenantAdminDTO },
   { rejectValue: string }
 >("superAdmin/createTenantAdmin", async ({ tenantId, adminData }, { rejectWithValue }) => {
   try {
     const res = await createTenantAdminAPI(tenantId, adminData);
-    return { tenantId, admin: res.data };
+    const rawData = res.data as any;
+
+    const user = rawData?.user || rawData;
+    const admin: TenantAdminUser = {
+      _id: user?._id || "",
+      mobile: user?.mobile || adminData.mobile,
+      role: user?.role || "PG_ADMIN",
+      status: user?.status || "ACTIVE",
+      tenantId: user?.tenantId || tenantId,
+      profile: rawData?.profile
+        ? {
+            firstName: rawData.profile.firstName || adminData.firstName,
+            lastName: rawData.profile.lastName || adminData.lastName,
+          }
+        : user?.profile || {
+            firstName: adminData.firstName,
+            lastName: adminData.lastName,
+          },
+      createdAt: user?.createdAt,
+    };
+
+    return {
+      tenantId,
+      admin,
+      credentials: rawData?.credentials,
+    };
   } catch (err: unknown) {
     return rejectWithValue(extractApiErrorMessage(err, "Failed to assign PG Admin"));
   }

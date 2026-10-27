@@ -153,3 +153,23 @@ export interface TenantAdminUser {
   };
   createdAt?: string;
 }
+
+export interface CreateTenantAdminResponse {
+  user?: TenantAdminUser;
+  profile?: {
+    userId?: string;
+    tenantId?: string;
+    propertyId?: string | null;
+    firstName: string;
+    lastName: string;
+    profilePhoto?: string;
+    _id?: string;
+    createdAt?: string;
+    updatedAt?: string;
+  };
+  credentials?: {
+    plainPassword: string;
+    whatsAppShareLink?: string;
+  };
+}
+
