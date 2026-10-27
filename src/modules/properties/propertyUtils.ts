@@ -95,3 +95,35 @@ export function formatPropertyAddress(address?: {
     .filter(Boolean)
     .join(", ");
 }
+
+/**
+ * Safely extracts the auto-generated property code from a Property or partial object.
+ */
+export function getPropertyCode(
+  property?: { code?: string; propertyCode?: string } | null,
+): string {
+  if (!property) return "";
+  return (property.code || property.propertyCode || "").trim().toUpperCase();
+}
+
+/**
+ * Generates standard resident invitation text containing the property code.
+ */
+export function buildResidentInviteText(
+  propertyName: string,
+  code: string,
+): string {
+  const cleanCode = (code || "").trim().toUpperCase();
+  return `Welcome to ${propertyName}! To register your resident account on Residoz, use Property Code: *${cleanCode}*. Enter this code during sign-up to link your stay directly to our building.`;
+}
+
+/**
+ * Generates a pre-composed WhatsApp web/app share link with the resident invitation.
+ */
+export function buildWhatsAppShareUrl(
+  propertyName: string,
+  code: string,
+): string {
+  const message = buildResidentInviteText(propertyName, code);
+  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+}

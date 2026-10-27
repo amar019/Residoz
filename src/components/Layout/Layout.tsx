@@ -129,6 +129,21 @@ const SUPER_ADMIN_NAV_GROUPS: NavGroupConfig[] = [
   },
 ];
 
+const ROUTE_CONFIG: Record<string, { id: string; label: string }> = {
+  "/dashboard": { id: "dashboard", label: "Dashboard" },
+  "/properties": { id: "properties", label: "Properties" },
+  "/buildings-floors": { id: "buildings-floors", label: "Buildings & Floors" },
+  "/rooms-beds": { id: "rooms-beds", label: "Rooms & Beds" },
+  "/bed-allocation": { id: "allocations", label: "Bed Allocation" },
+  "/room-bed-history": { id: "history", label: "Room & Bed History" },
+  "/rents": { id: "billing", label: "Rent & Collections" },
+  "/residents": { id: "residents", label: "Resident Directory" },
+  "/settings": { id: "settings", label: "Settings & Profile" },
+  "/resident": { id: "resident-stay", label: "My Stay & Room" },
+  "/resident/bills": { id: "resident-bills", label: "My Rent & Bills" },
+  "/admin": { id: "platform-tenants", label: "Platform Console" },
+};
+
 export const Layout: React.FC<LayoutProps> = ({
   children,
   activeItemId: controlledActiveId,
@@ -140,6 +155,7 @@ export const Layout: React.FC<LayoutProps> = ({
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
+  const mainContentRef = useRef<HTMLElement>(null);
 
   // Processed transparent official brand logo
   const logoTransparent = useProcessedLogo(logoImg);
@@ -166,10 +182,15 @@ export const Layout: React.FC<LayoutProps> = ({
           : DEFAULT_NAV_GROUPS
       : navGroups;
 
-  // Layout interactive states
-  const matchedItem = effectiveNavGroups.flatMap((g) => g.items).find((i) => i.path === location.pathname);
-  const [internalActiveItem, setInternalActiveItem] = useState<string>("properties");
-  const activeItem = controlledActiveId ?? (matchedItem ? matchedItem.id : internalActiveItem);
+  // Layout interactive states: match active item from explicit prop, route map, or nav groups
+  const currentRouteMeta =
+    ROUTE_CONFIG[location.pathname] ||
+    (location.pathname.startsWith("/properties") ? ROUTE_CONFIG["/properties"] : undefined);
+  const matchedItem = currentRouteMeta
+    ? currentRouteMeta
+    : effectiveNavGroups.flatMap((g) => g.items).find((i) => i.path === location.pathname);
+
+  const activeItem = controlledActiveId ?? (matchedItem ? matchedItem.id : "dashboard");
 
   const [isSidebarOpenMobile, setIsSidebarOpenMobile] = useState<boolean>(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
@@ -183,6 +204,13 @@ export const Layout: React.FC<LayoutProps> = ({
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
   const unreadCount = notifications.filter((n) => n.unread).length;
+
+  // Smooth scroll reset to top whenever tab or navigation changes
+  useEffect(() => {
+    if (mainContentRef.current) {
+      mainContentRef.current.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [location.pathname]);
 
   // Close popovers when clicking outside
   useEffect(() => {
@@ -206,7 +234,6 @@ export const Layout: React.FC<LayoutProps> = ({
   }, []);
 
   const handleItemClick = (item: NavItemConfig) => {
-    setInternalActiveItem(item.id);
     if (onItemSelect) {
       onItemSelect(item.id);
     }
@@ -236,6 +263,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
   const getActiveLabel = () => {
     if (title) return title;
+    if (currentRouteMeta) return currentRouteMeta.label;
     if (activeItem === "dashboard") return "Dashboard";
     for (const group of effectiveNavGroups) {
       const found = group.items.find((i) => i.id === activeItem);
@@ -326,7 +354,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   })
                 }
                 title={isSidebarCollapsed ? "Dashboard" : undefined}
-                className={`w-full flex items-center transition-all cursor-pointer ${isSidebarCollapsed ? "justify-center p-2.5 rounded-xl" : "px-3.5 py-2.5 rounded-2xl gap-3"
+                className={`w-full flex items-center transition-all duration-200 ease-in-out cursor-pointer ${isSidebarCollapsed ? "justify-center p-2.5 rounded-xl" : "px-3.5 py-2.5 rounded-2xl gap-3"
                   } ${activeItem === "dashboard"
                     ? "text-[#285F49] font-bold bg-[#F7EEE5] border border-[#E8E0D8] shadow-xs"
                     : "text-slate-600 hover:text-[#111827] hover:bg-[#F7EEE5]/50 font-medium"
@@ -334,19 +362,19 @@ export const Layout: React.FC<LayoutProps> = ({
               >
                 <LayoutGrid
                   size={19}
-                  className={
+                  className={`transition-colors duration-200 shrink-0 ${
                     activeItem === "dashboard"
-                      ? "text-[#285F49] shrink-0"
-                      : "text-slate-500 shrink-0"
-                  }
+                      ? "text-[#285F49]"
+                      : "text-slate-500"
+                  }`}
                 />
                 {!isSidebarCollapsed && (
                   <>
-                    <span className="text-[13.5px] truncate flex-1 text-left">
+                    <span className="text-[13.5px] truncate flex-1 text-left transition-colors duration-200">
                       Dashboard
                     </span>
                     {activeItem === "dashboard" && (
-                      <span className="w-2 h-2 rounded-full bg-[#285F49] shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-[#285F49] shrink-0 transition-transform duration-200" />
                     )}
                   </>
                 )}
@@ -381,7 +409,7 @@ export const Layout: React.FC<LayoutProps> = ({
                       key={item.id}
                       onClick={() => handleItemClick(item)}
                       title={isSidebarCollapsed ? item.label : undefined}
-                      className={`w-full flex items-center transition-all cursor-pointer ${isSidebarCollapsed
+                      className={`w-full flex items-center transition-all duration-200 ease-in-out cursor-pointer ${isSidebarCollapsed
                         ? "justify-center p-2.5 rounded-xl"
                         : "px-3.5 py-2.5 rounded-2xl gap-3"
                         } ${isActive
@@ -391,16 +419,16 @@ export const Layout: React.FC<LayoutProps> = ({
                     >
                       <IconComponent
                         size={19}
-                        className={
+                        className={`transition-colors duration-200 shrink-0 ${
                           isActive
-                            ? "text-[#285F49] shrink-0"
-                            : "text-slate-500 shrink-0"
-                        }
+                            ? "text-[#285F49]"
+                            : "text-slate-500"
+                        }`}
                       />
 
                       {!isSidebarCollapsed && (
                         <>
-                          <span className="text-[13.5px] truncate flex-1 text-left">
+                          <span className="text-[13.5px] truncate flex-1 text-left transition-colors duration-200">
                             {item.label}
                           </span>
 
@@ -411,7 +439,7 @@ export const Layout: React.FC<LayoutProps> = ({
                           )}
 
                           {isActive && (
-                            <span className="w-2 h-2 rounded-full bg-[#285F49] shrink-0 ml-auto" />
+                            <span className="w-2 h-2 rounded-full bg-[#285F49] shrink-0 ml-auto transition-transform duration-200" />
                           )}
                         </>
                       )}
@@ -699,8 +727,13 @@ export const Layout: React.FC<LayoutProps> = ({
         </header>
 
         {/* Content Area */}
-        <main className="flex-1 overflow-y-auto bg-[#FAF7F2] p-4 sm:p-6 lg:p-8 custom-scrollbar">
-          {children ? children : <Outlet />}
+        <main
+          ref={mainContentRef}
+          className="flex-1 overflow-y-auto bg-[#FAF7F2] p-4 sm:p-6 lg:p-8 custom-scrollbar"
+        >
+          <div key={location.pathname} className="animate-page-enter min-h-full">
+            {children ? children : <Outlet />}
+          </div>
         </main>
       </div>
     </div>

@@ -734,7 +734,9 @@ export default function ResidentDirectoryPage() {
                           </div>
                         ) : (
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[11px] text-slate-400 italic">Unallocated</span>
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold">
+                              Unallocated
+                            </span>
                             <button
                               type="button"
                               onClick={() => navigate(`/bed-allocation?userId=${residentId}`)}
@@ -1318,8 +1320,8 @@ export default function ResidentDirectoryPage() {
                           Active Allocation
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-200/60 text-slate-600">
-                          Not Allocated
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                          Unallocated
                         </span>
                       )}
                     </div>

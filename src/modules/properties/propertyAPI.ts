@@ -7,6 +7,7 @@ import type {
   PropertyQueryParams,
   PropertyStatus,
   PropertyDashboardStats,
+  PropertyLookupResult,
 } from "../../types/property.types";
 import { sanitizeStringList } from "./propertyUtils";
 
@@ -240,3 +241,21 @@ export const getPropertyDashboardAPI = async (
   );
   return response.data;
 };
+
+/**
+ * GET /api/pg/properties/lookup?code=SUNS4K2
+ * Lookup property details by its auto-generated property code.
+ * Used during resident registration to verify building identity.
+ */
+export const lookupPropertyByCodeAPI = async (
+  code: string,
+): Promise<ApiResponse<PropertyLookupResult>> => {
+  const response = await api.get<ApiResponse<PropertyLookupResult>>(
+    "/api/pg/properties/lookup",
+    {
+      params: { code: code.trim().toUpperCase() },
+    },
+  );
+  return response.data;
+};
+

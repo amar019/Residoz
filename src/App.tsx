@@ -4,6 +4,8 @@ import LoginPage from './modules/auth/pages/LoginPage'
 import DashboardPage from './modules/dashboard/DashboardPage'
 import SuperAdminPage from './modules/superAdmin/pages/SuperAdminPage'
 import PropertiesPage from './modules/properties/pages/PropertiesPage'
+import PropertyDetailPage from './modules/properties/pages/PropertyDetailPage'
+import EditPropertyPage from './modules/properties/pages/EditPropertyPage'
 import BuildingsFloorsPage from './modules/buildingsFloors/pages/BuildingsFloorsPage'
 import RoomsBedsPage from './modules/roomsBeds/pages/RoomsBedsPage'
 import BedAllocationPage from './modules/bedAllocation/pages/BedAllocationPage'
@@ -81,149 +83,49 @@ function App() {
         element={isAuthenticated ? <Navigate to={defaultRoute} replace /> : <LoginPage />}
       />
 
-      {/* Dedicated PG Property Management Page */}
+      {/* PG Admin Routes under single persistent Layout */}
       <Route
-        path="/properties"
         element={
           <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
-            <Layout activeItemId="properties" title="Properties">
-              <PropertiesPage />
-            </Layout>
+            <Layout />
           </ProtectedRoute>
         }
-      />
+      >
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/properties" element={<PropertiesPage />} />
+        <Route path="/properties/:propertyId" element={<PropertyDetailPage />} />
+        <Route path="/properties/:propertyId/edit" element={<EditPropertyPage />} />
+        <Route path="/buildings-floors" element={<BuildingsFloorsPage />} />
+        <Route path="/rooms-beds" element={<RoomsBedsPage />} />
+        <Route path="/bed-allocation" element={<BedAllocationPage />} />
+        <Route path="/room-bed-history" element={<RoomBedHistoryPage />} />
+        <Route path="/rents" element={<RentManagementPage />} />
+        <Route path="/residents" element={<ResidentDirectoryPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+      </Route>
 
-      {/* Buildings & Floor Hierarchy */}
+      {/* Resident Portal Routes under single persistent Layout */}
       <Route
-        path="/buildings-floors"
-        element={
-          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
-            <Layout activeItemId="buildings-floors" title="Buildings & Floors">
-              <BuildingsFloorsPage />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* Rooms & Beds Management */}
-      <Route
-        path="/rooms-beds"
-        element={
-          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
-            <Layout activeItemId="rooms-beds" title="Rooms & Beds">
-              <RoomsBedsPage />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* Bed Allocation and Release */}
-      <Route
-        path="/bed-allocation"
-        element={
-          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
-            <Layout activeItemId="allocations" title="Bed Allocation">
-              <BedAllocationPage />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* Room & Bed Audit History */}
-      <Route
-        path="/room-bed-history"
-        element={
-          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
-            <Layout activeItemId="history" title="Room & Bed History">
-              <RoomBedHistoryPage />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* Rent & Payment Management */}
-      <Route
-        path="/rents"
-        element={
-          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
-            <Layout activeItemId="billing" title="Rent & Collections">
-              <RentManagementPage />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* Dedicated Resident Directory Page */}
-      <Route
-        path="/residents"
-        element={
-          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
-            <Layout activeItemId="residents" title="Resident Directory">
-              <ResidentDirectoryPage />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* PG Admin & Resident Management Dashboard wrapped in Layout */}
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
-            <Layout activeItemId="residents" title="Resident Directory">
-              <DashboardPage />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* Admin Settings & PG Organization Profile */}
-      <Route
-        path="/settings"
-        element={
-          <ProtectedRoute allowedRoles={["PG_ADMIN"]}>
-            <Layout activeItemId="settings" title="Settings & Profile">
-              <SettingsPage />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* Resident Portal: Active Bed & Room Dashboard */}
-      <Route
-        path="/resident"
         element={
           <ProtectedRoute allowedRoles={["PG_USER"]}>
-            <Layout activeItemId="resident-stay" title="My Stay & Room">
-              <ResidentDashboardPage />
-            </Layout>
+            <Layout />
           </ProtectedRoute>
         }
-      />
+      >
+        <Route path="/resident" element={<ResidentDashboardPage />} />
+        <Route path="/resident/bills" element={<ResidentBillsPage />} />
+      </Route>
 
-      {/* Resident Bills & Invoices History */}
+      {/* Platform Owner / Super Admin Console under single persistent Layout */}
       <Route
-        path="/resident/bills"
-        element={
-          <ProtectedRoute allowedRoles={["PG_USER"]}>
-            <Layout activeItemId="resident-bills" title="My Rent & Bills">
-              <ResidentBillsPage />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* Platform Owner / Super Admin Console (Strictly for SUPER_ADMIN) */}
-      <Route
-        path="/admin"
         element={
           <ProtectedRoute allowedRoles={["SUPER_ADMIN"]}>
-            <Layout title="Platform Console">
-              <SuperAdminPage />
-            </Layout>
+            <Layout />
           </ProtectedRoute>
         }
-      />
+      >
+        <Route path="/admin" element={<SuperAdminPage />} />
+      </Route>
 
       <Route
         path="*"

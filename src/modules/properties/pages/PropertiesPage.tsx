@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Building2,
   Plus,
@@ -19,7 +20,6 @@ import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import {
   fetchPropertiesThunk,
   createPropertyThunk,
-  updatePropertyThunk,
   updatePropertyStatusThunk,
   deletePropertyThunk,
   setStatusFilter,
@@ -30,7 +30,6 @@ import {
 import type {
   Property,
   CreatePropertyDTO,
-  UpdatePropertyDTO,
   PropertyStatus,
   PGType,
 } from "../../../types/property.types";
@@ -45,13 +44,12 @@ import {
 
 import PropertyCard from "../components/PropertyCard";
 import CreatePropertyModal from "../components/CreatePropertyModal";
-import EditPropertyModal from "../components/EditPropertyModal";
 import PropertyDashboardModal from "../components/PropertyDashboardModal";
-import PropertyDetailModal from "../components/PropertyDetailModal";
 import DeletePropertyModal from "../components/DeletePropertyModal";
 
 export const PropertiesPage: React.FC = () => {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const {
     properties,
     statusFilter,
@@ -68,9 +66,7 @@ export const PropertiesPage: React.FC = () => {
 
   // Modal States
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDashboardModalOpen, setIsDashboardModalOpen] = useState(false);
-  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   // Active Selected Property for Modals
@@ -79,12 +75,16 @@ export const PropertiesPage: React.FC = () => {
 
   // Load properties on mount and whenever filters change
   useEffect(() => {
+    let isMounted = true;
     dispatch(
       fetchPropertiesThunk({
         status: statusFilter,
         pgType: pgTypeFilter,
       }),
     );
+    return () => {
+      isMounted = false;
+    };
   }, [dispatch, statusFilter, pgTypeFilter]);
 
   // Auto-dismiss success message after 4s
@@ -121,11 +121,12 @@ export const PropertiesPage: React.FC = () => {
       const matchCity = p.address?.city?.toLowerCase().includes(query);
       const matchStreet = p.address?.street?.toLowerCase().includes(query);
       const matchPhone = p.contact?.phone?.toLowerCase().includes(query);
-      return matchName || matchCity || matchStreet || matchPhone;
+      const matchCode = (p.code || p.propertyCode || "").toLowerCase().includes(query);
+      return matchName || matchCity || matchStreet || matchPhone || matchCode;
     });
   }, [properties, searchQuery]);
 
-  // Quick stats calculation
+  // Quick stats calculation from actual backend responses
   const stats = useMemo(() => {
     const total = properties.length;
     const active = properties.filter((p) => p.status === "ACTIVE").length;
@@ -136,7 +137,15 @@ export const PropertiesPage: React.FC = () => {
       (acc, curr) => acc + (curr.photos?.length || 0),
       0,
     );
-    return { total, active, boys, girls, coed, totalPhotos };
+    const totalRooms = properties.reduce(
+      (acc, curr) => acc + (curr.totalRooms ?? curr.roomsCount ?? 0),
+      0,
+    );
+    const totalBeds = properties.reduce(
+      (acc, curr) => acc + (curr.totalBeds ?? curr.bedsCount ?? 0),
+      0,
+    );
+    return { total, active, boys, girls, coed, totalPhotos, totalRooms, totalBeds };
   }, [properties]);
 
   // Modal Launchers
@@ -145,8 +154,7 @@ export const PropertiesPage: React.FC = () => {
   };
 
   const handleOpenEditModal = (property: Property) => {
-    setActiveProperty(property);
-    setIsEditModalOpen(true);
+    navigate(`/properties/${property._id}/edit`);
   };
 
   const handleOpenDashboardModal = (property: Property) => {
@@ -155,8 +163,7 @@ export const PropertiesPage: React.FC = () => {
   };
 
   const handleOpenDetailModal = (property: Property) => {
-    setActiveProperty(property);
-    setIsDetailModalOpen(true);
+    navigate(`/properties/${property._id}`);
   };
 
   const handleOpenDeleteModal = async (property: Property) => {
@@ -182,35 +189,34 @@ export const PropertiesPage: React.FC = () => {
   };
 
   // Action Handlers
-  const handleCreateProperty = async (data: CreatePropertyDTO): Promise<boolean> => {
+  const handleCreateProperty = async (data: CreatePropertyDTO): Promise<Property | null> => {
     const result = await dispatch(createPropertyThunk(data));
     if (createPropertyThunk.fulfilled.match(result)) {
-      showSuccessAlert(
-        "Property Created!",
-        `<b>${result.payload.name}</b> has been onboarded successfully.`
-      );
-      return true;
+      const created = result.payload;
+      const code = created.code || created.propertyCode || "";
+      showToastSuccess(`Property "${created.name}" created! ${code ? `Code: ${code}` : ""}`);
+      return created;
     } else {
-      const errorMsg = (result.payload as string) || "Failed to create property";
+      const payload = result.payload;
+      const errorMsg =
+        typeof payload === "string"
+          ? payload
+          : payload?.message || "Failed to create property";
       showErrorAlert("Creation Failed", errorMsg);
-      return false;
+      if (
+        payload &&
+        typeof payload === "object" &&
+        payload.fieldErrors &&
+        Object.keys(payload.fieldErrors).length > 0
+      ) {
+        const customErr = new Error(errorMsg) as any;
+        customErr.fieldErrors = payload.fieldErrors;
+        throw customErr;
+      }
+      return null;
     }
   };
 
-  const handleUpdateProperty = async (
-    propertyId: string,
-    data: UpdatePropertyDTO,
-  ): Promise<boolean> => {
-    const result = await dispatch(updatePropertyThunk({ propertyId, payload: data }));
-    if (updatePropertyThunk.fulfilled.match(result)) {
-      showToastSuccess(`Property "${result.payload.name}" updated successfully!`);
-      return true;
-    } else {
-      const errorMsg = (result.payload as string) || "Failed to update property";
-      showErrorAlert("Update Failed", errorMsg);
-      return false;
-    }
-  };
 
   const handleToggleStatus = async (property: Property) => {
     const newStatus: PropertyStatus = property.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
@@ -477,6 +483,26 @@ export const PropertiesPage: React.FC = () => {
             </div>
           ))}
         </div>
+      ) : error && properties.length === 0 ? (
+        // Error State
+        <div className="p-12 text-center bg-white rounded-3xl border border-rose-200/80 shadow-2xs space-y-4">
+          <div className="w-16 h-16 rounded-3xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto shadow-2xs">
+            <AlertCircle size={32} />
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-base font-bold text-[#111827]">Failed to load properties</h3>
+            <p className="text-xs text-rose-700 max-w-md mx-auto">{error}</p>
+          </div>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <button
+              onClick={handleRefresh}
+              className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition flex items-center gap-2 cursor-pointer"
+            >
+              <RefreshCw size={15} />
+              <span>Retry Request</span>
+            </button>
+          </div>
+        </div>
       ) : filteredProperties.length > 0 ? (
         viewMode === "grid" ? (
           // Grid View
@@ -503,6 +529,7 @@ export const PropertiesPage: React.FC = () => {
                   <tr className="bg-[#FAF7F2] border-b border-[#E8E0D8] text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     <th className="py-3.5 px-4">Property</th>
                     <th className="py-3.5 px-4">Type</th>
+                    <th className="py-3.5 px-4">Capacity</th>
                     <th className="py-3.5 px-4">Location</th>
                     <th className="py-3.5 px-4">Contact</th>
                     <th className="py-3.5 px-4">Photos</th>
@@ -565,6 +592,18 @@ export const PropertiesPage: React.FC = () => {
                           >
                             {property.pgType}
                           </span>
+                        </td>
+
+                        {/* Capacity */}
+                        <td className="py-3 px-4">
+                          <div className="flex flex-col gap-0.5 text-[11px]">
+                            <span className="font-bold text-[#111827]">
+                              {property.totalRooms ?? property.roomsCount ?? 0} Rms • {property.totalBeds ?? property.bedsCount ?? 0} Beds
+                            </span>
+                            <span className="text-[10px] text-slate-400">
+                              {property.totalBuildings ?? property.buildingsCount ?? 0} Bld • {property.totalFloors ?? property.floorsCount ?? 0} Flr
+                            </span>
+                          </div>
                         </td>
 
                         {/* Location */}
@@ -693,13 +732,6 @@ export const PropertiesPage: React.FC = () => {
         isSubmitting={isSubmitting}
       />
 
-      <EditPropertyModal
-        isOpen={isEditModalOpen}
-        property={activeProperty}
-        onClose={() => setIsEditModalOpen(false)}
-        onSubmit={handleUpdateProperty}
-        isSubmitting={isSubmitting}
-      />
 
       <PropertyDashboardModal
         isOpen={isDashboardModalOpen}
@@ -707,13 +739,7 @@ export const PropertiesPage: React.FC = () => {
         onClose={() => setIsDashboardModalOpen(false)}
       />
 
-      <PropertyDetailModal
-        isOpen={isDetailModalOpen}
-        property={activeProperty}
-        onClose={() => setIsDetailModalOpen(false)}
-        onEdit={handleOpenEditModal}
-        onOpenDashboard={handleOpenDashboardModal}
-      />
+
 
       <DeletePropertyModal
         isOpen={isDeleteModalOpen}

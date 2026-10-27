@@ -17,6 +17,8 @@ export interface PropertyContact {
 export interface Property {
   _id: string;
   tenantId?: string;
+  code?: string; // Auto-generated property code from backend (e.g. "SUNS4K2")
+  propertyCode?: string; // Fallback / defensive alias
   name: string;
   pgType: PGType;
   address: PropertyAddress;
@@ -27,6 +29,33 @@ export interface Property {
   status: PropertyStatus;
   createdAt?: string;
   updatedAt?: string;
+  totalBuildings?: number;
+  totalFloors?: number;
+  totalRooms?: number;
+  totalBeds?: number;
+  occupiedBeds?: number;
+  availableBeds?: number;
+  buildingsCount?: number;
+  floorsCount?: number;
+  roomsCount?: number;
+  bedsCount?: number;
+}
+
+export interface PropertyLookupResult {
+  _id: string;
+  name: string;
+  code?: string;
+  propertyCode?: string;
+  pgType: PGType;
+  address?: PropertyAddress;
+  contact?: PropertyContact;
+  tenant?: {
+    _id?: string;
+    name?: string;
+    code?: string;
+  };
+  photos?: string[];
+  amenities?: string[];
 }
 
 export interface CreatePropertyDTO {

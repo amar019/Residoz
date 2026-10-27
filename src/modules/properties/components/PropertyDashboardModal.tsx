@@ -13,7 +13,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
-import { fetchPropertyDashboardThunk } from "../propertySlice";
+import { fetchPropertyDashboardThunk, resetCurrentDashboard } from "../propertySlice";
 import type { Property } from "../../../types/property.types";
 
 interface PropertyDashboardModalProps {
@@ -28,7 +28,7 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
   onClose,
 }) => {
   const dispatch = useAppDispatch();
-  const { currentDashboard, isDashboardLoading } = useAppSelector(
+  const { currentDashboard, isDashboardLoading, dashboardError } = useAppSelector(
     (state) => state.property,
   );
 
@@ -36,6 +36,9 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
     if (isOpen && property?._id) {
       dispatch(fetchPropertyDashboardThunk(property._id));
     }
+    return () => {
+      dispatch(resetCurrentDashboard());
+    };
   }, [isOpen, property?._id, dispatch]);
 
   if (!isOpen || !property) return null;
@@ -46,19 +49,24 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
     }
   };
 
-  // Fallbacks if backend dashboard endpoint returns partial or empty mock stats
-  const totalRooms = currentDashboard?.totalRooms ?? 18;
-  const totalBeds = currentDashboard?.totalBeds ?? 42;
-  const occupiedBeds = currentDashboard?.occupiedBeds ?? 36;
-  const availableBeds = currentDashboard?.availableBeds ?? (totalBeds - occupiedBeds);
+  // Real backend metrics with zero/dash fallbacks, never fabricated data
+  const totalRooms =
+    currentDashboard?.totalRooms ?? property.totalRooms ?? property.roomsCount ?? 0;
+  const totalBeds =
+    currentDashboard?.totalBeds ?? property.totalBeds ?? property.bedsCount ?? 0;
+  const occupiedBeds = currentDashboard?.occupiedBeds ?? property.occupiedBeds ?? 0;
+  const availableBeds =
+    currentDashboard?.availableBeds ??
+    property.availableBeds ??
+    Math.max(0, totalBeds - occupiedBeds);
   const occupancyRate =
     currentDashboard?.occupancyRate ??
     (totalBeds > 0 ? Math.round((occupiedBeds / totalBeds) * 100) : 0);
   const totalResidents = currentDashboard?.totalResidents ?? occupiedBeds;
-  const monthlyRevenue = currentDashboard?.monthlyRevenue ?? 324000;
-  const pendingDues = currentDashboard?.pendingDues ?? 18500;
-  const openMaintenanceTickets = currentDashboard?.openMaintenanceTickets ?? 2;
-  const checkInsThisMonth = currentDashboard?.checkInsThisMonth ?? 7;
+  const monthlyRevenue = currentDashboard?.monthlyRevenue;
+  const pendingDues = currentDashboard?.pendingDues;
+  const openMaintenanceTickets = currentDashboard?.openMaintenanceTickets;
+  const checkInsThisMonth = currentDashboard?.checkInsThisMonth;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
@@ -113,6 +121,22 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
             </div>
           )}
 
+          {/* Error Message */}
+          {dashboardError && (
+            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <AlertTriangle size={15} className="text-rose-600 shrink-0" />
+                <span>{dashboardError}</span>
+              </div>
+              <button
+                onClick={handleRefresh}
+                className="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-semibold text-[11px] transition cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
           {/* Top 4 KPI Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Occupancy Rate */}
@@ -139,18 +163,26 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
               </div>
             </div>
 
-            {/* Estimated Monthly Revenue */}
+            {/* Monthly Revenue */}
             <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs">
               <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
                 <span>Monthly Rent Roll</span>
                 <Receipt size={16} className="text-[#285F49]" />
               </div>
               <div className="mt-2 text-2xl font-black text-[#111827]">
-                ₹{monthlyRevenue.toLocaleString("en-IN")}
+                {monthlyRevenue !== undefined && monthlyRevenue !== null
+                  ? `₹${monthlyRevenue.toLocaleString("en-IN")}`
+                  : "—"}
               </div>
               <div className="mt-1 text-[11px] text-[#285F49] font-semibold flex items-center gap-1">
                 <CheckCircle2 size={12} />
-                <span>On track this month</span>
+                <span>
+                  {monthlyRevenue !== undefined && monthlyRevenue !== null
+                    ? monthlyRevenue > 0
+                      ? "Active billed revenue"
+                      : "No active revenue recorded"
+                    : "Revenue data not available"}
+                </span>
               </div>
             </div>
 
@@ -161,10 +193,16 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
                 <AlertTriangle size={16} className="text-amber-500" />
               </div>
               <div className="mt-2 text-2xl font-black text-[#111827]">
-                ₹{pendingDues.toLocaleString("en-IN")}
+                {pendingDues !== undefined && pendingDues !== null
+                  ? `₹${pendingDues.toLocaleString("en-IN")}`
+                  : "—"}
               </div>
               <div className="mt-1 text-[11px] text-amber-600 font-semibold">
-                Needs collection followup
+                {pendingDues !== undefined && pendingDues !== null
+                  ? pendingDues > 0
+                    ? "Needs collection followup"
+                    : "All dues cleared"
+                  : "Dues data not available"}
               </div>
             </div>
           </div>
@@ -231,25 +269,31 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
                   <span className="text-slate-600">Open Maintenance Requests</span>
                   <span
                     className={`font-bold px-2 py-0.5 rounded-full ${
-                      openMaintenanceTickets > 0
+                      openMaintenanceTickets && openMaintenanceTickets > 0
                         ? "bg-amber-100 text-amber-700"
                         : "bg-[#EEF4F1] text-[#285F49]"
                     }`}
                   >
-                    {openMaintenanceTickets} Active
+                    {openMaintenanceTickets !== undefined && openMaintenanceTickets !== null
+                      ? `${openMaintenanceTickets} Active`
+                      : "0 Active"}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF7F2] text-xs">
                   <span className="text-slate-600">Check-ins Logged This Month</span>
                   <span className="font-bold text-[#111827] bg-white px-2 py-0.5 rounded-lg border border-[#E8E0D8]">
-                    +{checkInsThisMonth} Residents
+                    {checkInsThisMonth !== undefined && checkInsThisMonth !== null
+                      ? `+${checkInsThisMonth} Residents`
+                      : "0 Residents"}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF7F2] text-xs">
-                  <span className="text-slate-600">Average Turnaround Time</span>
-                  <span className="font-semibold text-slate-700">Under 24 Hours</span>
+                  <span className="text-slate-600">Buildings In Property</span>
+                  <span className="font-semibold text-slate-700">
+                    {property.totalBuildings ?? property.buildingsCount ?? 0} Buildings
+                  </span>
                 </div>
               </div>
             </div>
@@ -265,6 +309,12 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
                 <div className="flex justify-between py-1 border-b border-slate-100">
                   <span className="text-slate-400">Total Rooms</span>
                   <span className="font-bold text-slate-800">{totalRooms} Rooms</span>
+                </div>
+                <div className="flex justify-between py-1 border-b border-slate-100">
+                  <span className="text-slate-400">Total Floors</span>
+                  <span className="font-bold text-slate-800">
+                    {property.totalFloors ?? property.floorsCount ?? 0} Floors
+                  </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-100">
                   <span className="text-slate-400">PG Classification</span>

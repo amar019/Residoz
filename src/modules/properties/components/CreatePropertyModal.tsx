@@ -1,4 +1,5 @@
 import React, { useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   X,
   Upload,
@@ -9,14 +10,26 @@ import {
   ShieldAlert,
   Check,
   AlertCircle,
+  Copy,
+  Share2,
+  Sparkles,
+  CheckCircle2,
+  ArrowRight,
+  ExternalLink,
 } from "lucide-react";
-import type { CreatePropertyDTO, PGType } from "../../../types/property.types";
+import type { CreatePropertyDTO, PGType, Property } from "../../../types/property.types";
 import { showToastError, showToastSuccess } from "../../../lib/sweetalert";
+import {
+  getPropertyCode,
+  buildResidentInviteText,
+  buildWhatsAppShareUrl,
+  formatPropertyAddress,
+} from "../propertyUtils";
 
 interface CreatePropertyModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: CreatePropertyDTO) => Promise<boolean>;
+  onSubmit: (data: CreatePropertyDTO) => Promise<Property | null>;
   isSubmitting: boolean;
 }
 
@@ -50,6 +63,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
   onSubmit,
   isSubmitting,
 }) => {
+  const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Form State
@@ -62,17 +76,10 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
 
-  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([
-    "WiFi",
-    "Laundry",
-    "3 Times Food",
-  ]);
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [customAmenity, setCustomAmenity] = useState("");
 
-  const [selectedRules, setSelectedRules] = useState<string[]>([
-    "No Smoking",
-    "Gate closes at 10 PM",
-  ]);
+  const [selectedRules, setSelectedRules] = useState<string[]>([]);
   const [customRule, setCustomRule] = useState("");
 
   // Direct File Upload State (up to 10 files, max 5MB each)
@@ -84,6 +91,63 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
   const [customPhotoUrl, setCustomPhotoUrl] = useState("");
 
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [formErrors, setFormErrors] = useState<{
+    name?: string;
+    pgType?: string;
+    street?: string;
+    city?: string;
+    state?: string;
+    zipCode?: string;
+    phone?: string;
+    email?: string;
+  }>({});
+
+  // Success view state for newly created property with auto-generated code
+  const [createdProperty, setCreatedProperty] = useState<Property | null>(null);
+  const [hasCopiedCode, setHasCopiedCode] = useState<boolean>(false);
+  const [hasCopiedInvite, setHasCopiedInvite] = useState<boolean>(false);
+
+  const handleResetAndClose = () => {
+    setCreatedProperty(null);
+    setName("");
+    setPgType("BOYS");
+    setStreet("");
+    setCity("");
+    setState("");
+    setZipCode("");
+    setPhone("");
+    setEmail("");
+    setSelectedAmenities([]);
+    setCustomAmenity("");
+    setSelectedRules([]);
+    setCustomRule("");
+    setFiles([]);
+    setFilePreviews([]);
+    setPhotoUrls([]);
+    setCustomPhotoUrl("");
+    setValidationError(null);
+    setFormErrors({});
+    setHasCopiedCode(false);
+    setHasCopiedInvite(false);
+    onClose();
+  };
+
+  const handleCopyCode = (code: string) => {
+    if (!code) return;
+    navigator.clipboard.writeText(code);
+    setHasCopiedCode(true);
+    showToastSuccess(`Property code "${code}" copied!`);
+    setTimeout(() => setHasCopiedCode(false), 2500);
+  };
+
+  const handleCopyInvite = (propertyName: string, code: string) => {
+    if (!code) return;
+    const invite = buildResidentInviteText(propertyName, code);
+    navigator.clipboard.writeText(invite);
+    setHasCopiedInvite(true);
+    showToastSuccess("Resident invite message copied to clipboard!");
+    setTimeout(() => setHasCopiedInvite(false), 2500);
+  };
 
   if (!isOpen) return null;
 
@@ -181,20 +245,94 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
     }
   };
 
+  const validateForm = (): boolean => {
+    const errors: {
+      name?: string;
+      pgType?: string;
+      street?: string;
+      city?: string;
+      state?: string;
+      zipCode?: string;
+      phone?: string;
+      email?: string;
+    } = {};
+
+    // 1. Property Name (Required)
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      errors.name = "Property name is required.";
+    }
+
+    // 2. PG Type (Required)
+    if (!pgType || !["BOYS", "GIRLS", "CO_ED"].includes(pgType)) {
+      errors.pgType = "Please select a PG type.";
+    }
+
+    // 3. City (Required)
+    const trimmedCity = city.trim();
+    if (!trimmedCity) {
+      errors.city = "City is required.";
+    }
+
+    // 4. State (Required - confirmed by backend validation)
+    const trimmedState = state.trim();
+    if (!trimmedState) {
+      errors.state = "State is required.";
+    }
+
+    // 5. Contact Phone (Required & Format Validation)
+    const trimmedPhone = phone.trim();
+    if (!trimmedPhone) {
+      errors.phone = "Contact phone is required.";
+    } else {
+      const digitsOnly = trimmedPhone.replace(/\D/g, "");
+      const isValidIndian10 = digitsOnly.length === 10 && /^[6-9]\d{9}$/.test(digitsOnly);
+      const isValidWith91 =
+        digitsOnly.length === 12 && digitsOnly.startsWith("91") && /^[6-9]\d{9}$/.test(digitsOnly.slice(2));
+      const isValidWith0 =
+        digitsOnly.length === 11 && digitsOnly.startsWith("0") && /^[6-9]\d{9}$/.test(digitsOnly.slice(1));
+      const isValidGeneral = digitsOnly.length >= 10 && digitsOnly.length <= 15;
+
+      if (!isValidIndian10 && !isValidWith91 && !isValidWith0 && !isValidGeneral) {
+        errors.phone = "Please enter a valid 10-digit mobile number (e.g. +919876543210 or 9876543210).";
+      }
+    }
+
+    // 6. Contact Email (Optional, validate format if provided)
+    const trimmedEmail = email.trim();
+    if (trimmedEmail) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(trimmedEmail)) {
+        errors.email = "Please enter a valid email address.";
+      }
+    }
+
+    // 7. Zip / PIN Code (Optional, validate 6-digit format if provided)
+    const trimmedZip = zipCode.trim();
+    if (trimmedZip) {
+      const pinRegex = /^[1-9][0-9]{5}$/;
+      const generalPin = /^\d{4,10}$/;
+      if (!pinRegex.test(trimmedZip) && !generalPin.test(trimmedZip)) {
+        errors.zipCode = "Please enter a valid 6-digit PIN code.";
+      }
+    }
+
+    setFormErrors(errors);
+
+    if (Object.keys(errors).length > 0) {
+      const firstError = Object.values(errors)[0];
+      setValidationError(firstError || "Please fill in all required fields marked in red.");
+      return false;
+    }
+
+    setValidationError(null);
+    return true;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setValidationError(null);
 
-    if (!name.trim()) {
-      setValidationError("Property Name is required.");
-      return;
-    }
-    if (!city.trim()) {
-      setValidationError("City is required.");
-      return;
-    }
-    if (!phone.trim()) {
-      setValidationError("Contact Phone is required.");
+    if (!validateForm()) {
       return;
     }
 
@@ -217,13 +355,176 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
       files: files.length > 0 ? files : undefined,
     };
 
-    const success = await onSubmit(payload);
-    if (success) {
-      // Clean up object URLs
-      filePreviews.forEach((url) => URL.revokeObjectURL(url));
-      onClose();
+    try {
+      const result = await onSubmit(payload);
+      if (result) {
+        // Clean up object URLs
+        filePreviews.forEach((url) => URL.revokeObjectURL(url));
+        setCreatedProperty(result);
+      }
+    } catch (err: any) {
+      if (err?.fieldErrors && typeof err.fieldErrors === "object") {
+        const mappedErrors: typeof formErrors = {};
+        for (const [fieldKey, msg] of Object.entries(err.fieldErrors as Record<string, string>)) {
+          if (fieldKey === "name") mappedErrors.name = msg;
+          else if (fieldKey === "pgType") mappedErrors.pgType = msg;
+          else if (fieldKey === "address.city" || fieldKey === "city") mappedErrors.city = msg;
+          else if (fieldKey === "address.state" || fieldKey === "state") mappedErrors.state = msg;
+          else if (fieldKey === "address.street" || fieldKey === "street") mappedErrors.street = msg;
+          else if (fieldKey === "address.zipCode" || fieldKey === "zipCode") mappedErrors.zipCode = msg;
+          else if (fieldKey === "contact.phone" || fieldKey === "phone") mappedErrors.phone = msg;
+          else if (fieldKey === "contact.email" || fieldKey === "email") mappedErrors.email = msg;
+        }
+        setFormErrors((prev) => ({ ...prev, ...mappedErrors }));
+        const firstBackendError = Object.values(mappedErrors)[0];
+        setValidationError(firstBackendError || err.message || "Please fix the highlighted fields.");
+      } else if (err?.message) {
+        setValidationError(err.message);
+      }
     }
   };
+
+  // If a property was successfully created, render the prominent Success Screen with auto-generated code
+  if (createdProperty) {
+    const propCode = getPropertyCode(createdProperty);
+    const formattedAddress = formatPropertyAddress(createdProperty.address);
+
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+        <div className="relative w-full max-w-xl bg-white rounded-3xl border border-[#E8E0D8] shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
+          {/* Header */}
+          <div className="px-6 py-5 bg-[#285F49] text-white flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-white shadow-xs">
+                <Sparkles size={20} />
+              </div>
+              <div>
+                <h2 className="text-base font-bold">Property Created Successfully!</h2>
+                <p className="text-xs text-[#F0D8C0]">
+                  Auto-generated Property Code is ready to share
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={handleResetAndClose}
+              className="p-1.5 rounded-xl hover:bg-white/20 text-white/90 hover:text-white transition cursor-pointer"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          {/* Body */}
+          <div className="p-6 space-y-5">
+            {/* Property Summary Pill */}
+            <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h3 className="font-bold text-sm text-[#111827] truncate">
+                    {createdProperty.name}
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] shrink-0">
+                    {createdProperty.pgType === "CO_ED" ? "Co-Ed" : `${createdProperty.pgType} Hostel`}
+                  </span>
+                </div>
+                {formattedAddress && (
+                  <p className="text-xs text-slate-500 mt-0.5 truncate flex items-center gap-1">
+                    <MapPin size={12} className="text-[#285F49] shrink-0" />
+                    <span>{formattedAddress}</span>
+                  </p>
+                )}
+              </div>
+              <span className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <CheckCircle2 size={18} />
+              </span>
+            </div>
+
+            {/* Auto-Generated Property Code Container */}
+            <div className="p-5 rounded-3xl bg-gradient-to-br from-[#FAF7F2] to-[#F7EEE5]/60 border-2 border-[#285F49]/25 text-center space-y-3">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#285F49]/10 text-[#285F49] text-[10px] font-bold uppercase tracking-wider">
+                <Sparkles size={11} /> Auto-Generated Unique Code
+              </span>
+
+              <div className="flex items-center justify-center gap-2 pt-1">
+                <div className="px-6 py-2.5 rounded-2xl bg-white border border-[#E8E0D8] shadow-xs select-all">
+                  <span className="font-mono text-3xl font-black text-[#285F49] tracking-widest">
+                    {propCode || "N/A"}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopyCode(propCode)}
+                  className="h-12 px-4 rounded-2xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#285F49]/20 transition cursor-pointer"
+                  title="Copy Code"
+                >
+                  {hasCopiedCode ? <Check size={16} /> : <Copy size={16} />}
+                  <span>{hasCopiedCode ? "Copied!" : "Copy Code"}</span>
+                </button>
+              </div>
+
+              <p className="text-xs text-slate-600 max-w-sm mx-auto">
+                Guaranteed unique and immutable code generated by the backend. Share this code with incoming residents to allow them to register directly for this property.
+              </p>
+            </div>
+
+            {/* Sharing Actions */}
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <a
+                href={buildWhatsAppShareUrl(createdProperty.name, propCode)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 h-11 px-4 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition"
+              >
+                <Share2 size={15} />
+                <span>Share via WhatsApp</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={() => handleCopyInvite(createdProperty.name, propCode)}
+                className="flex-1 h-11 px-4 rounded-xl bg-white hover:bg-[#FAF7F2] text-[#285F49] border border-[#E8E0D8] text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                {hasCopiedInvite ? <Check size={15} /> : <Copy size={15} />}
+                <span>{hasCopiedInvite ? "Invite Copied!" : "Copy Full Invite"}</span>
+              </button>
+            </div>
+
+            {/* Educational Info Box */}
+            <div className="p-3.5 rounded-2xl bg-[#F7EEE5]/70 border border-[#E8E0D8] text-xs text-slate-700 space-y-1">
+              <p className="font-bold text-[#111827] flex items-center gap-1.5">
+                <Building2 size={14} className="text-[#285F49]" /> Resident Registration Flow
+              </p>
+              <p className="text-[11px] text-slate-600 leading-relaxed">
+                When prospective residents enter <strong>{propCode}</strong> on the Residoz registration screen, they will see <strong>{createdProperty.name}</strong> confirmed immediately, linking their profile directly to this building.
+              </p>
+            </div>
+
+            {/* Footer Navigation */}
+            <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[#E8E0D8]">
+              <button
+                type="button"
+                onClick={handleResetAndClose}
+                className="px-5 py-2.5 rounded-xl border border-[#E8E0D8] hover:bg-[#FAF7F2] text-slate-700 text-xs font-bold transition cursor-pointer"
+              >
+                Done
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const id = createdProperty._id;
+                  handleResetAndClose();
+                  navigate(`/properties/${id}`);
+                }}
+                className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#285F49]/20 transition cursor-pointer"
+              >
+                <span>View Property Details</span>
+                <ArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
@@ -242,7 +543,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
             </div>
           </div>
           <button
-            onClick={onClose}
+            onClick={handleResetAndClose}
             className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-[#FAF7F2] transition cursor-pointer"
           >
             <X size={18} />
@@ -250,10 +551,10 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[75vh] overflow-y-auto custom-scrollbar">
+        <form noValidate onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[75vh] overflow-y-auto custom-scrollbar">
           {validationError && (
             <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-700 text-xs flex items-center gap-2">
-              <AlertCircle size={16} className="shrink-0" />
+              <AlertCircle size={16} className="shrink-0 text-rose-600" />
               <span>{validationError}</span>
             </div>
           )}
@@ -272,24 +573,43 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                 </label>
                 <input
                   type="text"
-                  required
                   placeholder="e.g. Sunshine PG Boys Hostel"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 transition"
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (formErrors.name) setFormErrors((prev) => ({ ...prev, name: undefined }));
+                  }}
+                  className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                    formErrors.name
+                      ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
+                      : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                  }`}
                 />
+                {formErrors.name && (
+                  <p className="text-[10.5px] font-medium text-rose-600 flex items-center gap-1 mt-1 animate-in fade-in">
+                    <AlertCircle size={11} className="shrink-0 text-rose-500" />
+                    <span>{formErrors.name}</span>
+                  </p>
+                )}
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   PG Type <span className="text-rose-500">*</span>
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div
+                  className={`grid grid-cols-3 gap-2 p-0.5 rounded-xl transition ${
+                    formErrors.pgType ? "ring-2 ring-rose-100 border border-rose-300 rounded-xl" : ""
+                  }`}
+                >
                   {(["BOYS", "GIRLS", "CO_ED"] as PGType[]).map((type) => (
                     <button
                       key={type}
                       type="button"
-                      onClick={() => setPgType(type)}
+                      onClick={() => {
+                        setPgType(type);
+                        if (formErrors.pgType) setFormErrors((prev) => ({ ...prev, pgType: undefined }));
+                      }}
                       className={`h-10 rounded-xl text-xs font-bold transition flex items-center justify-center border cursor-pointer ${
                         pgType === type
                           ? "bg-[#285F49] border-[#285F49] text-white shadow-2xs"
@@ -300,6 +620,12 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                     </button>
                   ))}
                 </div>
+                {formErrors.pgType && (
+                  <p className="text-[10.5px] font-medium text-rose-600 flex items-center gap-1 mt-1 animate-in fade-in">
+                    <AlertCircle size={11} className="shrink-0 text-rose-500" />
+                    <span>{formErrors.pgType}</span>
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -320,9 +646,22 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                   type="text"
                   placeholder="e.g. 100 Feet Rd, Koramangala 4th Block"
                   value={street}
-                  onChange={(e) => setStreet(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 transition"
+                  onChange={(e) => {
+                    setStreet(e.target.value);
+                    if (formErrors.street) setFormErrors((prev) => ({ ...prev, street: undefined }));
+                  }}
+                  className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                    formErrors.street
+                      ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
+                      : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                  }`}
                 />
+                {formErrors.street && (
+                  <p className="text-[10.5px] font-medium text-rose-600 flex items-center gap-1 mt-1 animate-in fade-in">
+                    <AlertCircle size={11} className="shrink-0 text-rose-500" />
+                    <span>{formErrors.street}</span>
+                  </p>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -332,25 +671,50 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                   </label>
                   <input
                     type="text"
-                    required
                     placeholder="e.g. Bengaluru"
                     value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 transition"
+                    onChange={(e) => {
+                      setCity(e.target.value);
+                      if (formErrors.city) setFormErrors((prev) => ({ ...prev, city: undefined }));
+                    }}
+                    className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                      formErrors.city
+                        ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
+                        : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                    }`}
                   />
+                  {formErrors.city && (
+                    <p className="text-[10.5px] font-medium text-rose-600 flex items-center gap-1 mt-1 animate-in fade-in">
+                      <AlertCircle size={11} className="shrink-0 text-rose-500" />
+                      <span>{formErrors.city}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    State
+                    State <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
                     placeholder="e.g. Karnataka"
                     value={state}
-                    onChange={(e) => setState(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 transition"
+                    onChange={(e) => {
+                      setState(e.target.value);
+                      if (formErrors.state) setFormErrors((prev) => ({ ...prev, state: undefined }));
+                    }}
+                    className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                      formErrors.state
+                        ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
+                        : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                    }`}
                   />
+                  {formErrors.state && (
+                    <p className="text-[10.5px] font-medium text-rose-600 flex items-center gap-1 mt-1 animate-in fade-in">
+                      <AlertCircle size={11} className="shrink-0 text-rose-500" />
+                      <span>{formErrors.state}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -361,9 +725,22 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                     type="text"
                     placeholder="e.g. 560034"
                     value={zipCode}
-                    onChange={(e) => setZipCode(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 transition"
+                    onChange={(e) => {
+                      setZipCode(e.target.value);
+                      if (formErrors.zipCode) setFormErrors((prev) => ({ ...prev, zipCode: undefined }));
+                    }}
+                    className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                      formErrors.zipCode
+                        ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
+                        : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                    }`}
                   />
+                  {formErrors.zipCode && (
+                    <p className="text-[10.5px] font-medium text-rose-600 flex items-center gap-1 mt-1 animate-in fade-in">
+                      <AlertCircle size={11} className="shrink-0 text-rose-500" />
+                      <span>{formErrors.zipCode}</span>
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -383,12 +760,24 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                 </label>
                 <input
                   type="tel"
-                  required
                   placeholder="e.g. +919876543210"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 transition"
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (formErrors.phone) setFormErrors((prev) => ({ ...prev, phone: undefined }));
+                  }}
+                  className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                    formErrors.phone
+                      ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
+                      : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                  }`}
                 />
+                {formErrors.phone && (
+                  <p className="text-[10.5px] font-medium text-rose-600 flex items-center gap-1 mt-1 animate-in fade-in">
+                    <AlertCircle size={11} className="shrink-0 text-rose-500" />
+                    <span>{formErrors.phone}</span>
+                  </p>
+                )}
               </div>
 
               <div>
@@ -399,9 +788,22 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                   type="email"
                   placeholder="e.g. sunshine@example.com"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 transition"
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (formErrors.email) setFormErrors((prev) => ({ ...prev, email: undefined }));
+                  }}
+                  className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                    formErrors.email
+                      ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
+                      : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                  }`}
                 />
+                {formErrors.email && (
+                  <p className="text-[10.5px] font-medium text-rose-600 flex items-center gap-1 mt-1 animate-in fade-in">
+                    <AlertCircle size={11} className="shrink-0 text-rose-500" />
+                    <span>{formErrors.email}</span>
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -636,7 +1038,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
           <div className="pt-4 border-t border-[#E8E0D8] flex items-center justify-end gap-3">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleResetAndClose}
               disabled={isSubmitting}
               className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-slate-600 hover:bg-[#FAF7F2] text-xs font-semibold transition cursor-pointer"
             >

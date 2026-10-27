@@ -10,9 +10,18 @@ import {
   Eye,
   Power,
   Image as ImageIcon,
+  Copy,
+  Check,
+  Share2,
 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
-import { sanitizeStringList, formatPropertyAddress } from "../propertyUtils";
+import {
+  sanitizeStringList,
+  formatPropertyAddress,
+  getPropertyCode,
+  buildWhatsAppShareUrl,
+} from "../propertyUtils";
+import { showToastSuccess } from "../../../lib/sweetalert";
 
 interface PropertyCardProps {
   property: Property;
@@ -34,9 +43,20 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   isStatusChanging = false,
 }) => {
   const [isExpandedAmenities, setIsExpandedAmenities] = useState(false);
+  const [hasCopiedCode, setHasCopiedCode] = useState(false);
 
   const isActive = property.status === "ACTIVE";
   const coverPhoto = property.photos && property.photos.length > 0 ? property.photos[0] : null;
+  const propertyCode = getPropertyCode(property);
+
+  const handleCopyCode = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!propertyCode) return;
+    navigator.clipboard.writeText(propertyCode);
+    setHasCopiedCode(true);
+    showToastSuccess(`Property code "${propertyCode}" copied!`);
+    setTimeout(() => setHasCopiedCode(false), 2000);
+  };
 
   // Existing Residoz brand color maps - preserved strictly
   const pgTypeColorMap = {
@@ -124,7 +144,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
       {/* Property Details Body */}
       <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
         <div className="space-y-3">
-          {/* Property Name */}
+          {/* Property Name & Property Code */}
           <div className="flex items-start justify-between gap-2 min-w-0">
             <h3
               onClick={() => onViewDetails(property)}
@@ -134,6 +154,38 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
               {property.name}
             </h3>
           </div>
+
+          {/* Auto-Generated Property Code Pill & Share Action */}
+          {propertyCode && (
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                Code:
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[#FAF7F2] hover:bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] font-mono font-bold text-xs transition cursor-pointer group/code"
+                title="Click to copy property code for residents"
+              >
+                <span>{propertyCode}</span>
+                {hasCopiedCode ? (
+                  <Check size={11} className="text-[#285F49]" />
+                ) : (
+                  <Copy size={11} className="text-slate-400 group-hover/code:text-[#285F49]" />
+                )}
+              </button>
+              <a
+                href={buildWhatsAppShareUrl(property.name, propertyCode)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="p-1 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition"
+                title="Share property code on WhatsApp"
+              >
+                <Share2 size={13} />
+              </a>
+            </div>
+          )}
 
           {/* Physical Address */}
           <div className="flex items-start gap-1.5 text-xs text-slate-500 min-w-0">
@@ -173,6 +225,37 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
               )}
             </div>
           )}
+
+          {/* Real Facility Capacity Breakdown (Buildings, Floors, Rooms, Beds) */}
+          <div className="grid grid-cols-4 gap-1.5 p-2 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-center">
+            <div className="p-1">
+              <span className="text-[10px] text-slate-500 font-medium block">Buildings</span>
+              <span className="text-xs font-bold text-[#111827]">
+                {property.totalBuildings ?? property.buildingsCount ?? 0}
+              </span>
+            </div>
+            <div className="p-1 border-l border-[#E8E0D8]">
+              <span className="text-[10px] text-slate-500 font-medium block">Floors</span>
+              <span className="text-xs font-bold text-[#111827]">
+                {property.totalFloors ?? property.floorsCount ?? 0}
+              </span>
+            </div>
+            <div className="p-1 border-l border-[#E8E0D8]">
+              <span className="text-[10px] text-slate-500 font-medium block">Rooms</span>
+              <span className="text-xs font-bold text-[#111827]">
+                {property.totalRooms ?? property.roomsCount ?? 0}
+              </span>
+            </div>
+            <div
+              className="p-1 border-l border-[#E8E0D8]"
+              title={`${property.occupiedBeds ?? 0} Occupied • ${property.availableBeds ?? 0} Available`}
+            >
+              <span className="text-[10px] text-[#285F49] font-medium block">Beds</span>
+              <span className="text-xs font-bold text-[#285F49]">
+                {property.totalBeds ?? property.bedsCount ?? 0}
+              </span>
+            </div>
+          </div>
 
           {/* Amenities individual chips & expansion control */}
           {amenities.length > 0 && (

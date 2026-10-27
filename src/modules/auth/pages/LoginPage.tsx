@@ -76,8 +76,8 @@ export default function LoginPage() {
         user?.role === "SUPER_ADMIN"
           ? "/admin"
           : user?.role === "PG_USER"
-          ? "/resident"
-          : "/dashboard";
+            ? "/resident"
+            : "/dashboard";
       navigate(destination, { replace: true });
     }
   }, [isAuthenticated, user?.role, navigate]);
@@ -203,8 +203,8 @@ export default function LoginPage() {
         result.payload.user.role === "SUPER_ADMIN"
           ? "/admin"
           : result.payload.user.role === "PG_USER"
-          ? "/resident"
-          : "/dashboard";
+            ? "/resident"
+            : "/dashboard";
       navigate(destination, { replace: true });
     }
   };
@@ -235,248 +235,236 @@ export default function LoginPage() {
         {/* Form Container: Centered vertically and horizontally */}
         <div className="w-full max-w-[420px] mx-auto my-auto bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8] shadow-sm">
           {/* Residoz Brand Logo at top of form */}
-              <div className="flex items-center gap-3 mb-4 sm:mb-5">
-                <img
-                  src={logoTransparent}
-                  alt="Residoz Logo"
-                  className="h-11 sm:h-12 w-auto object-contain"
-                />
-                <div className="flex flex-col">
-                  <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827] leading-none">
-                    Residoz
-                  </span>
-                  <span className="text-[11px] font-medium tracking-wide text-slate-500 mt-1">
-                    Smarter PG Management
-                  </span>
+          <div className="flex items-center gap-3 mb-4 sm:mb-5">
+            <img
+              src={logoTransparent}
+              alt="Residoz Logo"
+              className="h-11 sm:h-12 w-auto object-contain"
+            />
+            <div className="flex flex-col">
+              <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827] leading-none">
+                Residoz
+              </span>
+              <span className="text-[11px] font-medium tracking-wide text-slate-500 mt-1">
+                Smarter PG Management
+              </span>
+            </div>
+          </div>
+
+          {/* Form Title & Subtitle */}
+          <div className="mb-4 sm:mb-5">
+            <h2 className="text-2xl sm:text-[26px] font-extrabold text-[#111827] tracking-tight leading-tight">
+              Welcome back
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1 font-normal">
+              Sign in to manage your property.
+            </p>
+          </div>
+
+          {/* API Error Alert */}
+          {error && (
+            <div
+              className="mb-3.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 animate-in fade-in space-y-1.5"
+              role="alert"
+              id="auth-error-alert"
+            >
+              <div className="flex items-start gap-2">
+                <AlertCircle size={15} className="text-rose-600 flex-shrink-0 mt-0.5" />
+                <div className="flex-1 leading-relaxed text-[11px]">
+                  <strong className="block font-semibold text-rose-900">
+                    Authentication Notice
+                  </strong>
+                  <span>{error}</span>
                 </div>
-              </div>
-
-              {/* Form Title & Subtitle */}
-              <div className="mb-4 sm:mb-5">
-                <h2 className="text-2xl sm:text-[26px] font-extrabold text-[#111827] tracking-tight leading-tight">
-                  Welcome back
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1 font-normal">
-                  Sign in to manage your property.
-                </p>
-              </div>
-
-              {/* API Error Alert */}
-              {error && (
-                <div
-                  className="mb-3.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 animate-in fade-in space-y-1.5"
-                  role="alert"
-                  id="auth-error-alert"
-                >
-                  <div className="flex items-start gap-2">
-                    <AlertCircle size={15} className="text-rose-600 flex-shrink-0 mt-0.5" />
-                    <div className="flex-1 leading-relaxed text-[11px]">
-                      <strong className="block font-semibold text-rose-900">
-                        Authentication Notice
-                      </strong>
-                      <span>{error}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => dispatch(clearAuthError())}
-                      className="text-rose-500 hover:text-rose-800 p-0.5 cursor-pointer"
-                      aria-label="Dismiss error"
-                    >
-                      <X size={14} />
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Main Login Form */}
-              <form
-                id="login-form"
-                name="login"
-                method="POST"
-                action="#"
-                className="space-y-3.5"
-                onSubmit={handleSubmit}
-                autoComplete="on"
-              >
-                {/* Mobile Number Input */}
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <label htmlFor="login-mobile" className="block text-xs font-semibold text-[#111827]">
-                      Mobile number
-                    </label>
-                    <span
-                      className={`text-[10px] font-medium transition-colors ${
-                        mobile.length === 10 && !clientErrors.mobile
-                          ? "text-[#285F49] font-bold"
-                          : "text-slate-400"
-                      }`}
-                    >
-                      {mobile.length}/10 digits
-                    </span>
-                  </div>
-                  <div className="relative flex items-center group">
-                    {/* Fixed +91 country prefix badge with Phone icon */}
-                    <div className="absolute left-3 flex items-center gap-1.5 pointer-events-none select-none z-10">
-                      <Phone
-                        size={15}
-                        className={`transition-colors duration-150 ${
-                          clientErrors.mobile
-                            ? "text-rose-500"
-                            : mobile.length === 10 && !clientErrors.mobile
-                            ? "text-[#285F49]"
-                            : "text-slate-400 group-focus-within:text-[#285F49]"
-                        }`}
-                      />
-                      <span className="text-xs font-bold text-slate-700 pl-1 border-r border-[#E8E0D8] pr-2">
-                        +91
-                      </span>
-                    </div>
-                    <input
-                      id="login-mobile"
-                      name="username"
-                      type="tel"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      maxLength={10}
-                      value={mobile}
-                      onChange={handleMobileChange}
-                      onBlur={handleMobileBlur}
-                      placeholder="Enter 10-digit number"
-                      autoComplete="username"
-                      disabled={isLoading}
-                      aria-invalid={Boolean(clientErrors.mobile)}
-                      aria-describedby={clientErrors.mobile ? "mobile-error" : undefined}
-                      className={`w-full h-11 bg-white rounded-xl pl-20 pr-10 text-sm font-medium tracking-wide text-[#111827] placeholder:text-slate-400 placeholder:tracking-normal placeholder:font-normal focus:outline-none transition shadow-2xs disabled:bg-slate-50 ${
-                        clientErrors.mobile
-                          ? "border border-rose-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15"
-                          : mobile.length === 10 && !clientErrors.mobile
-                          ? "border border-[#285F49] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
-                          : "border border-[#E8E0D8] hover:border-slate-300 focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
-                      }`}
-                    />
-                    {/* Visual checkmark badge when 10 valid digits entered */}
-                    {mobile.length === 10 && !clientErrors.mobile && (
-                      <div className="absolute right-3.5 text-[#285F49] pointer-events-none animate-in fade-in duration-150">
-                        <CheckCircle2 size={16} />
-                      </div>
-                    )}
-                  </div>
-                  {clientErrors.mobile && (
-                    <p id="mobile-error" className="text-[11px] text-rose-600 flex items-center gap-1 mt-0.5 font-medium animate-in fade-in duration-150" role="alert">
-                      <AlertCircle size={11} className="flex-shrink-0" /> {clientErrors.mobile}
-                    </p>
-                  )}
-                </div>
-
-                {/* Password Input */}
-                <div className="space-y-1">
-                  <label htmlFor="login-password" className="block text-xs font-semibold text-[#111827]">
-                    Password
-                  </label>
-                  <div className="relative flex items-center">
-                    <div className="absolute left-3.5 text-slate-400 pointer-events-none flex items-center justify-center">
-                      <Lock size={16} />
-                    </div>
-                    <input
-                      id="login-password"
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => {
-                        setPassword(e.target.value);
-                        if (clientErrors.password) {
-                          setClientErrors((prev) => ({ ...prev, password: undefined }));
-                        }
-                      }}
-                      placeholder="Enter your password"
-                      autoComplete="current-password"
-                      disabled={isLoading}
-                      aria-invalid={Boolean(clientErrors.password)}
-                      aria-describedby={clientErrors.password ? "password-error" : undefined}
-                      className="w-full h-11 bg-white border border-[#E8E0D8] rounded-xl pl-10 pr-10 text-sm text-[#111827] placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 transition shadow-2xs disabled:bg-slate-50"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-3.5 text-slate-400 hover:text-slate-600 p-1 cursor-pointer transition"
-                      tabIndex={-1}
-                    >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </div>
-                  {clientErrors.password && (
-                    <p id="password-error" className="text-[11px] text-rose-600 flex items-center gap-1 mt-0.5" role="alert">
-                      <AlertCircle size={11} /> {clientErrors.password}
-                    </p>
-                  )}
-                </div>
-
-                {/* Remember Password Checkbox & Forgot Password Link */}
-                <div className="flex items-center justify-between pt-0.5">
-                  <label
-                    htmlFor="remember-password"
-                    className="flex items-center gap-2 cursor-pointer select-none text-xs text-slate-600 hover:text-[#111827] transition"
-                  >
-                    <input
-                      type="checkbox"
-                      id="remember-password"
-                      name="remember"
-                      checked={rememberPassword}
-                      onChange={(e) => setRememberPassword(e.target.checked)}
-                      className="w-4 h-4 rounded border-[#E8E0D8] text-[#285F49] focus:ring-[#285F49] cursor-pointer accent-[#285F49]"
-                    />
-                    <span className="font-medium">Remember password</span>
-                  </label>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowForgotModal(true)}
-                    className="text-xs font-semibold text-[#285F49] hover:text-[#1F4B39] transition cursor-pointer"
-                    id="forgot-password-link"
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-
-                {/* Full-width FlatX Primary Green Sign In Button */}
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  id="login-submit-btn"
-                  className="w-full h-11 bg-[#285F49] hover:bg-[#1F4B39] active:bg-[#17372A] text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-[#285F49]/20 transition duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-1"
-                >
-                  {isLoading ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      <span>Signing in...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Sign in</span>
-                      <ArrowRight size={16} />
-                    </>
-                  )}
-                </button>
-              </form>
-
-              {/* Resident Self-Registration Callout */}
-              <div className="pt-3 text-center">
                 <button
                   type="button"
-                  onClick={() => setShowResidentRegisterModal(true)}
-                  className="text-xs text-[#285F49] hover:text-[#1F4B39] font-semibold hover:underline cursor-pointer inline-flex items-center gap-1.5 transition"
+                  onClick={() => dispatch(clearAuthError())}
+                  className="text-rose-500 hover:text-rose-800 p-0.5 cursor-pointer"
+                  aria-label="Dismiss error"
                 >
-                  <span>New Resident? Register with Tenant Code</span>
-                  <ArrowRight size={13} />
+                  <X size={14} />
                 </button>
               </div>
+            </div>
+          )}
 
-              {/* Security Reassurance Message */}
-              <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 pt-3 mt-3 border-t border-[#E8E0D8]">
-                <ShieldCheck size={15} className="text-[#285F49] flex-shrink-0" />
-                <span>Secure access to your Residoz account</span>
+          {/* Main Login Form */}
+          <form
+            id="login-form"
+            name="login"
+            method="POST"
+            action="#"
+            className="space-y-3.5"
+            onSubmit={handleSubmit}
+            autoComplete="on"
+          >
+            {/* Mobile Number Input */}
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <label htmlFor="login-mobile" className="block text-xs font-semibold text-[#111827]">
+                  Mobile number
+                </label>
+                <span
+                  className={`text-[10px] font-medium transition-colors ${mobile.length === 10 && !clientErrors.mobile
+                      ? "text-[#285F49] font-bold"
+                      : "text-slate-400"
+                    }`}
+                >
+                  {mobile.length}/10 digits
+                </span>
               </div>
+              <div className="relative flex items-center group">
+                {/* Fixed +91 country prefix badge with Phone icon */}
+                <div className="absolute left-3 flex items-center gap-1.5 pointer-events-none select-none z-10">
+                  <Phone
+                    size={15}
+                    className={`transition-colors duration-150 ${clientErrors.mobile
+                        ? "text-rose-500"
+                        : mobile.length === 10 && !clientErrors.mobile
+                          ? "text-[#285F49]"
+                          : "text-slate-400 group-focus-within:text-[#285F49]"
+                      }`}
+                  />
+                  <span className="text-xs font-bold text-slate-700 pl-1 border-r border-[#E8E0D8] pr-2">
+                    +91
+                  </span>
+                </div>
+                <input
+                  id="login-mobile"
+                  name="username"
+                  type="tel"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={10}
+                  value={mobile}
+                  onChange={handleMobileChange}
+                  onBlur={handleMobileBlur}
+                  placeholder="Enter 10-digit number"
+                  autoComplete="username"
+                  disabled={isLoading}
+                  aria-invalid={Boolean(clientErrors.mobile)}
+                  aria-describedby={clientErrors.mobile ? "mobile-error" : undefined}
+                  className={`w-full h-11 bg-white rounded-xl pl-20 pr-10 text-sm font-medium tracking-wide text-[#111827] placeholder:text-slate-400 placeholder:tracking-normal placeholder:font-normal focus:outline-none transition shadow-2xs disabled:bg-slate-50 ${clientErrors.mobile
+                      ? "border border-rose-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15"
+                      : mobile.length === 10 && !clientErrors.mobile
+                        ? "border border-[#285F49] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                        : "border border-[#E8E0D8] hover:border-slate-300 focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                    }`}
+                />
+                {/* Visual checkmark badge when 10 valid digits entered */}
+                {mobile.length === 10 && !clientErrors.mobile && (
+                  <div className="absolute right-3.5 text-[#285F49] pointer-events-none animate-in fade-in duration-150">
+                    <CheckCircle2 size={16} />
+                  </div>
+                )}
+              </div>
+              {clientErrors.mobile && (
+                <p id="mobile-error" className="text-[11px] text-rose-600 flex items-center gap-1 mt-0.5 font-medium animate-in fade-in duration-150" role="alert">
+                  <AlertCircle size={11} className="flex-shrink-0" /> {clientErrors.mobile}
+                </p>
+              )}
+            </div>
+
+            {/* Password Input */}
+            <div className="space-y-1">
+              <label htmlFor="login-password" className="block text-xs font-semibold text-[#111827]">
+                Password
+              </label>
+              <div className="relative flex items-center">
+                <div className="absolute left-3.5 text-slate-400 pointer-events-none flex items-center justify-center">
+                  <Lock size={16} />
+                </div>
+                <input
+                  id="login-password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (clientErrors.password) {
+                      setClientErrors((prev) => ({ ...prev, password: undefined }));
+                    }
+                  }}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  disabled={isLoading}
+                  aria-invalid={Boolean(clientErrors.password)}
+                  aria-describedby={clientErrors.password ? "password-error" : undefined}
+                  className="w-full h-11 bg-white border border-[#E8E0D8] rounded-xl pl-10 pr-10 text-sm text-[#111827] placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 transition shadow-2xs disabled:bg-slate-50"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3.5 text-slate-400 hover:text-slate-600 p-1 cursor-pointer transition"
+                  tabIndex={-1}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+              {clientErrors.password && (
+                <p id="password-error" className="text-[11px] text-rose-600 flex items-center gap-1 mt-0.5" role="alert">
+                  <AlertCircle size={11} /> {clientErrors.password}
+                </p>
+              )}
+            </div>
+
+            {/* Remember Password Checkbox & Forgot Password Link */}
+            <div className="flex items-center justify-between pt-0.5">
+              <label
+                htmlFor="remember-password"
+                className="flex items-center gap-2 cursor-pointer select-none text-xs text-slate-600 hover:text-[#111827] transition"
+              >
+                <input
+                  type="checkbox"
+                  id="remember-password"
+                  name="remember"
+                  checked={rememberPassword}
+                  onChange={(e) => setRememberPassword(e.target.checked)}
+                  className="w-4 h-4 rounded border-[#E8E0D8] text-[#285F49] focus:ring-[#285F49] cursor-pointer accent-[#285F49]"
+                />
+                <span className="font-medium">Remember password</span>
+              </label>
+
+              <button
+                type="button"
+                onClick={() => setShowForgotModal(true)}
+                className="text-xs font-semibold text-[#285F49] hover:text-[#1F4B39] transition cursor-pointer"
+                id="forgot-password-link"
+              >
+                Forgot password?
+              </button>
+            </div>
+
+            {/* Full-width FlatX Primary Green Sign In Button */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              id="login-submit-btn"
+              className="w-full h-11 bg-[#285F49] hover:bg-[#1F4B39] active:bg-[#17372A] text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-[#285F49]/20 transition duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-1"
+            >
+              {isLoading ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span>Signing in...</span>
+                </>
+              ) : (
+                <>
+                  <span>Sign in</span>
+                  <ArrowRight size={16} />
+                </>
+              )}
+            </button>
+          </form>
+
+          {/* Resident Self-Registration Callout */}
+
+
+          {/* Security Reassurance Message */}
+          <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 pt-3 mt-3 border-t border-[#E8E0D8]">
+            <ShieldCheck size={15} className="text-[#285F49] flex-shrink-0" />
+            <span>Secure access to your Residoz account</span>
+          </div>
         </div>
 
         {/* Copyright Footer */}
