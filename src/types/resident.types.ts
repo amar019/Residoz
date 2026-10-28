@@ -6,11 +6,13 @@ import type { RentBill, RentBillStatus } from "./rent.types";
  * POST /api/resident/auth/register
  */
 export interface ResidentRegisterDTO {
-  tenantCode: string;
+  propertyCode?: string;
+  tenantCode?: string;
   mobile: string;
   password: string;
   firstName: string;
   lastName: string;
+  joiningDate?: string;
 }
 
 export interface ResidentRegisterResponse {
@@ -24,12 +26,19 @@ export interface ResidentRegisterResponse {
   profile: {
     firstName: string;
     lastName: string;
+    joiningDate?: string;
   };
+  property?: {
+    propertyId: string;
+    code: string;
+  } | null;
   tenant?: {
     _id?: string;
     code: string;
     name: string;
   };
+  accessToken?: string;
+  refreshToken?: string;
   message?: string;
 }
 

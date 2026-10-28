@@ -12,6 +12,7 @@ import type {
   TenantDetails,
   UpdatePgTenantDTO,
   CreatePgUserDTO,
+  OnboardPgUserResponseData,
   PgResidentUser,
   UpdateProfileDTO,
   UserStatus,
@@ -89,7 +90,7 @@ export const fetchPgUsersThunk = createAsyncThunk<
 
 // 4.4 POST /api/pg/users
 export const createPgUserThunk = createAsyncThunk<
-  PgResidentUser,
+  OnboardPgUserResponseData,
   CreatePgUserDTO,
   { rejectValue: string }
 >("pgAdmin/createPgUser", async (payload, { rejectWithValue }) => {

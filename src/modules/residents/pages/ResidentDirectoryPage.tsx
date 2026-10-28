@@ -202,7 +202,6 @@ export default function ResidentDirectoryPage() {
   // Onboard user form
   const [onboardFormData, setOnboardFormData] = useState<CreatePgUserDTO>({
     mobile: "",
-    password: "",
     firstName: "",
     lastName: "",
     gender: "MALE",
@@ -210,10 +209,18 @@ export default function ResidentDirectoryPage() {
   });
   const [onboardFormErrors, setOnboardFormErrors] = useState<{
     mobile?: string;
-    password?: string;
   }>({});
-  const [showPassword, setShowPassword] = useState(false);
-  const [isPasswordCopied, setIsPasswordCopied] = useState(false);
+
+  // Newly onboarded credentials display modal
+  const [createdCredentials, setCreatedCredentials] = useState<{
+    name: string;
+    mobile: string;
+    plainPassword: string;
+    whatsAppShareLink?: string;
+    userId?: string;
+  } | null>(null);
+  const [isCopiedCreds, setIsCopiedCreds] = useState(false);
+  const [showCreatedPassword, setShowCreatedPassword] = useState(true);
 
   // Edit user profile form
   const [editUserFormData, setEditUserFormData] = useState<UpdateProfileDTO>({
@@ -319,67 +326,50 @@ export default function ResidentDirectoryPage() {
     });
   }, [residents, searchQuery, residentBedMap]);
 
-  // Dynamic suggested password based on First Name
-  const dynamicSuggestedPassword = useMemo(() => {
-    const fn = onboardFormData.firstName.trim();
-    if (!fn) return "";
-    const cleanName = fn.charAt(0).toUpperCase() + fn.slice(1).toLowerCase();
-    let pwd = `${cleanName}@1234`;
-    if (pwd.length < 8) {
-      pwd = `${cleanName}@12345678`.slice(0, 8);
-    }
-    return pwd;
-  }, [onboardFormData.firstName]);
-
   const openOnboardModal = () => {
     setOnboardFormData({
       mobile: "",
-      password: "",
       firstName: "",
       lastName: "",
       gender: "MALE",
       dateOfBirth: "",
     });
     setOnboardFormErrors({});
-    setShowPassword(false);
-    setIsPasswordCopied(false);
     setIsOnboardUserModalOpen(true);
   };
 
   const closeOnboardModal = () => {
     setIsOnboardUserModalOpen(false);
     setOnboardFormErrors({});
-    setShowPassword(false);
-    setIsPasswordCopied(false);
   };
 
-  const handleGeneratePassword = () => {
-    const pwd = dynamicSuggestedPassword;
-    if (!pwd) {
-      setOnboardFormErrors((prev) => ({
-        ...prev,
-        password: "Enter resident's First Name above to auto-generate personalized password (e.g. Rohit@1234)",
-      }));
-      return;
-    }
-    setOnboardFormData((prev) => ({ ...prev, password: pwd }));
-    setShowPassword(true);
-    if (onboardFormErrors.password) {
-      setOnboardFormErrors((prev) => ({ ...prev, password: undefined }));
-    }
-    showToastSuccess("Password Generated", `Set to "${pwd}"`);
-  };
-
-  const handleCopyPassword = async () => {
-    if (!onboardFormData.password) return;
+  const handleCopyCreatedPassword = async () => {
+    if (!createdCredentials?.plainPassword) return;
     try {
-      await navigator.clipboard.writeText(onboardFormData.password);
-      setIsPasswordCopied(true);
-      showToastSuccess("Password Copied", "Password copied to clipboard");
-      setTimeout(() => setIsPasswordCopied(false), 2000);
+      await navigator.clipboard.writeText(createdCredentials.plainPassword);
+      setIsCopiedCreds(true);
+      showToastSuccess("Copied!", "Password copied to clipboard");
+      setTimeout(() => setIsCopiedCreds(false), 2000);
     } catch {
       // fallback
     }
+  };
+
+  const handleShareWhatsApp = () => {
+    if (!createdCredentials) return;
+    if (createdCredentials.whatsAppShareLink) {
+      window.open(createdCredentials.whatsAppShareLink, "_blank", "noopener,noreferrer");
+    } else {
+      const rawMobile = createdCredentials.mobile.replace(/\D/g, "");
+      const waUrl = `https://wa.me/${rawMobile}?text=*Welcome%20to%20Sunrise%20PG!*%0A%0AYour%20Residoz%20account%20has%20been%20created.%20Use%20the%20details%20below%20to%20log%20in%3A%0A%0A*Mobile%3A*%20${encodeURIComponent(createdCredentials.mobile)}%0A*Password%3A*%20${encodeURIComponent(createdCredentials.plainPassword)}%0A%0APlease%20change%20your%20password%20after%20your%20first%20login%0A%0A-%20Powered%20by%20*Residoz*`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  const handleAssignBedFromCredentials = () => {
+    const uId = createdCredentials?.userId;
+    setCreatedCredentials(null);
+    navigate(uId ? `/bed-allocation?userId=${uId}` : "/bed-allocation");
   };
 
   const handleOnboardUser = async (e: React.FormEvent) => {
@@ -403,14 +393,6 @@ export default function ResidentDirectoryPage() {
       return;
     }
 
-    if (!onboardFormData.password || onboardFormData.password.trim().length < 8) {
-      setOnboardFormErrors((prev) => ({
-        ...prev,
-        password: "Initial password must be at least 8 characters long",
-      }));
-      return;
-    }
-
     // Convert dateOfBirth to ISO string only if provided
     let isoDob: string | undefined = undefined;
     if (onboardFormData.dateOfBirth && onboardFormData.dateOfBirth.trim()) {
@@ -429,13 +411,28 @@ export default function ResidentDirectoryPage() {
       firstName: onboardFormData.firstName.trim(),
       lastName: onboardFormData.lastName.trim(),
       gender: onboardFormData.gender,
-      password: onboardFormData.password.trim(),
       ...(isoDob ? { dateOfBirth: isoDob } : {}),
     };
 
     const result = await dispatch(createPgUserThunk(payload));
     if (createPgUserThunk.fulfilled.match(result)) {
       closeOnboardModal();
+      const resPayload = result.payload as any;
+      const plainPassword = resPayload?.credentials?.plainPassword || "";
+      const whatsAppShareLink = resPayload?.credentials?.whatsAppShareLink || "";
+      const userId = resPayload?.user?._id || resPayload?._id;
+
+      if (plainPassword || whatsAppShareLink) {
+        setCreatedCredentials({
+          name: `${payload.firstName} ${payload.lastName}`,
+          mobile: payload.mobile,
+          plainPassword,
+          whatsAppShareLink,
+          userId,
+        });
+      } else {
+        showToastSuccess("Resident Onboarded Successfully!");
+      }
       setTimeout(() => dispatch(clearPgAdminMessages()), 4000);
     }
   };
@@ -980,88 +977,17 @@ export default function ResidentDirectoryPage() {
                 )}
               </div>
 
-              {/* Password with Auto-Generate, Eye Toggle, and Copy Button */}
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-semibold text-slate-700">
-                    Initial Password <span className="text-rose-500">*</span>
-                  </label>
-                  {dynamicSuggestedPassword ? (
-                    <button
-                      type="button"
-                      onClick={handleGeneratePassword}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F7EEE5] hover:bg-[#F0D8C0] border border-[#E8E0D8] text-[11px] font-bold text-[#285F49] transition cursor-pointer shadow-2xs animate-in fade-in"
-                    >
-                      <Sparkles size={12} className="text-[#285F49] animate-pulse" />
-                      <span>Use &ldquo;{dynamicSuggestedPassword}&rdquo;</span>
-                    </button>
-                  ) : (
-                    <span className="text-[10px] text-slate-400">
-                      Type first name to generate (e.g. Rohit@1234, Virat@1234)
-                    </span>
-                  )}
+              {/* Backend Auto-generated Credentials Notice */}
+              <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center gap-3">
+                <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                  <Sparkles size={16} />
                 </div>
-
-                <div className="relative flex items-center">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    placeholder={
-                      dynamicSuggestedPassword
-                        ? `Click button above or enter password (e.g. ${dynamicSuggestedPassword})`
-                        : "Min 8 characters (e.g. Rohit@1234)"
-                    }
-                    value={onboardFormData.password || ""}
-                    onChange={(e) => {
-                      setOnboardFormData({ ...onboardFormData, password: e.target.value });
-                      if (onboardFormErrors.password) {
-                        setOnboardFormErrors((prev) => ({ ...prev, password: undefined }));
-                      }
-                    }}
-                    className={`w-full h-10 pl-3 pr-20 rounded-xl bg-slate-50/80 border text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white transition ${
-                      onboardFormErrors.password
-                        ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
-                        : "border-[#E8E0D8] focus:border-[#285F49]"
-                    }`}
-                  />
-
-                  {/* Actions: Copy & Eye Toggle */}
-                  <div className="absolute right-1.5 inset-y-0 flex items-center gap-0.5 text-slate-400">
-                    <button
-                      type="button"
-                      onClick={handleCopyPassword}
-                      disabled={!onboardFormData.password}
-                      title="Copy Password"
-                      className="p-1.5 rounded-lg hover:text-slate-700 hover:bg-slate-200/70 disabled:opacity-30 disabled:hover:bg-transparent transition cursor-pointer"
-                    >
-                      {isPasswordCopied ? (
-                        <Check size={14} className="text-emerald-600" />
-                      ) : (
-                        <Copy size={14} />
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      title={showPassword ? "Hide password" : "Show password"}
-                      className="p-1.5 rounded-lg hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer"
-                    >
-                      {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
-                    </button>
-                  </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-800">Auto-Generated Password & Credentials</p>
+                  <p className="text-[11px] text-slate-500">
+                    The backend automatically generates a secure password and prepares a WhatsApp share link upon onboarding.
+                  </p>
                 </div>
-
-                {onboardFormErrors.password ? (
-                  <p className="text-[10px] font-medium text-rose-600 flex items-center gap-1 mt-1 animate-in fade-in">
-                    <AlertCircle size={11} className="shrink-0" />
-                    <span>{onboardFormErrors.password}</span>
-                  </p>
-                ) : (
-                  <p className="text-[10px] text-slate-400 mt-0.5">
-                    Must be at least 8 characters long
-                  </p>
-                )}
               </div>
 
               {/* Gender and Optional DOB */}
@@ -1113,6 +1039,136 @@ export default function ResidentDirectoryPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Account Created & Credentials / WhatsApp Share */}
+      {createdCredentials && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200"
+        >
+          <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+            {/* Header */}
+            <div className="flex items-start justify-between pb-3 border-b border-[#E8E0D8]">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0 shadow-2xs">
+                  <CheckCircle size={22} />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#111827]">
+                    Resident Onboarded!
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Account credentials ready to share with resident.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreatedCredentials(null)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Credential summary card */}
+            <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-500 font-medium">Resident</span>
+                <span className="font-bold text-slate-800">{createdCredentials.name}</span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-500 font-medium">Mobile Number</span>
+                <span className="font-bold font-mono text-slate-800">{createdCredentials.mobile}</span>
+              </div>
+
+              {/* Password row */}
+              <div className="pt-2 border-t border-[#E8E0D8]/80 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold text-slate-600">Generated Password</span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowCreatedPassword(!showCreatedPassword)}
+                      className="p-1 rounded text-slate-400 hover:text-slate-600 cursor-pointer"
+                      title={showCreatedPassword ? "Hide password" : "Show password"}
+                    >
+                      {showCreatedPassword ? <EyeOff size={13} /> : <Eye size={13} />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopyCreatedPassword}
+                      className={`px-2 py-0.5 rounded text-[11px] font-bold flex items-center gap-1 transition cursor-pointer ${
+                        isCopiedCreds
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-white text-[#285F49] border border-[#E8E0D8] hover:bg-[#F7EEE5]"
+                      }`}
+                    >
+                      {isCopiedCreds ? (
+                        <>
+                          <Check size={11} strokeWidth={3} />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={11} />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="px-3 py-2 rounded-xl bg-white border border-[#E8E0D8] font-mono text-sm font-bold text-slate-900 tracking-wider flex items-center justify-between select-all">
+                  <span>{showCreatedPassword ? createdCredentials.plainPassword : "••••••••••••"}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Notice / WhatsApp prompt */}
+            <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-[11px] text-emerald-900 flex items-start gap-2">
+              <Sparkles size={14} className="text-emerald-700 shrink-0 mt-0.5" />
+              <span>
+                Click below to instantly send login credentials and welcome instructions directly via WhatsApp.
+              </span>
+            </div>
+
+            {/* Action buttons */}
+            <div className="space-y-2.5 pt-1">
+              {/* WhatsApp Share Button */}
+              <button
+                type="button"
+                onClick={handleShareWhatsApp}
+                className="w-full h-11 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-[#25D366]/25 transition cursor-pointer"
+              >
+                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.456 5.711 1.457h.004c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                </svg>
+                <span>Share Credentials on WhatsApp</span>
+              </button>
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCreatedCredentials(null)}
+                  className="flex-1 h-10 rounded-xl bg-[#FAF7F2] hover:bg-slate-200/60 text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
+                >
+                  Done
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAssignBedFromCredentials}
+                  className="flex-1 h-10 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white text-xs font-bold shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <BedDouble size={14} />
+                  <span>Assign Bed Now</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

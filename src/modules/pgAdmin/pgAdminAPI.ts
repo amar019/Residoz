@@ -4,6 +4,7 @@ import type {
   TenantDetails,
   UpdatePgTenantDTO,
   CreatePgUserDTO,
+  OnboardPgUserResponseData,
   PgResidentUser,
   UpdateProfileDTO,
   UserStatus,
@@ -38,8 +39,8 @@ export const updatePgMeAPI = async (
  */
 export const createPgUserAPI = async (
   userData: CreatePgUserDTO,
-): Promise<ApiResponse<PgResidentUser>> => {
-  const response = await api.post<ApiResponse<PgResidentUser>>("/api/pg/users", userData);
+): Promise<ApiResponse<OnboardPgUserResponseData>> => {
+  const response = await api.post<ApiResponse<OnboardPgUserResponseData>>("/api/pg/users", userData);
   return response.data;
 };
 

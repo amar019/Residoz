@@ -5,7 +5,6 @@ import {
   Users,
   BedDouble,
   CreditCard,
-  Receipt,
   TrendingUp,
   Wrench,
   UtensilsCrossed,
@@ -25,6 +24,7 @@ import {
   Layers,
   DoorOpen,
   History,
+  MessageSquare,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../Redux/store";
 import { logoutThunk } from "../../modules/auth/authThunks";
@@ -65,26 +65,29 @@ export interface LayoutProps {
 const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
 
 
+
+  {
+    id: "operations",
+    title: "OPERATIONS",
+    items: [
+      { id: "residents", label: "Resident Directory", icon: Users, path: "/residents" },
+
+      { id: "properties", label: "Properties", icon: Building2, path: "/properties" },
+      { id: "allocations", label: "Assign Resident", icon: UserCheck, path: "/bed-allocation" },
+
+      { id: "buildings-floors", label: "Buildings & Floors", icon: Layers, path: "/buildings-floors" },
+      { id: "rooms-beds", label: "Rooms & Beds", icon: DoorOpen, path: "/rooms-beds" },
+      { id: "enquiries", label: "Enquiries & Complaints", icon: MessageSquare, path: "/enquiries" },
+      { id: "history", label: "Room & Bed History", icon: History, path: "/room-bed-history" },
+
+    ],
+  },
   {
     id: "finance",
     title: "FINANCE",
     items: [
       { id: "billing", label: "Rent & Collections", icon: CreditCard, path: "/rents" },
       { id: "analytics", label: "Revenue Analytics", icon: TrendingUp },
-    ],
-  },
-  {
-    id: "operations",
-    title: "OPERATIONS",
-    items: [
-      { id: "residents", label: "Resident Directory", icon: Users, path: "/residents" },
-      { id: "allocations", label: "Bed Allocation", icon: BedDouble, path: "/bed-allocation" },
-      { id: "properties", label: "Properties", icon: Building2, path: "/properties" },
-      { id: "buildings-floors", label: "Buildings & Floors", icon: Layers, path: "/buildings-floors" },
-      { id: "rooms-beds", label: "Rooms & Beds", icon: DoorOpen, path: "/rooms-beds" },
-
-      { id: "history", label: "Room & Bed History", icon: History, path: "/room-bed-history" },
-
     ],
   },
 
@@ -107,17 +110,6 @@ const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
   },
 ];
 
-const RESIDENT_NAV_GROUPS: NavGroupConfig[] = [
-  {
-    id: "resident-residency",
-    title: "MY STAY",
-    items: [
-      { id: "resident-stay", label: "My Stay & Room", icon: BedDouble, path: "/resident" },
-      { id: "resident-bills", label: "My Rent & Bills", icon: Receipt, path: "/resident/bills" },
-    ],
-  },
-];
-
 const SUPER_ADMIN_NAV_GROUPS: NavGroupConfig[] = [
   {
     id: "platform-governance",
@@ -134,13 +126,12 @@ const ROUTE_CONFIG: Record<string, { id: string; label: string }> = {
   "/properties": { id: "properties", label: "Properties" },
   "/buildings-floors": { id: "buildings-floors", label: "Buildings & Floors" },
   "/rooms-beds": { id: "rooms-beds", label: "Rooms & Beds" },
-  "/bed-allocation": { id: "allocations", label: "Bed Allocation" },
+  "/bed-allocation": { id: "allocations", label: "Assign Resident" },
   "/room-bed-history": { id: "history", label: "Room & Bed History" },
   "/rents": { id: "billing", label: "Rent & Collections" },
   "/residents": { id: "residents", label: "Resident Directory" },
+  "/enquiries": { id: "enquiries", label: "Enquiries & Complaints" },
   "/settings": { id: "settings", label: "Settings & Profile" },
-  "/resident": { id: "resident-stay", label: "My Stay & Room" },
-  "/resident/bills": { id: "resident-bills", label: "My Rent & Bills" },
   "/admin": { id: "platform-tenants", label: "Platform Console" },
 };
 
@@ -161,12 +152,7 @@ export const Layout: React.FC<LayoutProps> = ({
   const logoTransparent = useProcessedLogo(logoImg);
 
   const handleBrandClick = () => {
-    const destination =
-      user?.role === "SUPER_ADMIN"
-        ? "/admin"
-        : user?.role === "PG_USER"
-          ? "/resident"
-          : "/dashboard";
+    const destination = user?.role === "SUPER_ADMIN" ? "/admin" : "/dashboard";
     navigate(destination);
   };
 
@@ -177,9 +163,7 @@ export const Layout: React.FC<LayoutProps> = ({
     navGroups === DEFAULT_NAV_GROUPS
       ? user?.role === "SUPER_ADMIN"
         ? SUPER_ADMIN_NAV_GROUPS
-        : user?.role === "PG_USER"
-          ? RESIDENT_NAV_GROUPS
-          : DEFAULT_NAV_GROUPS
+        : DEFAULT_NAV_GROUPS
       : navGroups;
 
   // Layout interactive states: match active item from explicit prop, route map, or nav groups
@@ -293,9 +277,8 @@ export const Layout: React.FC<LayoutProps> = ({
       >
         {/* Brand Header — Premium Official Identity */}
         <div
-          className={`flex items-center h-16 border-b border-[#E8E0D8] shrink-0 transition-all duration-300 ${
-            isSidebarCollapsed ? "justify-center px-2" : "justify-between px-4"
-          }`}
+          className={`flex items-center h-16 border-b border-[#E8E0D8] shrink-0 transition-all duration-300 ${isSidebarCollapsed ? "justify-center px-2" : "justify-between px-4"
+            }`}
         >
           <div
             onClick={handleBrandClick}
@@ -362,11 +345,10 @@ export const Layout: React.FC<LayoutProps> = ({
               >
                 <LayoutGrid
                   size={19}
-                  className={`transition-colors duration-200 shrink-0 ${
-                    activeItem === "dashboard"
-                      ? "text-[#285F49]"
-                      : "text-slate-500"
-                  }`}
+                  className={`transition-colors duration-200 shrink-0 ${activeItem === "dashboard"
+                    ? "text-[#285F49]"
+                    : "text-slate-500"
+                    }`}
                 />
                 {!isSidebarCollapsed && (
                   <>
@@ -419,11 +401,10 @@ export const Layout: React.FC<LayoutProps> = ({
                     >
                       <IconComponent
                         size={19}
-                        className={`transition-colors duration-200 shrink-0 ${
-                          isActive
-                            ? "text-[#285F49]"
-                            : "text-slate-500"
-                        }`}
+                        className={`transition-colors duration-200 shrink-0 ${isActive
+                          ? "text-[#285F49]"
+                          : "text-slate-500"
+                          }`}
                       />
 
                       {!isSidebarCollapsed && (

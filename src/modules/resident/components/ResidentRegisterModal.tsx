@@ -11,6 +11,8 @@ import {
   AlertCircle,
   Loader2,
   ShieldCheck,
+  Calendar,
+  Sparkles,
 } from "lucide-react";
 import type { ResidentRegisterDTO } from "../../../types/resident.types";
 import { registerResidentAPI } from "../residentAPI";
@@ -28,11 +30,14 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
   onClose,
   onSuccess,
 }) => {
-  const [tenantCode, setTenantCode] = useState<string>("");
+  // Preferred flow: propertyCode. Legacy fallback: tenantCode. Exactly one must be sent.
+  const [codeType, setCodeType] = useState<"propertyCode" | "tenantCode">("propertyCode");
+  const [codeValue, setCodeValue] = useState<string>("");
   const [firstName, setFirstName] = useState<string>("");
   const [lastName, setLastName] = useState<string>("");
   const [mobile, setMobile] = useState<string>("");
   const [password, setPassword] = useState<string>("");
+  const [joiningDate, setJoiningDate] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -44,11 +49,16 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
     e.preventDefault();
     setErrorMessage(null);
 
-    const cleanCode = tenantCode.trim().toUpperCase();
-    const cleanMobile = mobile.trim().replace(/\D/g, "");
+    const cleanCode = codeValue.trim().toUpperCase();
+    const rawMobile = mobile.trim().replace(/\D/g, "");
+    const cleanMobile = rawMobile.length === 10 ? `+91${rawMobile}` : rawMobile.startsWith("91") && rawMobile.length === 12 ? `+${rawMobile}` : `+91${rawMobile}`;
 
     if (!cleanCode) {
-      setErrorMessage("Please enter your PG's Tenant Code provided by your manager.");
+      setErrorMessage(
+        codeType === "propertyCode"
+          ? "Please enter your Property Code (e.g. GREE7F2) provided by your PG manager."
+          : "Please enter your PG's Tenant Code (e.g. PG001)."
+      );
       return;
     }
     if (!firstName.trim()) {
@@ -59,7 +69,7 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
       setErrorMessage("Last name is required.");
       return;
     }
-    if (cleanMobile.length < 10) {
+    if (rawMobile.length < 10) {
       setErrorMessage("Please enter a valid 10-digit mobile number.");
       return;
     }
@@ -68,24 +78,38 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
       return;
     }
 
+    // Exactly one of propertyCode or tenantCode must be provided
     const payload: ResidentRegisterDTO = {
-      tenantCode: cleanCode,
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
+      ...(codeType === "propertyCode"
+        ? { propertyCode: cleanCode }
+        : { tenantCode: cleanCode }),
       mobile: cleanMobile,
       password,
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      ...(joiningDate ? { joiningDate } : {}),
     };
 
     setIsSubmitting(true);
     try {
       const res = await registerResidentAPI(payload);
       if (res.success) {
+        const propertyCode = res.data?.property?.code;
         const tenantName = res.data?.tenant?.name || cleanCode;
+        const registeredDate = res.data?.profile?.joiningDate
+          ? new Date(res.data.profile.joiningDate).toLocaleDateString("en-IN")
+          : joiningDate || "Today";
+
         showSuccessAlert(
           "Registration Successful!",
           `<div class="text-left space-y-2 mt-2">
             <p class="text-slate-800">Welcome, <strong>${firstName} ${lastName}</strong>!</p>
-            <p class="text-slate-600 text-xs">Your resident account has been linked to <strong>${tenantName}</strong>.</p>
+            ${
+              propertyCode
+                ? `<p class="text-slate-600 text-xs">Directly enrolled to Property Code: <strong class="text-[#285F49] font-mono">${propertyCode}</strong></p>`
+                : `<p class="text-slate-600 text-xs">Linked to organization: <strong>${tenantName}</strong></p>`
+            }
+            <p class="text-slate-600 text-xs">Joining Date: <strong>${registeredDate}</strong></p>
             <p class="text-xs text-emerald-700 font-semibold mt-2">You can now sign in using your mobile number and password.</p>
           </div>`
         );
@@ -119,6 +143,7 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
             disabled={isSubmitting}
             className="p-1.5 rounded-xl hover:bg-white/20 text-white/90 hover:text-white transition cursor-pointer"
@@ -128,14 +153,62 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
         </div>
 
         {/* Content Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
-          {/* Tenant Context Note */}
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto custom-scrollbar">
+          {/* Mode Selector: Property Code (Preferred) vs Tenant Code (Fallback) */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                Enrollment Code Type
+              </label>
+              <span className="text-[10px] font-bold text-[#285F49] bg-[#EAF4EF] px-2 py-0.5 rounded-full flex items-center gap-1">
+                <Sparkles size={10} />
+                <span>Preferred: Property Code</span>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#FAF7F2] rounded-xl border border-[#E8E0D8]">
+              <button
+                type="button"
+                onClick={() => {
+                  setCodeType("propertyCode");
+                  setCodeValue("");
+                }}
+                className={`py-1.5 px-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  codeType === "propertyCode"
+                    ? "bg-[#285F49] text-white shadow-2xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                Property Code
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCodeType("tenantCode");
+                  setCodeValue("");
+                }}
+                className={`py-1.5 px-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  codeType === "tenantCode"
+                    ? "bg-[#285F49] text-white shadow-2xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                Tenant Code (Legacy)
+              </button>
+            </div>
+          </div>
+
+          {/* Context Note */}
           <div className="p-3 bg-[#F7EEE5] border border-[#E8E0D8] rounded-2xl flex items-start gap-2.5 text-xs text-[#111827]">
             <ShieldCheck size={16} className="text-[#285F49] shrink-0 mt-0.5" />
             <div className="space-y-0.5">
-              <p className="font-bold text-[#111827]">Tenant Code Attachment</p>
+              <p className="font-bold text-[#111827]">
+                {codeType === "propertyCode" ? "Exact Property Association" : "Organization Association"}
+              </p>
               <p className="text-slate-600 text-[11px] leading-relaxed">
-                Enter the unique code provided by your PG manager (e.g., PG-DELHI-01) to link your account to your accommodation.
+                {codeType === "propertyCode"
+                  ? "Enter the unique Property Code (e.g. GREE7F2) provided by your PG. Residoz will automatically link your account to your exact building."
+                  : "Enter your PG organization's Tenant Code (e.g. PG001). Specific property assignment will be handled at bed allocation."}
               </p>
             </div>
           </div>
@@ -147,19 +220,19 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
             </div>
           )}
 
-          {/* Tenant Code */}
+          {/* Code Input */}
           <div>
             <label className="block text-xs font-bold text-[#111827] uppercase tracking-wider mb-1">
-              Tenant Code *
+              {codeType === "propertyCode" ? "Property Code" : "Tenant Code"} *
             </label>
             <div className="relative">
               <Building2 className="absolute left-3.5 top-3 text-slate-400" size={15} />
               <input
                 type="text"
-                value={tenantCode}
-                onChange={(e) => setTenantCode(e.target.value.toUpperCase())}
+                value={codeValue}
+                onChange={(e) => setCodeValue(e.target.value.toUpperCase())}
                 required
-                placeholder="e.g. PG-RESIDOZ-01"
+                placeholder={codeType === "propertyCode" ? "e.g. GREE7F2" : "e.g. PG001"}
                 className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-mono font-bold text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] uppercase"
               />
             </div>
@@ -176,7 +249,7 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 required
-                placeholder="e.g. John"
+                placeholder="e.g. Rahul"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
               />
             </div>
@@ -189,7 +262,7 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 required
-                placeholder="e.g. Doe"
+                placeholder="e.g. Sharma"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
               />
             </div>
@@ -213,7 +286,26 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
             </div>
           </div>
 
-          {/* Password */}
+          {/* Joining Date (Optional) */}
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-bold text-[#111827] uppercase tracking-wider">
+                Joining Date
+              </label>
+              <span className="text-[10px] text-slate-400">Optional (Defaults to today)</span>
+            </div>
+            <div className="relative">
+              <Calendar className="absolute left-3.5 top-3 text-slate-400" size={15} />
+              <input
+                type="date"
+                value={joiningDate}
+                onChange={(e) => setJoiningDate(e.target.value)}
+                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
+              />
+            </div>
+          </div>
+
+          {/* Set Password */}
           <div>
             <label className="block text-xs font-bold text-[#111827] uppercase tracking-wider mb-1">
               Set Password *
@@ -239,7 +331,7 @@ export const ResidentRegisterModal: React.FC<ResidentRegisterModalProps> = ({
             </div>
           </div>
 
-          {/* Submit Actions */}
+          {/* Submit Action */}
           <div className="pt-2">
             <button
               type="submit"

@@ -67,6 +67,24 @@ export interface CreatePgUserDTO {
   lastName: string;
   gender?: Gender;
   dateOfBirth?: string;
+  joiningDate?: string;
+}
+
+export interface OnboardPgUserResponseData {
+  user: PgResidentUser;
+  profile: UserProfileDetails & {
+    userId: string;
+    tenantId: string;
+    propertyId?: string | null;
+    joiningDate?: string;
+    _id?: string;
+    createdAt?: string;
+    updatedAt?: string;
+  };
+  credentials?: {
+    plainPassword: string;
+    whatsAppShareLink?: string;
+  };
 }
 
 export interface ResidentBedAllocation {

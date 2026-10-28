@@ -2,17 +2,13 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   BedDouble,
-  AlertCircle,
   RefreshCw,
   Search,
   UserCheck,
   UserMinus,
-  ShieldCheck,
-  Loader2,
-  Building as BuildingIcon,
+  Compass,
   Layers,
-  DoorOpen,
-  Calendar,
+  Sun,
 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
 import type { Bed, Room, Floor, Building } from "../../../types/roomBed.types";
@@ -21,9 +17,27 @@ import { getPropertiesAPI } from "../../properties/propertyAPI";
 import { getBuildingsAPI } from "../../buildings/buildingsAPI";
 import { getFloorsAPI } from "../../floors/floorsAPI";
 import { getRoomsAPI } from "../../rooms/roomsAPI";
-import { getAvailableBedsAPI, getBedsAPI, allocateBedAPI } from "../../beds/bedsAPI";
+import {
+  getAvailableBedsAPI,
+  getBedsAPI,
+  getBedByIdAPI,
+  allocateBedAPI,
+} from "../../beds/bedsAPI";
 import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
+import {
+  showToastInfo,
+  showSuccessAlert,
+  showConfirmDialog,
+  showErrorAlert,
+} from "../../../lib/sweetalert";
+import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";
+import { LocationBreadcrumb } from "../components/LocationBreadcrumb";
+import { RoomSelectionCards } from "../components/RoomSelectionCards";
+import { PhysicalRoomCanvas } from "../components/PhysicalRoomCanvas";
+import { BedSelectionList } from "../components/BedSelectionList";
+import { SelectedBedSummaryPanel } from "../components/SelectedBedSummaryPanel";
+import { AssignResidentModal } from "../components/AssignResidentModal";
 
 const getOrdinalSuffix = (day: number) => {
   if (day >= 11 && day <= 13) return `${day}th`;
@@ -38,12 +52,6 @@ const getOrdinalSuffix = (day: number) => {
       return `${day}th`;
   }
 };
-import {
-  showToastInfo,
-  showSuccessAlert,
-  showConfirmDialog,
-} from "../../../lib/sweetalert";
-import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";
 
 export const BedAllocationPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -52,121 +60,57 @@ export const BedAllocationPage: React.FC = () => {
   const initialTab = searchParams.get("tab") === "occupied" ? "occupied" : "allocate";
   const initialSearch = searchParams.get("search") || "";
 
-  // Active Tab
+  // Active Tab: "allocate" (Visual Room & Bed Allocation) vs "occupied" (Active Allocations & Releases)
   const [activeTab, setActiveTab] = useState<"allocate" | "occupied">(initialTab);
 
-  // Catalog states
+  // Centered Assign Resident Modal state
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+
+  // Registry states
   const [properties, setProperties] = useState<Property[]>([]);
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [floors, setFloors] = useState<Floor[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [availableBeds, setAvailableBeds] = useState<Bed[]>([]);
+  const [allBeds, setAllBeds] = useState<Bed[]>([]);
+  const [_availableBeds, setAvailableBeds] = useState<Bed[]>([]);
   const [occupiedBeds, setOccupiedBeds] = useState<Bed[]>([]);
   const [users, setUsers] = useState<PgResidentUser[]>([]);
 
-  // Allocation Form Filters & State
+  // Selection states
   const [selectedPropertyId, setSelectedPropertyId] = useState<string>("");
   const [selectedBuildingId, setSelectedBuildingId] = useState<string>("");
   const [selectedFloorId, setSelectedFloorId] = useState<string>("");
   const [selectedRoomId, setSelectedRoomId] = useState<string>("");
   const [selectedBedId, setSelectedBedId] = useState<string>(preselectedBedId);
   const [selectedUserId, setSelectedUserId] = useState<string>(preselectedUserId);
+
+  // Financial terms state
   const [rentAmount, setRentAmount] = useState<number | "">("");
   const [depositAmount, setDepositAmount] = useState<number | "">("");
   const [maintenanceAmount, setMaintenanceAmount] = useState<number | "">("");
   const [dueDayOfMonth, setDueDayOfMonth] = useState<number>(5);
   const [remarks, setRemarks] = useState<string>("");
 
-  // Search & filter
+  // Search & filter states
   const [userSearchQuery, setUserSearchQuery] = useState("");
   const [occupiedSearchQuery, setOccupiedSearchQuery] = useState(initialSearch);
   const [showAllocatedUsers, setShowAllocatedUsers] = useState(false);
 
-  // Loading & submission
+  // Loading & submission states
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Release modal
+  // Release modal states
   const [isReleaseModalOpen, setIsReleaseModalOpen] = useState(false);
   const [activeBedToRelease, setActiveBedToRelease] = useState<Bed | null>(null);
-
-  // 1. Fetch available beds, occupied beds, users, properties, buildings, floors, rooms
-  const loadAllocationData = useCallback(async () => {
-    setIsLoading(true);
-    setFormError(null);
-    try {
-      const [
-        propsRes,
-        buildingsRes,
-        floorsRes,
-        roomsRes,
-        availBedsRes,
-        occBedsRes,
-        usersRes,
-      ] = await Promise.allSettled([
-        getPropertiesAPI(),
-        getBuildingsAPI(),
-        getFloorsAPI(),
-        getRoomsAPI(),
-        getAvailableBedsAPI(),
-        getBedsAPI({ status: "OCCUPIED" }),
-        getPgUsersAPI(),
-      ]);
-
-      if (propsRes.status === "fulfilled" && propsRes.value?.success && Array.isArray(propsRes.value.data)) {
-        setProperties(propsRes.value.data);
-      }
-      if (buildingsRes.status === "fulfilled" && buildingsRes.value?.success && Array.isArray(buildingsRes.value.data)) {
-        setBuildings(buildingsRes.value.data);
-      }
-      if (floorsRes.status === "fulfilled" && floorsRes.value?.success && Array.isArray(floorsRes.value.data)) {
-        setFloors(floorsRes.value.data);
-      }
-      if (roomsRes.status === "fulfilled" && roomsRes.value?.success && Array.isArray(roomsRes.value.data)) {
-        setRooms(roomsRes.value.data);
-      }
-      if (availBedsRes.status === "fulfilled" && availBedsRes.value?.success && Array.isArray(availBedsRes.value.data)) {
-        setAvailableBeds(availBedsRes.value.data);
-      }
-      if (occBedsRes.status === "fulfilled" && occBedsRes.value?.success && Array.isArray(occBedsRes.value.data)) {
-        setOccupiedBeds(occBedsRes.value.data);
-      }
-      if (usersRes.status === "fulfilled" && usersRes.value?.success && Array.isArray(usersRes.value.data)) {
-        setUsers(usersRes.value.data);
-      }
-    } catch (err: unknown) {
-      setFormError(extractApiErrorMessage(err, "Failed to load allocation data"));
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadAllocationData();
-  }, [loadAllocationData]);
-
-  // If URL search parameters change, sync local state
-  useEffect(() => {
-    if (preselectedBedId) {
-      setSelectedBedId(preselectedBedId);
-    }
-    if (preselectedUserId) {
-      setSelectedUserId(preselectedUserId);
-    }
-    if (initialTab) {
-      setActiveTab(initialTab);
-    }
-    if (initialSearch) {
-      setOccupiedSearchQuery(initialSearch);
-    }
-  }, [preselectedBedId, preselectedUserId, initialTab, initialSearch]);
 
   // Lookup maps for O(1) resolution
   const propertyMap = useMemo(() => new Map(properties.map((p) => [p._id, p])), [properties]);
   const buildingMap = useMemo(() => new Map(buildings.map((b) => [b._id, b])), [buildings]);
   const floorMap = useMemo(() => new Map(floors.map((f) => [f._id, f])), [floors]);
   const roomMap = useMemo(() => new Map(rooms.map((r) => [r._id, r])), [rooms]);
+  const userMap = useMemo(() => new Map(users.map((u) => [u._id, u])), [users]);
 
   // Robust location and hierarchy resolver for any bed entity
   const getBedDetails = useCallback(
@@ -230,26 +174,19 @@ export const BedAllocationPage: React.FC = () => {
         (buildingPropId ? propertyMap.get(buildingPropId) : null) ||
         (typeof bed.propertyId === "object" ? (bed.propertyId as any) : null);
 
-      const propertyName = property?.name || (typeof bed.propertyId === "object" ? bed.propertyId?.name : "") || "Property";
-      const buildingName = building?.name || (typeof bed.buildingId === "object" ? bed.buildingId?.name : "") || "";
+      const propertyName =
+        property?.name || (typeof bed.propertyId === "object" ? bed.propertyId?.name : "") || "Sunrise PG";
+      const buildingName =
+        building?.name || (typeof bed.buildingId === "object" ? bed.buildingId?.name : "") || "Building 1";
       const floorName = floor?.name
         ? floor.name
         : floor?.floorNumber !== undefined
         ? `Floor ${floor.floorNumber}`
-        : "";
-      const roomNumber = room?.roomNumber
-        ? `Room ${room.roomNumber}`
-        : rId
-        ? `Room #${String(rId).slice(-4)}`
-        : "Room";
-      const roomType = room?.roomType ? String(room.roomType).replace(/_/g, " ") : "";
-
-      // Detailed human-readable location tag
-      const locationParts = [floorName, buildingName, propertyName].filter(Boolean).join(" • ");
-      const detailedOptionLabel = `${bed.bedNumber} — ${roomNumber}${locationParts ? ` (${locationParts})` : ""}`;
-
-      const groupKey = `${property?._id || "prop"}_${building?._id || "bldg"}_${floor?._id || "flr"}_${room?._id || "rm"}`;
-      const groupLabel = [propertyName, buildingName, floorName, roomNumber].filter(Boolean).join(" › ");
+        : "Floor 1";
+      const roomNumber = room?.roomNumber ? String(room.roomNumber) : "101";
+      const roomType = room?.roomType
+        ? String(room.roomType).replace(/_/g, " ")
+        : "Double Sharing";
 
       return {
         propertyName,
@@ -257,9 +194,6 @@ export const BedAllocationPage: React.FC = () => {
         floorName,
         roomNumber,
         roomType,
-        detailedOptionLabel,
-        groupKey,
-        groupLabel,
         propertyId: property?._id || pId,
         buildingId: building?._id || bId,
         floorId: floor?._id || fId,
@@ -268,141 +202,6 @@ export const BedAllocationPage: React.FC = () => {
     },
     [propertyMap, buildingMap, floorMap, roomMap],
   );
-
-  // Filter buildings by selected property
-  const filteredBuildings = useMemo(() => {
-    if (!selectedPropertyId) return buildings;
-    return buildings.filter((b) => {
-      const propId = typeof b.propertyId === "object" ? b.propertyId._id : b.propertyId;
-      return propId === selectedPropertyId;
-    });
-  }, [buildings, selectedPropertyId]);
-
-  // Filter floors by selected property & building
-  const filteredFloors = useMemo(() => {
-    return floors.filter((f) => {
-      const propId = typeof f.propertyId === "object" ? f.propertyId._id : f.propertyId;
-      const bldgId = typeof f.buildingId === "object" ? f.buildingId._id : f.buildingId;
-      if (selectedPropertyId && propId && propId !== selectedPropertyId) return false;
-      if (selectedBuildingId && bldgId && bldgId !== selectedBuildingId) return false;
-      return true;
-    });
-  }, [floors, selectedPropertyId, selectedBuildingId]);
-
-  // Filter rooms by selected property, building, floor
-  const filteredRooms = useMemo(() => {
-    return rooms.filter((r) => {
-      const propId = typeof r.propertyId === "object" ? r.propertyId._id : r.propertyId;
-      const bldgId = typeof r.buildingId === "object" ? r.buildingId._id : r.buildingId;
-      const flrId = typeof r.floorId === "object" ? r.floorId._id : r.floorId;
-      if (selectedPropertyId && propId && propId !== selectedPropertyId) return false;
-      if (selectedBuildingId && bldgId && bldgId !== selectedBuildingId) return false;
-      if (selectedFloorId && flrId && flrId !== selectedFloorId) return false;
-      return true;
-    });
-  }, [rooms, selectedPropertyId, selectedBuildingId, selectedFloorId]);
-
-  // Filter available beds by cascading selectors
-  const filteredAvailableBeds = useMemo(() => {
-    return availableBeds.filter((b) => {
-      const details = getBedDetails(b);
-      if (selectedPropertyId && details?.propertyId && details.propertyId !== selectedPropertyId) {
-        return false;
-      }
-      if (selectedBuildingId && details?.buildingId && details.buildingId !== selectedBuildingId) {
-        return false;
-      }
-      if (selectedFloorId && details?.floorId && details.floorId !== selectedFloorId) {
-        return false;
-      }
-      if (selectedRoomId && details?.roomId && details.roomId !== selectedRoomId) {
-        return false;
-      }
-      return true;
-    });
-  }, [
-    availableBeds,
-    getBedDetails,
-    selectedPropertyId,
-    selectedBuildingId,
-    selectedFloorId,
-    selectedRoomId,
-  ]);
-
-  // Group filtered available beds by Room & Location hierarchy for <optgroup>
-  const groupedAvailableBeds = useMemo(() => {
-    const groups: { [key: string]: { label: string; beds: Bed[] } } = {};
-    for (const bed of filteredAvailableBeds) {
-      const details = getBedDetails(bed);
-      const key = details?.groupKey || "other";
-      const label = details?.groupLabel || "Available Beds";
-      if (!groups[key]) {
-        groups[key] = { label, beds: [] };
-      }
-      groups[key].beds.push(bed);
-    }
-    return Object.values(groups);
-  }, [filteredAvailableBeds, getBedDetails]);
-
-  // Selected bed entity & details
-  const selectedBed = useMemo(() => {
-    return availableBeds.find((b) => b._id === selectedBedId) || null;
-  }, [availableBeds, selectedBedId]);
-
-  const selectedBedDetails = useMemo(() => {
-    return getBedDetails(selectedBed);
-  }, [getBedDetails, selectedBed]);
-
-  // Auto-populate default financial terms when a bed is chosen
-  useEffect(() => {
-    if (selectedBed) {
-      if (selectedBed.rentAmount && selectedBed.rentAmount > 0) {
-        setRentAmount(selectedBed.rentAmount);
-      }
-      if (selectedBed.depositAmount && selectedBed.depositAmount > 0) {
-        setDepositAmount(selectedBed.depositAmount);
-      }
-      if (selectedBed.maintenanceAmount && selectedBed.maintenanceAmount > 0) {
-        setMaintenanceAmount(selectedBed.maintenanceAmount);
-      }
-      if (selectedBed.dueDayOfMonth) {
-        setDueDayOfMonth(selectedBed.dueDayOfMonth);
-      }
-    }
-  }, [selectedBed]);
-
-  // Selected user entity details
-  const selectedUser = useMemo(() => {
-    return users.find((u) => u._id === selectedUserId) || null;
-  }, [users, selectedUserId]);
-
-  // Set of user IDs that already have an allocated bed
-  const allocatedUserIdSet = useMemo(() => {
-    const set = new Set<string>();
-
-    // 1. From users' currentAllocation
-    for (const u of users) {
-      if (u.currentAllocation && u.currentAllocation.bed) {
-        set.add(String(u._id));
-      }
-    }
-
-    // 2. From occupiedBeds
-    for (const b of occupiedBeds) {
-      const rawUserId =
-        (typeof b.userId === "object" ? b.userId?._id : b.userId) ||
-        (typeof b.allocatedTo === "string" ? b.allocatedTo : null) ||
-        (typeof b.allocation?.userId === "object" ? (b.allocation.userId as any)?._id : b.allocation?.userId);
-      if (rawUserId) {
-        set.add(String(rawUserId));
-      }
-    }
-
-    return set;
-  }, [users, occupiedBeds]);
-
-  // Map of users for O(1) resident lookup
-  const userMap = useMemo(() => new Map(users.map((u) => [u._id, u])), [users]);
 
   // Reverse lookup: bedId -> resident user (from resident.currentAllocation)
   const bedIdToUserMap = useMemo(() => {
@@ -416,21 +215,6 @@ export const BedAllocationPage: React.FC = () => {
     return map;
   }, [users]);
 
-  // Filter eligible users (exclude already allocated residents unless showAllocatedUsers is on)
-  const filteredUsers = useMemo(() => {
-    return users.filter((u) => {
-      const isAlreadyAllocated = allocatedUserIdSet.has(String(u._id));
-      if (!showAllocatedUsers && isAlreadyAllocated && u._id !== selectedUserId) {
-        return false;
-      }
-
-      const name = `${u.profile?.firstName || ""} ${u.profile?.lastName || ""}`.toLowerCase();
-      const mobile = u.mobile.toLowerCase();
-      const query = userSearchQuery.toLowerCase();
-      return name.includes(query) || mobile.includes(query);
-    });
-  }, [users, allocatedUserIdSet, showAllocatedUsers, selectedUserId, userSearchQuery]);
-
   // Robust occupant resolver for occupied beds
   const getOccupantDetails = useCallback(
     (bed: Bed) => {
@@ -443,7 +227,16 @@ export const BedAllocationPage: React.FC = () => {
         return { name, mobile: userFromAlloc.mobile || "", user: userFromAlloc };
       }
 
-      // 2. Fallback: match by bedNumber and room from users' currentAllocation
+      // 2. Direct fields from bed (residentFullName or residentName)
+      const directName =
+        (bed as any).residentFullName ||
+        (bed as any).residentName ||
+        (bed as any).resident?.fullName;
+      if (directName && typeof directName === "string" && directName.trim()) {
+        return { name: directName.trim(), mobile: "", user: null };
+      }
+
+      // 3. Fallback: match by bedNumber and room from users' currentAllocation
       const bedRoomId = typeof bed.roomId === "object" ? bed.roomId?._id : bed.roomId;
       const bedRoom = bedRoomId ? roomMap.get(bedRoomId) : (typeof bed.roomId === "object" ? (bed.roomId as any) : null);
       const bedRoomNum = bedRoom?.roomNumber ? String(bedRoom.roomNumber).trim() : "";
@@ -465,7 +258,7 @@ export const BedAllocationPage: React.FC = () => {
         }
       }
 
-      // 3. If populated object on bed.userId
+      // 4. If populated object on bed.userId
       if (typeof bed.userId === "object" && bed.userId) {
         const fn = bed.userId.profile?.firstName || "";
         const ln = bed.userId.profile?.lastName || "";
@@ -473,7 +266,7 @@ export const BedAllocationPage: React.FC = () => {
         return { name, mobile: bed.userId.mobile || "", user: bed.userId as any };
       }
 
-      // 4. If populated on bed.allocation.userId
+      // 5. If populated on bed.allocation.userId
       if (typeof bed.allocation?.userId === "object" && bed.allocation.userId) {
         const u = bed.allocation.userId as any;
         const fn = u.profile?.firstName || "";
@@ -482,7 +275,7 @@ export const BedAllocationPage: React.FC = () => {
         return { name, mobile: u.mobile || "", user: u };
       }
 
-      // 5. If raw string ID on userId, allocatedTo, or allocation.userId
+      // 6. If raw string ID on userId, allocatedTo, or allocation.userId
       const rawUserId =
         (typeof bed.userId === "string" ? bed.userId : null) ||
         (typeof bed.allocatedTo === "string" ? bed.allocatedTo : null) ||
@@ -503,7 +296,298 @@ export const BedAllocationPage: React.FC = () => {
     [bedIdToUserMap, users, roomMap, userMap],
   );
 
-  // Filter occupied beds with full details search
+  // Occupant Name resolver helper for bed tiles
+  const getBedOccupantName = useCallback(
+    (bed: Bed) => {
+      const occupant = getOccupantDetails(bed);
+      return occupant.name && occupant.name !== "Resident" ? occupant.name : null;
+    },
+    [getOccupantDetails],
+  );
+
+  // 1. Fetch properties, buildings, floors, rooms, beds, users
+  const loadAllocationData = useCallback(async () => {
+    setIsLoading(true);
+    setFormError(null);
+    try {
+      const [
+        propsRes,
+        buildingsRes,
+        floorsRes,
+        roomsRes,
+        allBedsRes,
+        availBedsRes,
+        occBedsRes,
+        usersRes,
+      ] = await Promise.allSettled([
+        getPropertiesAPI(),
+        getBuildingsAPI(),
+        getFloorsAPI(),
+        getRoomsAPI(),
+        getBedsAPI(),
+        getAvailableBedsAPI(),
+        getBedsAPI({ status: "OCCUPIED" }),
+        getPgUsersAPI(),
+      ]);
+
+      if (propsRes.status === "fulfilled" && propsRes.value?.success && Array.isArray(propsRes.value.data)) {
+        setProperties(propsRes.value.data);
+      }
+      if (buildingsRes.status === "fulfilled" && buildingsRes.value?.success && Array.isArray(buildingsRes.value.data)) {
+        setBuildings(buildingsRes.value.data);
+      }
+      if (floorsRes.status === "fulfilled" && floorsRes.value?.success && Array.isArray(floorsRes.value.data)) {
+        setFloors(floorsRes.value.data);
+      }
+      if (roomsRes.status === "fulfilled" && roomsRes.value?.success && Array.isArray(roomsRes.value.data)) {
+        setRooms(roomsRes.value.data);
+      }
+      if (allBedsRes.status === "fulfilled" && allBedsRes.value?.success && Array.isArray(allBedsRes.value.data)) {
+        setAllBeds(allBedsRes.value.data);
+      }
+      if (availBedsRes.status === "fulfilled" && availBedsRes.value?.success && Array.isArray(availBedsRes.value.data)) {
+        setAvailableBeds(availBedsRes.value.data);
+      }
+      if (occBedsRes.status === "fulfilled" && occBedsRes.value?.success && Array.isArray(occBedsRes.value.data)) {
+        setOccupiedBeds(occBedsRes.value.data);
+      }
+      if (usersRes.status === "fulfilled" && usersRes.value?.success && Array.isArray(usersRes.value.data)) {
+        setUsers(usersRes.value.data);
+      }
+    } catch (err: unknown) {
+      setFormError(extractApiErrorMessage(err, "Failed to load allocation data"));
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAllocationData();
+  }, [loadAllocationData]);
+
+  // Sync preselected query params if present
+  useEffect(() => {
+    if (preselectedBedId) {
+      setSelectedBedId(preselectedBedId);
+    }
+    if (preselectedUserId) {
+      setSelectedUserId(preselectedUserId);
+    }
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+    if (initialSearch) {
+      setOccupiedSearchQuery(initialSearch);
+    }
+  }, [preselectedBedId, preselectedUserId, initialTab, initialSearch]);
+
+  // Handle automatic hierarchy defaults (cascade Property -> Building -> Floor -> Room)
+  useEffect(() => {
+    // 1. If preselected bed exists, resolve its full location chain
+    if (preselectedBedId && allBeds.length > 0) {
+      const targetBed = allBeds.find((b) => b._id === preselectedBedId);
+      if (targetBed) {
+        const details = getBedDetails(targetBed);
+        if (details) {
+          if (details.propertyId) setSelectedPropertyId(String(details.propertyId));
+          if (details.buildingId) setSelectedBuildingId(String(details.buildingId));
+          if (details.floorId) setSelectedFloorId(String(details.floorId));
+          if (details.roomId) setSelectedRoomId(String(details.roomId));
+          return;
+        }
+      }
+    }
+
+    // 2. Default property
+    if (!selectedPropertyId && properties.length > 0) {
+      setSelectedPropertyId(properties[0]._id);
+    }
+  }, [properties, allBeds, preselectedBedId, selectedPropertyId, getBedDetails]);
+
+  // When selectedPropertyId changes, ensure selectedBuildingId is valid
+  useEffect(() => {
+    if (!selectedPropertyId) return;
+    const propBuildings = buildings.filter((b) => {
+      const pId = typeof b.propertyId === "object" ? b.propertyId._id : b.propertyId;
+      return pId === selectedPropertyId;
+    });
+
+    if (propBuildings.length > 0) {
+      const exists = propBuildings.some((b) => b._id === selectedBuildingId);
+      if (!exists) {
+        setSelectedBuildingId(propBuildings[0]._id);
+      }
+    } else {
+      setSelectedBuildingId("");
+    }
+  }, [selectedPropertyId, buildings, selectedBuildingId]);
+
+  // When selectedBuildingId changes, ensure selectedFloorId is valid
+  useEffect(() => {
+    if (!selectedBuildingId && !selectedPropertyId) return;
+    const bldgFloors = floors.filter((f) => {
+      const bId = typeof f.buildingId === "object" ? f.buildingId._id : f.buildingId;
+      const pId = typeof f.propertyId === "object" ? f.propertyId._id : f.propertyId;
+      if (selectedBuildingId && bId && bId !== selectedBuildingId) return false;
+      if (selectedPropertyId && pId && pId !== selectedPropertyId) return false;
+      return true;
+    });
+
+    if (bldgFloors.length > 0) {
+      const exists = bldgFloors.some((f) => f._id === selectedFloorId);
+      if (!exists) {
+        setSelectedFloorId(bldgFloors[0]._id);
+      }
+    } else {
+      setSelectedFloorId("");
+    }
+  }, [selectedPropertyId, selectedBuildingId, floors, selectedFloorId]);
+
+  // Filter rooms by selected property, building, floor
+  const currentFloorRooms = useMemo(() => {
+    return rooms.filter((r) => {
+      const pId = typeof r.propertyId === "object" ? r.propertyId._id : r.propertyId;
+      const bId = typeof r.buildingId === "object" ? r.buildingId._id : r.buildingId;
+      const fId = typeof r.floorId === "object" ? r.floorId._id : r.floorId;
+
+      if (selectedFloorId && fId && fId !== selectedFloorId) return false;
+      if (selectedBuildingId && bId && bId !== selectedBuildingId) return false;
+      if (selectedPropertyId && pId && pId !== selectedPropertyId) return false;
+      return true;
+    });
+  }, [rooms, selectedPropertyId, selectedBuildingId, selectedFloorId]);
+
+  // When currentFloorRooms changes, ensure selectedRoomId is valid
+  useEffect(() => {
+    if (currentFloorRooms.length > 0) {
+      const exists = currentFloorRooms.some((r) => r._id === selectedRoomId);
+      if (!exists) {
+        setSelectedRoomId(currentFloorRooms[0]._id);
+      }
+    } else {
+      setSelectedRoomId("");
+    }
+  }, [currentFloorRooms, selectedRoomId]);
+
+  // Active room entity
+  const selectedRoom = useMemo(() => {
+    return rooms.find((r) => r._id === selectedRoomId) || null;
+  }, [rooms, selectedRoomId]);
+
+  // All configured bed records inside the selected room
+  const bedsInSelectedRoom = useMemo(() => {
+    if (!selectedRoomId) return [];
+    return allBeds.filter((b) => {
+      const rId = typeof b.roomId === "object" ? b.roomId?._id : b.roomId;
+      return rId === selectedRoomId;
+    });
+  }, [allBeds, selectedRoomId]);
+
+  // Count available beds in the selected room
+  const availableBedsInSelectedRoom = useMemo(() => {
+    return bedsInSelectedRoom.filter((b) => b.status === "AVAILABLE");
+  }, [bedsInSelectedRoom]);
+
+  // Active selected bed entity
+  const selectedBed = useMemo(() => {
+    if (!selectedBedId) return null;
+    return allBeds.find((b) => b._id === selectedBedId) || null;
+  }, [allBeds, selectedBedId]);
+
+  // Auto-select first available bed when switching room (if not already selecting a valid available bed in this room)
+  useEffect(() => {
+    if (bedsInSelectedRoom.length > 0) {
+      const currentBedInRoom = bedsInSelectedRoom.find((b) => b._id === selectedBedId);
+      if (!currentBedInRoom || currentBedInRoom.status !== "AVAILABLE") {
+        const firstAvail = bedsInSelectedRoom.find((b) => b.status === "AVAILABLE");
+        if (firstAvail) {
+          setSelectedBedId(firstAvail._id);
+        } else {
+          setSelectedBedId("");
+        }
+      }
+    } else {
+      setSelectedBedId("");
+    }
+  }, [selectedRoomId, bedsInSelectedRoom]);
+
+  // Selected bed location details
+  const selectedBedDetails = useMemo(() => {
+    if (!selectedBed) {
+      // Fallback details from active room & hierarchy
+      const prop = propertyMap.get(selectedPropertyId);
+      const bldg = buildingMap.get(selectedBuildingId);
+      const flr = floorMap.get(selectedFloorId);
+      return {
+        propertyName: prop?.name || "Sunrise PG",
+        buildingName: bldg?.name || "Building 1",
+        floorName: flr?.name || (flr?.floorNumber !== undefined ? `Floor ${flr.floorNumber}` : "Floor 1"),
+        roomNumber: selectedRoom?.roomNumber ? String(selectedRoom.roomNumber) : "101",
+        roomType: selectedRoom?.roomType ? String(selectedRoom.roomType).replace(/_/g, " ") : "Double Sharing",
+      };
+    }
+    return getBedDetails(selectedBed);
+  }, [selectedBed, getBedDetails, propertyMap, buildingMap, floorMap, selectedPropertyId, selectedBuildingId, selectedFloorId, selectedRoom]);
+
+  // Auto-populate financial terms from bed record
+  useEffect(() => {
+    if (selectedBed) {
+      if (selectedBed.rentAmount && selectedBed.rentAmount > 0) {
+        setRentAmount(selectedBed.rentAmount);
+      }
+      if (selectedBed.depositAmount && selectedBed.depositAmount > 0) {
+        setDepositAmount(selectedBed.depositAmount);
+      }
+      if (selectedBed.maintenanceAmount && selectedBed.maintenanceAmount > 0) {
+        setMaintenanceAmount(selectedBed.maintenanceAmount);
+      }
+      if (selectedBed.dueDayOfMonth) {
+        setDueDayOfMonth(selectedBed.dueDayOfMonth);
+      }
+    }
+  }, [selectedBed]);
+
+  // Set of user IDs that already have an allocated bed
+  const allocatedUserIdSet = useMemo(() => {
+    const set = new Set<string>();
+    for (const u of users) {
+      if (u.currentAllocation && u.currentAllocation.bed) {
+        set.add(String(u._id));
+      }
+    }
+    for (const b of occupiedBeds) {
+      const rawUserId =
+        (typeof b.userId === "object" ? b.userId?._id : b.userId) ||
+        (typeof b.allocatedTo === "string" ? b.allocatedTo : null) ||
+        (typeof b.allocation?.userId === "object" ? (b.allocation.userId as any)?._id : b.allocation?.userId);
+      if (rawUserId) {
+        set.add(String(rawUserId));
+      }
+    }
+    return set;
+  }, [users, occupiedBeds]);
+
+  // Filtered users for resident selector
+  const filteredUsers = useMemo(() => {
+    return users.filter((u) => {
+      const isAlreadyAllocated = allocatedUserIdSet.has(String(u._id));
+      if (!showAllocatedUsers && isAlreadyAllocated && u._id !== selectedUserId) {
+        return false;
+      }
+
+      const name = `${u.profile?.firstName || ""} ${u.profile?.lastName || ""}`.toLowerCase();
+      const mobile = u.mobile.toLowerCase();
+      const query = userSearchQuery.toLowerCase();
+      return name.includes(query) || mobile.includes(query);
+    });
+  }, [users, allocatedUserIdSet, showAllocatedUsers, selectedUserId, userSearchQuery]);
+
+  // Selected user entity
+  const selectedUser = useMemo(() => {
+    return users.find((u) => u._id === selectedUserId) || null;
+  }, [users, selectedUserId]);
+
+  // Filter occupied beds with search
   const filteredOccupiedBeds = useMemo(() => {
     return occupiedBeds.filter((b) => {
       const q = occupiedSearchQuery.toLowerCase();
@@ -527,6 +611,12 @@ export const BedAllocationPage: React.FC = () => {
       );
     });
   }, [occupiedBeds, occupiedSearchQuery, getBedDetails, getOccupantDetails]);
+
+  // Handle bed selection click
+  const handleSelectBed = (bed: Bed) => {
+    if (bed.status !== "AVAILABLE") return;
+    setSelectedBedId(bed._id);
+  };
 
   // Submit allocation
   const handleAllocate = async (e: React.FormEvent) => {
@@ -559,18 +649,34 @@ export const BedAllocationPage: React.FC = () => {
       return;
     }
 
+    // Revalidate bed availability before final assignment to prevent race conditions
+    try {
+      const bedCheck = await getBedByIdAPI(selectedBedId);
+      if (!bedCheck.success || bedCheck.data.status !== "AVAILABLE") {
+        showErrorAlert(
+          "Bed No Longer Available",
+          "This bed was just allocated or is currently marked under maintenance. Please select another available bed.",
+        );
+        loadAllocationData();
+        setIsAssignModalOpen(false);
+        return;
+      }
+    } catch {
+      // Continue if revalidation query fails due to local sandbox or network glitch
+    }
+
     const residentName = selectedUser?.profile?.firstName
       ? `${selectedUser.profile.firstName} ${selectedUser.profile.lastName || ""}`.trim()
       : selectedUser?.mobile || "Selected Resident";
 
     const bedLabel = selectedBed
-      ? `${selectedBed.bedNumber} (${selectedBedDetails?.roomNumber || "Room"}, ${selectedBedDetails?.floorName || ""}${selectedBedDetails?.buildingName ? `, ${selectedBedDetails.buildingName}` : ""})`
+      ? `${selectedBed.bedNumber} (Room ${selectedBedDetails?.roomNumber || ""}, ${selectedBedDetails?.floorName || ""}${selectedBedDetails?.buildingName ? `, ${selectedBedDetails.buildingName}` : ""})`
       : "Selected Bed";
 
     // Confirmation Summary Modal before calling API
     const confirmed = await showConfirmDialog({
       title: "Confirm Bed Allocation?",
-      text: `Allocate ${bedLabel} to resident ${residentName} for INR ${rentAmount}/month? Note: The backend will automatically create the resident's financial setup and generate their initial rent bill.`,
+      text: `Allocate ${bedLabel} to resident ${residentName} for INR ${rentAmount}/month? Note: Residoz will automatically establish recurring billing and generate their initial rent bill.`,
       confirmButtonText: "Yes, Allocate Bed",
       cancelButtonText: "Cancel",
     });
@@ -591,21 +697,22 @@ export const BedAllocationPage: React.FC = () => {
       if (res.success) {
         showSuccessAlert(
           "Bed Allocated Successfully!",
-          `<p><b>Bed ${selectedBed?.bedNumber}</b> has been assigned to <b>${residentName}</b>.</p>
+          `<p><b>Bed ${selectedBed?.bedNumber}</b> has been successfully assigned to <b>${residentName}</b>.</p>
            <p class="mt-2 text-slate-500 text-xs">Financial setup created & initial rent bill automatically generated by backend.</p>
            <p class="mt-2 text-xs"><a href="/rents?userId=${selectedUserId}" class="text-[#285F49] font-bold underline">View Invoices in Rent & Collections →</a></p>`,
         );
 
-        // Reset form
+        // Reset form & state
         setSelectedBedId("");
         setSelectedUserId("");
         setRentAmount("");
         setDepositAmount("");
         setMaintenanceAmount("");
         setRemarks("");
+        setIsAssignModalOpen(false);
         setSearchParams({});
 
-        // Reload data
+        // Reload fresh registry data
         loadAllocationData();
       } else {
         setFormError(res.message || "Failed to allocate bed.");
@@ -618,59 +725,67 @@ export const BedAllocationPage: React.FC = () => {
     }
   };
 
+  // Sharing type label helper
+  const sharingTypeLabel = useMemo(() => {
+    if (!selectedRoom) return "Double Sharing";
+    const type = selectedRoom.roomType;
+    if (type) {
+      const normalized = type.toUpperCase().replace(/\s+/g, "_");
+      switch (normalized) {
+        case "SINGLE":
+          return "Single Sharing";
+        case "DOUBLE":
+          return "Double Sharing";
+        case "TRIPLE":
+          return "Triple Sharing";
+        case "FOUR_SHARING":
+          return "Four Sharing";
+        case "FIVE_SHARING":
+          return "Five Sharing";
+        case "DORMITORY":
+          return "Dormitory";
+        default:
+          return type.replace(/_/g, " ");
+      }
+    }
+    return selectedRoom.sharingCount ? `${selectedRoom.sharingCount} Sharing` : "Standard Room";
+  }, [selectedRoom]);
+
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* 1. Header (FlatX Palette) */}
+      {/* 1. Header (Matches Reference Image Branding) */}
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E8E0D8]">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center border border-[#E8E0D8] shadow-2xs">
-            <BedDouble size={22} />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg sm:text-xl font-black text-[#111827] tracking-tight leading-none">
-                Bed Allocation & Resident Check-In
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
-                PG_ADMIN
-              </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FAF7F2] text-slate-600 border border-[#E8E0D8]">
-                Automated Invoicing
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Assign available beds to eligible residents, configure lease financials, and manage bed release operations.
-            </p>
-          </div>
+        <div>
+          <h1 className="text-xl sm:text-2xl font-black text-[#111827] tracking-tight leading-none">
+            Assign Resident to Bed
+          </h1>
+          <p className="text-xs text-slate-500 mt-1.5">
+            Select a room and bed, then choose a resident and set rent details.
+          </p>
         </div>
 
-        <button
-          onClick={() => {
-            showToastInfo("Refreshing allocation registry...");
-            loadAllocationData();
-          }}
-          disabled={isLoading}
-          className="h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs self-start sm:self-auto"
-        >
-          <RefreshCw size={14} className={isLoading ? "animate-spin text-[#285F49]" : ""} />
-          <span>Refresh</span>
-        </button>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          {/* Refresh Button */}
+          <button
+            type="button"
+            onClick={() => {
+              showToastInfo("Refreshing allocation registry...");
+              loadAllocationData();
+            }}
+            disabled={isLoading}
+            className="h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+            title="Refresh Registry Data"
+          >
+            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#285F49]" : ""} />
+            <span>Refresh</span>
+          </button>
+        </div>
       </header>
 
-      {/* 2. Critical Financial Behavior Banner */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-amber-50/80 border border-amber-200/90 text-amber-950 space-y-1.5 shadow-2xs">
-        <div className="flex items-center gap-2 font-bold text-xs text-amber-900">
-          <ShieldCheck size={18} className="text-amber-600 shrink-0" />
-          <span>Important Financial Behavior Notice</span>
-        </div>
-        <p className="text-xs text-amber-900/90 leading-relaxed pl-6">
-          Upon submitting bed allocation, the Residoz backend <b>automatically establishes the resident&apos;s recurring financial setup</b> and <b>generates their initial rent bill</b>. Do not attempt to call separate financial setup APIs or create duplicate initial bills.
-        </p>
-      </div>
-
-      {/* 3. Navigation Tabs */}
+      {/* 2. Navigation Tabs */}
       <div className="flex items-center p-1 bg-[#F7EEE5] rounded-2xl w-fit border border-[#E8E0D8]">
         <button
+          type="button"
           onClick={() => setActiveTab("allocate")}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             activeTab === "allocate"
@@ -679,9 +794,10 @@ export const BedAllocationPage: React.FC = () => {
           }`}
         >
           <UserCheck size={15} />
-          <span>New Bed Allocation</span>
+          <span>New Bed Assignment</span>
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab("occupied")}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             activeTab === "occupied"
@@ -694,506 +810,170 @@ export const BedAllocationPage: React.FC = () => {
         </button>
       </div>
 
-      {/* 4. Active Tab Content */}
+      {/* 3. Main Content based on Active Tab */}
       {activeTab === "allocate" ? (
-        /* Allocation Form */
-        <form onSubmit={handleAllocate} className="space-y-6">
-          {formError && (
-            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between shadow-2xs">
-              <div className="flex items-center gap-2 font-medium">
-                <AlertCircle size={16} className="text-rose-600 shrink-0" />
-                <span>{formError}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setFormError(null)}
-                className="p-1 text-rose-600 hover:text-rose-800 cursor-pointer"
-              >
-                &times;
-              </button>
-            </div>
-          )}
+        <div className="space-y-6 animate-in fade-in duration-150">
+          {/* Top Location Breadcrumb */}
+          <LocationBreadcrumb
+                properties={properties}
+                buildings={buildings}
+                floors={floors}
+                rooms={rooms}
+                selectedPropertyId={selectedPropertyId}
+                selectedBuildingId={selectedBuildingId}
+                selectedFloorId={selectedFloorId}
+                selectedRoomId={selectedRoomId}
+                onSelectProperty={(pId) => {
+                  setSelectedPropertyId(pId);
+                  setSelectedBuildingId("");
+                  setSelectedFloorId("");
+                  setSelectedRoomId("");
+                }}
+                onSelectBuilding={(bId) => {
+                  setSelectedBuildingId(bId);
+                  setSelectedFloorId("");
+                  setSelectedRoomId("");
+                }}
+                onSelectFloor={(fId) => {
+                  setSelectedFloorId(fId);
+                  setSelectedRoomId("");
+                }}
+                onSelectRoom={(rId) => {
+                  setSelectedRoomId(rId);
+                }}
+                availableBedsCount={availableBedsInSelectedRoom.length}
+                totalBedsCount={bedsInSelectedRoom.length}
+              />
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Step 1: Bed Selection (With Rich Hierarchy Filters) */}
-            <div className="p-5 bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs space-y-4">
-              <div className="flex items-center gap-2.5 pb-3 border-b border-[#E8E0D8]">
-                <div className="w-8 h-8 rounded-xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center font-bold text-xs border border-[#E8E0D8]">
-                  1
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#111827]">Select Available Bed</h3>
-                  <p className="text-[11px] text-slate-500">Pick an unassigned bed with full details</p>
-                </div>
-              </div>
+              {/* Step 1: Room Selection Cards */}
+              <RoomSelectionCards
+                rooms={currentFloorRooms}
+                allBeds={allBeds}
+                selectedRoomId={selectedRoomId}
+                onSelectRoom={(rId) => setSelectedRoomId(rId)}
+                isLoading={isLoading}
+              />
 
-              {/* Hierarchy Filter Bar (Property, Building, Floor, Room) */}
-              <div className="space-y-2.5 bg-[#FAF7F2] p-3.5 rounded-2xl border border-[#E8E0D8]">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                  Filter by Location (Optional)
-                </span>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {/* Property filter */}
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-700 flex items-center gap-1">
-                      <BuildingIcon size={12} className="text-[#285F49]" /> Property
-                    </label>
-                    <select
-                      value={selectedPropertyId}
-                      onChange={(e) => {
-                        setSelectedPropertyId(e.target.value);
-                        setSelectedBuildingId("");
-                        setSelectedFloorId("");
-                        setSelectedRoomId("");
-                      }}
-                      className="w-full px-2.5 py-1.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
-                    >
-                      <option value="">All Properties</option>
-                      {properties.map((p) => (
-                        <option key={p._id} value={p._id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Building filter */}
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-700 flex items-center gap-1">
-                      <BuildingIcon size={12} className="text-slate-500" /> Building
-                    </label>
-                    <select
-                      value={selectedBuildingId}
-                      onChange={(e) => {
-                        setSelectedBuildingId(e.target.value);
-                        setSelectedFloorId("");
-                        setSelectedRoomId("");
-                      }}
-                      className="w-full px-2.5 py-1.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
-                    >
-                      <option value="">All Buildings</option>
-                      {filteredBuildings.map((b) => (
-                        <option key={b._id} value={b._id}>
-                          {b.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Floor filter */}
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-700 flex items-center gap-1">
-                      <Layers size={12} className="text-slate-500" /> Floor
-                    </label>
-                    <select
-                      value={selectedFloorId}
-                      onChange={(e) => {
-                        setSelectedFloorId(e.target.value);
-                        setSelectedRoomId("");
-                      }}
-                      className="w-full px-2.5 py-1.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
-                    >
-                      <option value="">All Floors</option>
-                      {filteredFloors.map((f) => (
-                        <option key={f._id} value={f._id}>
-                          {f.name || `Floor ${f.floorNumber}`}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Room filter */}
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-700 flex items-center gap-1">
-                      <DoorOpen size={12} className="text-slate-500" /> Room
-                    </label>
-                    <select
-                      value={selectedRoomId}
-                      onChange={(e) => setSelectedRoomId(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
-                    >
-                      <option value="">All Rooms</option>
-                      {filteredRooms.map((r) => (
-                        <option key={r._id} value={r._id}>
-                          Room {r.roomNumber} {r.roomType ? `(${String(r.roomType).replace(/_/g, " ")})` : ""}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              {/* Available Beds Dropdown with Full Details & Optgroups */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
-                  <span>
-                    Available Bed <span className="text-rose-500">*</span>
-                  </span>
-                  <span className="text-[11px] font-mono text-[#285F49] font-bold">
-                    {filteredAvailableBeds.length} available
-                  </span>
-                </label>
-                <select
-                  value={selectedBedId}
-                  onChange={(e) => setSelectedBedId(e.target.value)}
-                  required
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] font-semibold"
-                >
-                  <option value="" disabled>
-                    -- Choose Available Bed ({filteredAvailableBeds.length} available) --
-                  </option>
-                  {groupedAvailableBeds.map((group, groupIdx) => (
-                    <optgroup key={`${group.label}-${groupIdx}`} label={group.label}>
-                      {group.beds.map((b) => {
-                        const details = getBedDetails(b);
-                        return (
-                          <option key={b._id} value={b._id}>
-                            {details?.detailedOptionLabel || `${b.bedNumber} (Room)`}
-                          </option>
-                        );
-                      })}
-                    </optgroup>
-                  ))}
-                </select>
-              </div>
-
-              {/* Bed Details Summary Card */}
-              {selectedBed && selectedBedDetails ? (
-                <div className="p-4 rounded-2xl bg-[#F7EEE5]/70 border border-[#E8E0D8] space-y-2.5 text-xs animate-in fade-in duration-150">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E8E0D8]">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-[#285F49] text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                        <BedDouble size={16} />
-                      </div>
-                      <div>
-                        <span className="font-bold text-[#111827] block text-sm">
-                          {selectedBed.bedNumber}
-                        </span>
-                        <span className="text-[11px] text-[#285F49] font-semibold">
-                          {selectedBedDetails.roomNumber} {selectedBedDetails.roomType ? `• ${selectedBedDetails.roomType}` : ""}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-[#285F49] border border-[#E8E0D8] shadow-2xs">
-                      {selectedBed.status}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
+              {/* Split Interactive Bed Selection & Summary View */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Left: Dedicated Room Layout Panel (8 cols) */}
+                <div className="lg:col-span-8 bg-white rounded-3xl border border-[#E8E0D8] p-5 shadow-2xs space-y-4">
+                  {/* Panel Top Header Bar */}
+                  <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8] flex-wrap gap-2">
                     <div>
-                      <span className="text-slate-500 block text-[10px]">Property</span>
-                      <span className="font-bold text-slate-800">{selectedBedDetails.propertyName}</span>
+                      <h3 className="text-base font-bold text-[#111827] leading-none">
+                        {selectedRoom ? `Room ${selectedRoom.roomNumber}` : "Room Selection"}
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-1">
+                        {sharingTypeLabel} • {bedsInSelectedRoom.length}{" "}
+                        {bedsInSelectedRoom.length === 1 ? "Bed" : "Beds"}
+                      </p>
                     </div>
-                    <div>
-                      <span className="text-slate-500 block text-[10px]">Building & Floor</span>
-                      <span className="font-bold text-slate-800">
-                        {[selectedBedDetails.buildingName, selectedBedDetails.floorName].filter(Boolean).join(" • ") || "Default Location"}
+
+                    <div className="flex items-center gap-3 text-xs text-slate-500">
+                      {/* Floor indicator */}
+                      <span className="flex items-center gap-1 font-semibold text-slate-700 bg-[#FAF7F2] px-2.5 py-1 rounded-xl border border-[#E8E0D8]">
+                        <Layers size={13} className="text-[#285F49]" />
+                        <span>{selectedBedDetails?.floorName || "Floor 1"}</span>
+                      </span>
+
+                      {/* Compass indicator */}
+                      <span className="flex items-center gap-1 text-slate-400 font-bold" title="Room Facing North">
+                        <Compass size={14} className="text-slate-400" />
+                        <span>N</span>
+                      </span>
+
+                      {/* Sunlight / amenities accent */}
+                      <span className="text-amber-500" title="Natural Ventilation & Sunlight">
+                        <Sun size={15} />
                       </span>
                     </div>
                   </div>
-                </div>
-              ) : (
-                <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-center">
-                  <p className="text-[11px] text-slate-500">
-                    Choose an available bed from the list above to view details.
-                  </p>
-                </div>
-              )}
-            </div>
 
-            {/* Step 2: Resident Selection */}
-            <div className="p-5 bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs space-y-4">
-              <div className="flex items-center gap-2.5 pb-3 border-b border-[#E8E0D8]">
-                <div className="w-8 h-8 rounded-xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center font-bold text-xs border border-[#E8E0D8]">
-                  2
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#111827]">Select Resident User</h3>
-                  <p className="text-[11px] text-slate-500">Pick from tenant users registry</p>
-                </div>
-              </div>
-
-              {/* Resident Search Bar */}
-              <div className="relative">
-                <Search
-                  size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-                <input
-                  type="text"
-                  placeholder="Search resident by name or mobile..."
-                  value={userSearchQuery}
-                  onChange={(e) => setUserSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2 rounded-xl border border-[#E8E0D8] text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
-                />
-              </div>
-
-              {/* Resident Selector */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <label className="font-bold text-slate-700">
-                    Resident Account <span className="text-rose-500">*</span>
-                  </label>
-                  <label className="text-[11px] text-slate-500 flex items-center gap-1.5 cursor-pointer select-none hover:text-slate-800 transition">
-                    <input
-                      type="checkbox"
-                      checked={showAllocatedUsers}
-                      onChange={(e) => setShowAllocatedUsers(e.target.checked)}
-                      className="rounded text-[#285F49] focus:ring-[#285F49] cursor-pointer"
-                    />
-                    <span>Show already assigned</span>
-                  </label>
-                </div>
-                <select
-                  value={selectedUserId}
-                  onChange={(e) => setSelectedUserId(e.target.value)}
-                  required
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] font-semibold"
-                >
-                  <option value="" disabled>
-                    -- Choose Resident ({filteredUsers.length} available) --
-                  </option>
-                  {filteredUsers.map((u) => {
-                    const fullName = u.profile?.firstName
-                      ? `${u.profile.firstName} ${u.profile.lastName || ""}`.trim()
-                      : u.mobile;
-                    const isAlloc = allocatedUserIdSet.has(String(u._id));
-                    const bedNum = u.currentAllocation?.bed?.bedNumber;
-                    const roomNum = u.currentAllocation?.room?.roomNumber;
-                    const allocTag = isAlloc
-                      ? ` • [ASSIGNED: ${bedNum ? `${bedNum} (Room ${roomNum || ""})` : "Bed assigned"}]`
-                      : "";
-
-                    return (
-                      <option key={u._id} value={u._id}>
-                        {fullName} ({u.mobile}) - {u.status}{allocTag}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-
-              {/* User Details Summary Card */}
-              {selectedUser ? (
-                <div className="p-4 rounded-2xl bg-[#F7EEE5]/70 border border-[#E8E0D8] space-y-2 text-xs animate-in fade-in duration-150">
-                  <div className="flex justify-between items-center pb-2 border-b border-[#E8E0D8]">
-                    <span className="text-slate-500 font-medium">Resident:</span>
-                    <span className="font-bold text-[#111827]">
-                      {selectedUser.profile?.firstName
-                        ? `${selectedUser.profile.firstName} ${selectedUser.profile.lastName || ""}`.trim()
-                        : "Profile Pending"}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-slate-500 font-medium">Mobile Number:</span>
-                    <span className="font-semibold text-slate-800">{selectedUser.mobile}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-slate-500 font-medium">Role & Status:</span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white text-[#285F49] border border-[#E8E0D8]">
-                      {selectedUser.role} • {selectedUser.status}
-                    </span>
-                  </div>
-
-                  {allocatedUserIdSet.has(String(selectedUser._id)) && (
-                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] flex items-center gap-2 mt-2">
-                      <AlertCircle size={14} className="text-amber-600 shrink-0" />
-                      <span>
-                        <b>Notice:</b> This resident already has an assigned bed (
-                        <b>{selectedUser.currentAllocation?.bed?.bedNumber || "Assigned Bed"}</b> in{" "}
-                        <b>Room {selectedUser.currentAllocation?.room?.roomNumber || ""}</b>).
-                      </span>
+                  {/* Body: Split into Visual Floor Plan (Left) and Beds List (Right) */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+                    {/* Visual Floor Plan Illustration */}
+                    <div>
+                      <PhysicalRoomCanvas
+                        roomNumber={selectedRoom?.roomNumber ? String(selectedRoom.roomNumber) : "101"}
+                        sharingType={sharingTypeLabel}
+                        beds={bedsInSelectedRoom}
+                        selectedBedId={selectedBedId}
+                        onSelectBed={handleSelectBed}
+                        getOccupantName={getBedOccupantName}
+                      />
                     </div>
-                  )}
-                </div>
-              ) : (
-                <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-center">
-                  <p className="text-[11px] text-slate-500">
-                    Select an eligible resident user from the list.
-                  </p>
-                </div>
-              )}
-            </div>
 
-            {/* Step 3: Financial & Lease Terms */}
-            <div className="p-5 bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs space-y-4">
-              <div className="flex items-center gap-2.5 pb-3 border-b border-[#E8E0D8]">
-                <div className="w-8 h-8 rounded-xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center font-bold text-xs border border-[#E8E0D8]">
-                  3
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#111827]">Commercial Terms</h3>
-                  <p className="text-[11px] text-slate-500">Rent, deposit & billing day</p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* Monthly Rent */}
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-700">
-                    Monthly Rent (INR) <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    placeholder="e.g. 8500"
-                    value={rentAmount}
-                    onChange={(e) =>
-                      setRentAmount(e.target.value === "" ? "" : Number(e.target.value))
-                    }
-                    required
-                    className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] font-bold"
-                  />
-                </div>
-
-                {/* Security Deposit */}
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-700">
-                    Deposit Amount (INR) <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    placeholder="e.g. 10000"
-                    value={depositAmount}
-                    onChange={(e) =>
-                      setDepositAmount(e.target.value === "" ? "" : Number(e.target.value))
-                    }
-                    required
-                    className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] font-bold"
-                  />
-                </div>
-
-                {/* Maintenance (Optional, default 0) */}
-                <div className="space-y-1 sm:col-span-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-slate-700">
-                      Maintenance (INR)
-                    </label>
-                    <span className="text-[10px] text-slate-400 font-medium">Optional (Default: 0)</span>
+                    {/* Beds in this room interactive list */}
+                    <div>
+                      <BedSelectionList
+                        roomNumber={selectedRoom?.roomNumber ? String(selectedRoom.roomNumber) : "101"}
+                        sharingType={sharingTypeLabel}
+                        beds={bedsInSelectedRoom}
+                        selectedBedId={selectedBedId}
+                        onSelectBed={handleSelectBed}
+                        getOccupantName={getBedOccupantName}
+                      />
+                    </div>
                   </div>
-                  <input
-                    type="number"
-                    min={0}
-                    placeholder="0 (Optional)"
-                    value={maintenanceAmount}
-                    onChange={(e) =>
-                      setMaintenanceAmount(e.target.value === "" ? "" : Number(e.target.value))
-                    }
-                    className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] font-semibold"
+                </div>
+
+                {/* Right: Selected Bed Summary Panel (4 cols) */}
+                <div className="lg:col-span-4">
+                  <SelectedBedSummaryPanel
+                    selectedBed={selectedBed}
+                    bedDetails={selectedBedDetails}
+                    onProceedToResident={() => {
+                      if (selectedBed) {
+                        setIsAssignModalOpen(true);
+                      }
+                    }}
                   />
                 </div>
               </div>
 
-              {/* Rent Due Day Calendar Date Picker (1 to 31) */}
-              <div className="space-y-2.5 pt-2 border-t border-[#E8E0D8]">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                    <Calendar size={14} className="text-[#285F49]" />
-                    <span>
-                      Rent Due Day <span className="text-rose-500">*</span>
-                    </span>
-                  </label>
-                  <span className="text-[11px] font-bold text-[#285F49] bg-[#F7EEE5] px-2 py-0.5 rounded-lg border border-[#E8E0D8]">
-                    {getOrdinalSuffix(dueDayOfMonth)} of each month
-                  </span>
-                </div>
-
-                {/* Quick Presets */}
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Quick:</span>
-                  {[1, 5, 7, 10, 15].map((presetDay) => (
-                    <button
-                      key={presetDay}
-                      type="button"
-                      onClick={() => setDueDayOfMonth(presetDay)}
-                      className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition cursor-pointer ${
-                        dueDayOfMonth === presetDay
-                          ? "bg-[#285F49] text-white font-bold shadow-2xs"
-                          : "bg-[#FAF7F2] text-slate-600 hover:bg-[#F7EEE5] hover:text-[#285F49] border border-[#E8E0D8]"
-                      }`}
-                    >
-                      {getOrdinalSuffix(presetDay)}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Calendar Day Picker Grid (Days 1 to 31) */}
-                <div className="p-3 bg-[#FAF7F2] border border-[#E8E0D8] rounded-2xl space-y-2">
-                  <div className="flex items-center justify-between text-[10px] text-slate-500 font-medium">
-                    <span>Select Calendar Date</span>
-                    <span className="font-mono text-[#285F49] font-bold">
-                      Day {dueDayOfMonth} ({getOrdinalSuffix(dueDayOfMonth)})
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-7 gap-1 text-center">
-                    {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => {
-                      const isSelected = dueDayOfMonth === day;
-                      return (
-                        <button
-                          key={day}
-                          type="button"
-                          onClick={() => setDueDayOfMonth(day)}
-                          className={`h-7 rounded-lg text-xs font-semibold flex items-center justify-center transition cursor-pointer ${
-                            isSelected
-                              ? "bg-[#285F49] text-white font-black shadow-xs ring-2 ring-[#285F49]/30 scale-105"
-                              : "bg-white hover:bg-[#F7EEE5] hover:text-[#285F49] text-slate-700 border border-[#E8E0D8]"
-                          }`}
-                          title={`Set recurring rent due day to ${getOrdinalSuffix(day)}`}
-                        >
-                          {day}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <p className="text-[10px] text-slate-400 text-center">
-                    Click any date from 1 to 31 to schedule recurring rent invoice due day.
-                  </p>
-                </div>
-              </div>
-
-              {/* Remarks */}
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700">
-                  Remarks / Notes <span className="text-slate-400 font-normal">(Optional)</span>
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="e.g. Initial payment received via UPI, key issued"
-                  value={remarks}
-                  onChange={(e) => setRemarks(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
-                />
-              </div>
-
-              {/* Action Button */}
-              <button
-                type="submit"
-                disabled={isSubmitting || !selectedBedId || !selectedUserId}
-                className="w-full py-3 rounded-2xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-extrabold shadow-md shadow-[#285F49]/20 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 size={16} className="animate-spin" />
-                    <span>Allocating Bed & Setting Up Billing...</span>
-                  </>
-                ) : (
-                  <>
-                    <UserCheck size={16} />
-                    <span>Confirm & Allocate Bed</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </form>
+              {/* Assign Resident Centered Modal */}
+              <AssignResidentModal
+                isOpen={isAssignModalOpen}
+                onClose={() => setIsAssignModalOpen(false)}
+                selectedBed={selectedBed}
+                selectedBedDetails={selectedBedDetails}
+                onChangeBed={() => setIsAssignModalOpen(false)}
+                users={users}
+                filteredUsers={filteredUsers}
+                selectedUserId={selectedUserId}
+                setSelectedUserId={setSelectedUserId}
+                selectedUser={selectedUser}
+                userSearchQuery={userSearchQuery}
+                setUserSearchQuery={setUserSearchQuery}
+                showAllocatedUsers={showAllocatedUsers}
+                setShowAllocatedUsers={setShowAllocatedUsers}
+                allocatedUserIdSet={allocatedUserIdSet}
+                rentAmount={rentAmount}
+                setRentAmount={setRentAmount}
+                depositAmount={depositAmount}
+                setDepositAmount={setDepositAmount}
+                maintenanceAmount={maintenanceAmount}
+                setMaintenanceAmount={setMaintenanceAmount}
+                dueDayOfMonth={dueDayOfMonth}
+                setDueDayOfMonth={setDueDayOfMonth}
+                remarks={remarks}
+                setRemarks={setRemarks}
+                onSubmit={handleAllocate}
+                isSubmitting={isSubmitting}
+                formError={formError}
+                setFormError={setFormError}
+                onUserCreated={(newUser) => {
+                  setUsers((prev) => [newUser, ...prev]);
+                  setSelectedUserId(newUser._id);
+                }}
+              />
+        </div>
       ) : (
-        /* Active Allocations & Releases Table */
-        <div className="space-y-4">
+        /* Tab 2: Active Allocations & Releases Table */
+        <div className="space-y-4 animate-in fade-in duration-150">
           {/* Search bar */}
-          <div className="p-4 bg-white rounded-3xl border border-slate-200/90 shadow-2xs flex items-center justify-between gap-4">
+          <div className="p-4 bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs flex items-center justify-between gap-4">
             <div className="relative flex-1 max-w-md">
               <Search
                 size={15}
@@ -1218,7 +998,7 @@ export const BedAllocationPage: React.FC = () => {
               <div className="w-12 h-12 rounded-2xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center mx-auto border border-[#E8E0D8]">
                 <BedDouble size={24} />
               </div>
-              <h3 className="text-sm font-bold text-slate-800">No Occupied Beds</h3>
+              <h3 className="text-sm font-bold text-slate-800">No Occupied Beds Found</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
                 There are currently no beds marked as OCCUPIED matching your query.
               </p>
@@ -1250,7 +1030,7 @@ export const BedAllocationPage: React.FC = () => {
                               </div>
                               <div>
                                 <span className="font-bold text-[#111827] block">
-                                  {bed.bedNumber} • {details?.roomNumber || "Room"}
+                                  {bed.bedNumber} • {details?.roomNumber ? `Room ${details.roomNumber}` : "Room"}
                                 </span>
                                 <span className="text-[11px] text-slate-500">
                                   {[details?.floorName, details?.buildingName, details?.propertyName]
@@ -1323,6 +1103,7 @@ export const BedAllocationPage: React.FC = () => {
 
                           <td className="px-5 py-4 text-right">
                             <button
+                              type="button"
                               onClick={() => {
                                 setActiveBedToRelease(bed);
                                 setIsReleaseModalOpen(true);

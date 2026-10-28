@@ -128,8 +128,25 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-[#E8E0D8] overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-8">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-6 transition-all"
+      style={{
+        backgroundColor: "rgba(20, 35, 30, 0.16)",
+        backdropFilter: "blur(2.5px)",
+        WebkitBackdropFilter: "blur(2.5px)",
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+      role="dialog"
+      aria-modal="true"
+    >
+      <div
+        className="relative w-full max-w-xl bg-white rounded-3xl shadow-[0_20px_50px_-12px_rgba(20,35,30,0.14),0_4px_16px_rgba(20,35,30,0.04)] border border-[#E8E0D8] overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-8"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-[#E8E0D8]">
           <div className="flex items-center gap-3">

@@ -18,7 +18,6 @@ import logoImg from "../../../assets/Logo.jpeg";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import { loginThunk } from "../authThunks";
 import { clearAuthError } from "../authSlice";
-import { ResidentRegisterModal } from "../../resident/components/ResidentRegisterModal";
 import { useProcessedLogo } from "../../../utils/useProcessedLogo";
 
 export default function LoginPage() {
@@ -45,7 +44,6 @@ export default function LoginPage() {
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotSubmitted, setForgotSubmitted] = useState(false);
   const [forgotMobile, setForgotMobile] = useState("");
-  const [showResidentRegisterModal, setShowResidentRegisterModal] = useState(false);
 
   // Pre-fill remembered credentials on mount
   useEffect(() => {
@@ -69,15 +67,10 @@ export default function LoginPage() {
     }
   }, [mobile, password]);
 
-  // If already authenticated or on successful login, directly navigate to dashboard, admin, or resident
+  // If already authenticated or on successful login, navigate to appropriate dashboard
   useEffect(() => {
     if (isAuthenticated) {
-      const destination =
-        user?.role === "SUPER_ADMIN"
-          ? "/admin"
-          : user?.role === "PG_USER"
-            ? "/resident"
-            : "/dashboard";
+      const destination = user?.role === "SUPER_ADMIN" ? "/admin" : "/dashboard";
       navigate(destination, { replace: true });
     }
   }, [isAuthenticated, user?.role, navigate]);
@@ -565,15 +558,6 @@ export default function LoginPage() {
           </div>
         </div>
       )}
-
-      {/* Resident Self-Registration Modal */}
-      <ResidentRegisterModal
-        isOpen={showResidentRegisterModal}
-        onClose={() => setShowResidentRegisterModal(false)}
-        onSuccess={(regMobile) => {
-          setMobile(regMobile);
-        }}
-      />
     </div>
   );
 }

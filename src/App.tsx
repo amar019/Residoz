@@ -11,9 +11,8 @@ import RoomsBedsPage from './modules/roomsBeds/pages/RoomsBedsPage'
 import BedAllocationPage from './modules/bedAllocation/pages/BedAllocationPage'
 import RoomBedHistoryPage from './modules/history/pages/RoomBedHistoryPage'
 import RentManagementPage from './modules/rents/pages/RentManagementPage'
-import ResidentDashboardPage from './modules/resident/pages/ResidentDashboardPage'
-import ResidentBillsPage from './modules/resident/pages/ResidentBillsPage'
 import ResidentDirectoryPage from './modules/residents/pages/ResidentDirectoryPage'
+import EnquiryManagementPage from './modules/enquiries/pages/EnquiryManagementPage'
 import SettingsPage from './modules/settings/pages/SettingsPage'
 import Layout from './components/Layout/Layout'
 import { useAppDispatch, useAppSelector } from './Redux/store'
@@ -21,7 +20,7 @@ import { clearAuth } from './modules/auth/authSlice'
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  allowedRoles?: ("SUPER_ADMIN" | "PG_ADMIN" | "PG_USER")[];
+  allowedRoles?: ("SUPER_ADMIN" | "PG_ADMIN")[];
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles }) => {
@@ -36,15 +35,9 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles 
     return <Navigate to="/admin" replace />;
   }
 
-  // Residents are strictly isolated to the resident portal
-  if (user?.role === "PG_USER" && (!allowedRoles || !allowedRoles.includes("PG_USER"))) {
-    return <Navigate to="/resident" replace />;
-  }
-
   // PG Admins are not permitted to access platform super admin console
   if (allowedRoles && user?.role && !allowedRoles.includes(user.role as any)) {
-    const fallback =
-      user.role === "SUPER_ADMIN" ? "/admin" : user.role === "PG_USER" ? "/resident" : "/dashboard";
+    const fallback = user.role === "SUPER_ADMIN" ? "/admin" : "/dashboard";
     return <Navigate to={fallback} replace />;
   }
 
@@ -72,8 +65,6 @@ function App() {
   const defaultRoute =
     user?.role === "SUPER_ADMIN"
       ? "/admin"
-      : user?.role === "PG_USER"
-      ? "/resident"
       : "/dashboard";
 
   return (
@@ -101,19 +92,8 @@ function App() {
         <Route path="/room-bed-history" element={<RoomBedHistoryPage />} />
         <Route path="/rents" element={<RentManagementPage />} />
         <Route path="/residents" element={<ResidentDirectoryPage />} />
+        <Route path="/enquiries" element={<EnquiryManagementPage />} />
         <Route path="/settings" element={<SettingsPage />} />
-      </Route>
-
-      {/* Resident Portal Routes under single persistent Layout */}
-      <Route
-        element={
-          <ProtectedRoute allowedRoles={["PG_USER"]}>
-            <Layout />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="/resident" element={<ResidentDashboardPage />} />
-        <Route path="/resident/bills" element={<ResidentBillsPage />} />
       </Route>
 
       {/* Platform Owner / Super Admin Console under single persistent Layout */}

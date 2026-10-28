@@ -6,6 +6,7 @@ import profileReducer from "../modules/profile/profileSlice";
 import pgAdminReducer from "../modules/pgAdmin/pgAdminSlice";
 import superAdminReducer from "../modules/superAdmin/superAdminSlice";
 import propertyReducer from "../modules/properties/propertySlice";
+import enquiryReducer from "../modules/enquiries/enquirySlice";
 
 export const store = configureStore({
     reducer: {
@@ -14,6 +15,7 @@ export const store = configureStore({
         pgAdmin: pgAdminReducer,
         superAdmin: superAdminReducer,
         property: propertyReducer,
+        enquiry: enquiryReducer,
     },
 });
 
