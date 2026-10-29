@@ -5,6 +5,7 @@ import { COMMON_ROOM_TYPES, COMMON_AMENITIES } from "../../../types/roomBed.type
 import { updateRoomAPI } from "../roomsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
+import { Modal } from "../../../components/common/Modal";
 
 interface EditRoomModalProps {
   isOpen: boolean;
@@ -128,46 +129,16 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-6 transition-all"
-      style={{
-        backgroundColor: "rgba(20, 35, 30, 0.16)",
-        backdropFilter: "blur(2.5px)",
-        WebkitBackdropFilter: "blur(2.5px)",
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-        }
-      }}
-      role="dialog"
-      aria-modal="true"
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Edit Room"
+      subtitle="Update floor assignment, room number, type, beds, and amenities"
+      icon={DoorOpen}
+      maxWidth="max-w-xl"
+      preventClose={isSubmitting}
     >
-      <div
-        className="relative w-full max-w-xl bg-white rounded-3xl shadow-[0_20px_50px_-12px_rgba(20,35,30,0.14),0_4px_16px_rgba(20,35,30,0.04)] border border-[#E8E0D8] overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-8"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-[#E8E0D8]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center border border-[#E8E0D8]">
-              <DoorOpen size={20} />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-[#111827]">Edit Room</h2>
-              <p className="text-xs text-slate-500">Update floor assignment, room number, type, beds, and amenities</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition cursor-pointer"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+      <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {formError && (
             <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
               {formError}
@@ -377,7 +348,6 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };

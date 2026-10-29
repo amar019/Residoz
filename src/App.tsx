@@ -11,8 +11,10 @@ import RoomsBedsPage from './modules/roomsBeds/pages/RoomsBedsPage'
 import BedAllocationPage from './modules/bedAllocation/pages/BedAllocationPage'
 import RoomBedHistoryPage from './modules/history/pages/RoomBedHistoryPage'
 import RentManagementPage from './modules/rents/pages/RentManagementPage'
+import SecurityDepositsPage from './modules/deposits/pages/SecurityDepositsPage'
 import ResidentDirectoryPage from './modules/residents/pages/ResidentDirectoryPage'
 import EnquiryManagementPage from './modules/enquiries/pages/EnquiryManagementPage'
+import EnquiryDetailPage from './modules/enquiries/pages/EnquiryDetailPage'
 import SettingsPage from './modules/settings/pages/SettingsPage'
 import Layout from './components/Layout/Layout'
 import { useAppDispatch, useAppSelector } from './Redux/store'
@@ -91,8 +93,10 @@ function App() {
         <Route path="/bed-allocation" element={<BedAllocationPage />} />
         <Route path="/room-bed-history" element={<RoomBedHistoryPage />} />
         <Route path="/rents" element={<RentManagementPage />} />
+        <Route path="/deposits" element={<SecurityDepositsPage />} />
         <Route path="/residents" element={<ResidentDirectoryPage />} />
         <Route path="/enquiries" element={<EnquiryManagementPage />} />
+        <Route path="/enquiries/:enquiryId" element={<EnquiryDetailPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>
 

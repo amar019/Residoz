@@ -292,6 +292,11 @@ export interface AllocateBedDTO {
   maintenanceAmount: number;
   dueDayOfMonth: number;
   remarks?: string;
+  depositStatus?: "PENDING" | "PAID" | "PARTIALLY_PAID";
+  depositPaidAmount?: number;
+  depositPaymentMethod?: string;
+  depositReferenceNumber?: string;
+  depositNotes?: string;
 }
 
 export interface ReleaseBedDTO {

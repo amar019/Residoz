@@ -78,3 +78,9 @@ html, body, #root {
   will-change: opacity, transform;
 }
 
+/* Ensure SweetAlert modals & toasts always appear above all fixed z-9999 dialog backdrops */
+.swal2-container {
+  z-index: 100000 !important;
+}
+
+

@@ -15,6 +15,7 @@ export interface PropertyContact {
 }
 
 export interface Property {
+  dashboard: any;
   _id: string;
   tenantId?: string;
   code?: string; // Auto-generated property code from backend (e.g. "SUNS4K2")

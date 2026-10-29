@@ -6,6 +6,7 @@ import {
   Image as ImageIcon,
   User,
   Inbox,
+  RotateCcw,
 } from "lucide-react";
 import type { Enquiry } from "../../../types/enquiry.types";
 import EnquiryStatusBadge from "./EnquiryStatusBadge";
@@ -16,6 +17,7 @@ interface EnquiryTableProps {
   enquiries: Enquiry[];
   isLoading: boolean;
   onViewEnquiry: (enquiry: Enquiry) => void;
+  onOpenChangeStatus?: (enquiry: Enquiry) => void;
   onClearFilters?: () => void;
   hasActiveFilters?: boolean;
 }
@@ -24,6 +26,7 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
   enquiries,
   isLoading,
   onViewEnquiry,
+  onOpenChangeStatus,
   onClearFilters,
   hasActiveFilters,
 }) => {
@@ -112,12 +115,12 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
           <Inbox size={32} />
         </div>
         <h3 className="text-base font-bold text-slate-900 tracking-tight">
-          {hasActiveFilters ? "No matching enquiries found" : "No enquiries yet"}
+          {hasActiveFilters ? "No enquiries found" : "No enquiries yet"}
         </h3>
         <p className="text-xs text-slate-500 mt-1.5 max-w-sm mx-auto leading-relaxed">
           {hasActiveFilters
-            ? "Try loosening your search filters or clearing the active filter conditions to view all tickets."
-            : "When residents submit maintenance requests, complaints, or questions, they will appear here in real time."}
+            ? "Try adjusting your search or filters to find what you are looking for."
+            : "Resident enquiries will appear here when someone reports an issue."}
         </p>
 
         {hasActiveFilters && onClearFilters && (
@@ -126,7 +129,7 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
               onClick={onClearFilters}
               className="px-4 py-2 rounded-xl text-xs font-bold bg-[#285F49] text-white hover:brightness-110 shadow-xs transition cursor-pointer"
             >
-              Reset All Filters
+              Clear Filters
             </button>
           </div>
         )}
@@ -252,7 +255,22 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
 
                     {/* Status */}
                     <td className="py-3.5 px-4">
-                      <EnquiryStatusBadge status={enquiry.status} size="sm" />
+                      {onOpenChangeStatus ? (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenChangeStatus(enquiry);
+                          }}
+                          className="inline-flex items-center gap-1 cursor-pointer transition hover:opacity-80"
+                          title="Click to change status"
+                        >
+                          <EnquiryStatusBadge status={enquiry.status} size="sm" />
+                          <RotateCcw size={10} className="text-slate-400" />
+                        </button>
+                      ) : (
+                        <EnquiryStatusBadge status={enquiry.status} size="sm" />
+                      )}
                     </td>
 
                     {/* Submitted Date */}
@@ -262,16 +280,32 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
 
                     {/* Action */}
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onViewEnquiry(enquiry);
-                        }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold shadow-2xs transition cursor-pointer"
-                      >
-                        <Eye size={13} />
-                        <span>View</span>
-                      </button>
+                      <div className="flex items-center justify-end gap-1.5">
+                        {onOpenChangeStatus && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onOpenChangeStatus(enquiry);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition cursor-pointer"
+                            title="Change status"
+                          >
+                            <RotateCcw size={12} />
+                            <span>Status</span>
+                          </button>
+                        )}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onViewEnquiry(enquiry);
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold shadow-2xs transition cursor-pointer"
+                        >
+                          <Eye size={13} />
+                          <span>View</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -297,7 +331,21 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
               {/* Header Badges */}
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-1.5">
-                  <EnquiryStatusBadge status={enquiry.status} size="sm" />
+                  {onOpenChangeStatus ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenChangeStatus(enquiry);
+                      }}
+                      className="cursor-pointer"
+                      title="Change status"
+                    >
+                      <EnquiryStatusBadge status={enquiry.status} size="sm" />
+                    </button>
+                  ) : (
+                    <EnquiryStatusBadge status={enquiry.status} size="sm" />
+                  )}
                   <EnquiryPriorityBadge priority={enquiry.priority} size="sm" />
                 </div>
                 <span className="text-[10px] text-slate-400">

@@ -16,11 +16,13 @@ import {
   ChevronUp,
   Sparkles,
   Copy,
+  CreditCard,
 } from "lucide-react";
 import type { Bed } from "../../../types/roomBed.types";
 import type { PgResidentUser } from "../../../types/management.types";
 import { createPgUserAPI } from "../../pgAdmin/pgAdminAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
+import { Modal } from "../../../components/common/Modal";
 
 interface AssignResidentModalProps {
   isOpen: boolean;
@@ -57,6 +59,15 @@ interface AssignResidentModalProps {
   setDueDayOfMonth: (day: number) => void;
   remarks: string;
   setRemarks: (val: string) => void;
+  // Optional upfront deposit recording
+  depositStatus?: "PENDING" | "PAID" | "PARTIALLY_PAID";
+  setDepositStatus?: (val: "PENDING" | "PAID" | "PARTIALLY_PAID") => void;
+  depositPaidAmount?: number | "";
+  setDepositPaidAmount?: (val: number | "") => void;
+  depositPaymentMethod?: string;
+  setDepositPaymentMethod?: (val: string) => void;
+  depositReferenceNumber?: string;
+  setDepositReferenceNumber?: (val: string) => void;
   // Submit state
   onSubmit: (e: React.FormEvent) => void;
   isSubmitting: boolean;
@@ -105,6 +116,14 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
   setDueDayOfMonth,
   remarks,
   setRemarks,
+  depositStatus = "PENDING",
+  setDepositStatus,
+  depositPaidAmount = "",
+  setDepositPaidAmount,
+  depositPaymentMethod = "UPI",
+  setDepositPaymentMethod,
+  depositReferenceNumber = "",
+  setDepositReferenceNumber,
   onSubmit,
   isSubmitting,
   formError,
@@ -254,54 +273,54 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
 
   const quickDueDays = [1, 5, 7, 10, 15];
 
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-200"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="assign-resident-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isSubmitting) {
-          onClose();
-        }
-      }}
-    >
-      <div
-        ref={modalContentRef}
-        className="relative w-full max-w-[700px] max-h-[90vh] bg-white rounded-3xl shadow-2xl border border-[#E8E0D8] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200"
+  const modalFooter = (
+    <div className="w-full flex items-center justify-between gap-3">
+      <button
+        type="button"
+        onClick={onClose}
+        disabled={isSubmitting}
+        className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-bold transition cursor-pointer shadow-2xs"
       >
-        {/* 1. Modal Header (Pinned at top) */}
-        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-[#E8E0D8] bg-white shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center border border-[#E8E0D8] shadow-2xs shrink-0">
-              <UserCheck size={20} />
-            </div>
-            <div>
-              <h2
-                id="assign-resident-modal-title"
-                className="text-base sm:text-lg font-black text-[#111827] tracking-tight leading-none"
-              >
-                Assign Resident
-              </h2>
-              <p className="text-xs text-slate-500 mt-1">
-                Allocate bed to resident and configure commercial terms.
-              </p>
-            </div>
-          </div>
+        Cancel
+      </button>
 
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="p-2 text-slate-400 hover:text-slate-700 hover:bg-[#F7EEE5]/70 rounded-xl transition cursor-pointer disabled:opacity-50"
-            aria-label="Close modal"
-          >
-            <X size={18} />
-          </button>
-        </div>
+      <button
+        type="button"
+        onClick={onSubmit}
+        disabled={isSubmitting || !isFormValid}
+        className={`px-5 py-2.5 rounded-xl text-xs font-bold shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer ${
+          isFormValid && !isSubmitting
+            ? "bg-[#285F49] hover:bg-[#1e4837] text-white shadow-[#285F49]/20 hover:scale-[1.01] active:scale-[0.99]"
+            : "bg-slate-200 text-slate-400 shadow-none cursor-not-allowed opacity-70"
+        }`}
+      >
+        {isSubmitting ? (
+          <>
+            <Loader2 size={15} className="animate-spin" />
+            <span>Allocating Bed...</span>
+          </>
+        ) : (
+          <>
+            <UserCheck size={15} />
+            <span>Confirm & Allocate Bed</span>
+          </>
+        )}
+      </button>
+    </div>
+  );
 
-        {/* 2. Scrollable Modal Body */}
-        <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-4 custom-scrollbar">
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Assign Resident"
+      subtitle="Allocate bed to resident and configure commercial terms."
+      icon={UserCheck}
+      maxWidth="max-w-2xl"
+      preventClose={isSubmitting}
+      footer={modalFooter}
+    >
+      <div className="p-5 sm:p-6 space-y-4">
           {/* Error Banner */}
           {formError && (
             <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between shadow-2xs animate-in fade-in duration-150">
@@ -377,11 +396,10 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                     setIsQuickOnboardOpen(!isQuickOnboardOpen);
                     setQuickError(null);
                   }}
-                  className={`text-[11px] font-bold flex items-center gap-1 px-2.5 py-1 rounded-xl transition cursor-pointer ${
-                    isQuickOnboardOpen
+                  className={`text-[11px] font-bold flex items-center gap-1 px-2.5 py-1 rounded-xl transition cursor-pointer ${isQuickOnboardOpen
                       ? "bg-slate-200 text-slate-700 hover:bg-slate-300"
                       : "bg-[#F7EEE5] text-[#285F49] hover:bg-[#ebdccf] border border-[#E8E0D8]"
-                  }`}
+                    }`}
                 >
                   <UserPlus size={12} />
                   <span>{isQuickOnboardOpen ? "Cancel Onboard" : "+ Quick Onboard"}</span>
@@ -593,7 +611,7 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                         className="w-full py-1.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-[11px] flex items-center justify-center gap-1.5 shadow-2xs transition select-none"
                       >
                         <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.456 5.711 1.457h.004c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.456 5.711 1.457h.004c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
                         </svg>
                         <span>Share Credentials on WhatsApp</span>
                       </a>
@@ -654,19 +672,17 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                               setSelectedUserId(u._id);
                               setIsChangingResident(false);
                             }}
-                            className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 transition cursor-pointer ${
-                              isSelected
+                            className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 transition cursor-pointer ${isSelected
                                 ? "bg-[#EAF4EF] text-[#285F49] font-bold"
                                 : "hover:bg-[#FAF7F2] text-slate-700"
-                            }`}
+                              }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div
-                                className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-[11px] shrink-0 ${
-                                  isSelected
+                                className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-[11px] shrink-0 ${isSelected
                                     ? "bg-[#285F49] text-white"
                                     : "bg-[#F7EEE5] text-[#285F49]"
-                                }`}
+                                  }`}
                               >
                                 {u.profile?.firstName?.[0] || u.mobile[0] || "U"}
                               </div>
@@ -822,11 +838,10 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                       key={presetDay}
                       type="button"
                       onClick={() => setDueDayOfMonth(presetDay)}
-                      className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                        dueDayOfMonth === presetDay
+                      className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${dueDayOfMonth === presetDay
                           ? "bg-[#285F49] text-white shadow-2xs"
                           : "bg-[#FAF7F2] text-slate-600 hover:bg-[#F7EEE5] hover:text-[#285F49] border border-[#E8E0D8]"
-                      }`}
+                        }`}
                     >
                       {presetDay}th
                     </button>
@@ -861,11 +876,10 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                           setDueDayOfMonth(day);
                           setShowFullCalendar(false);
                         }}
-                        className={`h-7 rounded-lg text-xs font-semibold flex items-center justify-center transition cursor-pointer ${
-                          dueDayOfMonth === day
+                        className={`h-7 rounded-lg text-xs font-semibold flex items-center justify-center transition cursor-pointer ${dueDayOfMonth === day
                             ? "bg-[#285F49] text-white font-black shadow-xs ring-2 ring-[#285F49]/20"
                             : "bg-white hover:bg-[#F7EEE5] hover:text-[#285F49] text-slate-700 border border-[#E8E0D8]"
-                        }`}
+                          }`}
                       >
                         {day}
                       </button>
@@ -887,53 +901,108 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                   className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
                 />
               </div>
+
+              {/* Optional Upfront Deposit Payment Collection */}
+              {Number(depositAmount) > 0 && setDepositStatus && (
+                <div className="sm:col-span-2 p-3 rounded-2xl border border-[#E8E0D8] bg-[#FAF7F2] space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <CreditCard size={14} className="text-[#285F49]" />
+                      <span className="text-xs font-bold text-slate-800">
+                        Collect Security Deposit at Check-in? (Optional)
+                      </span>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={depositStatus !== "PENDING"}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setDepositStatus("PAID");
+                            if (setDepositPaidAmount) setDepositPaidAmount(Number(depositAmount));
+                          } else {
+                            setDepositStatus("PENDING");
+                            if (setDepositPaidAmount) setDepositPaidAmount("");
+                          }
+                        }}
+                        className="sr-only peer"
+                      />
+                      <div className="w-8 h-4.5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-[#285F49]" />
+                    </label>
+                  </div>
+
+                  {depositStatus !== "PENDING" && (
+                    <div className="pt-2 border-t border-[#E8E0D8] grid grid-cols-1 sm:grid-cols-3 gap-2.5 animate-in fade-in duration-150">
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-700">Collection Status</label>
+                        <select
+                          value={depositStatus}
+                          onChange={(e) => setDepositStatus(e.target.value as any)}
+                          className="w-full h-8 px-2 rounded-xl bg-white border border-[#E8E0D8] text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#285F49]"
+                        >
+                          <option value="PAID">Full Payment (PAID)</option>
+                          <option value="PARTIALLY_PAID">Partial Payment</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-700">Amount Collected (INR)</label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={Number(depositAmount)}
+                          value={depositPaidAmount}
+                          onChange={(e) =>
+                            setDepositPaidAmount &&
+                            setDepositPaidAmount(e.target.value === "" ? "" : Number(e.target.value))
+                          }
+                          placeholder={String(depositAmount)}
+                          className="w-full h-8 px-2 rounded-xl bg-white border border-[#E8E0D8] text-xs font-bold text-emerald-800 focus:outline-none focus:border-[#285F49]"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-bold text-slate-700">Payment Method</label>
+                        <select
+                          value={depositPaymentMethod}
+                          onChange={(e) => setDepositPaymentMethod && setDepositPaymentMethod(e.target.value)}
+                          className="w-full h-8 px-2 rounded-xl bg-white border border-[#E8E0D8] text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#285F49]"
+                        >
+                          <option value="UPI">UPI</option>
+                          <option value="CASH">Cash</option>
+                          <option value="BANK_TRANSFER">Bank Transfer</option>
+                          <option value="CARD">Card</option>
+                          <option value="CHEQUE">Cheque</option>
+                        </select>
+                      </div>
+
+                      <div className="sm:col-span-3 space-y-1">
+                        <label className="text-[10px] font-bold text-slate-700">Reference / UTR Number</label>
+                        <input
+                          type="text"
+                          value={depositReferenceNumber}
+                          onChange={(e) =>
+                            setDepositReferenceNumber && setDepositReferenceNumber(e.target.value)
+                          }
+                          placeholder="e.g. UPI123456789"
+                          className="w-full h-8 px-2.5 rounded-xl bg-white border border-[#E8E0D8] text-xs font-mono text-slate-800 focus:outline-none focus:border-[#285F49]"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
           {/* Subtle Compact Commercial Provisioning Notice (Not a large banner) */}
-          <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-amber-900 text-[11px] flex items-center gap-2">
-            <ShieldCheck size={15} className="text-amber-600 shrink-0" />
+          <div className="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-emerald-900 text-[11px] flex items-center gap-2">
+            <ShieldCheck size={15} className="text-emerald-700 shrink-0" />
             <span className="leading-tight">
-              <b>Notice:</b> Residoz automatically configures recurring billing and generates the initial rent bill.
+              <b>Automated Zero-Touch Financials:</b> Generates initial monthly rent invoice & persists dedicated Security Deposit record for receipts, payment tracking, and move-out refund audits.
             </span>
           </div>
         </div>
-
-        {/* 3. Sticky Footer (Pinned at bottom, always visible) */}
-        <div className="px-5 sm:px-6 py-3.5 border-t border-[#E8E0D8] bg-white flex items-center justify-between gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-bold transition cursor-pointer shadow-2xs"
-          >
-            Cancel
-          </button>
-
-          <button
-            type="button"
-            onClick={onSubmit}
-            disabled={isSubmitting || !isFormValid}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer ${
-              isFormValid && !isSubmitting
-                ? "bg-[#285F49] hover:bg-[#1e4837] text-white shadow-[#285F49]/20 hover:scale-[1.01] active:scale-[0.99]"
-                : "bg-slate-200 text-slate-400 shadow-none cursor-not-allowed opacity-70"
-            }`}
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 size={15} className="animate-spin" />
-                <span>Allocating Bed...</span>
-              </>
-            ) : (
-              <>
-                <UserCheck size={15} />
-                <span>Confirm & Allocate Bed</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 };

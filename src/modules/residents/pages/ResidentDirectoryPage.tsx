@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Users,
+  User,
   UserPlus,
   Edit,
   CheckCircle,
@@ -18,7 +19,11 @@ import {
   Search,
   Calendar,
   Info,
+  ShieldCheck,
+  MoreVertical,
+  MessageCircle,
 } from "lucide-react";
+import { Modal } from "../../../components/common/Modal";
 import { showToastSuccess } from "../../../lib/sweetalert";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import {
@@ -198,6 +203,31 @@ export default function ResidentDirectoryPage() {
   const [isEditUserModalOpen, setIsEditUserModalOpen] = useState(false);
   const [isViewDetailsModalOpen, setIsViewDetailsModalOpen] = useState(false);
   const [viewingResident, setViewingResident] = useState<PgResidentUser | null>(null);
+
+  // Row action menu dropdown
+  const [activeMenuResidentId, setActiveMenuResidentId] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setActiveMenuResidentId(null);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActiveMenuResidentId(null);
+      }
+    };
+    if (activeMenuResidentId) {
+      document.addEventListener("mousedown", handleOutsideClick);
+      document.addEventListener("keydown", handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [activeMenuResidentId]);
 
   // Onboard user form
   const [onboardFormData, setOnboardFormData] = useState<CreatePgUserDTO>({
@@ -499,164 +529,232 @@ export default function ResidentDirectoryPage() {
   };
 
   return (
-    <div className="w-full space-y-6 animate-in fade-in duration-200">
-      {/* 1. Dedicated Resident Directory Header Banner */}
-      <div className="p-6 bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E8E0D8]">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#285F49] flex items-center justify-center text-white shadow-lg shadow-[#285F49]/20 shrink-0">
-              <Users size={24} />
+    <div className="w-full space-y-5 animate-in fade-in duration-200">
+      {/* 1. Header Banner */}
+      <div className="p-5 sm:p-6 bg-white rounded-2xl sm:rounded-3xl border border-[#E8E0D8] shadow-2xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          {/* Title & Description */}
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-[#285F49] flex items-center justify-center text-white shadow-md shadow-[#285F49]/20 shrink-0">
+              <Users size={22} />
             </div>
-            <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-[#111827] tracking-tight leading-none">
-                  Resident Directory
-                </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
-                  {totalAllocated} Allocated Beds
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  {activeResidentsCount} Active
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-[#FAF7F2] text-slate-600 border border-[#E8E0D8]">
-                  {residents.length} Total
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-1">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-tight">
+                Resident Directory
+              </h1>
+              <p className="text-xs text-slate-500 mt-0.5 line-clamp-1 sm:line-clamp-none">
                 Manage registered PG residents, assign rooms, monitor bed allocations, and track residency status.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
+          {/* Grouped Actions */}
+          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                onClick={() => navigate("/deposits")}
+                className="h-9 px-3 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+                title="Open Security Deposits Registry"
+              >
+                <ShieldCheck size={14} className="text-[#285F49]" />
+                <span>Security Deposits</span>
+                <ArrowUpRight size={12} className="text-slate-400" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate("/bed-allocation?tab=occupied")}
+                className="h-9 px-3 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+                title="Open Bed Allocation Registry"
+              >
+                <BedDouble size={14} className="text-[#285F49]" />
+                <span>Occupied Beds ({occupiedBeds.length})</span>
+                <ArrowUpRight size={12} className="text-slate-400" />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleRefresh}
+                disabled={isLoading}
+                className="h-9 px-2.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-slate-900 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+                title="Refresh residents"
+              >
+                <RefreshCw size={13} className={isLoading ? "animate-spin text-[#285F49]" : ""} />
+                <span className="hidden sm:inline">Refresh</span>
+              </button>
+            </div>
+
             <button
               type="button"
-              onClick={() => navigate("/bed-allocation?tab=occupied")}
-              className="h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-              title="Open Bed Allocation Registry"
-            >
-              <BedDouble size={14} className="text-[#285F49]" />
-              <span>Occupied Beds ({occupiedBeds.length})</span>
-              <ArrowUpRight size={13} className="text-slate-400" />
-            </button>
-
-            <button
-              onClick={handleRefresh}
-              disabled={isLoading}
-              className="h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-[#111827] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-              title="Refresh residents"
-            >
-              <RefreshCw size={14} className={isLoading ? "animate-spin text-[#285F49]" : ""} />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
-
-            <button
               onClick={openOnboardModal}
-              className="h-10 px-4 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#285F49]/20 transition cursor-pointer"
+              className="h-9 px-3.5 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-[#285F49]/20 transition cursor-pointer shrink-0"
             >
-              <UserPlus size={15} />
+              <UserPlus size={14} />
               <span>Onboard Resident</span>
             </button>
           </div>
         </div>
+      </div>
 
-        {/* 2. Control Bar: Search & Status Filters */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-          {/* Search Input */}
-          <div className="relative flex-1 max-w-md">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search by resident name, mobile, or room..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-10 pl-9 pr-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-[#111827] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#285F49] focus:ring-1 focus:ring-[#285F49] transition"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
-              >
-                <X size={13} />
-              </button>
-            )}
+      {/* 2. Compact Summary Information Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        {/* Card 1: Total Residents */}
+        <div className="bg-white rounded-2xl border border-[#E8E0D8] p-4 shadow-2xs flex items-center justify-between">
+          <div className="space-y-0.5 min-w-0">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+              Total Residents
+            </span>
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-bold text-slate-900 tracking-tight">
+                {residents.length}
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">registered</span>
+            </div>
           </div>
+          <div className="w-10 h-10 rounded-xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center justify-center text-slate-600 shrink-0">
+            <Users size={18} />
+          </div>
+        </div>
 
-          {/* Status Filter Pills */}
-          <div className="flex items-center gap-1 bg-[#FAF7F2] p-1 rounded-xl border border-[#E8E0D8] text-xs overflow-x-auto">
-            {["ALL", "ACTIVE", "INACTIVE", "SUSPENDED", "PENDING"].map((status) => (
-              <button
-                key={status}
-                onClick={() => dispatch(setStatusFilter(status))}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
-                  statusFilter === status
-                    ? "bg-[#285F49] text-white shadow-xs font-bold"
-                    : "text-slate-600 hover:text-[#111827] hover:bg-white"
-                }`}
-              >
-                {status}
-              </button>
-            ))}
+        {/* Card 2: Occupied Beds */}
+        <div className="bg-white rounded-2xl border border-[#E8E0D8] p-4 shadow-2xs flex items-center justify-between">
+          <div className="space-y-0.5 min-w-0">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+              Occupied Beds
+            </span>
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-bold text-[#285F49] tracking-tight">
+                {totalAllocated}
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">
+                allocated
+              </span>
+            </div>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-[#F7EEE5] border border-[#E8E0D8] flex items-center justify-center text-[#285F49] shrink-0">
+            <BedDouble size={18} />
+          </div>
+        </div>
+
+        {/* Card 3: Active Residents */}
+        <div className="bg-white rounded-2xl border border-[#E8E0D8] p-4 shadow-2xs flex items-center justify-between">
+          <div className="space-y-0.5 min-w-0">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+              Active Residents
+            </span>
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-bold text-emerald-700 tracking-tight">
+                {activeResidentsCount}
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">
+                active status
+              </span>
+            </div>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+            <CheckCircle size={18} />
           </div>
         </div>
       </div>
 
-      {/* Messages */}
+      {/* 3. Search and Status Filters Toolbar */}
+      <div className="bg-white rounded-2xl border border-[#E8E0D8] p-3 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+        {/* Search Input - Expansive and practical */}
+        <div className="relative flex-1 min-w-[240px]">
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Search by resident name, mobile, room, or bed..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full h-9.5 pl-9 pr-8 rounded-xl bg-[#FAF7F2]/60 hover:bg-[#FAF7F2] border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#285F49] focus:ring-1 focus:ring-[#285F49]/20 transition"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+              title="Clear search"
+            >
+              <X size={13} />
+            </button>
+          )}
+        </div>
+
+        {/* Status Filter Segmented Controls */}
+        <div className="flex items-center gap-1 bg-[#FAF7F2] p-1 rounded-xl border border-[#E8E0D8] text-xs overflow-x-auto self-start md:self-auto shrink-0">
+          {(["ALL", "ACTIVE", "INACTIVE", "SUSPENDED", "PENDING"] as const).map((status) => (
+            <button
+              type="button"
+              key={status}
+              onClick={() => dispatch(setStatusFilter(status))}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${statusFilter === status
+                  ? "bg-[#285F49] text-white shadow-xs font-bold"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-white"
+                }`}
+            >
+              {status}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Operational Messages */}
       {successMessage && (
-        <div className="p-4 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] text-xs flex items-center gap-2 shadow-2xs animate-in fade-in">
-          <CheckCircle size={16} className="flex-shrink-0 text-[#285F49]" />
-          <span>{successMessage}</span>
+        <div className="p-3.5 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] text-xs flex items-center gap-2 shadow-2xs animate-in fade-in">
+          <CheckCircle size={15} className="shrink-0 text-[#285F49]" />
+          <span className="font-medium">{successMessage}</span>
         </div>
       )}
 
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2 shadow-2xs animate-in fade-in">
-          <AlertCircle size={16} className="flex-shrink-0 text-rose-600" />
-          <span>{error}</span>
+        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2 shadow-2xs animate-in fade-in">
+          <AlertCircle size={15} className="shrink-0 text-rose-600" />
+          <span className="font-medium">{error}</span>
         </div>
       )}
 
-      {/* 3. Residents Table / Directory */}
-      <div className="p-4 sm:p-5 lg:p-6 bg-white border border-[#E8E0D8] rounded-3xl space-y-4 shadow-2xs">
+      {/* 4. Residents Directory Table */}
+      <div className="bg-white border border-[#E8E0D8] rounded-2xl sm:rounded-3xl shadow-2xs overflow-hidden">
         {isLoading && residents.length === 0 ? (
           <div className="p-16 text-center text-slate-400 text-xs space-y-2">
             <RefreshCw size={24} className="animate-spin mx-auto text-[#285F49]" />
             <p>Loading residents directory...</p>
           </div>
         ) : filteredResidents.length === 0 ? (
-          <div className="p-16 text-center rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-3">
-            <Users size={36} className="mx-auto text-slate-400" />
+          <div className="p-14 text-center bg-white space-y-3">
+            <Users size={32} className="mx-auto text-slate-300" />
             <p className="text-sm font-semibold text-slate-800">No residents found</p>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               {searchQuery
                 ? `No residents matching your search "${searchQuery}".`
-                : `No residents matching the status filter "${statusFilter}". Onboard a resident using the button below.`}
+                : `No residents matching the status filter "${statusFilter}".`}
             </p>
             <button
+              type="button"
               onClick={openOnboardModal}
               className="mt-2 px-4 py-2 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-[#285F49]/20 transition cursor-pointer"
             >
-              <UserPlus size={14} /> Onboard Resident
+              <UserPlus size={14} />
+              <span>Onboard Resident</span>
             </button>
           </div>
         ) : (
           <div className="overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             <table className="w-full text-left text-xs text-slate-700 table-auto">
-              <thead className="bg-slate-50 text-[10px] uppercase font-bold text-slate-500 border-b border-slate-200/80">
+              <thead className="bg-[#FAF7F2] text-[10.5px] uppercase font-bold text-slate-500 border-b border-[#E8E0D8]">
                 <tr>
-                  <th className="py-3 px-3">Resident</th>
-                  <th className="py-3 px-2.5 whitespace-nowrap">Room</th>
-                  <th className="py-3 px-2.5 whitespace-nowrap">Bed</th>
-                  <th className="py-3 px-2.5 whitespace-nowrap">Rent</th>
-                  <th className="py-3 px-2.5 whitespace-nowrap">Deposit</th>
-                  <th className="py-3 px-2.5 whitespace-nowrap">Due Day</th>
-                  <th className="py-3 px-2.5 whitespace-nowrap">Allocated</th>
-                  <th className="py-3 px-2.5 whitespace-nowrap">Mobile</th>
-                  <th className="py-3 px-2.5 whitespace-nowrap">Status</th>
-                  <th className="py-3 px-3 text-right whitespace-nowrap">Actions</th>
+                  <th className="py-3 px-4">Resident</th>
+                  <th className="py-3 px-3">Room & Bed</th>
+                  <th className="py-3 px-3">Rent & Deposit</th>
+                  <th className="py-3 px-3">Due & Allocation</th>
+                  <th className="py-3 px-3">Contact</th>
+                  <th className="py-3 px-3">Status</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#E8E0D8]/60">
                 {filteredResidents.filter(Boolean).map((resident, idx) => {
                   const residentId =
                     resident._id || (resident as any).id || (resident as any).userId || "";
@@ -668,27 +766,25 @@ export default function ResidentDirectoryPage() {
                   return (
                     <tr
                       key={residentId || `resident-${idx}`}
-                      className="hover:bg-slate-50/70 transition"
+                      className="hover:bg-[#FAF7F2]/60 transition"
                     >
-                      {/* 1. Resident Name & Avatar */}
-                      <td className="py-3 px-3">
+                      {/* 1. Resident: Avatar, Name, Gender & Property */}
+                      <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
                           <div className="w-8 h-8 rounded-xl bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                             {resident.profile?.firstName?.[0] || "U"}
                           </div>
                           <div className="min-w-0">
-                            <span className="font-semibold text-slate-900 block truncate">
+                            <span className="font-semibold text-slate-900 block truncate text-xs">
                               {residentName}
                             </span>
                             <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
-                              {resident.profile?.gender && (
-                                <span className="capitalize">{resident.profile.gender.toLowerCase()}</span>
-                              )}
+
                               {alloc.propertyName && (
                                 <>
                                   <span>•</span>
                                   <span
-                                    className="truncate text-slate-500 font-medium"
+                                    className="truncate text-slate-500 font-medium max-w-[120px]"
                                     title={`${alloc.propertyName}${alloc.pgName ? ` (${alloc.pgName})` : ""}`}
                                   >
                                     {alloc.propertyName}
@@ -700,101 +796,66 @@ export default function ResidentDirectoryPage() {
                         </div>
                       </td>
 
-                      {/* 2. Room Number */}
-                      <td className="py-3 px-2.5 whitespace-nowrap">
-                        {alloc.isAllocated && alloc.roomNumber ? (
-                          <div>
-                            <span className="font-bold text-slate-900 text-xs block">
-                              {alloc.roomNumber}
+                      {/* 2. Room & Bed: Grouped Accommodation / Unallocated State */}
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        {alloc.isAllocated ? (
+                          <div className="space-y-0.5">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-bold text-slate-900 text-xs">
+                                {alloc.roomNumber || "Room"}
+                              </span>
+                              {alloc.bedNumber && (
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] text-[10.5px] font-bold">
+                                  <BedDouble size={10} />
+                                  {alloc.bedNumber}
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[10px] text-slate-400 font-medium block">
+                              {alloc.roomType ? formatRoomType(alloc.roomType) : "Accommodation"}
                             </span>
-                            {alloc.roomType ? (
-                              <span className="text-[10px] text-slate-400 font-medium">
-                                {formatRoomType(alloc.roomType)}
+                          </div>
+                        ) : (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10.5px] font-semibold">
+                            Unallocated
+                          </span>
+                        )}
+                      </td>
+
+                      {/* 3. Rent & Deposit: Labelled & Secondary Values */}
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        {alloc.isAllocated ? (
+                          <div className="space-y-0.5">
+                            <span className="font-bold text-emerald-700 text-xs block">
+                              {alloc.rentAmount !== undefined && alloc.rentAmount !== null
+                                ? `₹${Number(alloc.rentAmount).toLocaleString()}`
+                                : "—"}
+                              <span className="text-[10px] font-normal text-slate-400"> / mo</span>
+                            </span>
+                            <span className="text-[10.5px] text-slate-500 font-medium block">
+                              {alloc.depositAmount !== undefined && alloc.depositAmount !== null
+                                ? `Deposit: ₹${Number(alloc.depositAmount).toLocaleString()}`
+                                : "No deposit"}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-slate-400 text-xs">—</span>
+                        )}
+                      </td>
+
+                      {/* 4. Due Day & Allocation Date */}
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        {alloc.isAllocated ? (
+                          <div className="space-y-0.5">
+                            {alloc.dueDayOfMonth ? (
+                              <span className="font-semibold text-amber-800 text-xs block">
+                                {getOrdinalSuffix(alloc.dueDayOfMonth)} of month
                               </span>
                             ) : (
-                              <span className="text-[10px] text-slate-400 font-medium">Room</span>
+                              <span className="text-slate-400 text-xs block">—</span>
                             )}
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 text-xs">—</span>
-                        )}
-                      </td>
-
-                      {/* 3. Bed Number */}
-                      <td className="py-3 px-2.5 whitespace-nowrap">
-                        {alloc.isAllocated && alloc.bedNumber ? (
-                          <div className="flex items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] text-xs font-bold shadow-2xs">
-                              <BedDouble size={12} className="text-[#285F49]" />
-                              {alloc.bedNumber}
-                            </span>
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-1.5">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold">
-                              Unallocated
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => navigate(`/bed-allocation?userId=${residentId}`)}
-                              className="px-2 py-0.5 rounded-lg bg-[#F7EEE5] hover:bg-[#F0D8C0] text-[#285F49] border border-[#E8E0D8] text-[10px] font-bold inline-flex items-center gap-1 transition cursor-pointer"
-                              title="Allocate a bed to this resident"
-                            >
-                              <BedDouble size={10} /> Allocate
-                            </button>
-                          </div>
-                        )}
-                      </td>
-
-                      {/* 4. Rent Amount */}
-                      <td className="py-3 px-2.5 whitespace-nowrap">
-                        {alloc.isAllocated && alloc.rentAmount !== undefined && alloc.rentAmount !== null ? (
-                          <div>
-                            <span className="font-bold text-emerald-700 text-xs block">
-                              ₹{Number(alloc.rentAmount).toLocaleString()}
-                            </span>
-                            <span className="text-[10px] text-slate-400 font-medium">/month</span>
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 text-xs">—</span>
-                        )}
-                      </td>
-
-                      {/* 5. Deposit Amount */}
-                      <td className="py-3 px-2.5 whitespace-nowrap">
-                        {alloc.isAllocated && alloc.depositAmount !== undefined && alloc.depositAmount !== null ? (
-                          <div>
-                            <span className="font-semibold text-slate-800 text-xs block">
-                              ₹{Number(alloc.depositAmount).toLocaleString()}
-                            </span>
-                            <span className="text-[10px] text-slate-400 font-medium">Security</span>
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 text-xs">—</span>
-                        )}
-                      </td>
-
-                      {/* 6. Due Day of Month */}
-                      <td className="py-3 px-2.5 whitespace-nowrap">
-                        {alloc.isAllocated && alloc.dueDayOfMonth !== undefined && alloc.dueDayOfMonth !== null ? (
-                          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">
-                            <Calendar size={11} className="text-amber-600 shrink-0" />
-                            <span>{getOrdinalSuffix(alloc.dueDayOfMonth)} of mo</span>
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 text-xs">—</span>
-                        )}
-                      </td>
-
-                      {/* 7. Allocated Date */}
-                      <td className="py-3 px-2.5 whitespace-nowrap">
-                        {alloc.isAllocated && alloc.allocatedAt ? (
-                          <div>
-                            <span className="font-medium text-slate-800 text-xs block">
-                              {formatDate(alloc.allocatedAt)}
-                            </span>
-                            <span className="text-[10px] text-slate-400">
-                              {formatTime(alloc.allocatedAt)}
+                            <span className="text-[10px] text-slate-400 block">
+                              {alloc.allocatedAt ? formatDate(alloc.allocatedAt) : "—"}
                             </span>
                           </div>
                         ) : (
@@ -802,19 +863,19 @@ export default function ResidentDirectoryPage() {
                         )}
                       </td>
 
-                      {/* 8. Mobile */}
-                      <td className="py-3 px-2.5 whitespace-nowrap font-medium text-slate-800 text-xs font-mono">
+                      {/* 5. Contact (Mobile) */}
+                      <td className="py-3 px-3 whitespace-nowrap font-mono text-xs text-slate-800 font-medium">
                         {resident.mobile}
                       </td>
 
-                      {/* 9. Status Dropdown */}
-                      <td className="py-3 px-2.5 whitespace-nowrap">
+                      {/* 6. Status Dropdown */}
+                      <td className="py-3 px-3 whitespace-nowrap">
                         <select
                           value={resident.status}
                           onChange={(e) =>
                             handleStatusChange(residentId, e.target.value as UserStatus)
                           }
-                          className={`px-2 py-1 rounded-xl text-[11px] font-semibold border focus:outline-none cursor-pointer bg-white ${getStatusBadge(
+                          className={`h-7 px-2 rounded-lg text-[11px] font-semibold border focus:outline-none cursor-pointer bg-white transition shadow-2xs ${getStatusBadge(
                             resident.status
                           )}`}
                           title="Update resident status"
@@ -834,24 +895,130 @@ export default function ResidentDirectoryPage() {
                         </select>
                       </td>
 
-                      {/* 10. Action Buttons */}
-                      <td className="py-3 px-3 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1">
+                      {/* 7. Row Actions: Assign Bed (if unallocated), Quick View & Three-Dot Menu */}
+                      <td className="py-3 px-4 text-right whitespace-nowrap relative">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {/* If resident is unallocated, show direct Assign Bed button */}
+                          {!alloc.isAllocated && (
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/bed-allocation?userId=${residentId}`)}
+                              className="h-7 px-2.5 rounded-lg bg-[#285F49] hover:bg-[#1e4938] text-white text-[11px] font-bold inline-flex items-center gap-1 shadow-2xs transition cursor-pointer"
+                              title="Assign a bed to this resident"
+                            >
+                              <BedDouble size={12} />
+                              <span>Assign Bed</span>
+                            </button>
+                          )}
+
+                          {/* Quick View Button */}
                           <button
+                            type="button"
                             onClick={() => openResidentDetails(resident)}
-                            className="p-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition cursor-pointer shadow-2xs"
+                            className="p-1.5 rounded-lg border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-slate-900 transition cursor-pointer shadow-2xs"
                             title="View Resident Details"
+                            aria-label="View Resident Details"
                           >
-                            <Info size={13} />
+                            <Eye size={13} />
                           </button>
-                          <button
-                            onClick={() => openEditResidentModal(resident)}
-                            className="px-2 py-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1 transition cursor-pointer shadow-2xs"
-                            title="Edit resident profile"
+
+                          {/* 3-Dot Action Menu Trigger */}
+                          <div
+                            className="relative"
+                            ref={activeMenuResidentId === residentId ? menuRef : undefined}
                           >
-                            <Edit size={12} className="text-slate-500" />
-                            <span className="hidden sm:inline">Edit</span>
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActiveMenuResidentId(
+                                  activeMenuResidentId === residentId ? null : residentId
+                                )
+                              }
+                              className={`p-1.5 rounded-lg border border-[#E8E0D8] transition cursor-pointer shadow-2xs ${activeMenuResidentId === residentId
+                                  ? "bg-[#FAF7F2] text-slate-900 border-[#285F49]/40"
+                                  : "bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-slate-900"
+                                }`}
+                              title="More options"
+                              aria-label="More options"
+                            >
+                              <MoreVertical size={13} />
+                            </button>
+
+                            {/* Dropdown Menu */}
+                            {activeMenuResidentId === residentId && (
+                              <div className="absolute right-0 top-full mt-1 w-44 rounded-xl bg-white border border-[#E8E0D8] shadow-lg shadow-slate-900/10 py-1 z-30 animate-in fade-in zoom-in-95 duration-100 text-left">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveMenuResidentId(null);
+                                    openResidentDetails(resident);
+                                  }}
+                                  className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-[#FAF7F2] hover:text-slate-900 flex items-center gap-2 transition cursor-pointer"
+                                >
+                                  <Info size={13} className="text-[#285F49]" />
+                                  <span>View Details</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveMenuResidentId(null);
+                                    openEditResidentModal(resident);
+                                  }}
+                                  className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-[#FAF7F2] hover:text-slate-900 flex items-center gap-2 transition cursor-pointer"
+                                >
+                                  <Edit size={13} className="text-slate-500" />
+                                  <span>Edit Profile</span>
+                                </button>
+                                {alloc.isAllocated ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setActiveMenuResidentId(null);
+                                      navigate(
+                                        `/bed-allocation?tab=occupied&search=${encodeURIComponent(
+                                          resident.profile?.firstName || ""
+                                        )}`
+                                      );
+                                    }}
+                                    className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-[#FAF7F2] hover:text-[#285F49] flex items-center gap-2 transition cursor-pointer"
+                                  >
+                                    <BedDouble size={13} className="text-[#285F49]" />
+                                    <span>View Allocation</span>
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setActiveMenuResidentId(null);
+                                      navigate(`/bed-allocation?userId=${residentId}`);
+                                    }}
+                                    className="w-full px-3 py-2 text-xs font-semibold text-[#285F49] hover:bg-[#F7EEE5] flex items-center gap-2 transition cursor-pointer"
+                                  >
+                                    <BedDouble size={13} className="text-[#285F49]" />
+                                    <span>Assign Bed</span>
+                                  </button>
+                                )}
+                                {resident.mobile && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setActiveMenuResidentId(null);
+                                      const rawMobile = resident.mobile.replace(/\D/g, "");
+                                      window.open(
+                                        `https://wa.me/${rawMobile}`,
+                                        "_blank",
+                                        "noopener,noreferrer"
+                                      );
+                                    }}
+                                    className="w-full px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 flex items-center gap-2 transition cursor-pointer border-t border-[#E8E0D8]/60 mt-0.5 pt-1.5"
+                                  >
+                                    <MessageCircle size={13} className="text-emerald-600" />
+                                    <span>Chat on WhatsApp</span>
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </td>
                     </tr>
@@ -864,216 +1031,176 @@ export default function ResidentDirectoryPage() {
       </div>
 
       {/* Modal: Onboard New Resident */}
-      {isOnboardUserModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4"
-        >
-          <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 shadow-2xl space-y-5 animate-in fade-in duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E8E0D8]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#F7EEE5] border border-[#E8E0D8] flex items-center justify-center text-[#285F49]">
-                  <UserPlus size={18} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#111827]">Onboard New Resident</h3>
-                  <p className="text-xs text-slate-500">Add and invite a new resident to your PG</p>
-                </div>
-              </div>
-              <button
-                onClick={closeOnboardModal}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
+      <Modal
+        isOpen={isOnboardUserModalOpen}
+        onClose={closeOnboardModal}
+        title="Onboard New Resident"
+        subtitle="Add and invite a new resident to your PG"
+        icon={UserPlus}
+        maxWidth="max-w-md"
+        preventClose={isSubmitting}
+      >
+        <form onSubmit={handleOnboardUser} className="p-5 sm:p-6 space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-[11px] font-semibold text-slate-700">First Name</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Rahul"
+                value={onboardFormData.firstName}
+                onChange={(e) =>
+                  setOnboardFormData({ ...onboardFormData, firstName: e.target.value })
+                }
+                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
+              />
             </div>
-
-            <form onSubmit={handleOnboardUser} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-700">First Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Rahul"
-                    value={onboardFormData.firstName}
-                    onChange={(e) =>
-                      setOnboardFormData({ ...onboardFormData, firstName: e.target.value })
-                    }
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-700">Last Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Sharma"
-                    value={onboardFormData.lastName}
-                    onChange={(e) =>
-                      setOnboardFormData({ ...onboardFormData, lastName: e.target.value })
-                    }
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
-                  />
-                </div>
-              </div>
-
-              {/* Mobile Number with 10-Digit Validation */}
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-semibold text-slate-700">
-                    Mobile Number <span className="text-rose-500">*</span>
-                  </label>
-                  <span
-                    className={`text-[10px] font-mono font-medium ${
-                      onboardFormData.mobile.length === 10
-                        ? "text-emerald-600 font-bold"
-                        : "text-slate-400"
-                    }`}
-                  >
-                    {onboardFormData.mobile.length}/10 digits
-                  </span>
-                </div>
-                <div className="relative flex items-center">
-                  <div className="absolute left-0 inset-y-0 flex items-center pl-3 pointer-events-none text-slate-500 font-semibold text-xs border-r border-[#E8E0D8] pr-2.5">
-                    <span>+91</span>
-                  </div>
-                  <input
-                    type="tel"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={10}
-                    required
-                    placeholder="9876543210"
-                    value={onboardFormData.mobile}
-                    onChange={(e) => {
-                      const numeric = e.target.value.replace(/\D/g, "");
-                      const digits =
-                        numeric.length > 10 && numeric.startsWith("91")
-                          ? numeric.slice(2, 12)
-                          : numeric.slice(0, 10);
-                      setOnboardFormData({ ...onboardFormData, mobile: digits });
-                      if (onboardFormErrors.mobile) {
-                        setOnboardFormErrors((prev) => ({ ...prev, mobile: undefined }));
-                      }
-                    }}
-                    className={`w-full h-10 pl-16 pr-3 rounded-xl bg-slate-50/80 border text-xs text-slate-900 placeholder:text-slate-400 font-mono focus:outline-none focus:bg-white transition ${
-                      onboardFormErrors.mobile
-                        ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
-                        : "border-[#E8E0D8] focus:border-[#285F49]"
-                    }`}
-                  />
-                </div>
-                {onboardFormErrors.mobile ? (
-                  <p className="text-[10px] font-medium text-rose-600 flex items-center gap-1 mt-1 animate-in fade-in">
-                    <AlertCircle size={11} className="shrink-0" />
-                    <span>{onboardFormErrors.mobile}</span>
-                  </p>
-                ) : (
-                  <p className="text-[10px] text-slate-400 mt-0.5">
-                    Enter only 10-digit mobile number without country code
-                  </p>
-                )}
-              </div>
-
-              {/* Backend Auto-generated Credentials Notice */}
-              <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
-                  <Sparkles size={16} />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-800">Auto-Generated Password & Credentials</p>
-                  <p className="text-[11px] text-slate-500">
-                    The backend automatically generates a secure password and prepares a WhatsApp share link upon onboarding.
-                  </p>
-                </div>
-              </div>
-
-              {/* Gender and Optional DOB */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-700">Gender</label>
-                  <select
-                    value={onboardFormData.gender}
-                    onChange={(e) =>
-                      setOnboardFormData({ ...onboardFormData, gender: e.target.value as any })
-                    }
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
-                  >
-                    <option value="MALE">MALE</option>
-                    <option value="FEMALE">FEMALE</option>
-                    <option value="OTHER">OTHER</option>
-                  </select>
-                </div>
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-semibold text-slate-700">Date of Birth</label>
-                    <span className="text-[10px] text-slate-400">Optional</span>
-                  </div>
-                  <input
-                    type="date"
-                    value={onboardFormData.dateOfBirth || ""}
-                    onChange={(e) =>
-                      setOnboardFormData({ ...onboardFormData, dateOfBirth: e.target.value })
-                    }
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
-                  />
-                </div>
-              </div>
-
-              <div className="flex gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={closeOnboardModal}
-                  className="flex-1 h-10 rounded-xl bg-[#FAF7F2] hover:bg-slate-200/60 text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="flex-1 h-10 rounded-xl bg-[#285F49] hover:bg-[#1e4938] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition cursor-pointer"
-                >
-                  {isSubmitting ? "Onboarding..." : "Onboard Resident"}
-                </button>
-              </div>
-            </form>
+            <div className="space-y-1">
+              <label className="text-[11px] font-semibold text-slate-700">Last Name</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Sharma"
+                value={onboardFormData.lastName}
+                onChange={(e) =>
+                  setOnboardFormData({ ...onboardFormData, lastName: e.target.value })
+                }
+                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
+              />
+            </div>
           </div>
-        </div>
-      )}
+
+          {/* Mobile Number with 10-Digit Validation */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-semibold text-slate-700">
+                Mobile Number <span className="text-rose-500">*</span>
+              </label>
+              <span
+                className={`text-[10px] font-mono font-medium ${onboardFormData.mobile.length === 10
+                    ? "text-emerald-600 font-bold"
+                    : "text-slate-400"
+                  }`}
+              >
+                {onboardFormData.mobile.length}/10 digits
+              </span>
+            </div>
+            <div className="relative flex items-center">
+              <div className="absolute left-0 inset-y-0 flex items-center pl-3 pointer-events-none text-slate-500 font-semibold text-xs border-r border-[#E8E0D8] pr-2.5">
+                <span>+91</span>
+              </div>
+              <input
+                type="tel"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={10}
+                required
+                placeholder="9876543210"
+                value={onboardFormData.mobile}
+                onChange={(e) => {
+                  const numeric = e.target.value.replace(/\D/g, "");
+                  const digits =
+                    numeric.length > 10 && numeric.startsWith("91")
+                      ? numeric.slice(2, 12)
+                      : numeric.slice(0, 10);
+                  setOnboardFormData({ ...onboardFormData, mobile: digits });
+                  if (onboardFormErrors.mobile) {
+                    setOnboardFormErrors((prev) => ({ ...prev, mobile: undefined }));
+                  }
+                }}
+                className={`w-full h-10 pl-16 pr-3 rounded-xl bg-slate-50/80 border text-xs text-slate-900 placeholder:text-slate-400 font-mono focus:outline-none focus:bg-white transition ${onboardFormErrors.mobile
+                    ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
+                    : "border-[#E8E0D8] focus:border-[#285F49]"
+                  }`}
+              />
+            </div>
+            {onboardFormErrors.mobile ? (
+              <p className="text-[10px] font-medium text-rose-600 flex items-center gap-1 mt-1 animate-in fade-in">
+                <AlertCircle size={11} className="shrink-0" />
+                <span>{onboardFormErrors.mobile}</span>
+              </p>
+            ) : (
+              <p className="text-[10px] text-slate-400 mt-0.5">
+                Enter only 10-digit mobile number without country code
+              </p>
+            )}
+          </div>
+
+          {/* Backend Auto-generated Credentials Notice */}
+          <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+              <Sparkles size={16} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-slate-800">Auto-Generated Password & Credentials</p>
+              <p className="text-[11px] text-slate-500">
+                The backend automatically generates a secure password and prepares a WhatsApp share link upon onboarding.
+              </p>
+            </div>
+          </div>
+
+          {/* Gender and Optional DOB */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-[11px] font-semibold text-slate-700">Gender</label>
+              <select
+                value={onboardFormData.gender}
+                onChange={(e) =>
+                  setOnboardFormData({ ...onboardFormData, gender: e.target.value as any })
+                }
+                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+              >
+                <option value="MALE">MALE</option>
+                <option value="FEMALE">FEMALE</option>
+                <option value="OTHER">OTHER</option>
+              </select>
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-semibold text-slate-700">Date of Birth</label>
+                <span className="text-[10px] text-slate-400">Optional</span>
+              </div>
+              <input
+                type="date"
+                value={onboardFormData.dateOfBirth || ""}
+                onChange={(e) =>
+                  setOnboardFormData({ ...onboardFormData, dateOfBirth: e.target.value })
+                }
+                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-3 pt-2">
+            <button
+              type="button"
+              onClick={closeOnboardModal}
+              className="flex-1 h-10 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 h-10 rounded-xl bg-[#285F49] hover:bg-[#1e4837] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition cursor-pointer"
+            >
+              {isSubmitting ? "Onboarding..." : "Onboard Resident"}
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Modal: Account Created & Credentials / WhatsApp Share */}
       {createdCredentials && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200"
+        <Modal
+          isOpen={true}
+          onClose={() => setCreatedCredentials(null)}
+          title="Resident Onboarded!"
+          subtitle="Account credentials ready to share with resident."
+          icon={CheckCircle}
+          maxWidth="max-w-md"
         >
-          <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
-            {/* Header */}
-            <div className="flex items-start justify-between pb-3 border-b border-[#E8E0D8]">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0 shadow-2xs">
-                  <CheckCircle size={22} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#111827]">
-                    Resident Onboarded!
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Account credentials ready to share with resident.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCreatedCredentials(null)}
-                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
+          <div className="p-5 sm:p-6 space-y-4">
 
             {/* Credential summary card */}
             <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-3">
@@ -1102,11 +1229,10 @@ export default function ResidentDirectoryPage() {
                     <button
                       type="button"
                       onClick={handleCopyCreatedPassword}
-                      className={`px-2 py-0.5 rounded text-[11px] font-bold flex items-center gap-1 transition cursor-pointer ${
-                        isCopiedCreds
+                      className={`px-2 py-0.5 rounded text-[11px] font-bold flex items-center gap-1 transition cursor-pointer ${isCopiedCreds
                           ? "bg-emerald-100 text-emerald-800"
                           : "bg-white text-[#285F49] border border-[#E8E0D8] hover:bg-[#F7EEE5]"
-                      }`}
+                        }`}
                     >
                       {isCopiedCreds ? (
                         <>
@@ -1146,7 +1272,7 @@ export default function ResidentDirectoryPage() {
                 className="w-full h-11 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-[#25D366]/25 transition cursor-pointer"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.456 5.711 1.457h.004c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.456 5.711 1.457h.004c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
                 </svg>
                 <span>Share Credentials on WhatsApp</span>
               </button>
@@ -1170,195 +1296,161 @@ export default function ResidentDirectoryPage() {
               </div>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {/* Modal: Edit Resident Profile */}
       {isEditUserModalOpen && selectedResident && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4"
+        <Modal
+          isOpen={true}
+          onClose={() => setIsEditUserModalOpen(false)}
+          title="Edit Resident Profile"
+          subtitle={selectedResident.mobile || ""}
+          icon={Edit}
+          maxWidth="max-w-lg"
+          preventClose={isSubmitting}
         >
-          <div className="w-full max-w-lg bg-white border border-[#E8E0D8] rounded-3xl p-6 shadow-2xl space-y-5 animate-in fade-in duration-150 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E8E0D8]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#F7EEE5] border border-[#E8E0D8] flex items-center justify-center text-[#285F49]">
-                  <Edit size={18} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#111827]">
-                    Edit Resident Profile
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    {selectedResident.mobile}
-                  </p>
-                </div>
+          <form onSubmit={handleUpdateResident} className="p-5 sm:p-6 space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-slate-700">First Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editUserFormData.firstName || ""}
+                  onChange={(e) =>
+                    setEditUserFormData({ ...editUserFormData, firstName: e.target.value })
+                  }
+                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                />
               </div>
-              <button
-                onClick={() => setIsEditUserModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-slate-700">Last Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editUserFormData.lastName || ""}
+                  onChange={(e) =>
+                    setEditUserFormData({ ...editUserFormData, lastName: e.target.value })
+                  }
+                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                />
+              </div>
             </div>
 
-            <form onSubmit={handleUpdateResident} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-700">First Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={editUserFormData.firstName || ""}
-                    onChange={(e) =>
-                      setEditUserFormData({ ...editUserFormData, firstName: e.target.value })
-                    }
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-700">Last Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={editUserFormData.lastName || ""}
-                    onChange={(e) =>
-                      setEditUserFormData({ ...editUserFormData, lastName: e.target.value })
-                    }
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-700">Gender</label>
-                  <select
-                    value={editUserFormData.gender || "MALE"}
-                    onChange={(e) =>
-                      setEditUserFormData({ ...editUserFormData, gender: e.target.value as any })
-                    }
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
-                  >
-                    <option value="MALE">MALE</option>
-                    <option value="FEMALE">FEMALE</option>
-                    <option value="OTHER">OTHER</option>
-                  </select>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-700">Date of Birth</label>
-                  <input
-                    type="date"
-                    value={editUserFormData.dateOfBirth || ""}
-                    onChange={(e) =>
-                      setEditUserFormData({ ...editUserFormData, dateOfBirth: e.target.value })
-                    }
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
-                  />
-                </div>
-              </div>
-
-              {/* Emergency Contact */}
-              <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2.5">
-                <span className="text-[11px] font-bold text-slate-700 block">Emergency Contact</span>
-                <div className="grid grid-cols-3 gap-2">
-                  <input
-                    type="text"
-                    placeholder="Name"
-                    value={editUserFormData.emergencyContact?.name || ""}
-                    onChange={(e) =>
-                      setEditUserFormData({
-                        ...editUserFormData,
-                        emergencyContact: {
-                          ...editUserFormData.emergencyContact,
-                          name: e.target.value,
-                        },
-                      })
-                    }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49]"
-                  />
-                  <input
-                    type="tel"
-                    placeholder="Phone"
-                    value={editUserFormData.emergencyContact?.phone || ""}
-                    onChange={(e) =>
-                      setEditUserFormData({
-                        ...editUserFormData,
-                        emergencyContact: {
-                          ...editUserFormData.emergencyContact,
-                          phone: e.target.value,
-                        },
-                      })
-                    }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49]"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Relationship"
-                    value={editUserFormData.emergencyContact?.relationship || ""}
-                    onChange={(e) =>
-                      setEditUserFormData({
-                        ...editUserFormData,
-                        emergencyContact: {
-                          ...editUserFormData.emergencyContact,
-                          relationship: e.target.value,
-                        },
-                      })
-                    }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49]"
-                  />
-                </div>
-              </div>
-
-              <div className="flex gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsEditUserModalOpen(false)}
-                  className="flex-1 h-10 rounded-xl bg-[#FAF7F2] hover:bg-slate-200/60 text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-slate-700">Gender</label>
+                <select
+                  value={editUserFormData.gender || "MALE"}
+                  onChange={(e) =>
+                    setEditUserFormData({ ...editUserFormData, gender: e.target.value as any })
+                  }
+                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="flex-1 h-10 rounded-xl bg-[#285F49] hover:bg-[#1e4938] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition cursor-pointer"
-                >
-                  {isSubmitting ? "Saving..." : "Save Resident Changes"}
-                </button>
+                  <option value="MALE">MALE</option>
+                  <option value="FEMALE">FEMALE</option>
+                  <option value="OTHER">OTHER</option>
+                </select>
               </div>
-            </form>
-          </div>
-        </div>
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold text-slate-700">Date of Birth</label>
+                <input
+                  type="date"
+                  value={editUserFormData.dateOfBirth || ""}
+                  onChange={(e) =>
+                    setEditUserFormData({ ...editUserFormData, dateOfBirth: e.target.value })
+                  }
+                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                />
+              </div>
+            </div>
+
+            {/* Emergency Contact */}
+            <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2.5">
+              <span className="text-[11px] font-bold text-slate-700 block">Emergency Contact</span>
+              <div className="grid grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  placeholder="Name"
+                  value={editUserFormData.emergencyContact?.name || ""}
+                  onChange={(e) =>
+                    setEditUserFormData({
+                      ...editUserFormData,
+                      emergencyContact: {
+                        ...editUserFormData.emergencyContact,
+                        name: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49]"
+                />
+                <input
+                  type="tel"
+                  placeholder="Phone"
+                  value={editUserFormData.emergencyContact?.phone || ""}
+                  onChange={(e) =>
+                    setEditUserFormData({
+                      ...editUserFormData,
+                      emergencyContact: {
+                        ...editUserFormData.emergencyContact,
+                        phone: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49]"
+                />
+                <input
+                  type="text"
+                  placeholder="Relationship"
+                  value={editUserFormData.emergencyContact?.relationship || ""}
+                  onChange={(e) =>
+                    setEditUserFormData({
+                      ...editUserFormData,
+                      emergencyContact: {
+                        ...editUserFormData.emergencyContact,
+                        relationship: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49]"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsEditUserModalOpen(false)}
+                className="flex-1 h-10 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex-1 h-10 rounded-xl bg-[#285F49] hover:bg-[#1e4837] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition cursor-pointer"
+              >
+                {isSubmitting ? "Saving..." : "Save Resident Changes"}
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
 
       {/* Modal: View Resident Details */}
       {isViewDetailsModalOpen && viewingResident && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4"
+        <Modal
+          isOpen={true}
+          onClose={() => setIsViewDetailsModalOpen(false)}
+          title={
+            `${viewingResident.profile?.firstName || ""} ${viewingResident.profile?.lastName || ""}`.trim() || "Resident Profile"
+          }
+          subtitle={viewingResident.mobile || ""}
+          icon={User}
+          maxWidth="max-w-md"
         >
-          <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 shadow-2xl space-y-5 animate-in fade-in duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E8E0D8]">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] flex items-center justify-center text-[#285F49] font-bold">
-                  {viewingResident.profile?.firstName?.[0] || "U"}
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#111827]">
-                    {viewingResident.profile?.firstName} {viewingResident.profile?.lastName}
-                  </h3>
-                  <p className="text-xs text-slate-500">{viewingResident.mobile}</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsViewDetailsModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
+          <div className="p-5 sm:p-6 space-y-4">
 
             <div className="space-y-3.5 text-xs">
               {/* Allocation Info */}
@@ -1521,13 +1613,13 @@ export default function ResidentDirectoryPage() {
               <button
                 type="button"
                 onClick={() => setIsViewDetailsModalOpen(false)}
-                className="w-full h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
+                className="w-full h-10 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
               >
                 Close
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

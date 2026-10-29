@@ -159,6 +159,11 @@ export const getReceiptByIdentifierAPI = async (
 };
 
 /**
+ * Alias for getReceiptByIdentifierAPI to support payment receipt fetch by ID/number
+ */
+export const getPaymentReceiptAPI = getReceiptByIdentifierAPI;
+
+/**
  * 9. GET /api/pg/rents/receipts/:identifier/pdf
  * Required Role: PG_ADMIN
  * Download/stream styled A4 PDF payment receipt document directly (Content-Type: application/pdf).

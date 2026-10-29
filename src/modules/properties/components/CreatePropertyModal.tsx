@@ -24,6 +24,7 @@ import {
   buildWhatsAppShareUrl,
   formatPropertyAddress,
 } from "../propertyUtils";
+import { Modal } from "../../../components/common/Modal";
 
 interface CreatePropertyModalProps {
   isOpen: boolean;
@@ -389,31 +390,15 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
     const formattedAddress = formatPropertyAddress(createdProperty.address);
 
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-        <div className="relative w-full max-w-xl bg-white rounded-3xl border border-[#E8E0D8] shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-          {/* Header */}
-          <div className="px-6 py-5 bg-[#285F49] text-white flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-white shadow-xs">
-                <Sparkles size={20} />
-              </div>
-              <div>
-                <h2 className="text-base font-bold">Property Created Successfully!</h2>
-                <p className="text-xs text-[#F0D8C0]">
-                  Auto-generated Property Code is ready to share
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={handleResetAndClose}
-              className="p-1.5 rounded-xl hover:bg-white/20 text-white/90 hover:text-white transition cursor-pointer"
-            >
-              <X size={18} />
-            </button>
-          </div>
-
-          {/* Body */}
-          <div className="p-6 space-y-5">
+      <Modal
+        isOpen={isOpen}
+        onClose={handleResetAndClose}
+        title="Property Created Successfully!"
+        subtitle="Auto-generated Property Code is ready to share"
+        icon={Sparkles}
+        maxWidth="max-w-xl"
+      >
+        <div className="p-6 space-y-5">
             {/* Property Summary Pill */}
             <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center justify-between gap-3">
               <div className="min-w-0">
@@ -520,37 +505,21 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
               </button>
             </div>
           </div>
-        </div>
-      </div>
+      </Modal>
     );
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-3xl bg-white rounded-3xl border border-[#E8E0D8] shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="px-6 py-5 bg-gradient-to-r from-[#F7EEE5]/70 via-white to-[#F7EEE5]/30 border-b border-[#E8E0D8] flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#F0D8C0]/50 border border-[#E8E0D8] text-[#285F49] flex items-center justify-center">
-              <Building2 size={20} />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-[#111827]">Add New PG Property</h2>
-              <p className="text-xs text-slate-500">
-                Onboard a new hostel branch with contact details, amenities, and photo gallery
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={handleResetAndClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-[#FAF7F2] transition cursor-pointer"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Form Body */}
-        <form noValidate onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[75vh] overflow-y-auto custom-scrollbar">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleResetAndClose}
+      title="Add New PG Property"
+      subtitle="Onboard a new hostel branch with contact details, amenities, and photo gallery"
+      icon={Building2}
+      maxWidth="max-w-3xl"
+      preventClose={isSubmitting}
+    >
+      <form noValidate onSubmit={handleSubmit} className="p-6 space-y-6">
           {validationError && (
             <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-700 text-xs flex items-center gap-2">
               <AlertCircle size={16} className="shrink-0 text-rose-600" />
@@ -1063,8 +1032,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

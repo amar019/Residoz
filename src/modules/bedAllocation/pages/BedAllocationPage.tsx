@@ -28,7 +28,6 @@ import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import {
   showToastInfo,
   showSuccessAlert,
-  showConfirmDialog,
   showErrorAlert,
 } from "../../../lib/sweetalert";
 import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";
@@ -90,6 +89,10 @@ export const BedAllocationPage: React.FC = () => {
   const [maintenanceAmount, setMaintenanceAmount] = useState<number | "">("");
   const [dueDayOfMonth, setDueDayOfMonth] = useState<number>(5);
   const [remarks, setRemarks] = useState<string>("");
+  const [depositStatus, setDepositStatus] = useState<"PENDING" | "PAID" | "PARTIALLY_PAID">("PENDING");
+  const [depositPaidAmount, setDepositPaidAmount] = useState<number | "">("");
+  const [depositPaymentMethod, setDepositPaymentMethod] = useState<string>("UPI");
+  const [depositReferenceNumber, setDepositReferenceNumber] = useState<string>("");
 
   // Search & filter states
   const [userSearchQuery, setUserSearchQuery] = useState("");
@@ -383,7 +386,7 @@ export const BedAllocationPage: React.FC = () => {
 
   // Handle automatic hierarchy defaults (cascade Property -> Building -> Floor -> Room)
   useEffect(() => {
-    // 1. If preselected bed exists, resolve its full location chain
+    // 1. If preselected bed exists in query params, resolve its full location chain
     if (preselectedBedId && allBeds.length > 0) {
       const targetBed = allBeds.find((b) => b._id === preselectedBedId);
       if (targetBed) {
@@ -398,13 +401,29 @@ export const BedAllocationPage: React.FC = () => {
       }
     }
 
-    // 2. Default property
+    // 2. By default, locate the first available bed across all beds to show the available bed 1st
+    if (!preselectedBedId && !selectedBedId && allBeds.length > 0) {
+      const firstAvailBed = allBeds.find((b) => b.status === "AVAILABLE");
+      if (firstAvailBed) {
+        const details = getBedDetails(firstAvailBed);
+        if (details) {
+          if (details.propertyId) setSelectedPropertyId(String(details.propertyId));
+          if (details.buildingId) setSelectedBuildingId(String(details.buildingId));
+          if (details.floorId) setSelectedFloorId(String(details.floorId));
+          if (details.roomId) setSelectedRoomId(String(details.roomId));
+          setSelectedBedId(firstAvailBed._id);
+          return;
+        }
+      }
+    }
+
+    // 3. Default property fallback
     if (!selectedPropertyId && properties.length > 0) {
       setSelectedPropertyId(properties[0]._id);
     }
-  }, [properties, allBeds, preselectedBedId, selectedPropertyId, getBedDetails]);
+  }, [properties, allBeds, preselectedBedId, selectedPropertyId, selectedBedId, getBedDetails]);
 
-  // When selectedPropertyId changes, ensure selectedBuildingId is valid
+  // When selectedPropertyId changes, ensure selectedBuildingId is valid (preferring buildings with available beds)
   useEffect(() => {
     if (!selectedPropertyId) return;
     const propBuildings = buildings.filter((b) => {
@@ -415,14 +434,20 @@ export const BedAllocationPage: React.FC = () => {
     if (propBuildings.length > 0) {
       const exists = propBuildings.some((b) => b._id === selectedBuildingId);
       if (!exists) {
-        setSelectedBuildingId(propBuildings[0]._id);
+        const bldgWithAvail = propBuildings.find((bldg) =>
+          allBeds.some((b) => {
+            const bBldgId = typeof b.buildingId === "object" ? b.buildingId?._id : b.buildingId;
+            return bBldgId === bldg._id && b.status === "AVAILABLE";
+          })
+        );
+        setSelectedBuildingId(bldgWithAvail ? bldgWithAvail._id : propBuildings[0]._id);
       }
     } else {
       setSelectedBuildingId("");
     }
-  }, [selectedPropertyId, buildings, selectedBuildingId]);
+  }, [selectedPropertyId, buildings, selectedBuildingId, allBeds]);
 
-  // When selectedBuildingId changes, ensure selectedFloorId is valid
+  // When selectedBuildingId changes, ensure selectedFloorId is valid (preferring floors with available beds)
   useEffect(() => {
     if (!selectedBuildingId && !selectedPropertyId) return;
     const bldgFloors = floors.filter((f) => {
@@ -436,12 +461,18 @@ export const BedAllocationPage: React.FC = () => {
     if (bldgFloors.length > 0) {
       const exists = bldgFloors.some((f) => f._id === selectedFloorId);
       if (!exists) {
-        setSelectedFloorId(bldgFloors[0]._id);
+        const floorWithAvail = bldgFloors.find((f) =>
+          allBeds.some((b) => {
+            const bFloorId = typeof b.floorId === "object" ? b.floorId?._id : b.floorId;
+            return bFloorId === f._id && b.status === "AVAILABLE";
+          })
+        );
+        setSelectedFloorId(floorWithAvail ? floorWithAvail._id : bldgFloors[0]._id);
       }
     } else {
       setSelectedFloorId("");
     }
-  }, [selectedPropertyId, selectedBuildingId, floors, selectedFloorId]);
+  }, [selectedPropertyId, selectedBuildingId, floors, selectedFloorId, allBeds]);
 
   // Filter rooms by selected property, building, floor
   const currentFloorRooms = useMemo(() => {
@@ -457,17 +488,23 @@ export const BedAllocationPage: React.FC = () => {
     });
   }, [rooms, selectedPropertyId, selectedBuildingId, selectedFloorId]);
 
-  // When currentFloorRooms changes, ensure selectedRoomId is valid
+  // When currentFloorRooms changes, ensure selectedRoomId is valid (preferring rooms with available beds)
   useEffect(() => {
     if (currentFloorRooms.length > 0) {
       const exists = currentFloorRooms.some((r) => r._id === selectedRoomId);
       if (!exists) {
-        setSelectedRoomId(currentFloorRooms[0]._id);
+        const roomWithAvail = currentFloorRooms.find((r) =>
+          allBeds.some((b) => {
+            const bRoomId = typeof b.roomId === "object" ? b.roomId?._id : b.roomId;
+            return bRoomId === r._id && b.status === "AVAILABLE";
+          })
+        );
+        setSelectedRoomId(roomWithAvail ? roomWithAvail._id : currentFloorRooms[0]._id);
       }
     } else {
       setSelectedRoomId("");
     }
-  }, [currentFloorRooms, selectedRoomId]);
+  }, [currentFloorRooms, selectedRoomId, allBeds]);
 
   // Active room entity
   const selectedRoom = useMemo(() => {
@@ -494,17 +531,14 @@ export const BedAllocationPage: React.FC = () => {
     return allBeds.find((b) => b._id === selectedBedId) || null;
   }, [allBeds, selectedBedId]);
 
-  // Auto-select first available bed when switching room (if not already selecting a valid available bed in this room)
+  // When switching rooms, keep the selected bed if it belongs to the newly selected room.
+  // Otherwise, default to the first available bed (or first bed in the room).
   useEffect(() => {
     if (bedsInSelectedRoom.length > 0) {
       const currentBedInRoom = bedsInSelectedRoom.find((b) => b._id === selectedBedId);
-      if (!currentBedInRoom || currentBedInRoom.status !== "AVAILABLE") {
-        const firstAvail = bedsInSelectedRoom.find((b) => b.status === "AVAILABLE");
-        if (firstAvail) {
-          setSelectedBedId(firstAvail._id);
-        } else {
-          setSelectedBedId("");
-        }
+      if (!currentBedInRoom) {
+        const firstAvail = bedsInSelectedRoom.find((b) => b.status === "AVAILABLE") || bedsInSelectedRoom[0];
+        setSelectedBedId(firstAvail ? firstAvail._id : "");
       }
     } else {
       setSelectedBedId("");
@@ -612,9 +646,14 @@ export const BedAllocationPage: React.FC = () => {
     });
   }, [occupiedBeds, occupiedSearchQuery, getBedDetails, getOccupantDetails]);
 
-  // Handle bed selection click
+  // Compute occupant details for the selected bed (if occupied)
+  const selectedOccupant = useMemo(() => {
+    if (!selectedBed || selectedBed.status !== "OCCUPIED") return null;
+    return getOccupantDetails(selectedBed);
+  }, [selectedBed, getOccupantDetails]);
+
+  // Handle bed selection click (allow both available and occupied beds to be selected)
   const handleSelectBed = (bed: Bed) => {
-    if (bed.status !== "AVAILABLE") return;
     setSelectedBedId(bed._id);
   };
 
@@ -626,6 +665,10 @@ export const BedAllocationPage: React.FC = () => {
     // Form validations
     if (!selectedBedId) {
       setFormError("Please select an available bed to allocate.");
+      return;
+    }
+    if (selectedBed?.status !== "AVAILABLE") {
+      setFormError("The selected bed is occupied and cannot be re-allocated.");
       return;
     }
     if (!selectedUserId) {
@@ -669,37 +712,40 @@ export const BedAllocationPage: React.FC = () => {
       ? `${selectedUser.profile.firstName} ${selectedUser.profile.lastName || ""}`.trim()
       : selectedUser?.mobile || "Selected Resident";
 
-    const bedLabel = selectedBed
-      ? `${selectedBed.bedNumber} (Room ${selectedBedDetails?.roomNumber || ""}, ${selectedBedDetails?.floorName || ""}${selectedBedDetails?.buildingName ? `, ${selectedBedDetails.buildingName}` : ""})`
-      : "Selected Bed";
-
-    // Confirmation Summary Modal before calling API
-    const confirmed = await showConfirmDialog({
-      title: "Confirm Bed Allocation?",
-      text: `Allocate ${bedLabel} to resident ${residentName} for INR ${rentAmount}/month? Note: Residoz will automatically establish recurring billing and generate their initial rent bill.`,
-      confirmButtonText: "Yes, Allocate Bed",
-      cancelButtonText: "Cancel",
-    });
-
-    if (!confirmed) return;
-
     setIsSubmitting(true);
     try {
-      const res = await allocateBedAPI(selectedBedId, {
+      const payload: any = {
         userId: selectedUserId,
         rentAmount: Number(rentAmount),
         depositAmount: Number(depositAmount),
         maintenanceAmount: maintenanceAmount === "" ? 0 : Number(maintenanceAmount),
         dueDayOfMonth: Number(dueDayOfMonth),
         remarks: remarks.trim() || undefined,
-      });
+      };
+
+      if (depositStatus && depositStatus !== "PENDING") {
+        payload.depositStatus = depositStatus;
+        payload.depositPaidAmount = depositPaidAmount !== "" ? Number(depositPaidAmount) : Number(depositAmount);
+        payload.depositPaymentMethod = depositPaymentMethod || "UPI";
+        if (depositReferenceNumber.trim()) {
+          payload.depositReferenceNumber = depositReferenceNumber.trim();
+        }
+      }
+
+      const res = await allocateBedAPI(selectedBedId, payload);
 
       if (res.success) {
+        // Close modal first
+        setIsAssignModalOpen(false);
+
         showSuccessAlert(
           "Bed Allocated Successfully!",
           `<p><b>Bed ${selectedBed?.bedNumber}</b> has been successfully assigned to <b>${residentName}</b>.</p>
-           <p class="mt-2 text-slate-500 text-xs">Financial setup created & initial rent bill automatically generated by backend.</p>
-           <p class="mt-2 text-xs"><a href="/rents?userId=${selectedUserId}" class="text-[#285F49] font-bold underline">View Invoices in Rent & Collections →</a></p>`,
+           <p class="mt-2 text-slate-500 text-xs">Financial setup created, initial rent bill generated, and persistent Security Deposit record initialized.</p>
+           <div class="mt-2 flex flex-col gap-1 text-xs">
+             <a href="/deposits?userId=${selectedUserId}" class="text-[#285F49] font-bold underline">Manage Security Deposit & Collect Receipt →</a>
+             <a href="/rents?userId=${selectedUserId}" class="text-[#285F49] font-bold underline">View Invoices in Rent & Collections →</a>
+           </div>`,
         );
 
         // Reset form & state
@@ -709,7 +755,9 @@ export const BedAllocationPage: React.FC = () => {
         setDepositAmount("");
         setMaintenanceAmount("");
         setRemarks("");
-        setIsAssignModalOpen(false);
+        setDepositStatus("PENDING");
+        setDepositPaidAmount("");
+        setDepositReferenceNumber("");
         setSearchParams({});
 
         // Reload fresh registry data
@@ -923,10 +971,15 @@ export const BedAllocationPage: React.FC = () => {
                   <SelectedBedSummaryPanel
                     selectedBed={selectedBed}
                     bedDetails={selectedBedDetails}
+                    occupantDetails={selectedOccupant}
                     onProceedToResident={() => {
-                      if (selectedBed) {
+                      if (selectedBed && selectedBed.status === "AVAILABLE") {
                         setIsAssignModalOpen(true);
                       }
+                    }}
+                    onOpenReleaseModal={(bed) => {
+                      setActiveBedToRelease(bed);
+                      setIsReleaseModalOpen(true);
                     }}
                   />
                 </div>
@@ -959,6 +1012,14 @@ export const BedAllocationPage: React.FC = () => {
                 setDueDayOfMonth={setDueDayOfMonth}
                 remarks={remarks}
                 setRemarks={setRemarks}
+                depositStatus={depositStatus}
+                setDepositStatus={setDepositStatus}
+                depositPaidAmount={depositPaidAmount}
+                setDepositPaidAmount={setDepositPaidAmount}
+                depositPaymentMethod={depositPaymentMethod}
+                setDepositPaymentMethod={setDepositPaymentMethod}
+                depositReferenceNumber={depositReferenceNumber}
+                setDepositReferenceNumber={setDepositReferenceNumber}
                 onSubmit={handleAllocate}
                 isSubmitting={isSubmitting}
                 formError={formError}
@@ -1134,6 +1195,11 @@ export const BedAllocationPage: React.FC = () => {
         }}
         bed={activeBedToRelease}
         occupantName={activeBedToRelease ? getOccupantDetails(activeBedToRelease).name : undefined}
+        roomNumber={
+          activeBedToRelease
+            ? getBedDetails(activeBedToRelease)?.roomNumber || selectedBedDetails?.roomNumber
+            : undefined
+        }
         onSuccess={loadAllocationData}
       />
     </div>

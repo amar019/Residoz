@@ -25,6 +25,7 @@ import {
   DoorOpen,
   History,
   MessageSquare,
+  ShieldCheck,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../Redux/store";
 import { logoutThunk } from "../../modules/auth/authThunks";
@@ -71,9 +72,10 @@ const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
     title: "OPERATIONS",
     items: [
       { id: "residents", label: "Resident Directory", icon: Users, path: "/residents" },
+      { id: "allocations", label: "Assign Bed", icon: UserCheck, path: "/bed-allocation" },
+
 
       { id: "properties", label: "Properties", icon: Building2, path: "/properties" },
-      { id: "allocations", label: "Assign Resident", icon: UserCheck, path: "/bed-allocation" },
 
       { id: "buildings-floors", label: "Buildings & Floors", icon: Layers, path: "/buildings-floors" },
       { id: "rooms-beds", label: "Rooms & Beds", icon: DoorOpen, path: "/rooms-beds" },
@@ -87,6 +89,7 @@ const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
     title: "FINANCE",
     items: [
       { id: "billing", label: "Rent & Collections", icon: CreditCard, path: "/rents" },
+      { id: "deposits", label: "Security Deposits", icon: ShieldCheck, path: "/deposits" },
       { id: "analytics", label: "Revenue Analytics", icon: TrendingUp },
     ],
   },
@@ -129,6 +132,7 @@ const ROUTE_CONFIG: Record<string, { id: string; label: string }> = {
   "/bed-allocation": { id: "allocations", label: "Assign Resident" },
   "/room-bed-history": { id: "history", label: "Room & Bed History" },
   "/rents": { id: "billing", label: "Rent & Collections" },
+  "/deposits": { id: "deposits", label: "Security Deposits" },
   "/residents": { id: "residents", label: "Resident Directory" },
   "/enquiries": { id: "enquiries", label: "Enquiries & Complaints" },
   "/settings": { id: "settings", label: "Settings & Profile" },
@@ -169,7 +173,8 @@ export const Layout: React.FC<LayoutProps> = ({
   // Layout interactive states: match active item from explicit prop, route map, or nav groups
   const currentRouteMeta =
     ROUTE_CONFIG[location.pathname] ||
-    (location.pathname.startsWith("/properties") ? ROUTE_CONFIG["/properties"] : undefined);
+    (location.pathname.startsWith("/properties") ? ROUTE_CONFIG["/properties"] : undefined) ||
+    (location.pathname.startsWith("/enquiries") ? ROUTE_CONFIG["/enquiries"] : undefined);
   const matchedItem = currentRouteMeta
     ? currentRouteMeta
     : effectiveNavGroups.flatMap((g) => g.items).find((i) => i.path === location.pathname);

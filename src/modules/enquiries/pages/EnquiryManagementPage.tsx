@@ -1,14 +1,9 @@
 import React, { useEffect, useState, useCallback } from "react";
-import {
-  RefreshCw,
-  AlertCircle,
-} from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import {
   fetchEnquiriesThunk,
   fetchEnquiryDetailThunk,
-  respondToEnquiryThunk,
-  updateEnquiryStatusThunk,
   setFilterPropertyId,
   setFilterStatus,
   setFilterCategory,
@@ -17,51 +12,60 @@ import {
   setPaginationPage,
   setPaginationLimit,
   resetFilters,
-  setSelectedEnquiry,
 } from "../enquirySlice";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
 import type { Property } from "../../../types/property.types";
-import type {
-  Enquiry,
-  EnquiryResponsePayload,
-  EnquiryStatusUpdatePayload,
-} from "../../../types/enquiry.types";
+import type { Enquiry } from "../../../types/enquiry.types";
 import {
   showToastSuccess,
   showToastError,
   showToastInfo,
 } from "../../../lib/sweetalert";
 
-import EnquirySummaryCards from "../components/EnquirySummaryCards";
+import EnquiryHeader from "../components/EnquiryHeader";
 import EnquiryFilterBar from "../components/EnquiryFilterBar";
+import EnquiryCardGrid from "../components/EnquiryCardGrid";
 import EnquiryTable from "../components/EnquiryTable";
 import EnquiryPaginationBar from "../components/EnquiryPaginationBar";
-import EnquiryDetailDrawer from "../components/EnquiryDetailDrawer";
+import EnquiryDetailsModal from "../components/EnquiryDetailsModal";
+import EnquiryChangeStatusModal from "../components/EnquiryChangeStatusModal";
 
 export const EnquiryManagementPage: React.FC = () => {
   const dispatch = useAppDispatch();
 
-  // Redux state
+  // Redux enquiry state
   const {
     enquiries,
-    selectedEnquiry,
     summary,
     pagination,
     filters,
     isLoading,
-    isDetailLoading,
-    isSubmittingResponse,
-    isUpdatingStatus,
     error,
   } = useAppSelector((state) => state.enquiry);
+
+  // View mode toggle: default is "cards" (Individual Compact Cards view), persisted in sessionStorage
+  const [viewMode, setViewMode] = useState<"cards" | "list">(() => {
+    return (
+      (sessionStorage.getItem("residoz_enquiry_view_mode") as "cards" | "list") ||
+      "cards"
+    );
+  });
+
+  const handleViewModeChange = (mode: "cards" | "list") => {
+    setViewMode(mode);
+    sessionStorage.setItem("residoz_enquiry_view_mode", mode);
+  };
+
+  // Details Modal state (keeps admin on Enquiry Management page)
+  const [selectedEnquiryId, setSelectedEnquiryId] = useState<string | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Separate Change Status Modal state
+  const [statusModalEnquiry, setStatusModalEnquiry] = useState<Enquiry | null>(null);
 
   // Properties list for dropdown filter
   const [properties, setProperties] = useState<Property[]>([]);
   const [isPropertiesLoading, setIsPropertiesLoading] = useState(false);
-
-  // Drawer open state and selected enquiry ID
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [activeEnquiryId, setActiveEnquiryId] = useState<string | null>(null);
 
   // 1. Fetch properties catalog once on mount
   useEffect(() => {
@@ -74,7 +78,7 @@ export const EnquiryManagementPage: React.FC = () => {
           setProperties(res.data);
         }
       } catch (err) {
-        console.warn("Could not load properties catalog for filter:", err);
+        console.warn("Could not load properties catalog:", err);
       } finally {
         if (isMounted) setIsPropertiesLoading(false);
       }
@@ -90,7 +94,8 @@ export const EnquiryManagementPage: React.FC = () => {
   const loadEnquiries = useCallback(async () => {
     await dispatch(
       fetchEnquiriesThunk({
-        propertyId: filters.propertyId !== "ALL" ? filters.propertyId : undefined,
+        propertyId:
+          filters.propertyId !== "ALL" ? filters.propertyId : undefined,
         status: filters.status !== "ALL" ? filters.status : undefined,
         category: filters.category !== "ALL" ? filters.category : undefined,
         priority: filters.priority !== "ALL" ? filters.priority : undefined,
@@ -110,7 +115,8 @@ export const EnquiryManagementPage: React.FC = () => {
     showToastInfo("Refreshing enquiries...");
     const result = await dispatch(
       fetchEnquiriesThunk({
-        propertyId: filters.propertyId !== "ALL" ? filters.propertyId : undefined,
+        propertyId:
+          filters.propertyId !== "ALL" ? filters.propertyId : undefined,
         status: filters.status !== "ALL" ? filters.status : undefined,
         category: filters.category !== "ALL" ? filters.category : undefined,
         priority: filters.priority !== "ALL" ? filters.priority : undefined,
@@ -121,75 +127,23 @@ export const EnquiryManagementPage: React.FC = () => {
     );
 
     if (fetchEnquiriesThunk.fulfilled.match(result)) {
-      showToastSuccess(`Enquiries refreshed (${result.payload.enquiries.length} loaded)`);
+      showToastSuccess(
+        `Enquiries refreshed (${result.payload.enquiries.length} loaded)`,
+      );
     } else {
       showToastError(result.payload || "Failed to refresh enquiries");
     }
   };
 
-  // Open Enquiry Detail
-  const handleViewEnquiry = async (enquiry: Enquiry) => {
-    setActiveEnquiryId(enquiry._id);
-    setIsDrawerOpen(true);
-    dispatch(setSelectedEnquiry(enquiry));
-    // Fetch fresh detail from backend
-    dispatch(fetchEnquiryDetailThunk(enquiry._id));
+  // Open Enquiry Details Modal directly on the current page
+  const handleSelectEnquiry = (enquiry: Enquiry) => {
+    setSelectedEnquiryId(enquiry._id);
+    setIsModalOpen(true);
   };
 
-  // Refresh Single Enquiry Detail
-  const handleRefreshDetail = (id: string) => {
-    dispatch(fetchEnquiryDetailThunk(id));
-  };
-
-  // Close Detail Drawer
-  const handleCloseDrawer = () => {
-    setIsDrawerOpen(false);
-    setActiveEnquiryId(null);
-    dispatch(setSelectedEnquiry(null));
-  };
-
-  // Handle Official Response Submission
-  const handleSubmitResponse = async (
-    enquiryId: string,
-    payload: EnquiryResponsePayload,
-  ): Promise<boolean> => {
-    const result = await dispatch(
-      respondToEnquiryThunk({
-        enquiryId,
-        payload,
-      }),
-    );
-
-    if (respondToEnquiryThunk.fulfilled.match(result)) {
-      // Refresh list to update status and summary counts
-      loadEnquiries();
-      return true;
-    } else {
-      showToastError(result.payload || "Failed to submit response");
-      return false;
-    }
-  };
-
-  // Handle Status Update
-  const handleUpdateStatus = async (
-    enquiryId: string,
-    payload: EnquiryStatusUpdatePayload,
-  ): Promise<boolean> => {
-    const result = await dispatch(
-      updateEnquiryStatusThunk({
-        enquiryId,
-        payload,
-      }),
-    );
-
-    if (updateEnquiryStatusThunk.fulfilled.match(result)) {
-      // Refresh list to update status and summary counts
-      loadEnquiries();
-      return true;
-    } else {
-      showToastError(result.payload || "Failed to update status");
-      return false;
-    }
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedEnquiryId(null);
   };
 
   const hasActiveFilters =
@@ -200,41 +154,20 @@ export const EnquiryManagementPage: React.FC = () => {
     filters.search.trim().length > 0;
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
-      {/* A. Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              Enquiry Management
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
-              {summary.total.toLocaleString()} total
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Manage resident complaints, maintenance requests, and other enquiries.
-          </p>
-        </div>
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto min-h-screen">
+      {/* 1. Page Header */}
+      <EnquiryHeader
+        totalCount={summary.total}
+        properties={properties}
+        selectedPropertyId={filters.propertyId}
+        onPropertyChange={(pId) => dispatch(setFilterPropertyId(pId))}
+        viewMode={viewMode}
+        onViewModeChange={handleViewModeChange}
+        onRefresh={handleRefresh}
+        isLoading={isLoading}
+      />
 
-        {/* Header Action Buttons */}
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
-          <button
-            onClick={handleRefresh}
-            disabled={isLoading}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-bold shadow-2xs transition cursor-pointer disabled:opacity-50"
-            title="Refresh list"
-          >
-            <RefreshCw
-              size={14}
-              className={isLoading ? "animate-spin text-[#285F49]" : "text-slate-500"}
-            />
-            <span>Refresh</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Network / API Error Alert Banner */}
+      {/* API / Network Error Alert */}
       {error && (
         <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start gap-3 text-xs">
           <AlertCircle size={18} className="text-rose-600 shrink-0 mt-0.5" />
@@ -251,15 +184,7 @@ export const EnquiryManagementPage: React.FC = () => {
         </div>
       )}
 
-      {/* B. Summary Cards */}
-      <EnquirySummaryCards
-        summary={summary}
-        selectedStatus={filters.status}
-        onSelectStatus={(status) => dispatch(setFilterStatus(status))}
-        isLoading={isLoading}
-      />
-
-      {/* D. Filter & Keyword Search Bar */}
+      {/* 2. Search & Filter Bar */}
       <EnquiryFilterBar
         properties={properties}
         isPropertiesLoading={isPropertiesLoading}
@@ -277,16 +202,28 @@ export const EnquiryManagementPage: React.FC = () => {
         totalResults={pagination.total}
       />
 
-      {/* C. Enquiry List Table */}
-      <EnquiryTable
-        enquiries={enquiries}
-        isLoading={isLoading}
-        onViewEnquiry={handleViewEnquiry}
-        onClearFilters={() => dispatch(resetFilters())}
-        hasActiveFilters={hasActiveFilters}
-      />
+      {/* 4. Main View Content: Individual Compact Cards vs List Table */}
+      {viewMode === "cards" ? (
+        <EnquiryCardGrid
+          enquiries={enquiries}
+          isLoading={isLoading}
+          onViewEnquiry={handleSelectEnquiry}
+          onOpenChangeStatus={(enquiry) => setStatusModalEnquiry(enquiry)}
+          onClearFilters={() => dispatch(resetFilters())}
+          hasActiveFilters={hasActiveFilters}
+        />
+      ) : (
+        <EnquiryTable
+          enquiries={enquiries}
+          isLoading={isLoading}
+          onViewEnquiry={handleSelectEnquiry}
+          onOpenChangeStatus={(enquiry) => setStatusModalEnquiry(enquiry)}
+          onClearFilters={() => dispatch(resetFilters())}
+          hasActiveFilters={hasActiveFilters}
+        />
+      )}
 
-      {/* E. Pagination Controls */}
+      {/* 5. Pagination Bar (consistent across both views) */}
       <EnquiryPaginationBar
         pagination={pagination}
         onPageChange={(page) => dispatch(setPaginationPage(page))}
@@ -294,18 +231,27 @@ export const EnquiryManagementPage: React.FC = () => {
         isLoading={isLoading}
       />
 
-      {/* 4 & 5 & 6. Enquiry Details Drawer & Action Forms */}
-      <EnquiryDetailDrawer
-        enquiryId={activeEnquiryId}
-        enquiry={selectedEnquiry}
-        isOpen={isDrawerOpen}
-        isLoading={isDetailLoading}
-        isSubmittingResponse={isSubmittingResponse}
-        isUpdatingStatus={isUpdatingStatus}
-        onClose={handleCloseDrawer}
-        onRefreshDetail={handleRefreshDetail}
-        onSubmitResponse={handleSubmitResponse}
-        onUpdateStatus={handleUpdateStatus}
+      {/* 6. Premium Enquiry Details Modal (Keeps admin on Enquiry Management Page) */}
+      <EnquiryDetailsModal
+        isOpen={isModalOpen}
+        enquiryId={selectedEnquiryId}
+        onClose={handleCloseModal}
+        onEnquiryUpdated={loadEnquiries}
+        onOpenChangeStatus={(enquiry) => setStatusModalEnquiry(enquiry)}
+      />
+
+      {/* 7. Dedicated Change Status Modal (Separate from Details) */}
+      <EnquiryChangeStatusModal
+        isOpen={!!statusModalEnquiry}
+        enquiry={statusModalEnquiry}
+        onClose={() => setStatusModalEnquiry(null)}
+        onStatusUpdated={() => {
+          loadEnquiries();
+          // Also refresh detail modal if open
+          if (selectedEnquiryId) {
+            dispatch(fetchEnquiryDetailThunk(selectedEnquiryId));
+          }
+        }}
       />
     </div>
   );

@@ -1,36 +1,33 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   X,
-  Receipt,
+  Calendar,
   Building2,
-  DoorOpen,
-  BedDouble,
   User,
+  CreditCard,
+  Sliders,
+  Receipt,
+  Download,
   AlertTriangle,
   Clock,
-  Printer,
-  Sliders,
   CheckCircle2,
-  CreditCard,
+  FileCheck2,
+  FileText,
   Loader2,
-  Download,
-  RotateCcw,
-  Eye,
 } from "lucide-react";
-import type { RentBill } from "../../../types/rent.types";
+import type { RentBill, PaymentTransaction } from "../../../types/rent.types";
 import { getRentBillByIdAPI, downloadReceiptPdfAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
-import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
+import { showErrorAlert, showToastSuccess } from "../../../lib/sweetalert";
+import { Modal } from "../../../components/common/Modal";
 
 interface BillDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
   billId: string | null;
   initialBill?: RentBill | null;
-  onOpenAdjustModal: (bill: RentBill) => void;
   onOpenRecordPayment?: (bill: RentBill) => void;
-  onOpenReceiptModal?: (identifier: string) => void;
-  onOpenCancelPayment?: (paymentId: string, amount: number, ref?: string) => void;
+  onOpenAdjustModal: (bill: RentBill) => void;
 }
 
 export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
@@ -38,89 +35,103 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
   onClose,
   billId,
   initialBill,
-  onOpenAdjustModal,
   onOpenRecordPayment,
-  onOpenReceiptModal,
-  onOpenCancelPayment,
+  onOpenAdjustModal,
 }) => {
   const [bill, setBill] = useState<RentBill | null>(initialBill || null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [downloadingReceiptId, setDownloadingReceiptId] = useState<string | null>(null);
 
+  // Sync initialBill when provided
+  useEffect(() => {
+    if (initialBill) {
+      setBill(initialBill);
+    }
+  }, [initialBill]);
+
+  // Fetch full details if only billId is provided or to refresh live payments
   useEffect(() => {
     if (!isOpen || !billId) return;
 
+    let isMounted = true;
     const fetchBill = async () => {
       setIsLoading(true);
       setErrorMessage(null);
       try {
         const res = await getRentBillByIdAPI(billId);
-        if (res.success && res.data) {
-          setBill(res.data);
-        } else {
-          setErrorMessage(res.message || "Failed to load bill details.");
+        if (isMounted) {
+          if (res.success && res.data) {
+            setBill(res.data);
+          } else {
+            setErrorMessage(res.message || "Failed to load bill details.");
+          }
         }
       } catch (err: unknown) {
-        setErrorMessage(extractApiErrorMessage(err, "Failed to load rent bill record"));
+        if (isMounted) {
+          setErrorMessage(
+            extractApiErrorMessage(err, "Failed to load rent bill record")
+          );
+        }
       } finally {
-        setIsLoading(false);
+        if (isMounted) setIsLoading(false);
       }
     };
 
     fetchBill();
+    return () => {
+      isMounted = false;
+    };
   }, [isOpen, billId]);
 
   if (!isOpen) return null;
 
   const residentName =
-    typeof bill?.userId === "object" && bill?.userId?.profile
+    typeof bill?.userId === "object" && bill.userId?.profile
       ? `${bill.userId.profile.firstName || ""} ${bill.userId.profile.lastName || ""}`.trim()
       : "Resident";
 
   const residentMobile =
-    typeof bill?.userId === "object" ? bill?.userId?.mobile : "—";
-  const residentEmail =
-    typeof bill?.userId === "object" ? bill?.userId?.email : undefined;
+    typeof bill?.userId === "object" ? bill.userId?.mobile : "—";
 
   const propertyName =
-    typeof bill?.propertyId === "object" ? bill?.propertyId?.name : "Property";
-  const roomNumber =
-    typeof bill?.roomId === "object" ? bill?.roomId?.roomNumber : "Room";
-  const bedNumber =
-    typeof bill?.bedId === "object" ? bill?.bedId?.bedNumber : "Bed";
+    typeof bill?.propertyId === "object"
+      ? bill.propertyId?.name
+      : "Assigned PG Property";
+
+  const roomBedInfo = `${
+    typeof bill?.roomId === "object" && bill.roomId?.roomNumber
+      ? `Room ${bill.roomId.roomNumber}`
+      : ""
+  }${
+    typeof bill?.bedId === "object" && bill.bedId?.bedNumber
+      ? ` • ${bill.bedId.bedNumber}`
+      : ""
+  }`.trim();
 
   const outstanding =
     bill?.outstandingAmount ??
-    bill?.balanceAmount ??
-    (bill ? Math.max(0, bill.totalAmount - (bill.paidAmount || 0)) : 0);
+    Math.max(0, (bill?.totalAmount || 0) - (bill?.paidAmount || 0));
 
-  const getStatusBadge = (status?: string, isOverdue?: boolean, overdueDays?: number) => {
+  const getStatusBadge = (status?: string) => {
     if (status === "PAID") {
       return (
         <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-          <CheckCircle2 size={12} /> PAID
+          <CheckCircle2 size={12} /> PAID IN FULL
         </span>
       );
     }
-    if (status === "OVERDUE" || isOverdue) {
-      return (
-        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">
-          <AlertTriangle size={12} /> OVERDUE {overdueDays ? `(${overdueDays}d)` : ""}
-        </span>
-      );
-    }
-    if (status === "PARTIAL" || status === "PARTIALLY_PAID") {
+    if (status === "PARTIALLY_PAID") {
       return (
         <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
           <Clock size={12} /> PARTIALLY PAID
         </span>
       );
     }
-    if (status === "CANCELLED") {
+    if (status === "OVERDUE") {
       return (
-        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300">
-          CANCELLED
+        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200 animate-pulse">
+          <AlertTriangle size={12} /> OVERDUE
         </span>
       );
     }
@@ -129,10 +140,6 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
         <Clock size={12} /> PENDING
       </span>
     );
-  };
-
-  const handlePrint = () => {
-    window.print();
   };
 
   const handleDownloadPdfReceipt = async (identifier: string) => {
@@ -147,381 +154,333 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
     }
   };
 
+  const modalFooter = (
+    <div className="w-full flex items-center justify-between">
+      <div className="flex items-center gap-2">
+        {bill && outstanding > 0 && onOpenRecordPayment && (
+          <button
+            onClick={() => onOpenRecordPayment(bill)}
+            className="px-4 py-2 rounded-xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer shadow-md shadow-[#285F49]/20"
+          >
+            <CreditCard size={14} /> Record Payment (₹{outstanding.toLocaleString()})
+          </button>
+        )}
+        {bill && (
+          <button
+            onClick={() => onOpenAdjustModal(bill)}
+            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer"
+          >
+            <Sliders size={14} /> Adjust Charges / Late Fee
+          </button>
+        )}
+      </div>
+      <button
+        onClick={onClose}
+        className="px-5 py-2 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-[#FAF7F2] text-xs font-semibold transition cursor-pointer"
+      >
+        Close
+      </button>
+    </div>
+  );
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Modal Top Header (Hidden on Print) */}
-        <div className="px-6 py-4 bg-[#285F49] text-white flex items-center justify-between shrink-0 print:hidden">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#F0D8C0]">
-              <Receipt size={18} />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold">Rent Bill & Invoice Record</h2>
-              <p className="text-xs text-[#F0D8C0]/80">
-                Detailed statement of rent, utilities, and dues
-              </p>
-            </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Rent Bill & Invoice Record"
+      subtitle="Detailed statement of rent, utilities, and dues"
+      icon={Receipt}
+      maxWidth="max-w-2xl"
+      footer={modalFooter}
+    >
+      <div className="p-6 md:p-8 space-y-6 text-slate-800">
+        {isLoading && !bill && (
+          <div className="py-16 text-center text-slate-400 space-y-3">
+            <Loader2 size={32} className="animate-spin mx-auto text-[#285F49]" />
+            <p className="text-xs font-semibold">Loading rent bill details...</p>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handlePrint}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white transition text-xs flex items-center gap-1 px-2.5 cursor-pointer"
-            >
-              <Printer size={14} /> Print
-            </button>
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-white/10 text-slate-200 hover:text-white transition cursor-pointer"
-            >
-              <X size={18} />
-            </button>
+        )}
+
+        {errorMessage && (
+          <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs flex items-center gap-2">
+            <AlertTriangle size={18} className="text-rose-600 shrink-0" />
+            <span>{errorMessage}</span>
           </div>
-        </div>
+        )}
 
-        {/* Modal Body / Printable Invoice Sheet */}
-        <div className="p-6 md:p-8 overflow-y-auto space-y-6 flex-1 text-slate-800 print:p-0">
-          {isLoading && !bill && (
-            <div className="py-16 text-center text-slate-400 space-y-3">
-              <Loader2 size={32} className="animate-spin mx-auto text-[#285F49]" />
-              <p className="text-xs font-semibold">Loading rent bill details...</p>
-            </div>
-          )}
-
-          {errorMessage && (
-            <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs flex items-center gap-2">
-              <AlertTriangle size={18} className="text-rose-600 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          {bill && (
-            <>
-              {/* Invoice Brand Header */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-[#E8E0D8]">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-extrabold text-xl text-[#285F49] tracking-tight">
-                      RESIDOZ
-                    </span>
-                    <span className="text-xs uppercase tracking-wider text-[#285F49] font-bold px-2 py-0.5 rounded bg-[#F7EEE5] border border-[#E8E0D8]">
-                      RENT INVOICE
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500 mt-1 font-mono">
-                    Invoice #: {bill.billNumber || bill._id}
-                  </p>
-                  <p className="text-xs text-slate-600 font-semibold mt-0.5">
-                    Period: {bill.monthPeriod}
-                  </p>
-                </div>
-                <div className="flex flex-col sm:items-end gap-1.5">
-                  <div>
-                    {getStatusBadge(bill.status, bill.isOverdue, bill.overdueDays)}
-                  </div>
-                  <p className="text-xs text-slate-500">
-                    Due Date:{" "}
-                    <span className="font-semibold text-slate-700">
-                      {bill.dueDate ? new Date(bill.dueDate).toLocaleDateString() : "—"}
-                    </span>
-                  </p>
-                </div>
-              </div>
-
-              {/* Resident & Room Details Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-xs">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                    Billed Resident
-                  </span>
-                  <div className="flex items-center gap-2 font-bold text-[#111827] text-sm">
-                    <User size={15} className="text-slate-500" />
-                    <span>{residentName}</span>
-                  </div>
-                  <p className="text-slate-600 mt-1 ml-6 font-mono">Phone: {residentMobile}</p>
-                  {residentEmail && (
-                    <p className="text-slate-600 ml-6">Email: {residentEmail}</p>
-                  )}
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                    Room & Bed Details
-                  </span>
-                  <div className="space-y-1 text-slate-700">
-                    <p className="flex items-center gap-1.5 font-semibold text-[#111827]">
-                      <Building2 size={14} className="text-[#285F49]" />
-                      {propertyName}
-                    </p>
-                    <p className="flex items-center gap-1.5">
-                      <DoorOpen size={14} className="text-slate-400" />
-                      Room: <span className="font-semibold">{roomNumber}</span>
-                    </p>
-                    <p className="flex items-center gap-1.5">
-                      <BedDouble size={14} className="text-slate-400" />
-                      Bed: <span className="font-semibold">{bedNumber}</span>
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Line Item Breakdown Table */}
+        {bill && (
+          <>
+            {/* Invoice Top Meta Bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E8E0D8]">
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                  Line Items & Charges Breakdown
-                </h3>
-                <div className="border border-slate-200 rounded-2xl overflow-hidden">
-                  <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-100/80 text-slate-600 font-bold border-b border-slate-200">
-                      <tr>
-                        <th className="px-4 py-2.5">Description</th>
-                        <th className="px-4 py-2.5">Notes / Reason</th>
-                        <th className="px-4 py-2.5 text-right">Amount (₹)</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 text-slate-700">
-                      {/* Base Rent */}
-                      <tr>
-                        <td className="px-4 py-2.5 font-medium">Monthly Bed Rent</td>
-                        <td className="px-4 py-2.5 text-slate-500">Agreed bed allocation rate</td>
-                        <td className="px-4 py-2.5 text-right font-semibold">
-                          ₹{bill.baseRent.toLocaleString()}
-                        </td>
-                      </tr>
-                      {/* Maintenance */}
-                      {(bill.maintenanceAmount || 0) > 0 && (
-                        <tr>
-                          <td className="px-4 py-2.5 font-medium">Maintenance Charges</td>
-                          <td className="px-4 py-2.5 text-slate-500">Facility / utility fees</td>
-                          <td className="px-4 py-2.5 text-right font-semibold">
-                            ₹{(bill.maintenanceAmount || 0).toLocaleString()}
-                          </td>
-                        </tr>
-                      )}
-                      {/* Additional Charges */}
-                      {(bill.additionalCharges || 0) > 0 && (
-                        <tr className="bg-amber-50/40">
-                          <td className="px-4 py-2.5 font-medium text-amber-900">
-                            Additional Charges
-                          </td>
-                          <td className="px-4 py-2.5 text-amber-700">
-                            {bill.additionalChargesReason || "Discretionary charge"}
-                          </td>
-                          <td className="px-4 py-2.5 text-right font-semibold text-amber-900">
-                            +₹{(bill.additionalCharges || 0).toLocaleString()}
-                          </td>
-                        </tr>
-                      )}
-                      {/* Late Fee */}
-                      {(bill.lateFee || 0) > 0 && (
-                        <tr className="bg-rose-50/40">
-                          <td className="px-4 py-2.5 font-medium text-rose-900">Late Fee</td>
-                          <td className="px-4 py-2.5 text-rose-700">Payment past due date</td>
-                          <td className="px-4 py-2.5 text-right font-semibold text-rose-900">
-                            +₹{(bill.lateFee || 0).toLocaleString()}
-                          </td>
-                        </tr>
-                      )}
-                      {/* Discount */}
-                      {(bill.discountAmount || 0) > 0 && (
-                        <tr className="bg-emerald-50/40">
-                          <td className="px-4 py-2.5 font-medium text-emerald-900">
-                            Discount / Concession
-                          </td>
-                          <td className="px-4 py-2.5 text-emerald-700">
-                            {bill.discountReason || "Special concession"}
-                          </td>
-                          <td className="px-4 py-2.5 text-right font-semibold text-emerald-700">
-                            -₹{(bill.discountAmount || 0).toLocaleString()}
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                    <tfoot className="bg-[#FAF7F2] border-t border-[#E8E0D8]">
-                      <tr>
-                        <td colSpan={2} className="px-4 py-2.5 font-bold text-[#111827]">
-                          Total Invoiced Amount
-                        </td>
-                        <td className="px-4 py-2.5 text-right font-extrabold text-sm text-[#111827]">
-                          ₹{bill.totalAmount.toLocaleString()}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td colSpan={2} className="px-4 py-2 text-slate-600">
-                          Amount Paid to Date
-                        </td>
-                        <td className="px-4 py-2 text-right font-semibold text-emerald-700">
-                          ₹{(bill.paidAmount || 0).toLocaleString()}
-                        </td>
-                      </tr>
-                      <tr className="border-t border-[#E8E0D8] bg-[#F7EEE5]">
-                        <td colSpan={2} className="px-4 py-3 font-bold text-[#285F49] text-sm">
-                          Net Balance Due
-                        </td>
-                        <td className="px-4 py-3 text-right font-extrabold text-base text-[#285F49]">
-                          ₹{outstanding.toLocaleString()}
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                  OFFICIAL RENT STATEMENT
+                </span>
+                <h1 className="text-xl font-black text-[#111827]">
+                  Bill #{bill.billNumber || bill._id.slice(-8).toUpperCase()}
+                </h1>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Month Period:{" "}
+                  <strong className="text-slate-800 font-mono font-bold">
+                    {bill.monthPeriod}
+                  </strong>
+                </p>
               </div>
+              <div className="sm:text-right">
+                <div className="mb-1">{getStatusBadge(bill.status)}</div>
+                <p className="text-xs text-slate-500">
+                  Due Date:{" "}
+                  <strong className="text-slate-800">
+                    {bill.dueDate ? new Date(bill.dueDate).toLocaleDateString() : "—"}
+                  </strong>
+                </p>
+              </div>
+            </div>
 
-              {/* Notes */}
-              {bill.notes && (
-                <div className="p-3 bg-[#FAF7F2] rounded-xl border border-[#E8E0D8] text-xs text-slate-600">
-                  <span className="font-bold text-[#111827] block mb-0.5">Notes:</span>
-                  {bill.notes}
-                </div>
-              )}
-
-              {/* Payment Receipts & Transaction Audit History */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Payment Transactions & Receipts
-                  </h4>
-                  {outstanding > 0 && onOpenRecordPayment && (
-                    <button
-                      onClick={() => onOpenRecordPayment(bill)}
-                      className="text-xs text-[#285F49] font-bold hover:underline flex items-center gap-1 cursor-pointer print:hidden"
-                    >
-                      <CreditCard size={13} /> + Record New Payment
-                    </button>
-                  )}
-                </div>
-
-                {bill.paymentHistory && bill.paymentHistory.length > 0 ? (
-                  <div className="space-y-2">
-                    {bill.paymentHistory.map((p, idx) => {
-                      const paymentId = p.paymentId || p._id || `pmt-${idx}`;
-                      const receiptId = p.receiptNumber || p.receiptId || paymentId;
-                      const isReversed = p.status === "REVERSED";
-
-                      return (
-                        <div
-                          key={p._id || idx}
-                          className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
-                            isReversed
-                              ? "bg-rose-50/60 border-rose-200 text-rose-950"
-                              : "bg-emerald-50/60 border-emerald-200 text-emerald-950"
-                          }`}
-                        >
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-sm">
-                                ₹{p.amount.toLocaleString()}
-                              </span>
-                              <span className="text-slate-500">
-                                via {p.paymentMode || p.paymentMethod || "Direct"}
-                              </span>
-                              {isReversed ? (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
-                                  REVERSED
-                                </span>
-                              ) : (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                  SETTLED
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-[11px] text-slate-500 flex items-center gap-2 font-mono">
-                              <span>
-                                {p.paidAt ? new Date(p.paidAt).toLocaleDateString() : ""}
-                              </span>
-                              {(p.transactionReference || p.referenceNumber) && (
-                                <span>Ref: {p.transactionReference || p.referenceNumber}</span>
-                              )}
-                              {p.receiptNumber && <span>Receipt: {p.receiptNumber}</span>}
-                            </div>
-                            {isReversed && p.reversalReason && (
-                              <p className="text-[11px] text-rose-700 italic">
-                                Reversal reason: {p.reversalReason}
-                              </p>
-                            )}
-                          </div>
-
-                          {/* Payment Actions */}
-                          <div className="flex items-center gap-1.5 self-end sm:self-center print:hidden">
-                            {onOpenReceiptModal && (
-                              <button
-                                onClick={() => onOpenReceiptModal(receiptId)}
-                                className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E8E0D8] hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold flex items-center gap-1 transition cursor-pointer shadow-2xs"
-                                title="View structured receipt"
-                              >
-                                <Eye size={12} /> Receipt
-                              </button>
-                            )}
-                            <button
-                              onClick={() => handleDownloadPdfReceipt(receiptId)}
-                              disabled={downloadingReceiptId === receiptId}
-                              className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E8E0D8] hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold flex items-center gap-1 transition cursor-pointer shadow-2xs disabled:opacity-50"
-                              title="Download A4 PDF receipt"
-                            >
-                              {downloadingReceiptId === receiptId ? (
-                                <Loader2 size={12} className="animate-spin text-[#285F49]" />
-                              ) : (
-                                <Download size={12} />
-                              )}
-                              PDF
-                            </button>
-                            {!isReversed && onOpenCancelPayment && (
-                              <button
-                                onClick={() =>
-                                  onOpenCancelPayment(
-                                    paymentId,
-                                    p.amount,
-                                    p.transactionReference || p.referenceNumber
-                                  )
-                                }
-                                className="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
-                                title="Cancel and reverse this payment"
-                              >
-                                <RotateCcw size={12} /> Reverse
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="p-4 bg-[#FAF7F2] rounded-2xl border border-dashed border-[#E8E0D8] text-center text-xs text-slate-500">
-                    No payment records recorded yet for this invoice.
-                  </div>
+            {/* Resident & Property 2-Column Info Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Resident Card */}
+              <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-1.5 text-xs">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                  <User size={12} className="text-[#285F49]" /> Billed Resident
+                </span>
+                <p className="font-bold text-sm text-[#111827]">{residentName}</p>
+                <p className="text-slate-600 font-mono text-[11px]">{residentMobile}</p>
+                {roomBedInfo && (
+                  <p className="text-[#285F49] font-medium text-[11px] pt-1 border-t border-[#E8E0D8]/60">
+                    {roomBedInfo}
+                  </p>
                 )}
               </div>
-            </>
-          )}
-        </div>
 
-        {/* Modal Bottom Footer (Hidden on Print) */}
-        <div className="px-6 py-4 bg-[#FAF7F2] border-t border-[#E8E0D8] flex items-center justify-between shrink-0 print:hidden">
-          <div className="flex items-center gap-2">
-            {bill && outstanding > 0 && onOpenRecordPayment && (
-              <button
-                onClick={() => onOpenRecordPayment(bill)}
-                className="px-4 py-2 rounded-xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer shadow-md shadow-[#285F49]/20"
-              >
-                <CreditCard size={14} /> Record Payment (₹{outstanding.toLocaleString()})
-              </button>
+              {/* Property Card */}
+              <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-1.5 text-xs">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                  <Building2 size={12} className="text-[#285F49]" /> Property Details
+                </span>
+                <p className="font-bold text-sm text-[#111827]">{propertyName}</p>
+                <p className="text-slate-500 text-[11px]">
+                  Generated on: {new Date(bill.createdAt).toLocaleDateString()}
+                </p>
+                {bill.dueDayOfMonth && (
+                  <p className="text-slate-600 text-[11px] pt-1 border-t border-[#E8E0D8]/60">
+                    Configured Due Day: <strong>{bill.dueDayOfMonth}th of month</strong>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Financial Charges Breakdown Table */}
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                Itemized Charges & Credits Breakdown
+              </h3>
+              <div className="border border-[#E8E0D8] rounded-2xl overflow-hidden bg-white">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#FAF7F2] border-b border-[#E8E0D8] text-slate-600 font-bold uppercase text-[10px] tracking-wider">
+                    <tr>
+                      <th className="py-2.5 px-4">Charge Description</th>
+                      <th className="py-2.5 px-4 text-right">Amount (INR)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E8E0D8]/60">
+                    <tr>
+                      <td className="py-2.5 px-4 font-medium text-slate-800">
+                        Base Room Rent
+                      </td>
+                      <td className="py-2.5 px-4 text-right font-semibold text-slate-900">
+                        ₹{(bill.baseRent || 0).toLocaleString()}
+                      </td>
+                    </tr>
+                    {Boolean(bill.maintenanceFee) && (
+                      <tr>
+                        <td className="py-2.5 px-4 font-medium text-slate-800">
+                          Maintenance Fee
+                        </td>
+                        <td className="py-2.5 px-4 text-right font-semibold text-slate-900">
+                          ₹{(bill.maintenanceFee || 0).toLocaleString()}
+                        </td>
+                      </tr>
+                    )}
+                    {Boolean(bill.utilityFee) && (
+                      <tr>
+                        <td className="py-2.5 px-4 font-medium text-slate-800">
+                          Utility Charges (Electricity / Water)
+                        </td>
+                        <td className="py-2.5 px-4 text-right font-semibold text-slate-900">
+                          ₹{(bill.utilityFee || 0).toLocaleString()}
+                        </td>
+                      </tr>
+                    )}
+                    {Boolean(bill.additionalCharges) && (
+                      <tr className="bg-amber-50/40">
+                        <td className="py-2.5 px-4 font-medium text-amber-900">
+                          Additional Adjustments
+                          {bill.additionalChargesReason && (
+                            <span className="block text-[11px] text-amber-700 italic">
+                              "{bill.additionalChargesReason}"
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-4 text-right font-semibold text-amber-900">
+                          +₹{(bill.additionalCharges || 0).toLocaleString()}
+                        </td>
+                      </tr>
+                    )}
+                    {Boolean(bill.lateFee) && (
+                      <tr className="bg-rose-50/40">
+                        <td className="py-2.5 px-4 font-medium text-rose-900">
+                          Overdue Late Fee
+                        </td>
+                        <td className="py-2.5 px-4 text-right font-semibold text-rose-900">
+                          +₹{(bill.lateFee || 0).toLocaleString()}
+                        </td>
+                      </tr>
+                    )}
+                    {Boolean(bill.discountAmount) && (
+                      <tr className="bg-emerald-50/40">
+                        <td className="py-2.5 px-4 font-medium text-emerald-900">
+                          Concession / Discount
+                          {bill.discountReason && (
+                            <span className="block text-[11px] text-emerald-700 italic">
+                              "{bill.discountReason}"
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-4 text-right font-semibold text-emerald-900">
+                          -₹{(bill.discountAmount || 0).toLocaleString()}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                  <tfoot className="bg-[#FAF7F2] font-bold text-slate-900 border-t border-[#E8E0D8]">
+                    <tr>
+                      <td className="py-3 px-4 text-sm font-extrabold text-[#111827]">
+                        Total Invoiced Amount
+                      </td>
+                      <td className="py-3 px-4 text-right text-sm font-black text-[#111827]">
+                        ₹{(bill.totalAmount || 0).toLocaleString()}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-2 px-4 text-xs font-semibold text-emerald-800">
+                        Total Amount Paid
+                      </td>
+                      <td className="py-2 px-4 text-right text-xs font-bold text-emerald-800">
+                        ₹{(bill.paidAmount || 0).toLocaleString()}
+                      </td>
+                    </tr>
+                    <tr className="border-t border-[#E8E0D8] bg-white">
+                      <td className="py-3 px-4 text-sm font-black text-amber-800">
+                        Balance Outstanding Due
+                      </td>
+                      <td className="py-3 px-4 text-right text-base font-black text-amber-700">
+                        ₹{outstanding.toLocaleString()}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+            {/* Payment History / Receipts Section */}
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2 flex items-center justify-between">
+                <span>Recorded Payments & Official Receipts ({bill.payments?.length || 0})</span>
+              </h3>
+
+              {bill.payments && bill.payments.length > 0 ? (
+                <div className="space-y-2.5">
+                  {bill.payments.map((pmt: PaymentTransaction, idx: number) => {
+                    const isReversed = pmt.status === "REVERSED";
+                    const receiptIdentifier = pmt.receiptNumber || pmt._id;
+
+                    return (
+                      <div
+                        key={pmt._id || idx}
+                        className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 text-xs transition ${
+                          isReversed
+                            ? "bg-slate-50 border-slate-200 opacity-60"
+                            : "bg-white border-[#E8E0D8] hover:border-[#285F49]/40"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold ${
+                              isReversed
+                                ? "bg-rose-100 text-rose-700"
+                                : "bg-emerald-100 text-[#285F49]"
+                            }`}
+                          >
+                            <FileCheck2 size={18} />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-slate-900">
+                                ₹{pmt.amount.toLocaleString()}
+                              </span>
+                              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#FAF7F2] text-slate-700 border border-[#E8E0D8]">
+                                {pmt.paymentMethod}
+                              </span>
+                              {isReversed && (
+                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
+                                  REVERSED
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-slate-500 mt-0.5">
+                              {pmt.paymentDate
+                                ? new Date(pmt.paymentDate).toLocaleDateString()
+                                : "—"}{" "}
+                              {pmt.referenceNumber && (
+                                <span>• Ref: {pmt.referenceNumber}</span>
+                              )}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Download receipt PDF */}
+                        {!isReversed && (
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadPdfReceipt(receiptIdentifier)}
+                              disabled={downloadingReceiptId === receiptIdentifier}
+                              className="px-3 py-1.5 rounded-xl border border-[#285F49] text-[#285F49] hover:bg-[#285F49]/10 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                              title="Download official branded A4 PDF receipt"
+                            >
+                              {downloadingReceiptId === receiptIdentifier ? (
+                                <Loader2 size={13} className="animate-spin" />
+                              ) : (
+                                <Download size={13} />
+                              )}
+                              <span>PDF Receipt</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-center text-xs text-slate-500">
+                  No payments have been recorded for this invoice yet.
+                </div>
+              )}
+            </div>
+
+            {/* Internal Notes / Audit Remarks */}
+            {bill.notes && (
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-0.5">
+                  Internal Invoice Notes
+                </span>
+                <p className="text-slate-700 leading-relaxed">{bill.notes}</p>
+              </div>
             )}
-            {bill && (
-              <button
-                onClick={() => onOpenAdjustModal(bill)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer"
-              >
-                <Sliders size={14} /> Adjust Charges / Late Fee
-              </button>
-            )}
-          </div>
-          <button
-            onClick={onClose}
-            className="px-5 py-2 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-white text-xs font-semibold transition cursor-pointer"
-          >
-            Close
-          </button>
-        </div>
+          </>
+        )}
       </div>
-    </div>
+    </Modal>
   );
 };

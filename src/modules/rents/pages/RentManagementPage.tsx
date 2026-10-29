@@ -15,6 +15,8 @@ import {
   User,
   Bell,
   CreditCard,
+  ShieldCheck,
+  BellRing,
 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
 import type { PgResidentUser } from "../../../types/management.types";
@@ -222,6 +224,53 @@ export const RentManagementPage: React.FC = () => {
     };
   }, [bills]);
 
+  // Helper to compute countdown tag for dueDate
+  const getDueDateCountdown = (
+    dueDateStr?: string,
+    status?: RentBillStatus,
+    isOverdue?: boolean,
+    overdueDays?: number,
+  ) => {
+    if (!dueDateStr) return null;
+    const due = new Date(dueDateStr);
+    if (isNaN(due.getTime())) return null;
+
+    if (status === "PAID") {
+      return {
+        label: `Due ${due.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`,
+        tone: "neutral" as const,
+      };
+    }
+
+    const now = new Date();
+    const dueMidnight = new Date(due.getFullYear(), due.getMonth(), due.getDate()).getTime();
+    const nowMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const diffDays = Math.round((dueMidnight - nowMidnight) / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 0 || isOverdue || status === "OVERDUE") {
+      const days = overdueDays && overdueDays > 0 ? overdueDays : Math.abs(diffDays) || 1;
+      return {
+        label: `${days}d overdue`,
+        tone: "danger" as const,
+      };
+    } else if (diffDays === 0) {
+      return {
+        label: "Due today",
+        tone: "warning" as const,
+      };
+    } else if (diffDays === 1) {
+      return {
+        label: "Due tomorrow",
+        tone: "warning" as const,
+      };
+    } else {
+      return {
+        label: `Due in ${diffDays} days`,
+        tone: "info" as const,
+      };
+    }
+  };
+
   // Open Details Modal
   const handleOpenDetails = (bill: RentBill) => {
     setSelectedBillForDetails(bill);
@@ -321,6 +370,14 @@ export const RentManagementPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="/deposits"
+              className="px-4 py-2.5 rounded-2xl border border-[#E8E0D8] bg-[#FAF7F2] hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+            >
+              <ShieldCheck size={15} className="text-[#285F49]" />
+              <span>Security Deposits</span>
+            </a>
+
             <button
               onClick={() => {
                 if (activeTab === "bills") loadBills();
@@ -349,18 +406,16 @@ export const RentManagementPage: React.FC = () => {
               setActiveTab("bills");
               updateUrlParams("tab", "bills");
             }}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-              activeTab === "bills"
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${activeTab === "bills"
                 ? "bg-[#285F49] text-white shadow-sm"
                 : "text-slate-600 hover:bg-[#F7EEE5] hover:text-[#285F49]"
-            }`}
+              }`}
           >
             <Receipt size={15} />
             <span>Rent Invoices & Bills</span>
             <span
-              className={`px-2 py-0.5 rounded-full text-[10px] ${
-                activeTab === "bills" ? "bg-white/20 text-white" : "bg-[#FAF7F2] text-slate-700 border border-[#E8E0D8]"
-              }`}
+              className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === "bills" ? "bg-white/20 text-white" : "bg-[#FAF7F2] text-slate-700 border border-[#E8E0D8]"
+                }`}
             >
               {bills.length}
             </span>
@@ -371,11 +426,10 @@ export const RentManagementPage: React.FC = () => {
               setActiveTab("reminders");
               updateUrlParams("tab", "reminders");
             }}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-              activeTab === "reminders"
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${activeTab === "reminders"
                 ? "bg-[#285F49] text-white shadow-sm"
                 : "text-slate-600 hover:bg-[#F7EEE5] hover:text-[#285F49]"
-            }`}
+              }`}
           >
             <Bell size={15} className={activeTab === "reminders" ? "text-[#F0D8C0]" : "text-[#285F49]"} />
             <span>Overdue Reminders Tracker</span>
@@ -555,31 +609,28 @@ export const RentManagementPage: React.FC = () => {
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => handleSetQuickPeriod(currentMonthPeriod)}
-                  className={`px-2.5 py-1 rounded-xl font-semibold transition cursor-pointer text-xs ${
-                    monthPeriod === currentMonthPeriod
+                  className={`px-2.5 py-1 rounded-xl font-semibold transition cursor-pointer text-xs ${monthPeriod === currentMonthPeriod
                       ? "bg-[#285F49] text-white shadow-sm"
                       : "bg-[#FAF7F2] text-slate-700 hover:bg-[#F7EEE5] hover:text-[#285F49] border border-[#E8E0D8]"
-                  }`}
+                    }`}
                 >
                   Current Month ({currentMonthPeriod})
                 </button>
                 <button
                   onClick={() => handleSetQuickPeriod(getLastMonthPeriod())}
-                  className={`px-2.5 py-1 rounded-xl font-semibold transition cursor-pointer text-xs ${
-                    monthPeriod === getLastMonthPeriod()
+                  className={`px-2.5 py-1 rounded-xl font-semibold transition cursor-pointer text-xs ${monthPeriod === getLastMonthPeriod()
                       ? "bg-[#285F49] text-white shadow-sm"
                       : "bg-[#FAF7F2] text-slate-700 hover:bg-[#F7EEE5] hover:text-[#285F49] border border-[#E8E0D8]"
-                  }`}
+                    }`}
                 >
                   Last Month
                 </button>
                 <button
                   onClick={() => handleSetQuickPeriod("")}
-                  className={`px-2.5 py-1 rounded-xl font-semibold transition cursor-pointer text-xs ${
-                    monthPeriod === ""
+                  className={`px-2.5 py-1 rounded-xl font-semibold transition cursor-pointer text-xs ${monthPeriod === ""
                       ? "bg-[#285F49] text-white shadow-sm"
                       : "bg-[#FAF7F2] text-slate-700 hover:bg-[#F7EEE5] hover:text-[#285F49] border border-[#E8E0D8]"
-                  }`}
+                    }`}
                 >
                   All Months
                 </button>
@@ -637,12 +688,41 @@ export const RentManagementPage: React.FC = () => {
                   </thead>
                   <tbody className="divide-y divide-[#E8E0D8] text-slate-700">
                     {filteredBills.map((b) => {
-                      const residentName =
-                        typeof b.userId === "object" && b.userId?.profile
+                      const residentFullName =
+                        b.residentFullName ||
+                        b.residentName ||
+                        (typeof b.userId === "object" && b.userId?.fullName ? b.userId.fullName : null) ||
+                        (typeof b.userId === "object" && b.userId?.name ? b.userId.name : null) ||
+                        (typeof b.userId === "object" && b.userId?.profile
                           ? `${b.userId.profile.firstName || ""} ${b.userId.profile.lastName || ""}`.trim()
-                          : "Resident";
+                          : "Resident");
+
                       const residentMobile =
                         typeof b.userId === "object" ? b.userId?.mobile : "—";
+
+                      const profilePhoto =
+                        typeof b.userId === "object" ? b.userId?.profile?.profilePhoto : undefined;
+
+                      const rawJoiningDate =
+                        typeof b.userId === "object" ? b.userId?.profile?.joiningDate : undefined;
+
+                      const formattedJoiningDate = rawJoiningDate
+                        ? new Date(rawJoiningDate).toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })
+                        : null;
+
+                      const residentInitials =
+                        residentFullName
+                          .split(" ")
+                          .map((part) => part[0])
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .join("")
+                          .toUpperCase() || "R";
+
                       const propertyName =
                         typeof b.propertyId === "object" ? b.propertyId?.name : "PG";
                       const roomNumber =
@@ -658,12 +738,19 @@ export const RentManagementPage: React.FC = () => {
                       const balance =
                         b.balanceAmount ?? Math.max(0, b.totalAmount - (b.paidAmount || 0));
 
+                      const dueDateCountdown = getDueDateCountdown(
+                        b.dueDate,
+                        b.status,
+                        b.isOverdue,
+                        b.overdueDays,
+                      );
+
                       return (
                         <tr
                           key={b._id}
                           className="hover:bg-[#FAF7F2]/70 transition-colors group"
                         >
-                          {/* Bill / Period */}
+                          {/* Bill / Period + Due Date Countdown */}
                           <td className="px-5 py-4">
                             <span className="font-mono font-bold text-[#111827] block">
                               #{b.billNumber || b._id.slice(-6)}
@@ -671,17 +758,53 @@ export const RentManagementPage: React.FC = () => {
                             <span className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
                               <Calendar size={11} /> {b.monthPeriod}
                             </span>
+                            {dueDateCountdown && (
+                              <div className="mt-1">
+                                <span
+                                  className={`inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${dueDateCountdown.tone === "danger"
+                                      ? "bg-rose-50 text-rose-700 border-rose-200"
+                                      : dueDateCountdown.tone === "warning"
+                                        ? "bg-amber-50 text-amber-800 border-amber-200"
+                                        : dueDateCountdown.tone === "info"
+                                          ? "bg-blue-50 text-blue-700 border-blue-200"
+                                          : "bg-slate-50 text-slate-600 border-slate-200"
+                                    }`}
+                                >
+                                  <Clock size={10} />
+                                  {dueDateCountdown.label}
+                                </span>
+                              </div>
+                            )}
                           </td>
 
-                          {/* Resident */}
+                          {/* Resident with Avatar, Initials & Joining Date */}
                           <td className="px-5 py-4">
-                            <div className="font-bold text-[#111827] flex items-center gap-1.5">
-                              <User size={13} className="text-slate-400" />
-                              <span>{residentName}</span>
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-8 h-8 rounded-full bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+                                {profilePhoto ? (
+                                  <img
+                                    src={profilePhoto}
+                                    alt={residentFullName}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <span>{residentInitials}</span>
+                                )}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="font-bold text-[#111827] truncate">
+                                  {residentFullName}
+                                </div>
+                                <span className="text-[11px] text-slate-500 font-mono block">
+                                  {residentMobile}
+                                </span>
+                                {formattedJoiningDate && (
+                                  <span className="text-[10px] text-slate-400 block mt-0.5">
+                                    Joined: {formattedJoiningDate}
+                                  </span>
+                                )}
+                              </div>
                             </div>
-                            <span className="text-[11px] text-slate-500 font-mono ml-4">
-                              {residentMobile}
-                            </span>
                           </td>
 
                           {/* Room & Bed */}
@@ -697,7 +820,7 @@ export const RentManagementPage: React.FC = () => {
                           {/* Rent + Maint */}
                           <td className="px-5 py-4 text-right">
                             <span className="font-semibold text-[#111827]">
-                              ₹{(b.baseRent + (b.maintenanceAmount || 0)).toLocaleString()}
+                              ₹{(b.baseRent + (b.maintenanceAmount || b.maintenanceFee || 0)).toLocaleString()}
                             </span>
                             <span className="block text-[10px] text-slate-400">
                               Base: ₹{b.baseRent.toLocaleString()}
@@ -708,9 +831,8 @@ export const RentManagementPage: React.FC = () => {
                           <td className="px-5 py-4 text-right">
                             {netAdjustments !== 0 ? (
                               <span
-                                className={`font-semibold ${
-                                  netAdjustments > 0 ? "text-amber-700" : "text-emerald-700"
-                                }`}
+                                className={`font-semibold ${netAdjustments > 0 ? "text-amber-700" : "text-emerald-700"
+                                  }`}
                               >
                                 {netAdjustments > 0 ? "+" : ""}
                                 ₹{netAdjustments.toLocaleString()}
@@ -735,23 +857,26 @@ export const RentManagementPage: React.FC = () => {
                             </span>
                           </td>
 
-                          {/* Balance Due */}
+                          {/* Balance Due (in RED if > 0) */}
                           <td className="px-5 py-4 text-right">
                             <span
-                              className={`font-black text-sm ${
-                                balance > 0 ? "text-[#285F49]" : "text-emerald-700"
-                              }`}
+                              className={`font-black text-sm ${balance > 0 ? "text-rose-600" : "text-emerald-700"
+                                }`}
                             >
                               ₹{balance.toLocaleString()}
                             </span>
-                            {balance === 0 && (
+                            {balance > 0 ? (
+                              <span className="block text-[10px] text-rose-600 font-bold">
+                                Due
+                              </span>
+                            ) : (
                               <span className="block text-[10px] text-emerald-600 font-bold">
                                 Settled
                               </span>
                             )}
                           </td>
 
-                          {/* Status */}
+                          {/* Status + Overdue Notified Indicator */}
                           <td className="px-5 py-4 text-center">
                             {b.status === "PAID" ? (
                               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
@@ -769,6 +894,29 @@ export const RentManagementPage: React.FC = () => {
                               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
                                 <Clock size={11} /> PENDING
                               </span>
+                            )}
+
+                            {/* Overdue Notified / OverdueNotifiedAt Indicator */}
+                            {b.overdueNotified && (
+                              <div
+                                className="inline-flex items-center gap-1 mt-1 text-[10px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 px-1.5 py-0.5 rounded-md"
+                                title={
+                                  b.overdueNotifiedAt
+                                    ? `Overdue reminder sent: ${new Date(b.overdueNotifiedAt).toLocaleString()}`
+                                    : "Overdue reminder sent"
+                                }
+                              >
+                                <BellRing size={10} className="text-purple-600 shrink-0" />
+                                <span>
+                                  Notified
+                                  {b.overdueNotifiedAt
+                                    ? ` ${new Date(b.overdueNotifiedAt).toLocaleDateString("en-IN", {
+                                      day: "numeric",
+                                      month: "short",
+                                    })}`
+                                    : ""}
+                                </span>
+                              </div>
                             )}
                           </td>
 

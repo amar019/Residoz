@@ -6,6 +6,7 @@ import { COMMON_ROOM_TYPES, COMMON_AMENITIES } from "../../../types/roomBed.type
 import { createRoomAPI } from "../roomsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
+import { Modal } from "../../../components/common/Modal";
 
 interface CreateRoomModalProps {
   isOpen: boolean;
@@ -226,53 +227,16 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-6 transition-all"
-      style={{
-        backgroundColor: "rgba(20, 35, 30, 0.16)",
-        backdropFilter: "blur(2.5px)",
-        WebkitBackdropFilter: "blur(2.5px)",
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-        }
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Add New Room"
+      subtitle="Configure room number, type, sharing, and amenities"
+      icon={DoorOpen}
+      maxWidth="max-w-4xl"
+      preventClose={isSubmitting}
     >
-      <div
-        className="relative w-full max-w-[880px] bg-white rounded-[22px] sm:rounded-[24px] border border-[#E8E0D8] shadow-[0_20px_50px_-12px_rgba(20,35,30,0.14),0_4px_16px_rgba(20,35,30,0.04)] flex flex-col max-h-[min(90vh,820px)] overflow-hidden animate-in fade-in zoom-in-95 duration-200 motion-reduce:animate-none"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* 1. Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4.5 border-b border-[#E8E0D8] bg-white shrink-0">
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center border border-[#E8E0D8] shrink-0 shadow-2xs">
-              <DoorOpen size={20} className="text-[#285F49]" />
-            </div>
-            <div>
-              <h2 id="modal-title" className="text-base sm:text-lg font-bold text-[#111827] tracking-tight">
-                Add New Room
-              </h2>
-              <p className="text-xs text-slate-500 font-normal">
-                Configure room number, type, sharing, and amenities
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* 2. Modal Body Form with Header & Footer Kept Accessible */}
-        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+      <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
           <div className="flex-1 overflow-y-auto px-6 py-5.5 space-y-6 custom-scrollbar">
             {formError && (
               <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-700 text-xs font-medium flex items-center gap-2">
@@ -573,8 +537,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

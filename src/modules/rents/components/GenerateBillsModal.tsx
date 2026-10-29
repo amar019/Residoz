@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import {
-  X,
   Calendar,
   Building2,
   User,
@@ -15,6 +14,7 @@ import type { GenerateRentBillsDTO } from "../../../types/rent.types";
 import { generateRentBillsAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showSuccessAlert, showErrorAlert, showToastSuccess } from "../../../lib/sweetalert";
+import { Modal } from "../../../components/common/Modal";
 
 interface GenerateBillsModalProps {
   isOpen: boolean;
@@ -114,197 +114,180 @@ export const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden">
-        {/* Header */}
-        <div className="px-6 py-5 bg-[#285F49] text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-white">
-              <FileCheck2 size={22} />
-            </div>
-            <div>
-              <h2 className="text-base font-bold">Generate Monthly Rent Bills</h2>
-              <p className="text-xs text-[#F0D8C0]">
-                Auto-calculate dues and issue invoices for active residents
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="p-1.5 rounded-xl hover:bg-white/20 text-white/90 hover:text-white transition cursor-pointer"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Content */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
-          {/* Workflow Callout */}
-          <div className="p-3.5 bg-[#F7EEE5] border border-[#E8E0D8] rounded-2xl flex items-start gap-3">
-            <ShieldCheck className="text-[#285F49] shrink-0 mt-0.5" size={18} />
-            <div className="text-xs text-slate-800 space-y-1">
-              <p className="font-bold text-[#111827]">Automated Bed Financials & Duplicate Protection</p>
-              <p className="text-slate-600 leading-relaxed">
-                Rent, maintenance, and due dates are automatically drawn from occupied bed agreement terms. Residents who already have an invoice for this period are safely protected against duplicate billing.
-              </p>
-            </div>
-          </div>
-
-          {errorMessage && (
-            <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs flex items-center gap-2">
-              <AlertTriangle size={16} className="text-rose-600 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          {/* Month Period Field */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              Billing Period (YYYY-MM) *
-            </label>
-            <div className="relative">
-              <input
-                type="month"
-                value={monthPeriod}
-                onChange={(e) => setMonthPeriod(e.target.value)}
-                required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-sm font-semibold text-slate-800 bg-[#FAF7F2]"
-              />
-              <Calendar className="absolute right-3.5 top-3 text-slate-400 pointer-events-none" size={16} />
-            </div>
-            <p className="text-[11px] text-slate-500 mt-1">
-              Example: 2026-10 for October 2026
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Generate Monthly Rent Bills"
+      subtitle="Auto-calculate dues and issue invoices for active residents"
+      icon={FileCheck2}
+      maxWidth="max-w-lg"
+      preventClose={isSubmitting}
+    >
+      <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        {/* Workflow Callout */}
+        <div className="p-3.5 bg-[#FAF7F2] border border-[#E8E0D8] rounded-2xl flex items-start gap-3">
+          <ShieldCheck className="text-[#285F49] shrink-0 mt-0.5" size={18} />
+          <div className="text-xs text-slate-800 space-y-1">
+            <p className="font-bold text-[#111827]">Automated Bed Financials & Duplicate Protection</p>
+            <p className="text-slate-600 leading-relaxed">
+              Rent, maintenance, and due dates are automatically drawn from occupied bed agreement terms. Residents who already have an invoice for this period are safely protected against duplicate billing.
             </p>
           </div>
+        </div>
 
-          {/* Generation Scope */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-              Billing Scope
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => setScope("ALL")}
-                className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer text-center ${
-                  scope === "ALL"
-                    ? "bg-[#285F49] text-white border-[#285F49] shadow-sm shadow-[#285F49]/20"
-                    : "bg-[#FAF7F2] text-slate-700 border-[#E8E0D8] hover:bg-[#F7EEE5]"
-                }`}
-              >
-                All Properties
-              </button>
-              <button
-                type="button"
-                onClick={() => setScope("PROPERTY")}
-                className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer text-center ${
-                  scope === "PROPERTY"
-                    ? "bg-[#285F49] text-white border-[#285F49] shadow-sm shadow-[#285F49]/20"
-                    : "bg-[#FAF7F2] text-slate-700 border-[#E8E0D8] hover:bg-[#F7EEE5]"
-                }`}
-              >
-                Single Property
-              </button>
-              <button
-                type="button"
-                onClick={() => setScope("RESIDENT")}
-                className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer text-center ${
-                  scope === "RESIDENT"
-                    ? "bg-[#285F49] text-white border-[#285F49] shadow-sm shadow-[#285F49]/20"
-                    : "bg-[#FAF7F2] text-slate-700 border-[#E8E0D8] hover:bg-[#F7EEE5]"
-                }`}
-              >
-                Single Resident
-              </button>
-            </div>
+        {errorMessage && (
+          <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs flex items-center gap-2">
+            <AlertTriangle size={16} className="text-rose-600 shrink-0" />
+            <span>{errorMessage}</span>
           </div>
+        )}
 
-          {/* Conditional Property Selector */}
-          {scope === "PROPERTY" && (
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Select Property *
-              </label>
-              <div className="relative">
-                <select
-                  value={selectedPropertyId}
-                  onChange={(e) => setSelectedPropertyId(e.target.value)}
-                  required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-sm font-medium text-slate-800 bg-white"
-                >
-                  <option value="">-- Choose PG Property --</option>
-                  {properties.map((prop) => (
-                    <option key={prop._id} value={prop._id}>
-                      {prop.name} ({prop.pgType})
-                    </option>
-                  ))}
-                </select>
-                <Building2 className="absolute right-3.5 top-3 text-slate-400 pointer-events-none" size={16} />
-              </div>
-            </div>
-          )}
+        {/* Month Period Field */}
+        <div>
+          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            Billing Period (YYYY-MM) <span className="text-rose-500">*</span>
+          </label>
+          <div className="relative">
+            <input
+              type="month"
+              value={monthPeriod}
+              onChange={(e) => setMonthPeriod(e.target.value)}
+              required
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-sm font-semibold text-slate-800 bg-white"
+            />
+            <Calendar className="absolute right-3.5 top-3 text-slate-400 pointer-events-none" size={16} />
+          </div>
+          <p className="text-[11px] text-slate-500 mt-1">
+            Example: 2026-10 for October 2026
+          </p>
+        </div>
 
-          {/* Conditional Resident Selector */}
-          {scope === "RESIDENT" && (
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Select Resident *
-              </label>
-              <div className="relative">
-                <select
-                  value={selectedUserId}
-                  onChange={(e) => setSelectedUserId(e.target.value)}
-                  required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-sm font-medium text-slate-800 bg-white"
-                >
-                  <option value="">-- Choose Resident User --</option>
-                  {residents.map((u) => {
-                    const fullName = u.profile
-                      ? `${u.profile.firstName} ${u.profile.lastName}`.trim()
-                      : "Resident";
-                    return (
-                      <option key={u._id} value={u._id}>
-                        {fullName} ({u.mobile})
-                      </option>
-                    );
-                  })}
-                </select>
-                <User className="absolute right-3.5 top-3 text-slate-400 pointer-events-none" size={16} />
-              </div>
-            </div>
-          )}
-
-          {/* Modal Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E8E0D8]">
+        {/* Generation Scope */}
+        <div>
+          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+            Billing Scope
+          </label>
+          <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-[#F7EEE5] text-xs font-semibold transition cursor-pointer"
+              onClick={() => setScope("ALL")}
+              className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer text-center ${
+                scope === "ALL"
+                  ? "bg-[#285F49] text-white border-[#285F49] shadow-sm shadow-[#285F49]/20"
+                  : "bg-white text-slate-700 border-[#E8E0D8] hover:bg-[#FAF7F2]"
+              }`}
             >
-              Cancel
+              All Properties
             </button>
             <button
-              type="submit"
-              disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+              type="button"
+              onClick={() => setScope("PROPERTY")}
+              className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer text-center ${
+                scope === "PROPERTY"
+                  ? "bg-[#285F49] text-white border-[#285F49] shadow-sm shadow-[#285F49]/20"
+                  : "bg-white text-slate-700 border-[#E8E0D8] hover:bg-[#FAF7F2]"
+              }`}
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2 size={15} className="animate-spin" />
-                  Generating Bills...
-                </>
-              ) : (
-                <>
-                  <FileCheck2 size={15} />
-                  Run Generation
-                </>
-              )}
+              Single Property
+            </button>
+            <button
+              type="button"
+              onClick={() => setScope("RESIDENT")}
+              className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer text-center ${
+                scope === "RESIDENT"
+                  ? "bg-[#285F49] text-white border-[#285F49] shadow-sm shadow-[#285F49]/20"
+                  : "bg-white text-slate-700 border-[#E8E0D8] hover:bg-[#FAF7F2]"
+              }`}
+            >
+              Single Resident
             </button>
           </div>
-        </form>
-      </div>
-    </div>
+        </div>
+
+        {/* Conditional Property Selector */}
+        {scope === "PROPERTY" && (
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Select Property <span className="text-rose-500">*</span>
+            </label>
+            <div className="relative">
+              <select
+                value={selectedPropertyId}
+                onChange={(e) => setSelectedPropertyId(e.target.value)}
+                required
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-sm font-medium text-slate-800 bg-white"
+              >
+                <option value="">-- Choose PG Property --</option>
+                {properties.map((prop) => (
+                  <option key={prop._id} value={prop._id}>
+                    {prop.name} ({prop.pgType})
+                  </option>
+                ))}
+              </select>
+              <Building2 className="absolute right-3.5 top-3 text-slate-400 pointer-events-none" size={16} />
+            </div>
+          </div>
+        )}
+
+        {/* Conditional Resident Selector */}
+        {scope === "RESIDENT" && (
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Select Resident <span className="text-rose-500">*</span>
+            </label>
+            <div className="relative">
+              <select
+                value={selectedUserId}
+                onChange={(e) => setSelectedUserId(e.target.value)}
+                required
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-sm font-medium text-slate-800 bg-white"
+              >
+                <option value="">-- Choose Resident User --</option>
+                {residents.map((u) => {
+                  const fullName = u.profile
+                    ? `${u.profile.firstName} ${u.profile.lastName}`.trim()
+                    : "Resident";
+                  return (
+                    <option key={u._id} value={u._id}>
+                      {fullName} ({u.mobile})
+                    </option>
+                  );
+                })}
+              </select>
+              <User className="absolute right-3.5 top-3 text-slate-400 pointer-events-none" size={16} />
+            </div>
+          </div>
+        )}
+
+        {/* Modal Actions */}
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E8E0D8]">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-[#FAF7F2] text-xs font-semibold transition cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 size={15} className="animate-spin" />
+                Generating Bills...
+              </>
+            ) : (
+              <>
+                <FileCheck2 size={15} />
+                Run Generation
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 };

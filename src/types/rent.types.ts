@@ -55,31 +55,31 @@ export interface PaymentReceipt {
   receiptNumber: string;
   tenantId?: string;
   propertyId?:
-    | string
-    | {
-        _id: string;
-        name: string;
-        address?: { street?: string; city?: string; state?: string; zipCode?: string };
-        contact?: { phone?: string; email?: string };
-      };
+  | string
+  | {
+    _id: string;
+    name: string;
+    address?: { street?: string; city?: string; state?: string; zipCode?: string };
+    contact?: { phone?: string; email?: string };
+  };
   userId?:
-    | string
-    | {
-        _id: string;
-        mobile?: string;
-        email?: string;
-        profile?: { firstName?: string; lastName?: string };
-      };
+  | string
+  | {
+    _id: string;
+    mobile?: string;
+    email?: string;
+    profile?: { firstName?: string; lastName?: string };
+  };
   billId?:
-    | string
-    | {
-        _id: string;
-        billNumber?: string;
-        monthPeriod?: string;
-        totalAmount?: number;
-        paidAmount?: number;
-        outstandingAmount?: number;
-      };
+  | string
+  | {
+    _id: string;
+    billNumber?: string;
+    monthPeriod?: string;
+    totalAmount?: number;
+    paidAmount?: number;
+    outstandingAmount?: number;
+  };
   paymentId?: string | PaymentTransaction;
   amount: number;
   paymentMethod: PaymentMethod;
@@ -120,6 +120,9 @@ export interface PaymentReceipt {
   updatedAt?: string;
 }
 
+export type RentReceipt = PaymentReceipt;
+export type RentPayment = PaymentTransaction | RentPaymentRecord;
+
 export interface RentPaymentRecord {
   _id?: string;
   paymentId?: string;
@@ -130,7 +133,7 @@ export interface RentPaymentRecord {
   paymentMethod?: PaymentMethod;
   transactionReference?: string;
   referenceNumber?: string;
-  paidAt: string;
+  paidAt?: string;
   paymentDate?: string;
   status?: PaymentTransactionStatus;
   notes?: string;
@@ -140,48 +143,57 @@ export interface RentPaymentRecord {
 }
 
 export interface RentBill {
+  dueDayOfMonth: ReactNode;
   _id: string;
   tenantId?: string;
   billNumber?: string;
   monthPeriod: string; // "YYYY-MM", e.g., "2026-10"
   propertyId:
-    | string
-    | {
-        _id: string;
-        name: string;
-        address?: { street?: string; city?: string; state?: string; zipCode?: string };
-        contact?: { phone?: string; email?: string };
-      };
+  | string
+  | {
+    _id: string;
+    name: string;
+    address?: { street?: string; city?: string; state?: string; zipCode?: string };
+    contact?: { phone?: string; email?: string };
+  };
   buildingId?: string | { _id: string; name: string };
   floorId?: string | { _id: string; name: string; floorNumber?: number };
   roomId:
-    | string
-    | {
-        _id: string;
-        roomNumber: string;
-        roomType?: string;
-      };
+  | string
+  | {
+    _id: string;
+    roomNumber: string;
+    roomType?: string;
+  };
   bedId:
-    | string
-    | {
-        _id: string;
-        bedNumber: string;
-      };
+  | string
+  | {
+    _id: string;
+    bedNumber: string;
+  };
   userId:
-    | string
-    | {
-        _id: string;
-        mobile?: string;
-        email?: string;
-        role?: string;
-        profile?: {
-          firstName?: string;
-          lastName?: string;
-          gender?: string;
-        };
-      };
+  | string
+  | {
+    _id: string;
+    mobile?: string;
+    email?: string;
+    role?: string;
+    fullName?: string;
+    name?: string;
+    profile?: {
+      firstName?: string;
+      lastName?: string;
+      gender?: string;
+      joiningDate?: string;
+      profilePhoto?: string;
+    };
+  };
+  residentName?: string;
+  residentFullName?: string;
   baseRent: number;
   maintenanceAmount?: number;
+  maintenanceFee?: number;
+  utilityFee?: number;
   additionalCharges?: number;
   additionalChargesReason?: string;
   discountAmount?: number;
@@ -196,12 +208,17 @@ export interface RentBill {
   status: RentBillStatus;
   isOverdue?: boolean;
   overdueDays?: number;
+  overdueNotified?: boolean;
+  overdueNotifiedAt?: string;
   notes?: string;
   paymentHistory?: RentPaymentRecord[];
   payments?: PaymentTransaction[];
   createdAt?: string;
   updatedAt?: string;
 }
+
+export type RentReceipt = PaymentReceipt;
+export type RentPayment = RentPaymentRecord;
 
 export interface RentReminderItem {
   _id: string;

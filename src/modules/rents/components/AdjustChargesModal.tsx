@@ -1,16 +1,15 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  X,
   Sliders,
   AlertCircle,
   Loader2,
   CheckCircle2,
-  Calculator,
 } from "lucide-react";
 import type { RentBill, UpdateBillChargesDTO } from "../../../types/rent.types";
 import { updateBillChargesAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
+import { Modal } from "../../../components/common/Modal";
 
 interface AdjustChargesModalProps {
   isOpen: boolean;
@@ -35,62 +34,44 @@ export const AdjustChargesModal: React.FC<AdjustChargesModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  // Initialize fields from current bill
   useEffect(() => {
     if (bill && isOpen) {
       setAdditionalCharges(bill.additionalCharges ?? "");
-      setAdditionalChargesReason(bill.additionalChargesReason || "");
+      setAdditionalChargesReason(bill.additionalChargesReason ?? "");
       setDiscountAmount(bill.discountAmount ?? "");
-      setDiscountReason(bill.discountReason || "");
+      setDiscountReason(bill.discountReason ?? "");
       setLateFee(bill.lateFee ?? "");
-      setNotes(bill.notes || "");
+      setNotes(bill.notes ?? "");
       setErrorMessage(null);
     }
   }, [bill, isOpen]);
 
-  // Recalculation preview
-  const numAdditional = typeof additionalCharges === "number" ? additionalCharges : 0;
-  const numDiscount = typeof discountAmount === "number" ? discountAmount : 0;
-  const numLateFee = typeof lateFee === "number" ? lateFee : 0;
-
-  const baseRent = bill?.baseRent || 0;
-  const maintenance = bill?.maintenanceAmount || 0;
-  const paidAmount = bill?.paidAmount || 0;
-
-  const projectedTotal = useMemo(() => {
-    return Math.max(0, baseRent + maintenance + numAdditional + numLateFee - numDiscount);
-  }, [baseRent, maintenance, numAdditional, numLateFee, numDiscount]);
-
-  const projectedBalance = useMemo(() => {
-    return Math.max(0, projectedTotal - paidAmount);
-  }, [projectedTotal, paidAmount]);
-
   if (!isOpen || !bill) return null;
+
+  // Real-time recalculated total simulation
+  const numAdd = typeof additionalCharges === "number" ? additionalCharges : 0;
+  const numDisc = typeof discountAmount === "number" ? discountAmount : 0;
+  const numLate = typeof lateFee === "number" ? lateFee : 0;
+
+  const subtotal =
+    (bill.baseRent || 0) +
+    (bill.maintenanceFee || 0) +
+    (bill.utilityFee || 0);
+
+  const projectedTotal = Math.max(0, subtotal + numAdd + numLate - numDisc);
+  const projectedBalance = Math.max(0, projectedTotal - (bill.paidAmount || 0));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
-    if (numAdditional < 0 || numDiscount < 0 || numLateFee < 0) {
-      setErrorMessage("Charges and discounts cannot be negative values.");
-      return;
-    }
-
-    if (numAdditional > 0 && !additionalChargesReason.trim()) {
-      setErrorMessage("Please specify a reason for the additional charges.");
-      return;
-    }
-
-    if (numDiscount > 0 && !discountReason.trim()) {
-      setErrorMessage("Please specify a reason for the discount.");
-      return;
-    }
-
     const payload: UpdateBillChargesDTO = {
-      additionalCharges: numAdditional,
+      additionalCharges: numAdd,
       additionalChargesReason: additionalChargesReason.trim() || undefined,
-      discountAmount: numDiscount,
+      discountAmount: numDisc,
       discountReason: discountReason.trim() || undefined,
-      lateFee: numLateFee,
+      lateFee: numLate,
       notes: notes.trim() || undefined,
     };
 
@@ -119,228 +100,191 @@ export const AdjustChargesModal: React.FC<AdjustChargesModalProps> = ({
       : "Resident";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden">
-        {/* Header */}
-        <div className="px-6 py-5 bg-[#285F49] text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-[#F0D8C0]">
-              <Sliders size={20} />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-white">Modify Charges & Discounts</h2>
-              <p className="text-xs text-emerald-100/80">
-                Billing Cycle: {bill.monthPeriod} • Fine-tune extra fees and concessions
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="p-1.5 rounded-xl hover:bg-white/10 text-emerald-100 hover:text-white transition cursor-pointer"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Content */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
-          {/* Target Bill Info */}
-          <div className="p-3 bg-[#FAF7F2] border border-[#E8E0D8] rounded-2xl flex items-center justify-between text-xs">
-            <div>
-              <p className="font-bold text-[#111827]">{residentName}</p>
-              <p className="text-slate-500">
-                Period: {bill.monthPeriod} • Base Rent: ₹{bill.baseRent.toLocaleString()}
-              </p>
-            </div>
-            <div className="text-right">
-              <span className="font-bold text-slate-800">
-                Current Total: ₹{bill.totalAmount.toLocaleString()}
-              </span>
-              <p className="text-slate-500">
-                Paid: ₹{(bill.paidAmount || 0).toLocaleString()}
-              </p>
-            </div>
-          </div>
-
-          {errorMessage && (
-            <div className="p-3 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs flex items-center gap-2">
-              <AlertCircle size={16} className="text-rose-600 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          {/* Additional Charges */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Additional Charges (₹)
-              </label>
-              <div className="relative">
-                <span className="absolute left-3 top-2.5 text-slate-400 text-xs">₹</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  value={additionalCharges}
-                  onChange={(e) =>
-                    setAdditionalCharges(e.target.value === "" ? "" : Number(e.target.value))
-                  }
-                  placeholder="0"
-                  className="w-full pl-7 pr-3 py-2 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs font-medium bg-white"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Reason for Charges {numAdditional > 0 && <span className="text-rose-500">*</span>}
-              </label>
-              <input
-                type="text"
-                value={additionalChargesReason}
-                onChange={(e) => setAdditionalChargesReason(e.target.value)}
-                placeholder="e.g. AC electricity units, damage fine"
-                className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs font-medium bg-white"
-              />
-            </div>
-          </div>
-
-          {/* Discount */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Discount Amount (₹)
-              </label>
-              <div className="relative">
-                <span className="absolute left-3 top-2.5 text-slate-400 text-xs">₹</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  value={discountAmount}
-                  onChange={(e) =>
-                    setDiscountAmount(e.target.value === "" ? "" : Number(e.target.value))
-                  }
-                  placeholder="0"
-                  className="w-full pl-7 pr-3 py-2 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs font-medium bg-white"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Discount Reason {numDiscount > 0 && <span className="text-rose-500">*</span>}
-              </label>
-              <input
-                type="text"
-                value={discountReason}
-                onChange={(e) => setDiscountReason(e.target.value)}
-                placeholder="e.g. Early payment concession, referral"
-                className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs font-medium bg-white"
-              />
-            </div>
-          </div>
-
-          {/* Late Fee */}
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Modify Charges & Discounts"
+      subtitle={`Billing Cycle: ${bill.monthPeriod} • Fine-tune extra fees and concessions`}
+      icon={Sliders}
+      maxWidth="max-w-lg"
+      preventClose={isSubmitting}
+    >
+      <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        {/* Target Bill Info */}
+        <div className="p-3 bg-[#FAF7F2] border border-[#E8E0D8] rounded-2xl flex items-center justify-between text-xs">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Late Fee (₹)
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-2.5 text-slate-400 text-xs">₹</span>
-              <input
-                type="number"
-                min="0"
-                step="any"
-                value={lateFee}
-                onChange={(e) =>
-                  setLateFee(e.target.value === "" ? "" : Number(e.target.value))
-                }
-                placeholder="0"
-                className="w-full pl-7 pr-3 py-2 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs font-medium bg-white"
-              />
-            </div>
-            <p className="text-[11px] text-slate-500 mt-1">
-              Applied automatically or manually for delayed rent clearing.
+            <p className="font-bold text-[#111827]">{residentName}</p>
+            <p className="text-slate-500">
+              Period: {bill.monthPeriod} • Base Rent: ₹{bill.baseRent.toLocaleString()}
             </p>
           </div>
+          <div className="text-right">
+            <span className="font-bold text-slate-800">
+              Current Total: ₹{bill.totalAmount.toLocaleString()}
+            </span>
+            <p className="text-slate-500">
+              Paid: ₹{(bill.paidAmount || 0).toLocaleString()}
+            </p>
+          </div>
+        </div>
 
-          {/* Internal Notes */}
+        {errorMessage && (
+          <div className="p-3 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs flex items-center gap-2">
+            <AlertCircle size={16} className="text-rose-600 shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        {/* Additional Charges */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Adjustment Notes / Remarks
+              Additional Charges (INR)
             </label>
-            <textarea
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Optional notes visible to admin / tenant audit trail"
-              className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs font-medium bg-white"
+            <input
+              type="number"
+              min="0"
+              value={additionalCharges}
+              onChange={(e) => {
+                const val = e.target.value;
+                setAdditionalCharges(val === "" ? "" : Number(val));
+              }}
+              placeholder="0"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-semibold text-slate-800 bg-white"
             />
           </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Charges Reason
+            </label>
+            <input
+              type="text"
+              value={additionalChargesReason}
+              onChange={(e) => setAdditionalChargesReason(e.target.value)}
+              placeholder="e.g. AC Repair, Guest Stay"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-medium text-slate-800 bg-white"
+            />
+          </div>
+        </div>
 
-          {/* Live Recalculation Preview Card */}
-          <div className="p-4 bg-[#F7EEE5]/80 border border-[#E8E0D8] rounded-2xl space-y-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#285F49]">
-              <Calculator size={14} className="text-[#285F49]" />
-              <span>Real-Time Recalculation Preview</span>
+        {/* Concessions / Discounts */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Concession / Discount (INR)
+            </label>
+            <input
+              type="number"
+              min="0"
+              value={discountAmount}
+              onChange={(e) => {
+                const val = e.target.value;
+                setDiscountAmount(val === "" ? "" : Number(val));
+              }}
+              placeholder="0"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-semibold text-slate-800 bg-white"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Discount Reason
+            </label>
+            <input
+              type="text"
+              value={discountReason}
+              onChange={(e) => setDiscountReason(e.target.value)}
+              placeholder="e.g. Early Sign-up, Referral"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-medium text-slate-800 bg-white"
+            />
+          </div>
+        </div>
+
+        {/* Late Fee */}
+        <div>
+          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Late Fee (INR)
+          </label>
+          <input
+            type="number"
+            min="0"
+            value={lateFee}
+            onChange={(e) => {
+              const val = e.target.value;
+              setLateFee(val === "" ? "" : Number(val));
+            }}
+            placeholder="0"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-semibold text-slate-800 bg-white"
+          />
+        </div>
+
+        {/* Internal Notes */}
+        <div>
+          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Internal Adjustment Notes
+          </label>
+          <textarea
+            rows={2}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Document why adjustments were applied"
+            className="w-full px-3.5 py-2 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-medium text-slate-800 bg-white"
+          />
+        </div>
+
+        {/* Real-time Recalculated Summary Banner */}
+        <div className="p-3.5 bg-[#FAF7F2] border border-[#E8E0D8] rounded-2xl text-xs space-y-2">
+          <span className="font-bold text-[#111827] block">Recalculated Bill Preview</span>
+          <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <div>
+              <span className="text-slate-600 font-medium">Subtotal (Rent+Maint):</span>
+              <span className="font-semibold text-slate-800 ml-1">
+                ₹{subtotal.toLocaleString()}
+              </span>
             </div>
-            <div className="grid grid-cols-2 gap-2 text-xs text-slate-700 pt-1">
-              <div>
-                <span className="text-slate-500">Base Rent + Maint:</span>
-                <span className="font-semibold ml-1">₹{(baseRent + maintenance).toLocaleString()}</span>
-              </div>
-              <div>
-                <span className="text-slate-500">Net Adjustments:</span>
-                <span className="font-semibold ml-1">
-                  {numAdditional + numLateFee - numDiscount >= 0 ? "+" : ""}
-                  ₹{(numAdditional + numLateFee - numDiscount).toLocaleString()}
-                </span>
-              </div>
-              <div className="pt-2 border-t border-[#E8E0D8]">
-                <span className="text-slate-600 font-medium">New Total:</span>
-                <span className="font-bold text-[#111827] ml-1">
-                  ₹{projectedTotal.toLocaleString()}
-                </span>
-              </div>
-              <div className="pt-2 border-t border-[#E8E0D8]">
-                <span className="text-[#285F49] font-semibold">New Balance Due:</span>
-                <span className="font-extrabold text-[#285F49] ml-1">
-                  ₹{projectedBalance.toLocaleString()}
-                </span>
-              </div>
+            <div>
+              <span className="text-slate-600 font-medium">New Total:</span>
+              <span className="font-bold text-[#111827] ml-1">
+                ₹{projectedTotal.toLocaleString()}
+              </span>
+            </div>
+            <div className="pt-2 border-t border-[#E8E0D8] col-span-2">
+              <span className="text-[#285F49] font-semibold">New Balance Due:</span>
+              <span className="font-extrabold text-[#285F49] ml-1">
+                ₹{projectedBalance.toLocaleString()}
+              </span>
             </div>
           </div>
+        </div>
 
-          {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E8E0D8]">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="px-4 py-2 rounded-xl border border-[#E8E0D8] text-slate-600 hover:bg-[#FAF7F2] text-xs font-semibold transition cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="px-5 py-2 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 size={15} className="animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 size={15} />
-                  Save & Recalculate
-                </>
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        {/* Actions */}
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E8E0D8]">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="px-4 py-2 rounded-xl border border-[#E8E0D8] text-slate-600 hover:bg-[#FAF7F2] text-xs font-semibold transition cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="px-5 py-2 rounded-xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 size={15} className="animate-spin" />
+                Saving...
+              </>
+            ) : (
+              <>
+                <CheckCircle2 size={15} />
+                Save & Recalculate
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 };

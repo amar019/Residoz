@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { X, Layers, Loader2 } from "lucide-react";
+import { Layers, Loader2 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
 import type { Building } from "../../../types/roomBed.types";
 import { createFloorAPI } from "../floorsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
+import { Modal } from "../../../components/common/Modal";
 
 interface CreateFloorModalProps {
   isOpen: boolean;
@@ -13,7 +14,6 @@ interface CreateFloorModalProps {
   buildings: Building[];
   defaultPropertyId?: string;
   defaultBuildingId?: string;
-  existingFloorNumbers?: number[];
   onSuccess: () => void;
 }
 
@@ -24,61 +24,54 @@ export const CreateFloorModal: React.FC<CreateFloorModalProps> = ({
   buildings,
   defaultPropertyId,
   defaultBuildingId,
-  existingFloorNumbers = [],
   onSuccess,
 }) => {
-  const [propertyId, setPropertyId] = useState(defaultPropertyId || "");
-  const [buildingId, setBuildingId] = useState(defaultBuildingId || "");
-  const [floorNumber, setFloorNumber] = useState<number>(1);
+  const [propertyId, setPropertyId] = useState("");
+  const [buildingId, setBuildingId] = useState("");
+  const [floorNumber, setFloorNumber] = useState<number>(0);
   const [name, setName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Filter buildings for the selected property
+  // Filter buildings by selected property
   const filteredBuildings = buildings.filter((b) => {
-    const propId = typeof b.propertyId === "object" ? b.propertyId._id : b.propertyId;
-    return propId === propertyId;
+    if (!propertyId) return false;
+    const bPropId = typeof b.propertyId === "object" ? b.propertyId._id : b.propertyId;
+    return bPropId === propertyId;
   });
 
   useEffect(() => {
     if (isOpen) {
-      const selectedProp = defaultPropertyId || (properties.length > 0 ? properties[0]._id : "");
-      setPropertyId(selectedProp);
+      const pId = defaultPropertyId || (properties.length > 0 ? properties[0]._id : "");
+      setPropertyId(pId);
 
-      const matchingBuildings = buildings.filter((b) => {
-        const pId = typeof b.propertyId === "object" ? b.propertyId._id : b.propertyId;
-        return pId === selectedProp;
+      const matchingBldgs = buildings.filter((b) => {
+        const bPropId = typeof b.propertyId === "object" ? b.propertyId._id : b.propertyId;
+        return bPropId === pId;
       });
 
-      const selectedBldg =
-        defaultBuildingId || (matchingBuildings.length > 0 ? matchingBuildings[0]._id : "");
-      setBuildingId(selectedBldg);
+      const bId = defaultBuildingId || (matchingBldgs.length > 0 ? matchingBldgs[0]._id : "");
+      setBuildingId(bId);
 
-      // Suggest next unused floor number
-      let nextNumber = 1;
-      while (existingFloorNumbers.includes(nextNumber)) {
-        nextNumber++;
-      }
-      setFloorNumber(nextNumber);
-      setName(`Floor ${nextNumber}`);
+      setFloorNumber(0);
+      setName("Ground Floor");
       setFormError(null);
     }
-  }, [isOpen, defaultPropertyId, defaultBuildingId, properties, buildings, existingFloorNumbers]);
+  }, [isOpen, defaultPropertyId, defaultBuildingId, properties, buildings]);
 
-  // Update building if selected property changes
   const handlePropertyChange = (newPropId: string) => {
     setPropertyId(newPropId);
-    const newMatching = buildings.filter((b) => {
-      const pId = typeof b.propertyId === "object" ? b.propertyId._id : b.propertyId;
-      return pId === newPropId;
+    const matchingBldgs = buildings.filter((b) => {
+      const bPropId = typeof b.propertyId === "object" ? b.propertyId._id : b.propertyId;
+      return bPropId === newPropId;
     });
-    setBuildingId(newMatching.length > 0 ? newMatching[0]._id : "");
+    setBuildingId(matchingBldgs.length > 0 ? matchingBldgs[0]._id : "");
   };
 
   const handleFloorNumberChange = (num: number) => {
     setFloorNumber(num);
-    if (!name || name.startsWith("Floor ")) {
-      setName(`Floor ${num}`);
+    if (!name || name.startsWith("Floor ") || name === "Ground Floor") {
+      setName(num === 0 ? "Ground Floor" : `Floor ${num}`);
     }
   };
 
@@ -102,14 +95,6 @@ export const CreateFloorModal: React.FC<CreateFloorModalProps> = ({
     }
     if (!name.trim()) {
       setFormError("Floor name is required.");
-      return;
-    }
-
-    // Client-side unique floor number validation warning
-    if (existingFloorNumbers.includes(floorNumber)) {
-      setFormError(
-        `Floor number ${floorNumber} already exists in this building. Floor numbers must be unique.`,
-      );
       return;
     }
 
@@ -139,141 +124,125 @@ export const CreateFloorModal: React.FC<CreateFloorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-[#E8E0D8] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-[#E8E0D8]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center border border-[#E8E0D8]">
-              <Layers size={20} />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-[#111827]">Add New Floor</h2>
-              <p className="text-xs text-slate-500">Create a floor level within a building</p>
-            </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Add New Floor"
+      subtitle="Create a floor level within a building"
+      icon={Layers}
+      maxWidth="max-w-lg"
+      preventClose={isSubmitting}
+    >
+      <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        {formError && (
+          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+            {formError}
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition cursor-pointer"
+        )}
+
+        {/* Property Dropdown */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-slate-700">
+            Property <span className="text-rose-500">*</span>
+          </label>
+          <select
+            value={propertyId}
+            onChange={(e) => handlePropertyChange(e.target.value)}
+            required
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49]"
           >
-            <X size={18} />
-          </button>
+            <option value="" disabled>
+              -- Choose Property --
+            </option>
+            {properties.map((p) => (
+              <option key={p._id} value={p._id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {formError && (
-            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
-              {formError}
-            </div>
-          )}
-
-          {/* Property Dropdown */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">
-              Property <span className="text-rose-500">*</span>
-            </label>
-            <select
-              value={propertyId}
-              onChange={(e) => handlePropertyChange(e.target.value)}
-              required
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
-            >
-              <option value="" disabled>
-                -- Choose Property --
-              </option>
-              {properties.map((p) => (
-                <option key={p._id} value={p._id}>
-                  {p.name}
+        {/* Building Dropdown */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-slate-700">
+            Building <span className="text-rose-500">*</span>
+          </label>
+          <select
+            value={buildingId}
+            onChange={(e) => setBuildingId(e.target.value)}
+            required
+            disabled={filteredBuildings.length === 0}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] disabled:bg-slate-50 disabled:text-slate-400"
+          >
+            {filteredBuildings.length === 0 ? (
+              <option value="">No buildings found for selected property</option>
+            ) : (
+              filteredBuildings.map((b) => (
+                <option key={b._id} value={b._id}>
+                  {b.name}
                 </option>
-              ))}
-            </select>
-          </div>
+              ))
+            )}
+          </select>
+        </div>
 
-          {/* Building Dropdown */}
+        {/* Floor Number & Label */}
+        <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700">
-              Building <span className="text-rose-500">*</span>
+              Floor Number <span className="text-rose-500">*</span>
             </label>
-            <select
-              value={buildingId}
-              onChange={(e) => setBuildingId(e.target.value)}
+            <input
+              type="number"
+              value={floorNumber}
+              onChange={(e) => handleFloorNumberChange(Number(e.target.value))}
               required
-              disabled={filteredBuildings.length === 0}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49] disabled:bg-slate-50 disabled:text-slate-400"
-            >
-              {filteredBuildings.length === 0 ? (
-                <option value="">No buildings found for selected property</option>
-              ) : (
-                filteredBuildings.map((b) => (
-                  <option key={b._id} value={b._id}>
-                    {b.name}
-                  </option>
-                ))
-              )}
-            </select>
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] bg-white"
+            />
+            <span className="text-[10px] text-slate-400">0 for Ground Floor, 1 for 1st Floor</span>
           </div>
 
-          {/* Floor Number & Name */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700">
-                Floor Number <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="number"
-                min={0}
-                max={99}
-                value={floorNumber}
-                onChange={(e) => handleFloorNumberChange(parseInt(e.target.value, 10))}
-                required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
-              />
-              <span className="text-[10px] text-slate-400">0 for Ground Floor, 1 for 1st Floor</span>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700">
-                Floor Name / Label <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Ground Floor, 1st Floor"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
-              />
-            </div>
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-slate-700">
+              Floor Name / Label <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. Ground Floor, 1st Floor"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] bg-white"
+            />
           </div>
+        </div>
 
-          {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8E0D8]">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-slate-700 hover:bg-[#FAF7F2] transition cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting || filteredBuildings.length === 0}
-              className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 size={14} className="animate-spin" />
-                  <span>Creating...</span>
-                </>
-              ) : (
-                <span>Create Floor</span>
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        {/* Footer Actions */}
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8E0D8]">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-slate-700 hover:bg-[#FAF7F2] transition cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={isSubmitting || filteredBuildings.length === 0}
+            className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 size={14} className="animate-spin" />
+                <span>Creating...</span>
+              </>
+            ) : (
+              <span>Create Floor</span>
+            )}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 };

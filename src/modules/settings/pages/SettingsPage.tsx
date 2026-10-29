@@ -19,6 +19,7 @@ import {
   ArrowRight,
   Sliders,
 } from "lucide-react";
+import { Modal } from "../../../components/common/Modal";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import {
   fetchCurrentUserThunk,
@@ -579,32 +580,16 @@ export default function SettingsPage() {
       )}
 
       {/* Edit Profile Modal */}
-      {isEditProfileModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4"
-        >
-          <div className="w-full max-w-lg bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 animate-in fade-in duration-150 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E8E0D8]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#F7EEE5] border border-[#E8E0D8] flex items-center justify-center text-[#285F49]">
-                  <Edit3 size={18} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#111827]">Update Admin Profile</h3>
-                  <p className="text-xs text-slate-500">Edit your personal and contact details</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsEditProfileModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveProfile} className="space-y-4">
+      <Modal
+        isOpen={isEditProfileModalOpen}
+        onClose={() => setIsEditProfileModalOpen(false)}
+        title="Update Admin Profile"
+        subtitle="Edit your personal and contact details"
+        icon={Edit3}
+        maxWidth="max-w-lg"
+        preventClose={isProfileUpdating}
+      >
+        <form onSubmit={handleSaveProfile} className="p-5 sm:p-6 space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-[11px] font-semibold text-slate-700">First Name</label>
@@ -787,96 +772,76 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setIsEditProfileModalOpen(false)}
-                  className="flex-1 h-10 rounded-xl bg-[#FAF7F2] hover:bg-slate-200/60 text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
+                  className="flex-1 h-10 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isProfileUpdating}
-                  className="flex-1 h-10 rounded-xl bg-[#285F49] hover:bg-[#1e4938] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition cursor-pointer flex items-center justify-center gap-1.5"
+                  className="flex-1 h-10 rounded-xl bg-[#285F49] hover:bg-[#1e4837] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   {isProfileUpdating ? "Saving..." : "Save Changes"}
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
 
       {/* Edit PG Tenant Modal */}
-      {isEditPgModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4"
-        >
-          <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 shadow-2xl space-y-5 animate-in fade-in duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E8E0D8]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#F7EEE5] border border-[#E8E0D8] flex items-center justify-center text-[#285F49]">
-                  <Building2 size={18} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#111827]">Update PG Details</h3>
-                  <p className="text-xs text-slate-500">Update organization contact details</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsEditPgModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSavePgTenant} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-slate-700">PG Tenant Name</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Alpha PG - Premium Branch"
-                  value={pgFormData.name || ""}
-                  onChange={(e) => setPgFormData({ ...pgFormData, name: e.target.value })}
-                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-slate-700">
-                  Contact Phone Number
-                </label>
-                <input
-                  type="tel"
-                  required
-                  placeholder="+919876543210"
-                  value={pgFormData.contactMobile || ""}
-                  onChange={(e) => setPgFormData({ ...pgFormData, contactMobile: e.target.value })}
-                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
-                />
-              </div>
-
-              <div className="flex gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsEditPgModalOpen(false)}
-                  className="flex-1 h-10 rounded-xl bg-[#FAF7F2] hover:bg-slate-200/60 text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPgSubmitting}
-                  className="flex-1 h-10 rounded-xl bg-[#285F49] hover:bg-[#1e4938] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition cursor-pointer"
-                >
-                  {isPgSubmitting ? "Updating..." : "Save PG Details"}
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={isEditPgModalOpen}
+        onClose={() => setIsEditPgModalOpen(false)}
+        title="Update PG Details"
+        subtitle="Update organization contact details"
+        icon={Building2}
+        maxWidth="max-w-md"
+        preventClose={isPgSubmitting}
+      >
+        <form onSubmit={handleSavePgTenant} className="p-5 sm:p-6 space-y-4">
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold text-slate-700">PG Tenant Name</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Alpha PG - Premium Branch"
+              value={pgFormData.name || ""}
+              onChange={(e) => setPgFormData({ ...pgFormData, name: e.target.value })}
+              className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
+            />
           </div>
-        </div>
-      )}
+
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold text-slate-700">
+              Contact Phone Number
+            </label>
+            <input
+              type="tel"
+              required
+              placeholder="+919876543210"
+              value={pgFormData.contactMobile || ""}
+              onChange={(e) => setPgFormData({ ...pgFormData, contactMobile: e.target.value })}
+              className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
+            />
+          </div>
+
+          <div className="flex gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsEditPgModalOpen(false)}
+              className="flex-1 h-10 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isPgSubmitting}
+              className="flex-1 h-10 rounded-xl bg-[#285F49] hover:bg-[#1e4837] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition cursor-pointer"
+            >
+              {isPgSubmitting ? "Updating..." : "Save PG Details"}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

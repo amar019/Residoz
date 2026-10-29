@@ -19,6 +19,7 @@ import {
   Power,
   Search,
 } from "lucide-react";
+import { Modal } from "../../../components/common/Modal";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import {
   fetchTenantsThunk,
@@ -827,140 +828,99 @@ export default function SuperAdminSection() {
       {/* ========================================================= */}
       {/* MODAL 1: ONBOARD TENANT (POST /api/admin/tenants)          */}
       {/* ========================================================= */}
-      {isOnboardTenantOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
-        >
-          <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shadow-2xs">
-                  <Building size={20} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#111827]">Onboard PG Tenant</h3>
-                  <p className="text-xs text-slate-500">Register new organization on Residoz</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsOnboardTenantOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-[#FAF7F2] transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateTenant} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  Tenant Code <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. PG002"
-                  value={newTenantData.code}
-                  onChange={(e) => setNewTenantData({ ...newTenantData, code: e.target.value.toUpperCase() })}
-                  className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
-                />
-                <p className="text-[10px] text-slate-400">Unique identifier for this organization across the system.</p>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  Organization Name <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Beta Paying Guest"
-                  value={newTenantData.name}
-                  onChange={(e) => setNewTenantData({ ...newTenantData, name: e.target.value })}
-                  className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                  Contact Mobile <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="tel"
-                  required
-                  maxLength={10}
-                  pattern="[0-9]{10}"
-                  inputMode="numeric"
-                  title="Please enter a 10-digit mobile number"
-                  placeholder="e.g. 9888888888"
-                  value={newTenantData.contactMobile}
-                  onChange={(e) => {
-                    const onlyNums = e.target.value.replace(/\D/g, "").slice(0, 10);
-                    setNewTenantData({ ...newTenantData, contactMobile: onlyNums });
-                  }}
-                  className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
-                />
-                <p className="text-[10px] text-slate-400">10-digit contact mobile for organizational alerts.</p>
-              </div>
-
-              <div className="flex gap-3 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setIsOnboardTenantOpen(false)}
-                  className="flex-1 h-11 rounded-xl bg-[#FAF7F2] hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer border border-[#E8E0D8]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="flex-1 h-11 rounded-xl bg-[#285F49] hover:bg-[#1e4938] active:bg-[#153427] disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shadow-md shadow-[#285F49]/25"
-                >
-                  {isSubmitting ? "Onboarding..." : "Register Organization"}
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={isOnboardTenantOpen}
+        onClose={() => setIsOnboardTenantOpen(false)}
+        title="Onboard PG Tenant"
+        subtitle="Register new organization on Residoz"
+        icon={Building}
+        maxWidth="max-w-md"
+        preventClose={isSubmitting}
+      >
+        <form onSubmit={handleCreateTenant} className="p-5 sm:p-6 space-y-4">
+          <div className="space-y-1">
+            <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+              Tenant Code <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. PG002"
+              value={newTenantData.code}
+              onChange={(e) => setNewTenantData({ ...newTenantData, code: e.target.value.toUpperCase() })}
+              className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
+            />
+            <p className="text-[10px] text-slate-400">Unique identifier for this organization across the system.</p>
           </div>
-        </div>
-      )}
+
+          <div className="space-y-1">
+            <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+              Organization Name <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Beta Paying Guest"
+              value={newTenantData.name}
+              onChange={(e) => setNewTenantData({ ...newTenantData, name: e.target.value })}
+              className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+              Contact Mobile <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="tel"
+              required
+              maxLength={10}
+              pattern="[0-9]{10}"
+              inputMode="numeric"
+              title="Please enter a 10-digit mobile number"
+              placeholder="e.g. 9888888888"
+              value={newTenantData.contactMobile}
+              onChange={(e) => {
+                const onlyNums = e.target.value.replace(/\D/g, "").slice(0, 10);
+                setNewTenantData({ ...newTenantData, contactMobile: onlyNums });
+              }}
+              className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#285F49]/20 focus:border-[#285F49] shadow-2xs transition"
+            />
+            <p className="text-[10px] text-slate-400">10-digit contact mobile for organizational alerts.</p>
+          </div>
+
+          <div className="flex gap-3 pt-3">
+            <button
+              type="button"
+              onClick={() => setIsOnboardTenantOpen(false)}
+              className="flex-1 h-11 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-bold transition cursor-pointer border border-[#E8E0D8]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 h-11 rounded-xl bg-[#285F49] hover:bg-[#1e4938] active:bg-[#153427] disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shadow-md shadow-[#285F49]/25"
+            >
+              {isSubmitting ? "Onboarding..." : "Register Organization"}
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {/* ========================================================= */}
       {/* MODAL 2: TENANT DOSSIER / DETAILS (GET /api/admin/tenants/:id) */}
       {/* ========================================================= */}
       {isTenantDetailsOpen && selectedTenant && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
+        <Modal
+          isOpen={true}
+          onClose={() => setIsTenantDetailsOpen(false)}
+          title={`${selectedTenant.name} (${selectedTenant.code})`}
+          subtitle="Tenant Organization Dossier"
+          icon={Building2}
+          maxWidth="max-w-2xl"
         >
-          <div className="w-full max-w-2xl bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#285F49] to-[#1e4938] text-white flex items-center justify-center font-mono font-bold text-sm shadow-md shadow-[#285F49]/20">
-                  {selectedTenant.code}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-bold text-[#111827]">{selectedTenant.name}</h3>
-                    <span
-                      className={`px-3 py-0.5 rounded-full text-[10.5px] font-bold border inline-block ${getStatusBadge(
-                        selectedTenant.status,
-                      )}`}
-                    >
-                      ● {selectedTenant.status || "ACTIVE"}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500">Tenant Organization Dossier</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsTenantDetailsOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-[#FAF7F2] transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
+          <div className="p-5 sm:p-6 space-y-6">
 
             {isLoadingDetails ? (
               <div className="p-12 text-center text-slate-500 text-xs">
@@ -1109,48 +1069,31 @@ export default function SuperAdminSection() {
 
                   <button
                     onClick={() => setIsTenantDetailsOpen(false)}
-                    className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                    className="px-5 py-2 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-bold transition cursor-pointer border border-[#E8E0D8]"
                   >
                     Close
                   </button>
                 </div>
               </div>
             )}
-          </div>
         </div>
+      </Modal>
       )}
 
       {/* ========================================================= */}
       {/* MODAL 3: EDIT TENANT (PATCH /api/admin/tenants/:tenantId)  */}
       {/* ========================================================= */}
       {isEditTenantOpen && selectedTenant && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
+        <Modal
+          isOpen={true}
+          onClose={() => setIsEditTenantOpen(false)}
+          title={`Edit Tenant (${selectedTenant.code})`}
+          subtitle="Update organization details and operational status"
+          icon={Edit}
+          maxWidth="max-w-md"
+          preventClose={isSubmitting}
         >
-          <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shadow-2xs">
-                  <Edit size={20} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#111827]">
-                    Edit Tenant ({selectedTenant.code})
-                  </h3>
-                  <p className="text-xs text-slate-500">Update organization details and operational status</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsEditTenantOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-[#FAF7F2] transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleUpdateTenant} className="space-y-4">
+          <form onSubmit={handleUpdateTenant} className="p-5 sm:p-6 space-y-4">
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                   Organization Name
@@ -1210,7 +1153,7 @@ export default function SuperAdminSection() {
                 <button
                   type="button"
                   onClick={() => setIsEditTenantOpen(false)}
-                  className="flex-1 h-11 rounded-xl bg-[#FAF7F2] hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer border border-[#E8E0D8]"
+                  className="flex-1 h-11 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-bold transition cursor-pointer border border-[#E8E0D8]"
                 >
                   Cancel
                 </button>
@@ -1223,41 +1166,23 @@ export default function SuperAdminSection() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+      </Modal>
       )}
 
       {/* ========================================================= */}
       {/* MODAL 4: ASSIGN PG ADMIN (POST /api/admin/tenants/:id/admins)*/}
       {/* ========================================================= */}
       {isAssignAdminOpen && selectedTenant && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
+        <Modal
+          isOpen={true}
+          onClose={() => setIsAssignAdminOpen(false)}
+          title={`Assign Admin to ${selectedTenant.name}`}
+          subtitle="Create new PG_ADMIN credentials for this tenant"
+          icon={UserPlus}
+          maxWidth="max-w-md"
+          preventClose={isSubmitting}
         >
-          <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shadow-2xs">
-                  <UserPlus size={20} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#111827]">
-                    Assign Admin to {selectedTenant.name}
-                  </h3>
-                  <p className="text-xs text-slate-500">Create new PG_ADMIN credentials for this tenant</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsAssignAdminOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-[#FAF7F2] transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleAssignAdmin} className="space-y-4">
+          <form onSubmit={handleAssignAdmin} className="p-5 sm:p-6 space-y-4">
               <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center justify-between text-xs">
                 <div>
                   <span className="font-bold text-slate-900 block">{selectedTenant.name}</span>
@@ -1383,7 +1308,7 @@ export default function SuperAdminSection() {
                 <button
                   type="button"
                   onClick={() => setIsAssignAdminOpen(false)}
-                  className="flex-1 h-11 rounded-xl bg-[#FAF7F2] hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer border border-[#E8E0D8]"
+                  className="flex-1 h-11 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-bold transition cursor-pointer border border-[#E8E0D8]"
                 >
                   Cancel
                 </button>
@@ -1396,39 +1321,22 @@ export default function SuperAdminSection() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+      </Modal>
       )}
 
       {/* ========================================================= */}
       {/* MODAL 5: ASSIGNED ADMINS LIST (GET /api/admin/tenants/:id/admins) */}
       {/* ========================================================= */}
       {isAdminsListOpen && selectedTenant && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
+        <Modal
+          isOpen={true}
+          onClose={() => setIsAdminsListOpen(false)}
+          title={`PG Admins — ${selectedTenant.name}`}
+          subtitle="Administrators assigned to manage this tenant"
+          icon={Users}
+          maxWidth="max-w-lg"
         >
-          <div className="w-full max-w-lg bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shadow-2xs">
-                  <Users size={20} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#111827]">
-                    PG Admins — {selectedTenant.name}
-                  </h3>
-                  <p className="text-xs text-slate-500">Administrators assigned to manage this tenant</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsAdminsListOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-[#FAF7F2] transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
+          <div className="p-5 sm:p-6 space-y-4">
 
             <div className="space-y-3 max-h-80 overflow-y-auto">
               {(tenantAdmins[selectedTenant._id || ""] || []).length === 0 ? (
@@ -1496,44 +1404,28 @@ export default function SuperAdminSection() {
 
               <button
                 onClick={() => setIsAdminsListOpen(false)}
-                className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-bold transition cursor-pointer border border-[#E8E0D8]"
               >
                 Close
               </button>
             </div>
           </div>
-        </div>
+      </Modal>
       )}
 
       {/* ========================================================= */}
       {/* MODAL 6: GLOBAL USER STATUS (PATCH /api/admin/users/:userId/status) */}
       {/* ========================================================= */}
-      {isGlobalStatusModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"
-        >
-          <div className="w-full max-w-md bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shadow-2xs">
-                  <Shield size={20} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#111827]">Global User Status</h3>
-                  <p className="text-xs text-slate-500">Update account operational status platform-wide</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsGlobalStatusModalOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-[#FAF7F2] transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleGlobalStatusSubmit} className="space-y-4">
+      <Modal
+        isOpen={isGlobalStatusModalOpen}
+        onClose={() => setIsGlobalStatusModalOpen(false)}
+        title="Global User Status"
+        subtitle="Update account operational status platform-wide"
+        icon={Shield}
+        maxWidth="max-w-md"
+        preventClose={isSubmitting}
+      >
+        <form onSubmit={handleGlobalStatusSubmit} className="p-5 sm:p-6 space-y-4">
               {globalStatusData.userName && (
                 <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center justify-between text-xs">
                   <div>
@@ -1598,7 +1490,7 @@ export default function SuperAdminSection() {
                 <button
                   type="button"
                   onClick={() => setIsGlobalStatusModalOpen(false)}
-                  className="flex-1 h-11 rounded-xl bg-[#FAF7F2] hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer border border-[#E8E0D8]"
+                  className="flex-1 h-11 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-bold transition cursor-pointer border border-[#E8E0D8]"
                 >
                   Cancel
                 </button>
@@ -1611,9 +1503,7 @@ export default function SuperAdminSection() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 }

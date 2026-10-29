@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { X, ChevronLeft, ChevronRight, ExternalLink, Image as ImageIcon } from "lucide-react";
 
 interface EnquiryImageLightboxProps {
@@ -39,9 +40,16 @@ export const EnquiryImageLightbox: React.FC<EnquiryImageLightboxProps> = ({
     setCurrentIndex((prev) => (prev < images.length - 1 ? prev + 1 : 0));
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-60 bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-center p-4 select-none animate-fadeIn"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 10000,
+        backgroundColor: "rgba(15, 23, 42, 0.85)",
+        backdropFilter: "blur(6px)",
+      }}
+      className="flex flex-col items-center justify-center p-4 select-none animate-in fade-in duration-200"
       onClick={onClose}
     >
       {/* Top action bar */}
@@ -151,7 +159,8 @@ export const EnquiryImageLightbox: React.FC<EnquiryImageLightboxProps> = ({
           ))}
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 };
 

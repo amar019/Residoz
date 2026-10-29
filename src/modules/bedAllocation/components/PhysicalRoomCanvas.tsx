@@ -236,15 +236,24 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
           let duvetFill = "#D1E7DD"; // soft sage green
           let duvetStroke = "#659A7C";
           let frameStroke = "#5A534A";
+          let ringStroke = "#285F49";
 
           if (isSelected) {
-            duvetFill = "#285F49"; // official Residoz forest green
-            duvetStroke = "#1E4837";
-            frameStroke = "#1E4837";
+            if (isOccupied) {
+              duvetFill = "#FFE4E6"; // faint light rose/red for selected occupied bed
+              duvetStroke = "#FDA4AF";
+              frameStroke = "#BE123C";
+              ringStroke = "#FB7185";
+            } else {
+              duvetFill = "#285F49"; // official Residoz forest green for selected available bed
+              duvetStroke = "#1E4837";
+              frameStroke = "#1E4837";
+              ringStroke = "#285F49";
+            }
           } else if (isOccupied) {
-            duvetFill = "#EED0D0"; // soft muted rose/red
-            duvetStroke = "#CB8383";
-            frameStroke = "#736464";
+            duvetFill = "#FFF1F2"; // ultra-faint soft rose
+            duvetStroke = "#FECDD3";
+            frameStroke = "#A89F91";
           } else if (isInactive) {
             duvetFill = "#E2E8F0"; // grey
             duvetStroke = "#CBD5E1";
@@ -254,16 +263,8 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
           return (
             <g
               key={bed._id}
-              onClick={() => {
-                if (isAvailable) {
-                  onSelectBed(bed);
-                }
-              }}
-              className={`transition-all duration-200 ${
-                isAvailable
-                  ? "cursor-pointer group hover:opacity-95"
-                  : "cursor-not-allowed"
-              }`}
+              onClick={() => onSelectBed(bed)}
+              className="transition-all duration-200 cursor-pointer group hover:opacity-95"
               filter={isSelected ? "url(#selectedGlow)" : "url(#bedShadow)"}
             >
               {/* Outer Selection Highlight Ring */}
@@ -275,7 +276,7 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
                   height={slot.height + 10}
                   rx="14"
                   fill="none"
-                  stroke="#285F49"
+                  stroke={ringStroke}
                   strokeWidth="3.5"
                   strokeDasharray="6 3"
                 />
@@ -357,15 +358,39 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
                   width="70"
                   height="22"
                   rx="11"
-                  fill={isSelected ? "#285F49" : isOccupied ? "#FEE2E2" : "#FFFFFF"}
-                  stroke={isSelected ? "#1E4837" : isOccupied ? "#F87171" : "#285F49"}
+                  fill={
+                    isSelected
+                      ? isOccupied
+                        ? "#FFE4E6"
+                        : "#285F49"
+                      : isOccupied
+                      ? "#FFF1F2"
+                      : "#FFFFFF"
+                  }
+                  stroke={
+                    isSelected
+                      ? isOccupied
+                        ? "#FB7185"
+                        : "#1E4837"
+                      : isOccupied
+                      ? "#FECDD3"
+                      : "#285F49"
+                  }
                   strokeWidth="1.5"
                   filter="url(#bedShadow)"
                 />
                 <text
                   x="0"
                   y="4"
-                  fill={isSelected ? "#FFFFFF" : isOccupied ? "#991B1B" : "#285F49"}
+                  fill={
+                    isSelected
+                      ? isOccupied
+                        ? "#9F1239"
+                        : "#FFFFFF"
+                      : isOccupied
+                      ? "#9F1239"
+                      : "#285F49"
+                  }
                   fontSize="10"
                   fontWeight="bold"
                   textAnchor="middle"
@@ -377,16 +402,30 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
               {/* Central Indicator Icon or Status on Bed Duvet */}
               {isSelected ? (
                 <g transform={`translate(${slot.x + slot.width / 2}, ${slot.y + slot.height / 2 + 10})`}>
-                  <circle cx="0" cy="0" r="14" fill="#FFFFFF" />
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="14"
+                    fill="#FFFFFF"
+                    stroke={isOccupied ? "#FB7185" : "#285F49"}
+                    strokeWidth="1.5"
+                  />
                   <path
                     d="M -5 -0.5 L -1.5 3.5 L 6 -4"
                     fill="none"
-                    stroke="#285F49"
+                    stroke={isOccupied ? "#E11D48" : "#285F49"}
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
-                  <text x="0" y="24" fill="#FFFFFF" fontSize="9" fontWeight="bold" textAnchor="middle">
+                  <text
+                    x="0"
+                    y="24"
+                    fill={isOccupied ? "#9F1239" : "#FFFFFF"}
+                    fontSize="9"
+                    fontWeight="bold"
+                    textAnchor="middle"
+                  >
                     SELECTED
                   </text>
                 </g>
