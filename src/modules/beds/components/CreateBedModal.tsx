@@ -11,6 +11,7 @@ interface CreateBedModalProps {
   onClose: () => void;
   room: Room | null;
   existingBeds?: Bed[];
+  existingBedNumbers?: string[];
   onSuccess: () => void;
 }
 
@@ -19,22 +20,26 @@ export const CreateBedModal: React.FC<CreateBedModalProps> = ({
   onClose,
   room,
   existingBeds = [],
+  existingBedNumbers: providedBedNumbers,
   onSuccess,
 }) => {
   const [bedNumber, setBedNumber] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const existingBedNumbers = existingBeds.map((b) => b.bedNumber.toLowerCase().trim());
+  const existingBedNumbers = providedBedNumbers
+    ? providedBedNumbers.map((s) => s.toLowerCase().trim())
+    : existingBeds.map((b) => b.bedNumber.toLowerCase().trim());
 
   useEffect(() => {
     if (isOpen && room) {
       // Propose next bed number e.g. "Bed 1", "Bed 2"
-      const nextNum = existingBeds.length + 1;
+      const totalExisting = providedBedNumbers ? providedBedNumbers.length : existingBeds.length;
+      const nextNum = totalExisting + 1;
       setBedNumber(`Bed ${nextNum}`);
       setFormError(null);
     }
-  }, [isOpen, room, existingBeds]);
+  }, [isOpen, room, existingBeds, providedBedNumbers]);
 
   if (!isOpen || !room) return null;
 

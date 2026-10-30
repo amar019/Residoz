@@ -10,6 +10,7 @@ interface EditFloorModalProps {
   isOpen: boolean;
   onClose: () => void;
   floor: Floor | null;
+  existingFloorNumbers?: number[];
   onSuccess: () => void;
 }
 

@@ -253,6 +253,7 @@ export interface Bed {
   maintenanceAmount?: number;
   dueDayOfMonth?: number;
   allocation?: BedAllocationDetails;
+  remarks?: string;
   residentName?: string;
   residentFullName?: string;
   createdAt?: string;

@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
 import {
-  X,
   BarChart3,
   Building2,
   DoorOpen,
@@ -9,9 +8,6 @@ import {
   Users,
   RefreshCw,
   IndianRupee,
-  Layers,
-  Wrench,
-  Calendar,
   AlertCircle,
 } from "lucide-react";
 import type { Property, PropertyDashboardStats } from "../../../types/property.types";
@@ -87,8 +83,6 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
   const totalResidents = currentDashboard?.totalResidents ?? occupiedBeds;
   const monthlyRevenue = currentDashboard?.monthlyRevenue;
   const pendingDues = currentDashboard?.pendingDues;
-  const openMaintenanceTickets = currentDashboard?.openMaintenanceTickets;
-  const checkInsThisMonth = currentDashboard?.checkInsThisMonth;
 
   const headerTitle = (
     <div className="flex items-center gap-2">

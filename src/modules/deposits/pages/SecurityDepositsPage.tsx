@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   ShieldCheck,
@@ -8,19 +8,11 @@ import {
   RotateCcw,
   Eye,
   FileCheck2,
-  Building2,
-  User,
-  Filter,
   CheckCircle2,
   AlertTriangle,
   Clock,
-  ArrowUpDown,
-  Download,
-  IndianRupee,
-  Layers,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
 import type {
@@ -60,7 +52,7 @@ export const SecurityDepositsPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<DepositStatus | "ALL">(initialStatus);
   const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
   const [page, setPage] = useState<number>(1);
-  const [limit, setLimit] = useState<number>(20);
+  const [limit] = useState<number>(20);
 
   // Data states
   const [deposits, setDeposits] = useState<DepositRecord[]>([]);

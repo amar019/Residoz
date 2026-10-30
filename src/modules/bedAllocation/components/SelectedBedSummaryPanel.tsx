@@ -3,15 +3,12 @@ import { useNavigate } from "react-router-dom";
 import {
   BedDouble,
   Building as PropertyIcon,
-  Building2,
   Layers,
   DoorOpen,
   ArrowRight,
   CheckCircle2,
   MousePointerClick,
-  User,
   UserMinus,
-  Calendar,
   ShieldCheck,
   ArrowUpRight,
   UserCheck,
@@ -93,10 +90,6 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
     occupantDetails?.user?.currentAllocation?.bed?.dueDayOfMonth ??
     selectedBed?.allocation?.dueDayOfMonth ??
     selectedBed?.dueDayOfMonth;
-  const maintenance =
-    occupantDetails?.user?.currentAllocation?.bed?.maintenanceAmount ??
-    selectedBed?.allocation?.maintenanceAmount ??
-    selectedBed?.maintenanceAmount;
   const allocatedAt =
     occupantDetails?.user?.currentAllocation?.bed?.allocatedAt ??
     selectedBed?.allocation?.allocatedAt ??

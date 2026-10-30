@@ -8,12 +8,8 @@ import {
   CreditCard,
   RotateCcw,
   FileCheck2,
-  Calendar,
   AlertCircle,
   Loader2,
-  Info,
-  Clock,
-  CheckCircle2,
 } from "lucide-react";
 import type { DepositRecord } from "../../../types/deposit.types";
 import { getDepositByIdAPI } from "../depositsAPI";

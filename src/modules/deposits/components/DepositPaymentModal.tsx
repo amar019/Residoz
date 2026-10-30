@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import {
   X,
-  CreditCard,
   AlertCircle,
   Loader2,
   CheckCircle2,

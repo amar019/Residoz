@@ -1,20 +1,15 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import {
   X,
   RotateCcw,
   AlertTriangle,
   Loader2,
-  CheckCircle2,
-  HelpCircle,
-  Building2,
-  IndianRupee,
-  ShieldAlert,
 } from "lucide-react";
 import type { DepositRecord, DepositPaymentMethod } from "../../../types/deposit.types";
 import { processDepositRefundAPI } from "../depositsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
-import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
+import { showToastSuccess } from "../../../lib/sweetalert";
 
 interface DepositRefundModalProps {
   isOpen: boolean;

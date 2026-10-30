@@ -1053,6 +1053,11 @@ export const RoomsBedsPage: React.FC = () => {
           setActiveRoomForNewBed(null);
         }}
         room={activeRoomForNewBed}
+        existingBeds={
+          activeRoomForNewBed
+            ? bedsByRoomId[activeRoomForNewBed._id] || []
+            : []
+        }
         existingBedNumbers={
           activeRoomForNewBed
             ? (bedsByRoomId[activeRoomForNewBed._id] || []).map((b) => b.bedNumber)

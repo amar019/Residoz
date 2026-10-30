@@ -1,16 +1,13 @@
 import React, { useState, useEffect } from "react";
 import {
-  X,
   Printer,
   Download,
   AlertTriangle,
   RotateCcw,
-  CheckCircle2,
   Building2,
   User,
   ShieldCheck,
   FileCheck2,
-  Calendar,
   Loader2,
 } from "lucide-react";
 import type { RentReceipt } from "../../../types/rent.types";
@@ -22,7 +19,8 @@ import { Modal } from "../../../components/common/Modal";
 interface ReceiptModalProps {
   isOpen: boolean;
   onClose: () => void;
-  receiptId: string | null;
+  receiptId?: string | null;
+  identifier?: string | null;
   initialReceipt?: RentReceipt | null;
   onOpenCancelModal?: (paymentId: string, amount: number, referenceNumber?: string) => void;
 }
@@ -31,9 +29,11 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   isOpen,
   onClose,
   receiptId,
+  identifier,
   initialReceipt,
   onOpenCancelModal,
 }) => {
+  const effectiveReceiptId = receiptId || identifier;
   const [receipt, setReceipt] = useState<RentReceipt | null>(initialReceipt || null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -46,14 +46,14 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   }, [initialReceipt]);
 
   useEffect(() => {
-    if (!isOpen || !receiptId) return;
+    if (!isOpen || !effectiveReceiptId) return;
 
     let isMounted = true;
     const fetchReceipt = async () => {
       setIsLoading(true);
       setErrorMessage(null);
       try {
-        const res = await getPaymentReceiptAPI(receiptId);
+        const res = await getPaymentReceiptAPI(effectiveReceiptId);
         if (isMounted) {
           if (res.success && res.data) {
             setReceipt(res.data);
@@ -229,7 +229,9 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
                   <strong>
                     {receipt.paymentDate
                       ? new Date(receipt.paymentDate).toLocaleDateString()
-                      : new Date(receipt.createdAt).toLocaleDateString()}
+                      : receipt.createdAt
+                      ? new Date(receipt.createdAt).toLocaleDateString()
+                      : "—"}
                   </strong>
                 </p>
               </div>

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import {
   RotateCcw,
   CheckCircle2,
-  X,
   Loader2,
   AlertCircle,
 } from "lucide-react";

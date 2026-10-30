@@ -10,7 +10,6 @@ import {
   CheckCircle,
   AlertCircle,
   RefreshCw,
-  X,
   HeartHandshake,
   Shield,
   Layers,

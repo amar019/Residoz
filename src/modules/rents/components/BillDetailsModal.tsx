@@ -1,7 +1,5 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  X,
-  Calendar,
   Building2,
   User,
   CreditCard,
@@ -12,7 +10,6 @@ import {
   Clock,
   CheckCircle2,
   FileCheck2,
-  FileText,
   Loader2,
 } from "lucide-react";
 import type { RentBill, PaymentTransaction } from "../../../types/rent.types";
@@ -28,6 +25,8 @@ interface BillDetailsModalProps {
   initialBill?: RentBill | null;
   onOpenRecordPayment?: (bill: RentBill) => void;
   onOpenAdjustModal: (bill: RentBill) => void;
+  onOpenReceiptModal?: (identifier: string) => void;
+  onOpenCancelPayment?: (paymentId: string, amount: number, ref?: string) => void;
 }
 
 export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
@@ -260,7 +259,7 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                 </span>
                 <p className="font-bold text-sm text-[#111827]">{propertyName}</p>
                 <p className="text-slate-500 text-[11px]">
-                  Generated on: {new Date(bill.createdAt).toLocaleDateString()}
+                  Generated on: {bill.createdAt ? new Date(bill.createdAt).toLocaleDateString() : "—"}
                 </p>
                 {bill.dueDayOfMonth && (
                   <p className="text-slate-600 text-[11px] pt-1 border-t border-[#E8E0D8]/60">

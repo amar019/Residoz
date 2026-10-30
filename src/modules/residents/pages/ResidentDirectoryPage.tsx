@@ -17,7 +17,6 @@ import {
   Check,
   Sparkles,
   Search,
-  Calendar,
   Info,
   ShieldCheck,
   MoreVertical,
@@ -159,21 +158,6 @@ const formatDate = (isoString?: string | null): string => {
     });
   } catch {
     return "—";
-  }
-};
-
-const formatTime = (isoString?: string | null): string => {
-  if (!isoString) return "";
-  try {
-    const d = new Date(isoString);
-    if (isNaN(d.getTime())) return "";
-    return d.toLocaleTimeString("en-IN", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    });
-  } catch {
-    return "";
   }
 };
 

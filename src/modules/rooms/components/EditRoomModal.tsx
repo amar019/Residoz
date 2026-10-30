@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { X, DoorOpen, Loader2, Check, AlertTriangle, Building as BuildingIcon, Layers } from "lucide-react";
+import { DoorOpen, Loader2, Check, AlertTriangle, Building as BuildingIcon, Layers } from "lucide-react";
 import type { Room, Building, Floor } from "../../../types/roomBed.types";
 import { COMMON_ROOM_TYPES, COMMON_AMENITIES } from "../../../types/roomBed.types";
 import { updateRoomAPI } from "../roomsAPI";

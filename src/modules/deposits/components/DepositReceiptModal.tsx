@@ -4,13 +4,6 @@ import {
   X,
   FileCheck2,
   Printer,
-  Download,
-  Building2,
-  User,
-  ShieldCheck,
-  Calendar,
-  CreditCard,
-  CheckCircle2,
 } from "lucide-react";
 import type { DepositRecord } from "../../../types/deposit.types";
 import logoImg from "../../../assets/Logo.jpeg";

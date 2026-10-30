@@ -14,6 +14,7 @@ interface CreateFloorModalProps {
   buildings: Building[];
   defaultPropertyId?: string;
   defaultBuildingId?: string;
+  existingFloorNumbers?: number[];
   onSuccess: () => void;
 }
 

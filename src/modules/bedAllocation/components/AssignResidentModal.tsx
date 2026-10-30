@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import {
   X,
   BedDouble,
@@ -132,7 +132,6 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
 }) => {
   const [showFullCalendar, setShowFullCalendar] = useState(false);
   const [isChangingResident, setIsChangingResident] = useState(false);
-  const modalContentRef = useRef<HTMLDivElement>(null);
 
   // Quick Onboard inline state
   const [isQuickOnboardOpen, setIsQuickOnboardOpen] = useState(false);

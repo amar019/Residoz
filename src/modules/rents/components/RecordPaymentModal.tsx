@@ -115,7 +115,10 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
       if (res.success) {
         const receiptId =
           res.data?.receiptId ||
-          res.data?.payment?.receiptId ||
+          res.data?.receipt?._id ||
+          (typeof res.data?.payment?.receiptId === "object"
+            ? res.data?.payment?.receiptId?._id
+            : res.data?.payment?.receiptId) ||
           `RCPT-${bill.monthPeriod.replace("-", "")}-${Date.now().toString().slice(-4)}`;
 
         setSuccessReceiptId(receiptId);
@@ -138,7 +141,6 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
     setIsDownloadingPdf(true);
     try {
       await downloadReceiptPdfAPI(
-        bill._id,
         successReceiptId,
         `Receipt-${successReceiptId}.pdf`
       );

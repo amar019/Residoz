@@ -12,7 +12,6 @@ import {
   Sliders,
   Eye,
   FileCheck2,
-  User,
   Bell,
   CreditCard,
   ShieldCheck,

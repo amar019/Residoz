@@ -116,6 +116,8 @@ export interface PaymentReceipt {
     remainingBalance?: number;
     outstandingAmount?: number;
   };
+  roomNumber?: string;
+  bedNumber?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -143,7 +145,7 @@ export interface RentPaymentRecord {
 }
 
 export interface RentBill {
-  dueDayOfMonth: ReactNode;
+  dueDayOfMonth?: number;
   _id: string;
   tenantId?: string;
   billNumber?: string;
@@ -216,9 +218,6 @@ export interface RentBill {
   createdAt?: string;
   updatedAt?: string;
 }
-
-export type RentReceipt = PaymentReceipt;
-export type RentPayment = RentPaymentRecord;
 
 export interface RentReminderItem {
   _id: string;
@@ -306,6 +305,7 @@ export interface RecordPaymentDTO {
 export interface RecordPaymentResponse {
   payment?: PaymentTransaction;
   receipt?: PaymentReceipt;
+  receiptId?: string;
   bill?: RentBill;
   message?: string;
 }
