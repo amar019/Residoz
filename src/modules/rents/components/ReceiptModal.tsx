@@ -76,7 +76,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, receiptId]);
+  }, [isOpen, effectiveReceiptId]);
 
   if (!isOpen) return null;
 

@@ -65,8 +65,6 @@ export interface LayoutProps {
 
 const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
 
-
-
   {
     id: "operations",
     title: "OPERATIONS",
@@ -90,24 +88,24 @@ const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
     items: [
       { id: "billing", label: "Rent & Collections", icon: CreditCard, path: "/rents" },
       { id: "deposits", label: "Security Deposits", icon: ShieldCheck, path: "/deposits" },
-      { id: "analytics", label: "Revenue Analytics", icon: TrendingUp },
+
     ],
   },
 
-  {
-    id: "facility",
-    title: "FACILITY SERVICES",
-    items: [
-      { id: "maintenance", label: "Maintenance Desk", icon: Wrench },
-      { id: "meals", label: "Meal Rosters", icon: UtensilsCrossed },
-      { id: "inventory", label: "Asset Inventory", icon: PackageCheck },
-    ],
-  },
+  // {
+  //   id: "facility",
+  //   title: "FACILITY SERVICES",
+  //   items: [
+  //     { id: "maintenance", label: "Maintenance Desk", icon: Wrench },
+  //     { id: "meals", label: "Meal Rosters", icon: UtensilsCrossed },
+  //     { id: "inventory", label: "Asset Inventory", icon: PackageCheck },
+  //   ],
+  // },
   {
     id: "management",
     title: "MASTERS",
     items: [
-      { id: "staff", label: "Staff & Roster", icon: UserCheck },
+      // { id: "staff", label: "Staff & Roster", icon: UserCheck },
       { id: "settings", label: "Settings & Profile", icon: Settings, path: "/settings" },
     ],
   },
@@ -715,9 +713,9 @@ export const Layout: React.FC<LayoutProps> = ({
         {/* Content Area */}
         <main
           ref={mainContentRef}
-          className="flex-1 overflow-y-auto bg-[#FAF7F2] p-4 sm:p-6 lg:p-8 custom-scrollbar"
+          className="flex-1 overflow-y-auto bg-[#FAF7F2] px-4 sm:px-6 lg:px-7 py-4 sm:py-5 lg:py-6 custom-scrollbar"
         >
-          <div key={location.pathname} className="animate-page-enter min-h-full">
+          <div key={location.pathname} className="animate-page-enter min-h-full w-full">
             {children ? children : <Outlet />}
           </div>
         </main>

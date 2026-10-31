@@ -42,32 +42,39 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [downloadingReceiptId, setDownloadingReceiptId] = useState<string | null>(null);
 
-  // Sync initialBill when provided
+  // Sync bill state with initialBill and clear stale modal state when closing or switching bills
   useEffect(() => {
-    if (initialBill) {
-      setBill(initialBill);
+    if (!isOpen) {
+      setBill(null);
+      setErrorMessage(null);
+      return;
     }
-  }, [initialBill]);
+    setBill(initialBill || null);
+    setErrorMessage(null);
+  }, [isOpen, initialBill, billId]);
 
-  // Fetch full details if only billId is provided or to refresh live payments
+  // Fetch full live details if only billId is provided or to refresh live payments
   useEffect(() => {
     if (!isOpen || !billId) return;
 
     let isMounted = true;
     const fetchBill = async () => {
-      setIsLoading(true);
+      // Only show full loading spinner if we don't already have initial preview data
+      if (!initialBill) {
+        setIsLoading(true);
+      }
       setErrorMessage(null);
       try {
         const res = await getRentBillByIdAPI(billId);
         if (isMounted) {
           if (res.success && res.data) {
             setBill(res.data);
-          } else {
+          } else if (!initialBill) {
             setErrorMessage(res.message || "Failed to load bill details.");
           }
         }
       } catch (err: unknown) {
-        if (isMounted) {
+        if (isMounted && !initialBill) {
           setErrorMessage(
             extractApiErrorMessage(err, "Failed to load rent bill record")
           );
@@ -81,32 +88,50 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, billId]);
+  }, [isOpen, billId, initialBill]);
 
   if (!isOpen) return null;
 
   const residentName =
-    typeof bill?.userId === "object" && bill.userId?.profile
-      ? `${bill.userId.profile.firstName || ""} ${bill.userId.profile.lastName || ""}`.trim()
-      : "Resident";
+    typeof bill?.userId === "object" && (bill.userId as any)?.profile
+      ? `${(bill.userId as any).profile.firstName || ""} ${(bill.userId as any).profile.lastName || ""}`.trim()
+      : typeof bill?.userId === "object" && (bill.userId as any)?.fullName
+      ? (bill.userId as any).fullName
+      : typeof bill?.userId === "object" && (bill.userId as any)?.name
+      ? (bill.userId as any).name
+      : (bill as any)?.residentFullName || (bill as any)?.residentName || "Resident";
 
   const residentMobile =
-    typeof bill?.userId === "object" ? bill.userId?.mobile : "—";
+    typeof bill?.userId === "object"
+      ? (bill.userId as any)?.mobile || "—"
+      : (bill as any)?.residentMobile || "—";
 
   const propertyName =
     typeof bill?.propertyId === "object"
-      ? bill.propertyId?.name
+      ? (bill.propertyId as any)?.name
+      : typeof (bill as any)?.property === "object"
+      ? (bill as any)?.property?.name
+      : typeof (bill as any)?.property === "string"
+      ? (bill as any)?.property
       : "Assigned PG Property";
 
-  const roomBedInfo = `${
+  const roomNumberStr =
     typeof bill?.roomId === "object" && bill.roomId?.roomNumber
-      ? `Room ${bill.roomId.roomNumber}`
-      : ""
-  }${
+      ? bill.roomId.roomNumber
+      : typeof (bill as any)?.room === "object" && (bill as any)?.room?.roomNumber
+      ? (bill as any)?.room?.roomNumber
+      : (bill as any)?.roomNumber || "";
+
+  const bedNumberStr =
     typeof bill?.bedId === "object" && bill.bedId?.bedNumber
-      ? ` • ${bill.bedId.bedNumber}`
-      : ""
-  }`.trim();
+      ? bill.bedId.bedNumber
+      : typeof (bill as any)?.bed === "object" && (bill as any)?.bed?.bedNumber
+      ? (bill as any)?.bed?.bedNumber
+      : (bill as any)?.bedNumber || "";
+
+  const roomBedInfo = `${roomNumberStr ? `Room ${roomNumberStr}` : ""}${
+    bedNumberStr ? ` • Bed ${bedNumberStr}` : ""
+  }`.trim() || "Room & Bed Assigned";
 
   const outstanding =
     bill?.outstandingAmount ??
@@ -416,7 +441,7 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                           <div>
                             <div className="flex items-center gap-2">
                               <span className="font-bold text-slate-900">
-                                ₹{pmt.amount.toLocaleString()}
+                                ₹{(pmt.amount || 0).toLocaleString()}
                               </span>
                               <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#FAF7F2] text-slate-700 border border-[#E8E0D8]">
                                 {pmt.paymentMethod}

@@ -23,6 +23,25 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
   const printableRef = useRef<HTMLDivElement>(null);
   const logoTransparent = useProcessedLogo(logoImg);
 
+  // Lock background scroll when modal is active
+  useEffect(() => {
+    if (!isOpen || !deposit) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, deposit, onClose]);
+
   if (!isOpen || !deposit) return null;
 
   const residentName =
@@ -70,25 +89,6 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
   const handlePrint = () => {
     window.print();
   };
-
-  // Lock background scroll when modal is active
-  useEffect(() => {
-    if (!isOpen) return;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
 
   const modalNode = (
     <div

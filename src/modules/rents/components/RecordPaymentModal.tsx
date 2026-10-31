@@ -116,9 +116,11 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
         const receiptId =
           res.data?.receiptId ||
           res.data?.receipt?._id ||
+          res.data?.receipt?.receiptNumber ||
           (typeof res.data?.payment?.receiptId === "object"
             ? res.data?.payment?.receiptId?._id
             : res.data?.payment?.receiptId) ||
+          res.data?.payment?._id ||
           `RCPT-${bill.monthPeriod.replace("-", "")}-${Date.now().toString().slice(-4)}`;
 
         setSuccessReceiptId(receiptId);

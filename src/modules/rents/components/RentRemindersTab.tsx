@@ -18,7 +18,7 @@ import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess } from "../../../lib/sweetalert";
 
 interface RentRemindersTabProps {
-  onOpenDetails: (billId: string) => void;
+  onOpenDetails: (billId: string, initialBill?: RentBill) => void;
   onOpenAdjust: (bill: RentBill) => void;
 }
 
@@ -61,10 +61,10 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
     if (!q) return reminders;
 
     return reminders.filter((item) => {
-      const name = item.user.profile
+      const name = item.user?.profile
         ? `${item.user.profile.firstName || ""} ${item.user.profile.lastName || ""}`.toLowerCase()
         : "";
-      const mobile = item.user.mobile ? item.user.mobile.toLowerCase() : "";
+      const mobile = item.user?.mobile ? item.user.mobile.toLowerCase() : "";
       const room = item.room?.roomNumber?.toLowerCase() || "";
       const billNum = item.billNumber?.toLowerCase() || "";
       const prop = item.property?.name?.toLowerCase() || "";
@@ -81,7 +81,13 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
 
   // Aggregate stats
   const totalOverdueBalance = useMemo(() => {
-    return reminders.reduce((acc, r) => acc + (r.balanceAmount || 0), 0);
+    return reminders.reduce((acc, r) => {
+      const bal =
+        r.balanceAmount ??
+        r.outstandingAmount ??
+        Math.max(0, (r.totalAmount || 0) - (r.paidAmount || 0));
+      return acc + (bal || 0);
+    }, 0);
   }, [reminders]);
 
   const maxOverdueDays = useMemo(() => {
@@ -89,13 +95,19 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
   }, [reminders]);
 
   const handleCopyReminder = (item: RentReminderItem) => {
-    const residentName = item.user.profile
+    const residentName = item.user?.profile
       ? `${item.user.profile.firstName || ""} ${item.user.profile.lastName || ""}`.trim()
+      : (typeof item.user === "object" && (item.user as any)?.name)
+      ? (item.user as any).name
       : "Resident";
     const propertyName = item.property?.name || "your PG accommodation";
-    const dueDateFormatted = item.dueDate ? new Date(item.dueDate).toLocaleDateString() : "due date";
+    const dueDateFormatted = item.dueDate ? new Date(item.dueDate).toLocaleDateString("en-IN") : "due date";
+    const balance =
+      item.balanceAmount ??
+      item.outstandingAmount ??
+      Math.max(0, (item.totalAmount || 0) - (item.paidAmount || 0));
 
-    const text = `Hello ${residentName},\nThis is a friendly rent reminder from ${propertyName}.\nYour rent invoice for ${item.monthPeriod} of ₹${item.balanceAmount.toLocaleString()} was due on ${dueDateFormatted} (${item.overdueDays} days overdue).\nKindly clear the pending dues to avoid additional late fees. Thank you!`;
+    const text = `Hello ${residentName},\nThis is a friendly rent reminder from ${propertyName}.\nYour rent invoice for ${item.monthPeriod} of ₹${balance.toLocaleString()} was due on ${dueDateFormatted} (${item.overdueDays || 0} days overdue).\nKindly clear the pending dues to avoid additional late fees. Thank you!`;
 
     navigator.clipboard.writeText(text);
     setCopiedId(item._id);
@@ -224,14 +236,27 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredReminders.map((item) => {
-            const residentName = item.user.profile
+          {filteredReminders.map((item, idx) => {
+            const itemKey =
+              item._id ||
+              (typeof item.billId === "string" ? item.billId : (item.billId as any)?._id) ||
+              (typeof item.user === "object" && item.user?._id ? `${item.user._id}-${item.monthPeriod}` : null) ||
+              `reminder-${idx}`;
+
+            const residentName = item.user?.profile
               ? `${item.user.profile.firstName || ""} ${item.user.profile.lastName || ""}`.trim()
+              : (typeof item.user === "object" && (item.user as any)?.name)
+              ? (item.user as any).name
               : "Resident";
+
+            const balance =
+              item.balanceAmount ??
+              item.outstandingAmount ??
+              Math.max(0, (item.totalAmount || 0) - (item.paidAmount || 0));
 
             return (
               <div
-                key={item._id}
+                key={itemKey}
                 className="bg-white rounded-2xl border border-[#E8E0D8] shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between space-y-4"
               >
                 {/* Header */}
@@ -239,11 +264,11 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
                   <div>
                     <div className="flex items-center gap-2">
                       <h4 className="text-sm font-bold text-[#111827]">{residentName}</h4>
-                      {getSeverityBadge(item.overdueDays)}
+                      {getSeverityBadge(item.overdueDays || 0)}
                     </div>
                     <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 font-mono">
                       <Phone size={12} className="text-slate-400" />
-                      {item.user.mobile}
+                      {item.user?.mobile || "—"}
                     </p>
                   </div>
                   <div className="text-right">
@@ -251,7 +276,7 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
                       Balance Due
                     </span>
                     <span className="text-base font-extrabold text-rose-600">
-                      ₹{item.balanceAmount.toLocaleString()}
+                      ₹{balance.toLocaleString("en-IN")}
                     </span>
                   </div>
                 </div>
@@ -271,7 +296,7 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
                       Period & Due Date
                     </span>
                     <span className="font-semibold text-slate-800">
-                      {item.monthPeriod} (Due: {item.dueDate ? new Date(item.dueDate).toLocaleDateString() : "—"})
+                      {item.monthPeriod} (Due: {item.dueDate ? new Date(item.dueDate).toLocaleDateString("en-IN") : "—"})
                     </span>
                   </div>
                 </div>
@@ -296,39 +321,90 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
                   </button>
 
                   <div className="flex items-center gap-1.5">
-                    <button
-                      onClick={() => onOpenDetails(item.billId || item._id)}
-                      className="px-3 py-1.5 rounded-lg bg-[#FAF7F2] hover:bg-[#F7EEE5] text-slate-800 hover:text-[#285F49] font-bold flex items-center gap-1 transition cursor-pointer border border-[#E8E0D8]"
-                      title="Inspect Invoice"
-                    >
-                      <Eye size={13} /> View
-                    </button>
-                    <button
-                      onClick={() => {
-                        const pseudoBill: RentBill = {
-                          _id: item.billId || item._id,
-                          billNumber: item.billNumber,
-                          monthPeriod: item.monthPeriod,
-                          propertyId: item.property?._id || "",
-                          roomId: item.room?._id || "",
-                          bedId: item.bed?._id || "",
-                          userId: item.user._id,
-                          baseRent: item.baseRent || item.totalAmount,
-                          maintenanceAmount: item.maintenanceAmount || 0,
-                          lateFee: item.lateFee || 0,
-                          totalAmount: item.totalAmount,
-                          paidAmount: item.paidAmount,
-                          balanceAmount: item.balanceAmount,
-                          dueDate: item.dueDate,
-                          status: item.status,
-                        };
-                        onOpenAdjust(pseudoBill);
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-[#285F49] hover:bg-[#1e4837] text-white font-bold flex items-center gap-1 transition cursor-pointer shadow-sm shadow-[#285F49]/20"
-                      title="Apply Late Fee or Adjustment"
-                    >
-                      <Sliders size={13} /> Adjust
-                    </button>
+                    {(() => {
+                      const resolvedBillId =
+                        typeof item.billId === "object" && (item.billId as any)?._id
+                          ? String((item.billId as any)._id)
+                          : typeof item.billId === "string" && item.billId.trim()
+                          ? item.billId.trim()
+                          : typeof item._id === "string"
+                          ? item._id.trim()
+                          : String(item._id || "");
+
+                      const populatedBill =
+                        typeof item.billId === "object" && item.billId !== null
+                          ? (item.billId as any)
+                          : null;
+
+                      const pseudoBill: RentBill = {
+                        _id: resolvedBillId,
+                        billNumber:
+                          populatedBill?.billNumber ||
+                          item.billNumber ||
+                          (resolvedBillId ? `#${resolvedBillId.slice(-6)}` : undefined),
+                        monthPeriod: populatedBill?.monthPeriod || item.monthPeriod,
+                        propertyId:
+                          populatedBill?.propertyId ||
+                          (item.property && typeof item.property === "object" ? item.property : "") ||
+                          "",
+                        roomId:
+                          populatedBill?.roomId ||
+                          (item.room && typeof item.room === "object" ? item.room : "") ||
+                          "",
+                        bedId:
+                          populatedBill?.bedId ||
+                          (item.bed && typeof item.bed === "object" ? item.bed : "") ||
+                          "",
+                        userId:
+                          populatedBill?.userId ||
+                          (typeof item.user === "object" && item.user !== null
+                            ? (item.user as any)
+                            : typeof item.user === "string"
+                            ? item.user
+                            : ""),
+                        baseRent:
+                          populatedBill?.baseRent ??
+                          item.baseRent ??
+                          item.totalAmount ??
+                          balance,
+                        maintenanceAmount:
+                          populatedBill?.maintenanceAmount ??
+                          item.maintenanceAmount ??
+                          0,
+                        lateFee: populatedBill?.lateFee ?? item.lateFee ?? 0,
+                        totalAmount:
+                          populatedBill?.totalAmount ??
+                          item.totalAmount ??
+                          balance,
+                        paidAmount: populatedBill?.paidAmount ?? item.paidAmount ?? 0,
+                        balanceAmount: populatedBill?.balanceAmount ?? balance,
+                        outstandingAmount:
+                          populatedBill?.outstandingAmount ??
+                          populatedBill?.balanceAmount ??
+                          balance,
+                        dueDate: populatedBill?.dueDate || item.dueDate,
+                        status: populatedBill?.status || item.status || "OVERDUE",
+                      };
+
+                      return (
+                        <>
+                          <button
+                            onClick={() => onOpenDetails(resolvedBillId, pseudoBill)}
+                            className="px-3 py-1.5 rounded-lg bg-[#FAF7F2] hover:bg-[#F7EEE5] text-slate-800 hover:text-[#285F49] font-bold flex items-center gap-1 transition cursor-pointer border border-[#E8E0D8]"
+                            title="Inspect Invoice"
+                          >
+                            <Eye size={13} /> View
+                          </button>
+                          <button
+                            onClick={() => onOpenAdjust(pseudoBill)}
+                            className="px-3 py-1.5 rounded-lg bg-[#285F49] hover:bg-[#1e4837] text-white font-bold flex items-center gap-1 transition cursor-pointer shadow-sm shadow-[#285F49]/20"
+                            title="Apply Late Fee or Adjustment"
+                          >
+                            <Sliders size={13} /> Adjust
+                          </button>
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>
