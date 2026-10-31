@@ -980,8 +980,6 @@ export const RentManagementPage: React.FC = () => {
                             .join("")
                             .toUpperCase() || "R";
 
-                        const propertyName =
-                          typeof b.propertyId === "object" ? b.propertyId?.name : "PG";
                         const roomNumber =
                           typeof b.roomId === "object" ? b.roomId?.roomNumber : "—";
                         const bedNumber =

@@ -190,12 +190,12 @@ export const DashboardPage: React.FC = () => {
 
   // Safe normalized metric resolution
   const metrics = useMemo(() => {
-    const raw = analyticsData || {};
-    const overview = raw.overview || raw.propertyOverview || raw.occupancy || {};
-    const rent = raw.rent || raw.rentAndCollections || {};
-    const deposits = raw.deposits || raw.securityDeposits || {};
-    const complaints = raw.complaints || {};
-    const actionItems = raw.actionItems || {};
+    const raw: Record<string, any> = analyticsData || {};
+    const overview: Record<string, any> = raw.overview || raw.propertyOverview || raw.occupancy || {};
+    const rent: Record<string, any> = raw.rent || raw.rentAndCollections || {};
+    const deposits: Record<string, any> = raw.deposits || raw.securityDeposits || {};
+    const complaints: Record<string, any> = raw.complaints || {};
+    const actionItems: Record<string, any> = raw.actionItems || {};
 
     // 1. Overview metrics
     const totalProperties = overview.totalProperties ?? raw.totalProperties ?? properties.length;
@@ -242,14 +242,14 @@ export const DashboardPage: React.FC = () => {
       raw.collectionRate ??
       (expectedRent > 0 ? (collectedRent / expectedRent) * 100 : 0);
 
-    const invoices = rent.invoices || {};
+    const invoices: Record<string, any> = rent.invoices || {};
     const totalInvoices = invoices.total ?? rent.totalInvoices ?? 0;
     const paidInvoices = invoices.paid ?? rent.paidInvoices ?? 0;
     const partiallyPaidInvoices = invoices.partiallyPaid ?? rent.partiallyPaidInvoices ?? 0;
     const pendingInvoices = invoices.pending ?? rent.pendingInvoices ?? 0;
     const overdueInvoices = invoices.overdue ?? rent.overdueInvoices ?? 0;
 
-    const overallOverdue = rent.overallOverdue || {};
+    const overallOverdue: Record<string, any> = rent.overallOverdue || {};
     const overdueAmount = overallOverdue.totalAmount ?? rent.overdueAmount ?? 0;
     const overdueInvoicesCount =
       overallOverdue.invoicesCount ?? rent.overdueInvoicesCount ?? overdueInvoices;
