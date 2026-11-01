@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Receipt,
@@ -21,6 +21,7 @@ import {
   ChevronDown,
   ChevronUp,
   Filter,
+  Loader2,
 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
 import type { PgResidentUser } from "../../../types/management.types";
@@ -28,12 +29,19 @@ import type {
   RentBill,
   RentBillStatus,
   RentBillQueryParams,
+  RentReceipt,
 } from "../../../types/rent.types";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
 import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
-import { getRentBillsAPI, getRentBillByIdAPI, downloadReceiptPdfAPI } from "../rentsAPI";
+import {
+  getRentBillsAPI,
+  getRentBillByIdAPI,
+  getPaymentReceiptAPI,
+  downloadReceiptPdfAPI,
+} from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
+import { formatDueDate, parseCalendarDate } from "../../../utils/dateUtils";
 
 import { GenerateBillsModal } from "../components/GenerateBillsModal";
 import { BillDetailsModal } from "../components/BillDetailsModal";
@@ -74,8 +82,11 @@ export const RentManagementPage: React.FC = () => {
   const [selectedUserId, setSelectedUserId] = useState<string>(
     searchParams.get("userId") || ""
   );
+  const isRecordPaymentAction =
+    searchParams.get("action") === "record-payment" ||
+    searchParams.get("recordPayment") === "true";
   const [monthPeriod, setMonthPeriod] = useState<string>(
-    searchParams.get("monthPeriod") || currentMonthPeriod
+    searchParams.get("monthPeriod") ?? (isRecordPaymentAction ? "" : currentMonthPeriod)
   );
   const [statusFilter, setStatusFilter] = useState<RentBillStatus | "ALL">(
     (searchParams.get("status") as RentBillStatus | "ALL") || "ALL"
@@ -99,7 +110,13 @@ export const RentManagementPage: React.FC = () => {
   const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState<boolean>(false);
 
   const [selectedReceiptIdentifier, setSelectedReceiptIdentifier] = useState<string | null>(null);
+  const [selectedInitialReceipt, setSelectedInitialReceipt] = useState<RentReceipt | null>(null);
   const [isReceiptModalOpen, setIsReceiptModalOpen] = useState<boolean>(false);
+
+  // Active operation loading trackers for responsive spinners
+  const [loadingReceiptBillId, setLoadingReceiptBillId] = useState<string | null>(null);
+  const [downloadingBillId, setDownloadingBillId] = useState<string | null>(null);
+  const autoOpenedPaymentRef = useRef<string | null>(null);
 
   const [cancelPaymentData, setCancelPaymentData] = useState<{
     paymentId: string;
@@ -163,6 +180,35 @@ export const RentManagementPage: React.FC = () => {
       loadBills();
     }
   }, [loadBills, activeTab]);
+
+  // Auto-open Record Payment modal if redirected from bed allocation or URL action
+  useEffect(() => {
+    const action = searchParams.get("action");
+    const isRecordAction =
+      action === "record-payment" || searchParams.get("recordPayment") === "true";
+    const currentTargetUser = searchParams.get("userId") || "any";
+
+    if (
+      isRecordAction &&
+      bills.length > 0 &&
+      autoOpenedPaymentRef.current !== currentTargetUser
+    ) {
+      const billToPay =
+        bills.find((b) => {
+          const bal =
+            b.balanceAmount ??
+            b.outstandingAmount ??
+            Math.max(0, b.totalAmount - (b.paidAmount || 0));
+          return bal > 0;
+        }) || bills[0];
+
+      if (billToPay) {
+        autoOpenedPaymentRef.current = currentTargetUser;
+        setSelectedBillForPayment(billToPay);
+        setIsRecordPaymentOpen(true);
+      }
+    }
+  }, [bills, searchParams]);
 
   // Synchronize URL search parameters
   const updateUrlParams = (key: string, val: string) => {
@@ -258,18 +304,15 @@ export const RentManagementPage: React.FC = () => {
     overdueDays?: number,
   ) => {
     if (!dueDateStr) return null;
-    const due = new Date(dueDateStr);
-    if (isNaN(due.getTime())) return null;
+    const parsed = parseCalendarDate(dueDateStr);
+    if (!parsed) return null;
 
-    if (status === "PAID") {
-      return {
-        label: `Paid`,
-        tone: "success" as const,
-      };
+    if (status === "PAID" || status === "CANCELLED") {
+      return null;
     }
 
     const now = new Date();
-    const dueMidnight = new Date(due.getFullYear(), due.getMonth(), due.getDate()).getTime();
+    const dueMidnight = new Date(parsed.year, parsed.month, parsed.date).getTime();
     const nowMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const diffDays = Math.round((dueMidnight - nowMidnight) / (1000 * 60 * 60 * 24));
 
@@ -325,90 +368,337 @@ export const RentManagementPage: React.FC = () => {
   };
 
   // Open Receipt Modal
-  const handleOpenReceipt = (identifier: string) => {
+  const handleOpenReceipt = (identifier: string, initialReceipt?: RentReceipt | null) => {
     setSelectedReceiptIdentifier(identifier);
+    setSelectedInitialReceipt(initialReceipt || null);
     setIsReceiptModalOpen(true);
   };
 
-  // Helper: Safely resolve valid payment or receipt identifier (receiptNumber, receiptId, paymentId)
-  const resolveBillReceiptIdentifier = async (bill: RentBill): Promise<string | null> => {
-    // 1. Check local payments on the bill object
-    const pmtList =
-      bill.payments && bill.payments.length > 0
-        ? bill.payments
-        : bill.paymentHistory && bill.paymentHistory.length > 0
-        ? bill.paymentHistory
-        : null;
+  // Helper: Build a complete, structured RentReceipt from a bill and optional payment record
+  const createReceiptFromBillAndPayment = (
+    billRecord: RentBill,
+    pmt?: any
+  ): RentReceipt => {
+    const residentName =
+      typeof billRecord.userId === "object" && billRecord.userId?.profile
+        ? `${billRecord.userId.profile.firstName || ""} ${billRecord.userId.profile.lastName || ""}`.trim()
+        : typeof billRecord.userId === "object" && (billRecord.userId as any)?.fullName
+          ? (billRecord.userId as any).fullName
+          : billRecord.residentFullName || billRecord.residentName || "Resident";
 
-    if (pmtList && pmtList.length > 0) {
-      const last = pmtList[pmtList.length - 1] as unknown;
-      if (typeof last === "string" && last.trim()) return last.trim();
-      const id =
-        (last as any)?.receiptNumber ||
-        (last as any)?.receiptId ||
-        (last as any)?.paymentId ||
-        (last as any)?._id;
-      if (typeof id === "string" && id.trim()) return id.trim();
+    const residentMobile =
+      typeof billRecord.userId === "object" ? billRecord.userId?.mobile : undefined;
+    const residentEmail =
+      typeof billRecord.userId === "object" ? billRecord.userId?.email : undefined;
+
+    const propName =
+      typeof billRecord.propertyId === "object"
+        ? billRecord.propertyId?.name
+        : "PG Property";
+
+    const propAddress =
+      typeof billRecord.propertyId === "object" ? billRecord.propertyId?.address : undefined;
+
+    const propContact =
+      typeof billRecord.propertyId === "object" ? billRecord.propertyId?.contact : undefined;
+
+    const roomNum =
+      typeof billRecord.roomId === "object"
+        ? billRecord.roomId?.roomNumber
+        : undefined;
+
+    const bedNum =
+      typeof billRecord.bedId === "object"
+        ? billRecord.bedId?.bedNumber
+        : undefined;
+
+    const paidAmt =
+      typeof pmt?.amount === "number" && pmt.amount > 0
+        ? pmt.amount
+        : billRecord.paidAmount || billRecord.totalAmount || 0;
+
+    const pmtDate =
+      pmt?.paymentDate ||
+      pmt?.paidAt ||
+      pmt?.createdAt ||
+      billRecord.updatedAt ||
+      new Date().toISOString();
+
+    const pmtMethod =
+      pmt?.paymentMethod ||
+      pmt?.paymentMode ||
+      "CASH";
+
+    const refNum =
+      pmt?.referenceNumber ||
+      pmt?.transactionReference ||
+      undefined;
+
+    const rcptId =
+      (typeof pmt?.receiptNumber === "string" && pmt.receiptNumber.trim()) ||
+      (typeof pmt?.receiptId === "string" && pmt.receiptId.trim()) ||
+      (typeof pmt?.receiptId === "object" && pmt.receiptId?.receiptNumber) ||
+      (billRecord.billNumber ? billRecord.billNumber.replace("BILL-", "RCPT-") : null) ||
+      `RCPT-${billRecord._id.slice(-8).toUpperCase()}`;
+
+    const paymentId =
+      (typeof pmt?.paymentId === "string" && pmt.paymentId.trim()) ||
+      (typeof pmt?._id === "string" && pmt._id.trim()) ||
+      (typeof pmt?.id === "string" && pmt.id.trim()) ||
+      billRecord._id;
+
+    return {
+      _id: rcptId,
+      receiptNumber: (typeof pmt?.receiptNumber === "string" && pmt.receiptNumber.trim()) || rcptId,
+      amount: paidAmt,
+      paymentMethod: pmtMethod,
+      referenceNumber: refNum,
+      paymentDate: pmtDate,
+      status: (pmt?.status as any) || "COMPLETED",
+      notes: pmt?.notes || billRecord.notes,
+      paymentId: paymentId,
+      property: {
+        _id: typeof billRecord.propertyId === "object" ? billRecord.propertyId?._id : (billRecord.propertyId as string),
+        name: propName,
+        address: propAddress,
+        contact: propContact,
+      },
+      resident: {
+        _id: typeof billRecord.userId === "object" ? billRecord.userId?._id : (billRecord.userId as string),
+        firstName: residentName,
+        mobile: residentMobile,
+        email: residentEmail,
+        roomNumber: roomNum,
+        bedNumber: bedNum,
+      },
+      bill: {
+        _id: billRecord._id,
+        billNumber: billRecord.billNumber,
+        monthPeriod: billRecord.monthPeriod,
+        totalAmount: billRecord.totalAmount,
+        paidAmount: billRecord.paidAmount,
+        outstandingAmount:
+          billRecord.outstandingAmount ??
+          Math.max(0, (billRecord.totalAmount || 0) - (billRecord.paidAmount || 0)),
+      },
+      roomNumber: roomNum,
+      bedNumber: bedNum,
+      createdAt: pmtDate,
+      updatedAt: billRecord.updatedAt,
+    };
+  };
+
+  // Helper: Extract valid receipt identifier strictly from receiptNumber, receiptId, paymentId, or _id
+  const extractIdentifierFromPayment = (pmt: any): string | null => {
+    if (!pmt) return null;
+    if (typeof pmt === "string" && pmt.trim()) return pmt.trim();
+
+    // 1. Direct receiptNumber (e.g. "RCPT-202610-0001")
+    if (typeof pmt.receiptNumber === "string" && pmt.receiptNumber.trim()) {
+      return pmt.receiptNumber.trim();
     }
 
-    // 2. The bill list API (/api/pg/rents/bills) does not populate payments; fetch full bill record
-    try {
-      const res = await getRentBillByIdAPI(bill._id);
-      if (res.success && res.data) {
-        const fullPayments =
-          res.data.payments && res.data.payments.length > 0
-            ? res.data.payments
-            : res.data.paymentHistory && res.data.paymentHistory.length > 0
-            ? res.data.paymentHistory
-            : null;
-
-        if (fullPayments && fullPayments.length > 0) {
-          const last = fullPayments[fullPayments.length - 1] as unknown;
-          if (typeof last === "string" && last.trim()) return last.trim();
-          const id =
-            (last as any)?.receiptNumber ||
-            (last as any)?.receiptId ||
-            (last as any)?.paymentId ||
-            (last as any)?._id;
-          if (typeof id === "string" && id.trim()) return id.trim();
-        }
+    // 2. receiptId (string or populated object with receiptNumber / _id / id)
+    if (typeof pmt.receiptId === "string" && pmt.receiptId.trim()) {
+      return pmt.receiptId.trim();
+    }
+    if (typeof pmt.receiptId === "object" && pmt.receiptId !== null) {
+      if (typeof pmt.receiptId.receiptNumber === "string" && pmt.receiptId.receiptNumber.trim()) {
+        return pmt.receiptId.receiptNumber.trim();
       }
-    } catch {
-      // Fallback handled below
+      if (typeof pmt.receiptId._id === "string" && pmt.receiptId._id.trim()) {
+        return pmt.receiptId._id.trim();
+      }
+      if (typeof pmt.receiptId.id === "string" && pmt.receiptId.id.trim()) {
+        return pmt.receiptId.id.trim();
+      }
+    }
+
+    // 3. receipt object
+    if (typeof pmt.receipt === "string" && pmt.receipt.trim()) {
+      return pmt.receipt.trim();
+    }
+    if (typeof pmt.receipt === "object" && pmt.receipt !== null) {
+      if (typeof pmt.receipt.receiptNumber === "string" && pmt.receipt.receiptNumber.trim()) {
+        return pmt.receipt.receiptNumber.trim();
+      }
+      if (typeof pmt.receipt._id === "string" && pmt.receipt._id.trim()) {
+        return pmt.receipt._id.trim();
+      }
+      if (typeof pmt.receipt.id === "string" && pmt.receipt.id.trim()) {
+        return pmt.receipt.id.trim();
+      }
+    }
+
+    // 4. paymentId / payment transaction ID (supported by GET /api/pg/rents/receipts/:identifier)
+    if (typeof pmt.paymentId === "string" && pmt.paymentId.trim()) {
+      return pmt.paymentId.trim();
+    }
+    if (typeof pmt._id === "string" && pmt._id.trim()) {
+      return pmt._id.trim();
+    }
+    if (typeof pmt.id === "string" && pmt.id.trim()) {
+      return pmt.id.trim();
+    }
+    if (typeof pmt.transactionId === "string" && pmt.transactionId.trim()) {
+      return pmt.transactionId.trim();
     }
 
     return null;
   };
 
-  // Open Receipt for a given Bill
-  const handleOpenReceiptForBill = async (bill: RentBill) => {
-    const identifier = await resolveBillReceiptIdentifier(bill);
-    if (!identifier) {
-      showErrorAlert(
-        "No Receipt Found",
-        "No payment transactions have been recorded for this invoice yet. A receipt is generated once a payment is recorded via 'Record Payment'."
-      );
-      return;
-    }
-    handleOpenReceipt(identifier);
+  const getPaymentsArray = (data: any): any[] => {
+    if (!data || typeof data !== "object") return [];
+    if (Array.isArray(data.payments) && data.payments.length > 0) return data.payments;
+    if (Array.isArray(data.paymentHistory) && data.paymentHistory.length > 0) return data.paymentHistory;
+    if (Array.isArray(data.transactions) && data.transactions.length > 0) return data.transactions;
+    if (Array.isArray(data.paymentTransactions) && data.paymentTransactions.length > 0) return data.paymentTransactions;
+    if (Array.isArray(data.receipts) && data.receipts.length > 0) return data.receipts;
+    if (data.bill) return getPaymentsArray(data.bill);
+    if (data.data) return getPaymentsArray(data.data);
+    return [];
   };
 
-  // Download PDF Receipt directly
-  const handleDownloadPdf = async (bill: RentBill) => {
-    const identifier = await resolveBillReceiptIdentifier(bill);
-    if (!identifier) {
-      showErrorAlert(
-        "No Receipt Found",
-        "No payment transactions have been recorded for this invoice yet. A receipt is generated once a payment is recorded via 'Record Payment'."
-      );
-      return;
+  // Resolve receipt identifier and receipt data from populated or fetched bill record
+  const resolveBillReceiptInfo = async (
+    bill: RentBill
+  ): Promise<{ identifier: string; receipt?: RentReceipt | null } | null> => {
+    // 1. Inspect local payments in the bill object
+    const localList = getPaymentsArray(bill);
+    for (let i = localList.length - 1; i >= 0; i--) {
+      const pmt = localList[i];
+      if (pmt?.status === "REVERSED") continue;
+      const id = extractIdentifierFromPayment(pmt);
+      if (id) {
+        const receiptObj =
+          (typeof pmt.receiptId === "object" && pmt.receiptId) ||
+          (typeof pmt.receipt === "object" && pmt.receipt) ||
+          createReceiptFromBillAndPayment(bill, pmt);
+        return { identifier: id, receipt: receiptObj };
+      }
     }
 
+    const directId = extractIdentifierFromPayment(bill);
+    if (directId && directId !== bill._id) {
+      const directReceipt =
+        typeof (bill as any).receipt === "object"
+          ? (bill as any).receipt
+          : createReceiptFromBillAndPayment(bill);
+      return { identifier: directId, receipt: directReceipt };
+    }
+
+    // 2. Fetch full bill record from API (bills list doesn't include populated payments)
+    const billId = bill._id || (bill as any).id;
+    let fullBillData: RentBill | null = null;
+    if (billId) {
+      try {
+        const res = await getRentBillByIdAPI(billId);
+        if (res.success && res.data) {
+          fullBillData = res.data as RentBill;
+          const apiList = getPaymentsArray(fullBillData);
+
+          for (let i = apiList.length - 1; i >= 0; i--) {
+            const pmt = apiList[i];
+            if (pmt?.status === "REVERSED") continue;
+            const id = extractIdentifierFromPayment(pmt);
+            if (id) {
+              const receiptObj =
+                (typeof pmt.receiptId === "object" && pmt.receiptId) ||
+                (typeof pmt.receipt === "object" && pmt.receipt) ||
+                createReceiptFromBillAndPayment(fullBillData, pmt);
+              return { identifier: id, receipt: receiptObj };
+            }
+          }
+
+          const fullDirectId =
+            extractIdentifierFromPayment(fullBillData) ||
+            ((fullBillData as any).bill ? extractIdentifierFromPayment((fullBillData as any).bill) : null);
+          if (fullDirectId && fullDirectId !== billId) {
+            const directReceipt =
+              typeof (fullBillData as any).receipt === "object"
+                ? (fullBillData as any).receipt
+                : typeof (fullBillData as any).bill?.receipt === "object"
+                  ? (fullBillData as any).bill.receipt
+                  : createReceiptFromBillAndPayment(fullBillData);
+            return { identifier: fullDirectId, receipt: directReceipt };
+          }
+        }
+      } catch (err) {
+        console.warn("Could not retrieve full bill details for receipt resolution:", err);
+      }
+    }
+
+    // 3. Fallback for settled or partially paid invoices
+    const effectiveBill = fullBillData || bill;
+    if (
+      effectiveBill.paidAmount > 0 ||
+      effectiveBill.status === "PAID" ||
+      effectiveBill.status === "PARTIAL" ||
+      effectiveBill.status === "PARTIALLY_PAID"
+    ) {
+      const fallbackReceipt = createReceiptFromBillAndPayment(effectiveBill);
+      return {
+        identifier: fallbackReceipt.receiptNumber,
+        receipt: fallbackReceipt,
+      };
+    }
+
+    return null;
+  };
+
+  // Open Receipt for a given Bill with interactive loading spinner
+  const handleOpenReceiptForBill = async (bill: RentBill) => {
+    setLoadingReceiptBillId(bill._id);
     try {
-      await downloadReceiptPdfAPI(identifier, `Receipt-${bill.billNumber || identifier}.pdf`);
-      showToastSuccess("Receipt Downloaded", "PDF receipt saved to your device.");
+      const resolved = await resolveBillReceiptInfo(bill);
+      if (!resolved || !resolved.identifier) {
+        showErrorAlert(
+          "No Receipt Found",
+          "No payment transactions have been recorded for this invoice yet. A receipt is generated once a payment is recorded via 'Record Payment'."
+        );
+        return;
+      }
+      handleOpenReceipt(resolved.identifier, resolved.receipt);
     } catch (err: unknown) {
-      showErrorAlert("Download Failed", extractApiErrorMessage(err, "Unable to download receipt PDF."));
+      showErrorAlert(
+        "Failed to Load Receipt",
+        extractApiErrorMessage(err, "Unable to load payment receipt.")
+      );
+    } finally {
+      setLoadingReceiptBillId(null);
+    }
+  };
+
+  // Download PDF Receipt directly with interactive loading spinner
+  const handleDownloadPdf = async (bill: RentBill) => {
+    setDownloadingBillId(bill._id);
+    try {
+      const resolved = await resolveBillReceiptInfo(bill);
+      if (!resolved || !resolved.identifier) {
+        showErrorAlert(
+          "No Receipt Found",
+          "No payment transactions have been recorded for this invoice yet. A receipt is generated once a payment is recorded via 'Record Payment'."
+        );
+        return;
+      }
+
+      const receiptNum = resolved.receipt?.receiptNumber || bill.billNumber || resolved.identifier;
+      try {
+        await downloadReceiptPdfAPI(resolved.identifier, `Receipt-${receiptNum}.pdf`);
+        showToastSuccess("Receipt Downloaded", "PDF receipt saved to your device.");
+      } catch (pdfErr) {
+        // If direct PDF download endpoint isn't supported for this identifier,
+        // open the interactive receipt preview modal where the user can view & print/save as PDF
+        handleOpenReceipt(resolved.identifier, resolved.receipt);
+        showToastSuccess("Receipt Preview", "You can print or save as PDF from the receipt preview.");
+      }
+    } catch (err: unknown) {
+      showErrorAlert(
+        "Download Failed",
+        extractApiErrorMessage(err, "Unable to download receipt PDF.")
+      );
+    } finally {
+      setDownloadingBillId(null);
     }
   };
 
@@ -510,18 +800,16 @@ export const RentManagementPage: React.FC = () => {
               setActiveTab("bills");
               updateUrlParams("tab", "bills");
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
-              activeTab === "bills"
-                ? "bg-[#285F49] text-white shadow-2xs"
-                : "text-slate-600 hover:bg-[#FAF7F2] hover:text-[#285F49]"
-            }`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${activeTab === "bills"
+              ? "bg-[#285F49] text-white shadow-2xs"
+              : "text-slate-600 hover:bg-[#FAF7F2] hover:text-[#285F49]"
+              }`}
           >
             <Receipt size={14} />
             <span>Rent Invoices & Bills</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                activeTab === "bills" ? "bg-white/20 text-white font-black" : "bg-[#FAF7F2] text-slate-700 border border-[#EDE5DC]"
-              }`}
+              className={`px-1.5 py-0.2 rounded-full text-[10px] ${activeTab === "bills" ? "bg-white/20 text-white font-black" : "bg-[#FAF7F2] text-slate-700 border border-[#EDE5DC]"
+                }`}
             >
               {bills.length}
             </span>
@@ -533,11 +821,10 @@ export const RentManagementPage: React.FC = () => {
               setActiveTab("reminders");
               updateUrlParams("tab", "reminders");
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
-              activeTab === "reminders"
-                ? "bg-[#285F49] text-white shadow-2xs"
-                : "text-slate-600 hover:bg-[#FAF7F2] hover:text-[#285F49]"
-            }`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${activeTab === "reminders"
+              ? "bg-[#285F49] text-white shadow-2xs"
+              : "text-slate-600 hover:bg-[#FAF7F2] hover:text-[#285F49]"
+              }`}
           >
             <Bell size={14} className={activeTab === "reminders" ? "text-white" : "text-[#285F49]"} />
             <span>Overdue Reminders Tracker</span>
@@ -561,11 +848,10 @@ export const RentManagementPage: React.FC = () => {
               updateUrlParams("status", "ALL");
               updateUrlParams("isOverdue", "");
             }}
-            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${
-              statusFilter === "ALL" && !isOverdueOnly
-                ? "bg-white border-[#285F49] ring-1 ring-[#285F49]/15"
-                : "bg-white border-[#EDE5DC] hover:border-slate-300"
-            }`}
+            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${statusFilter === "ALL" && !isOverdueOnly
+              ? "bg-white border-[#285F49] ring-1 ring-[#285F49]/15"
+              : "bg-white border-[#EDE5DC] hover:border-slate-300"
+              }`}
             title="Click to view all invoices"
           >
             <div className="flex items-center justify-between">
@@ -590,11 +876,10 @@ export const RentManagementPage: React.FC = () => {
               updateUrlParams("status", "PAID");
               updateUrlParams("isOverdue", "");
             }}
-            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${
-              statusFilter === "PAID"
-                ? "bg-emerald-50/70 border-emerald-500 ring-1 ring-emerald-500/20"
-                : "bg-white border-[#EDE5DC] hover:border-emerald-300"
-            }`}
+            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${statusFilter === "PAID"
+              ? "bg-emerald-50/70 border-emerald-500 ring-1 ring-emerald-500/20"
+              : "bg-white border-[#EDE5DC] hover:border-emerald-300"
+              }`}
             title="Click to filter Paid invoices"
           >
             <div className="flex items-center justify-between">
@@ -619,11 +904,10 @@ export const RentManagementPage: React.FC = () => {
               updateUrlParams("status", "PENDING");
               updateUrlParams("isOverdue", "");
             }}
-            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${
-              statusFilter === "PENDING"
-                ? "bg-amber-50/70 border-amber-500 ring-1 ring-amber-500/20"
-                : "bg-white border-[#EDE5DC] hover:border-amber-300"
-            }`}
+            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${statusFilter === "PENDING"
+              ? "bg-amber-50/70 border-amber-500 ring-1 ring-amber-500/20"
+              : "bg-white border-[#EDE5DC] hover:border-amber-300"
+              }`}
             title="Click to filter Pending dues"
           >
             <div className="flex items-center justify-between">
@@ -648,18 +932,16 @@ export const RentManagementPage: React.FC = () => {
               updateUrlParams("isOverdue", "true");
               updateUrlParams("status", "OVERDUE");
             }}
-            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${
-              isOverdueOnly || statusFilter === "OVERDUE"
-                ? "bg-rose-50/70 border-rose-500 ring-1 ring-rose-500/20"
-                : "bg-white border-[#EDE5DC] hover:border-rose-300"
-            }`}
+            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${isOverdueOnly || statusFilter === "OVERDUE"
+              ? "bg-rose-50/70 border-rose-500 ring-1 ring-rose-500/20"
+              : "bg-white border-[#EDE5DC] hover:border-rose-300"
+              }`}
             title="Click to filter Overdue invoices"
           >
             <div className="flex items-center justify-between">
               <span
-                className={`text-[10px] font-bold uppercase tracking-wider block ${
-                  stats.overdueCount > 0 ? "text-rose-700" : "text-emerald-700"
-                }`}
+                className={`text-[10px] font-bold uppercase tracking-wider block ${stats.overdueCount > 0 ? "text-rose-700" : "text-emerald-700"
+                  }`}
               >
                 Overdue Invoices
               </span>
@@ -669,16 +951,14 @@ export const RentManagementPage: React.FC = () => {
               />
             </div>
             <p
-              className={`text-xl sm:text-2xl font-black tracking-tight mt-1 ${
-                stats.overdueCount > 0 ? "text-rose-700" : "text-slate-800"
-              }`}
+              className={`text-xl sm:text-2xl font-black tracking-tight mt-1 ${stats.overdueCount > 0 ? "text-rose-700" : "text-slate-800"
+                }`}
             >
               {stats.overdueCount}
             </p>
             <p
-              className={`text-[11px] font-semibold mt-0.5 truncate ${
-                stats.overdueCount > 0 ? "text-rose-700" : "text-emerald-700"
-              }`}
+              className={`text-[11px] font-semibold mt-0.5 truncate ${stats.overdueCount > 0 ? "text-rose-700" : "text-emerald-700"
+                }`}
             >
               {stats.overdueCount > 0 ? "Requires reminder follow-up" : "All cleared on schedule"}
             </p>
@@ -743,11 +1023,10 @@ export const RentManagementPage: React.FC = () => {
                       }
                       updateUrlParams("status", s.id);
                     }}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap ${
-                      statusFilter === s.id && (s.id !== "OVERDUE" || isOverdueOnly)
-                        ? "bg-[#285F49] text-white shadow-2xs"
-                        : "text-slate-600 hover:text-[#285F49] hover:bg-white"
-                    }`}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap ${statusFilter === s.id && (s.id !== "OVERDUE" || isOverdueOnly)
+                      ? "bg-[#285F49] text-white shadow-2xs"
+                      : "text-slate-600 hover:text-[#285F49] hover:bg-white"
+                      }`}
                   >
                     {s.label}
                   </button>
@@ -775,11 +1054,10 @@ export const RentManagementPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-                  className={`h-9 px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs ${
-                    showAdvancedFilters || activeAdvancedFilterCount > 0
-                      ? "bg-[#EAF4EF] text-[#285F49] border-[#C5DCCE]"
-                      : "bg-white text-slate-700 hover:bg-[#FAF7F2] border-[#EDE5DC]"
-                  }`}
+                  className={`h-9 px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs ${showAdvancedFilters || activeAdvancedFilterCount > 0
+                    ? "bg-[#EAF4EF] text-[#285F49] border-[#C5DCCE]"
+                    : "bg-white text-slate-700 hover:bg-[#FAF7F2] border-[#EDE5DC]"
+                    }`}
                 >
                   <Filter size={13} />
                   <span>Filters</span>
@@ -854,33 +1132,30 @@ export const RentManagementPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleSetQuickPeriod(currentMonthPeriod)}
-                      className={`flex-1 h-8 px-2 rounded-lg text-[11px] font-bold border transition ${
-                        monthPeriod === currentMonthPeriod
-                          ? "bg-[#285F49] text-white border-[#285F49]"
-                          : "bg-[#FAF7F2] text-slate-600 border-[#EDE5DC] hover:bg-white"
-                      }`}
+                      className={`flex-1 h-8 px-2 rounded-lg text-[11px] font-bold border transition ${monthPeriod === currentMonthPeriod
+                        ? "bg-[#285F49] text-white border-[#285F49]"
+                        : "bg-[#FAF7F2] text-slate-600 border-[#EDE5DC] hover:bg-white"
+                        }`}
                     >
                       Current
                     </button>
                     <button
                       type="button"
                       onClick={() => handleSetQuickPeriod(getLastMonthPeriod())}
-                      className={`flex-1 h-8 px-2 rounded-lg text-[11px] font-bold border transition ${
-                        monthPeriod === getLastMonthPeriod()
-                          ? "bg-[#285F49] text-white border-[#285F49]"
-                          : "bg-[#FAF7F2] text-slate-600 border-[#EDE5DC] hover:bg-white"
-                      }`}
+                      className={`flex-1 h-8 px-2 rounded-lg text-[11px] font-bold border transition ${monthPeriod === getLastMonthPeriod()
+                        ? "bg-[#285F49] text-white border-[#285F49]"
+                        : "bg-[#FAF7F2] text-slate-600 border-[#EDE5DC] hover:bg-white"
+                        }`}
                     >
                       Last
                     </button>
                     <button
                       type="button"
                       onClick={() => handleSetQuickPeriod("")}
-                      className={`flex-1 h-8 px-2 rounded-lg text-[11px] font-bold border transition ${
-                        monthPeriod === ""
-                          ? "bg-[#285F49] text-white border-[#285F49]"
-                          : "bg-[#FAF7F2] text-slate-600 border-[#EDE5DC] hover:bg-white"
-                      }`}
+                      className={`flex-1 h-8 px-2 rounded-lg text-[11px] font-bold border transition ${monthPeriod === ""
+                        ? "bg-[#285F49] text-white border-[#285F49]"
+                        : "bg-[#FAF7F2] text-slate-600 border-[#EDE5DC] hover:bg-white"
+                        }`}
                     >
                       All
                     </button>
@@ -1040,25 +1315,16 @@ export const RentManagementPage: React.FC = () => {
                             {/* Due Date & Countdown Column */}
                             <td className="px-4 py-3">
                               <span className="font-semibold text-slate-800 block text-xs">
-                                {b.dueDate
-                                  ? new Date(b.dueDate).toLocaleDateString("en-IN", {
-                                      day: "numeric",
-                                      month: "short",
-                                      year: "numeric",
-                                    })
-                                  : "—"}
+                                {formatDueDate(b.dueDate)}
                               </span>
                               {dueDateCountdown && (
                                 <span
-                                  className={`inline-flex items-center gap-0.5 text-[9.5px] font-bold px-1.5 py-0.2 rounded border mt-0.5 ${
-                                    dueDateCountdown.tone === "danger"
-                                      ? "bg-rose-50 text-rose-700 border-rose-200"
-                                      : dueDateCountdown.tone === "warning"
+                                  className={`inline-flex items-center gap-0.5 text-[9.5px] font-bold px-1.5 py-0.2 rounded border mt-0.5 ${dueDateCountdown.tone === "danger"
+                                    ? "bg-rose-50 text-rose-700 border-rose-200"
+                                    : dueDateCountdown.tone === "warning"
                                       ? "bg-amber-50 text-amber-800 border-amber-200"
-                                      : dueDateCountdown.tone === "success"
-                                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                       : "bg-blue-50 text-blue-700 border-blue-200"
-                                  }`}
+                                    }`}
                                 >
                                   <Clock size={9} />
                                   {dueDateCountdown.label}
@@ -1086,16 +1352,14 @@ export const RentManagementPage: React.FC = () => {
                             {/* Outstanding Balance (Visually Prominent) */}
                             <td className="px-4 py-3 text-right">
                               <span
-                                className={`font-black text-sm block ${
-                                  balance > 0 ? "text-rose-700" : "text-emerald-700"
-                                }`}
+                                className={`font-black text-sm block ${balance > 0 ? "text-rose-700" : "text-emerald-700"
+                                  }`}
                               >
                                 ₹{balance.toLocaleString("en-IN")}
                               </span>
                               <span
-                                className={`text-[10px] font-bold ${
-                                  balance > 0 ? "text-rose-600" : "text-emerald-600"
-                                }`}
+                                className={`text-[10px] font-bold ${balance > 0 ? "text-rose-600" : "text-emerald-600"
+                                  }`}
                               >
                                 {balance > 0 ? "Due" : "✓ Settled"}
                               </span>
@@ -1154,11 +1418,16 @@ export const RentManagementPage: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => handleOpenReceiptForBill(b)}
-                                    className="h-7 px-2 rounded-lg bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#285F49] border border-[#C5DCCE] text-[11px] font-bold flex items-center gap-1 transition cursor-pointer"
+                                    disabled={loadingReceiptBillId === b._id || downloadingBillId === b._id}
+                                    className="h-7 px-2 rounded-lg bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#285F49] border border-[#C5DCCE] text-[11px] font-bold flex items-center gap-1 transition cursor-pointer disabled:opacity-60"
                                     title="View receipt"
                                   >
-                                    <FileCheck2 size={12} />
-                                    <span>Receipt</span>
+                                    {loadingReceiptBillId === b._id ? (
+                                      <Loader2 size={12} className="animate-spin text-[#285F49]" />
+                                    ) : (
+                                      <FileCheck2 size={12} />
+                                    )}
+                                    <span>{loadingReceiptBillId === b._id ? "Loading..." : "Receipt"}</span>
                                   </button>
                                 )}
 
@@ -1189,10 +1458,15 @@ export const RentManagementPage: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => handleDownloadPdf(b)}
-                                    className="p-1.5 rounded-lg border border-[#EDE5DC] bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-[#285F49] transition cursor-pointer"
+                                    disabled={downloadingBillId === b._id || loadingReceiptBillId === b._id}
+                                    className="p-1.5 rounded-lg border border-[#EDE5DC] bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-[#285F49] transition cursor-pointer disabled:opacity-60"
                                     title="Download PDF Receipt"
                                   >
-                                    <Download size={13} />
+                                    {downloadingBillId === b._id ? (
+                                      <Loader2 size={13} className="animate-spin text-[#285F49]" />
+                                    ) : (
+                                      <Download size={13} />
+                                    )}
                                   </button>
                                 )}
                               </div>
@@ -1233,25 +1507,27 @@ export const RentManagementPage: React.FC = () => {
                       <div key={b._id || b.billNumber || `bill-card-${bIdx}`} className="p-4 space-y-3">
                         {/* Top Meta: Invoice # & Status */}
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-mono font-bold text-xs text-[#111827]">
                               #{b.billNumber || b._id.slice(-6)}
                             </span>
                             <span className="text-[11px] text-slate-500">• {b.monthPeriod}</span>
+                            {b.dueDate && (
+                              <span className="text-[11px] text-slate-500 font-medium">
+                                • Due: {formatDueDate(b.dueDate)}
+                              </span>
+                            )}
                           </div>
 
                           <div className="flex items-center gap-1.5">
                             {dueDateCountdown && (
                               <span
-                                className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded border ${
-                                  dueDateCountdown.tone === "danger"
-                                    ? "bg-rose-50 text-rose-700 border-rose-200"
-                                    : dueDateCountdown.tone === "warning"
+                                className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded border ${dueDateCountdown.tone === "danger"
+                                  ? "bg-rose-50 text-rose-700 border-rose-200"
+                                  : dueDateCountdown.tone === "warning"
                                     ? "bg-amber-50 text-amber-800 border-amber-200"
-                                    : dueDateCountdown.tone === "success"
-                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                     : "bg-blue-50 text-blue-700 border-blue-200"
-                                }`}
+                                  }`}
                               >
                                 {dueDateCountdown.label}
                               </span>
@@ -1302,9 +1578,8 @@ export const RentManagementPage: React.FC = () => {
                           <div>
                             <span className="text-[10px] font-bold uppercase text-slate-500 block">Balance Due</span>
                             <span
-                              className={`font-black mt-0.5 block ${
-                                balance > 0 ? "text-rose-700" : "text-emerald-700"
-                              }`}
+                              className={`font-black mt-0.5 block ${balance > 0 ? "text-rose-700" : "text-emerald-700"
+                                }`}
                             >
                               ₹{balance.toLocaleString("en-IN")}
                             </span>
@@ -1326,15 +1601,35 @@ export const RentManagementPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleOpenReceiptForBill(b)}
-                              className="flex-1 h-8 rounded-xl bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#285F49] border border-[#C5DCCE] text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                              disabled={loadingReceiptBillId === b._id || downloadingBillId === b._id}
+                              className="flex-1 h-8 rounded-xl bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#285F49] border border-[#C5DCCE] text-xs font-bold flex items-center justify-center gap-1.5 transition disabled:opacity-60 cursor-pointer"
                             >
-                              <FileCheck2 size={13} />
-                              <span>View Receipt</span>
+                              {loadingReceiptBillId === b._id ? (
+                                <Loader2 size={13} className="animate-spin text-[#285F49]" />
+                              ) : (
+                                <FileCheck2 size={13} />
+                              )}
+                              <span>{loadingReceiptBillId === b._id ? "Loading..." : "View Receipt"}</span>
                             </button>
                           )}
 
                           <div className="flex items-center gap-1">
-
+                            {/* Mobile Download Receipt PDF button */}
+                            {(b.paidAmount > 0 || b.status === "PAID") && (
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadPdf(b)}
+                                disabled={downloadingBillId === b._id || loadingReceiptBillId === b._id}
+                                className="p-2 rounded-xl border border-[#EDE5DC] bg-white text-slate-600 hover:text-[#285F49] transition cursor-pointer disabled:opacity-60"
+                                title="Download PDF Receipt"
+                              >
+                                {downloadingBillId === b._id ? (
+                                  <Loader2 size={14} className="animate-spin text-[#285F49]" />
+                                ) : (
+                                  <Download size={14} />
+                                )}
+                              </button>
+                            )}
 
                             <button
                               type="button"
@@ -1422,8 +1717,8 @@ export const RentManagementPage: React.FC = () => {
           loadBills();
         }}
         bill={selectedBillForPayment}
-        onViewReceipt={(identifier) => {
-          handleOpenReceipt(identifier);
+        onViewReceipt={(identifier, receiptData) => {
+          handleOpenReceipt(identifier, receiptData);
         }}
       />
 
@@ -1432,8 +1727,10 @@ export const RentManagementPage: React.FC = () => {
         onClose={() => {
           setIsReceiptModalOpen(false);
           setSelectedReceiptIdentifier(null);
+          setSelectedInitialReceipt(null);
         }}
         identifier={selectedReceiptIdentifier}
+        initialReceipt={selectedInitialReceipt}
         onOpenCancelModal={(paymentId, amount, ref) => {
           handleOpenCancelPayment(paymentId, amount, ref);
         }}

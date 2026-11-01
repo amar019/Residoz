@@ -16,6 +16,7 @@ import type { RentReminderItem, RentBill } from "../../../types/rent.types";
 import { getRentRemindersAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess } from "../../../lib/sweetalert";
+import { formatDueDate } from "../../../utils/dateUtils";
 
 interface RentRemindersTabProps {
   onOpenDetails: (billId: string, initialBill?: RentBill) => void;
@@ -101,7 +102,7 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
       ? (item.user as any).name
       : "Resident";
     const propertyName = item.property?.name || "your PG accommodation";
-    const dueDateFormatted = item.dueDate ? new Date(item.dueDate).toLocaleDateString("en-IN") : "due date";
+    const dueDateFormatted = item.dueDate ? formatDueDate(item.dueDate) : "due date";
     const balance =
       item.balanceAmount ??
       item.outstandingAmount ??
@@ -296,7 +297,7 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
                       Period & Due Date
                     </span>
                     <span className="font-semibold text-slate-800">
-                      {item.monthPeriod} (Due: {item.dueDate ? new Date(item.dueDate).toLocaleDateString("en-IN") : "—"})
+                      {item.monthPeriod} (Due: {formatDueDate(item.dueDate)})
                     </span>
                   </div>
                 </div>

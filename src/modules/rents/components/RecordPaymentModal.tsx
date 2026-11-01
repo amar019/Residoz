@@ -23,7 +23,7 @@ interface RecordPaymentModalProps {
   onClose: () => void;
   onSuccess: (billId: string) => void;
   bill: RentBill | null;
-  onViewReceipt?: (receiptIdentifier: string) => void;
+  onViewReceipt?: (receiptIdentifier: string, receiptData?: any) => void;
 }
 
 const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
@@ -60,6 +60,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successReceiptId, setSuccessReceiptId] = useState<string | null>(null);
+  const [successReceiptObject, setSuccessReceiptObject] = useState<any | null>(null);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState<boolean>(false);
 
   // Initialize form when bill changes
@@ -72,6 +73,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
       setNotes("");
       setErrorMessage(null);
       setSuccessReceiptId(null);
+      setSuccessReceiptObject(null);
     }
   }, [bill, isOpen, outstanding]);
 
@@ -115,15 +117,17 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
       if (res.success) {
         const receiptId =
           res.data?.receiptId ||
-          res.data?.receipt?._id ||
           res.data?.receipt?.receiptNumber ||
+          res.data?.receipt?._id ||
           (typeof res.data?.payment?.receiptId === "object"
-            ? res.data?.payment?.receiptId?._id
+            ? (res.data?.payment?.receiptId as any)?.receiptNumber ||
+            (res.data?.payment?.receiptId as any)?._id
             : res.data?.payment?.receiptId) ||
           res.data?.payment?._id ||
-          `RCPT-${bill.monthPeriod.replace("-", "")}-${Date.now().toString().slice(-4)}`;
+          bill._id;
 
         setSuccessReceiptId(receiptId);
+        setSuccessReceiptObject(res.data?.receipt || null);
         showToastSuccess("Payment Recorded", `₹${numAmount.toLocaleString()} via ${paymentMethod}`);
         onSuccess(bill._id);
       } else {
@@ -148,10 +152,16 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
       );
       showToastSuccess("Receipt PDF Downloaded", "Styled A4 Document");
     } catch (err: unknown) {
-      showErrorAlert(
-        "PDF Download Failed",
-        extractApiErrorMessage(err, "Failed to download receipt PDF")
-      );
+      if (onViewReceipt && successReceiptId) {
+        onClose();
+        onViewReceipt(successReceiptId, successReceiptObject);
+        showToastSuccess("Receipt Opened", "You can print or save as PDF from the receipt preview.");
+      } else {
+        showErrorAlert(
+          "PDF Download Failed",
+          extractApiErrorMessage(err, "Failed to download receipt PDF")
+        );
+      }
     } finally {
       setIsDownloadingPdf(false);
     }
@@ -240,7 +250,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                   type="button"
                   onClick={() => {
                     onClose();
-                    onViewReceipt(successReceiptId);
+                    onViewReceipt(successReceiptId, successReceiptObject);
                   }}
                   className="flex-1 py-2.5 px-4 rounded-xl border border-[#285F49] text-[#285F49] hover:bg-[#285F49]/10 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
                 >
@@ -321,11 +331,10 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                 }}
                 placeholder={`e.g. ${outstanding}`}
                 required
-                className={`w-full pl-8 pr-3.5 py-2.5 rounded-xl border text-sm font-semibold transition outline-none ${
-                  isOverpaying
+                className={`w-full pl-8 pr-3.5 py-2.5 rounded-xl border text-sm font-semibold transition outline-none ${isOverpaying
                     ? "border-rose-400 bg-rose-50/50 text-rose-700 focus:ring-2 focus:ring-rose-200"
                     : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 text-slate-900 bg-white"
-                }`}
+                  }`}
               />
             </div>
             {isOverpaying && (

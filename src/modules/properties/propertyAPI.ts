@@ -33,9 +33,16 @@ function buildPropertyFormData(
   }
 
   if (data.contact) {
-    formData.append("contact", JSON.stringify(data.contact));
-    if (data.contact.phone) formData.append("contact[phone]", data.contact.phone);
-    if (data.contact.email) formData.append("contact[email]", data.contact.email);
+    const cleanContact: Record<string, string> = {};
+    if (data.contact.phone && data.contact.phone.trim()) {
+      cleanContact.phone = data.contact.phone.trim();
+    }
+    if (data.contact.email && data.contact.email.trim()) {
+      cleanContact.email = data.contact.email.trim();
+    }
+    formData.append("contact", JSON.stringify(cleanContact));
+    if (cleanContact.phone) formData.append("contact[phone]", cleanContact.phone);
+    if (cleanContact.email) formData.append("contact[email]", cleanContact.email);
   }
 
   // Append array items properly for multipart/form-data (avoid JSON.stringify string conversion)
@@ -111,8 +118,15 @@ export const createPropertyAPI = async (
 
   // Pure JSON payload without binary files
   const { files: _, ...jsonBody } = payload;
+  const formattedContact: PropertyContact = {
+    phone: jsonBody.contact?.phone?.trim() || "",
+    ...(jsonBody.contact?.email && jsonBody.contact.email.trim()
+      ? { email: jsonBody.contact.email.trim() }
+      : {}),
+  };
   const formattedBody = {
     ...jsonBody,
+    contact: formattedContact,
     amenities: sanitizeStringList(jsonBody.amenities),
     rules: sanitizeStringList(jsonBody.rules),
     photos: jsonBody.photos ? sanitizeStringList(jsonBody.photos) : [],
@@ -183,8 +197,17 @@ export const updatePropertyAPI = async (
 
   // Pure JSON update
   const { newFiles: _, ...jsonBody } = payload;
+  const formattedContact = jsonBody.contact
+    ? {
+        ...(jsonBody.contact.phone ? { phone: jsonBody.contact.phone.trim() } : {}),
+        ...(jsonBody.contact.email && jsonBody.contact.email.trim()
+          ? { email: jsonBody.contact.email.trim() }
+          : {}),
+      }
+    : undefined;
   const formattedBody = {
     ...jsonBody,
+    ...(formattedContact ? { contact: formattedContact } : {}),
     ...(jsonBody.amenities ? { amenities: sanitizeStringList(jsonBody.amenities) } : {}),
     ...(jsonBody.rules ? { rules: sanitizeStringList(jsonBody.rules) } : {}),
     ...(jsonBody.photos ? { photos: sanitizeStringList(jsonBody.photos) } : {}),

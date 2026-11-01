@@ -55,8 +55,8 @@ interface AssignResidentModalProps {
   setDepositAmount: (val: number | "") => void;
   maintenanceAmount: number | "";
   setMaintenanceAmount: (val: number | "") => void;
-  dueDayOfMonth: number;
-  setDueDayOfMonth: (day: number) => void;
+  dueDayOfMonth: number | "";
+  setDueDayOfMonth: (day: number | "") => void;
   remarks: string;
   setRemarks: (val: string) => void;
   // Optional upfront deposit recording
@@ -267,8 +267,9 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
     depositAmount !== "" &&
     Number(depositAmount) >= 0 &&
     (maintenanceAmount === "" || Number(maintenanceAmount) >= 0) &&
-    dueDayOfMonth >= 1 &&
-    dueDayOfMonth <= 31;
+    dueDayOfMonth !== "" &&
+    Number(dueDayOfMonth) >= 1 &&
+    Number(dueDayOfMonth) <= 31;
 
   const quickDueDays = [1, 5, 7, 10, 15];
 
@@ -555,6 +556,11 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                         <span className="px-1.5 py-0.2 rounded-md text-[10px] font-mono font-bold bg-white text-[#285F49] border border-[#E8E0D8]">
                           {selectedUser.status}
                         </span>
+                        {(selectedUser.propertyCode || selectedUser.profile?.propertyCode) && (
+                          <span className="px-1.5 py-0.2 rounded-md text-[10px] font-mono font-bold bg-white text-[#285F49] border border-[#E8E0D8]">
+                            Code: {selectedUser.propertyCode || selectedUser.profile?.propertyCode}
+                          </span>
+                        )}
                         {allocatedUserIdSet.has(String(selectedUser._id)) && (
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
                             Assigned elsewhere
@@ -688,6 +694,11 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5 truncate text-xs">
                                   <span className="font-bold truncate">{fullName}</span>
+                                  {(u.propertyCode || u.profile?.propertyCode) && (
+                                    <span className="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-white text-[#285F49] border border-[#E8E0D8] shrink-0">
+                                      {u.propertyCode || u.profile?.propertyCode}
+                                    </span>
+                                  )}
                                   {isAlloc && (
                                     <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-amber-100 text-amber-800 shrink-0">
                                       {bedNum ? `Assigned: ${bedNum} (Rm ${roomNum || ""})` : "Assigned"}
@@ -817,17 +828,40 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
               </div>
 
               {/* Rent Due Day Picker */}
-              <div className="space-y-1">
+              <div
+                className={`p-2.5 rounded-2xl border-2 transition-all space-y-1.5 ${
+                  dueDayOfMonth !== "" && Number(dueDayOfMonth) >= 1 && Number(dueDayOfMonth) <= 31
+                    ? "border-[#285F49] bg-emerald-50/25"
+                    : "border-rose-400 bg-rose-50/30"
+                }`}
+              >
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-700 flex items-center gap-1">
-                    <Calendar size={12} className="text-[#285F49]" />
+                  <label
+                    className={`text-xs font-bold flex items-center gap-1.5 ${
+                      dueDayOfMonth !== "" && Number(dueDayOfMonth) >= 1 && Number(dueDayOfMonth) <= 31
+                        ? "text-[#285F49]"
+                        : "text-rose-700"
+                    }`}
+                  >
+                    {dueDayOfMonth !== "" && Number(dueDayOfMonth) >= 1 && Number(dueDayOfMonth) <= 31 ? (
+                      <Check size={13} strokeWidth={3} className="text-[#285F49]" />
+                    ) : (
+                      <Calendar size={13} className="text-rose-500" />
+                    )}
                     <span>
                       Rent Due Day <span className="text-rose-500">*</span>
                     </span>
                   </label>
-                  <span className="text-[10px] font-bold text-[#285F49] bg-[#F7EEE5] px-1.5 py-0.5 rounded">
-                    {getOrdinalSuffix(dueDayOfMonth)}
-                  </span>
+
+                  {dueDayOfMonth !== "" && Number(dueDayOfMonth) >= 1 && Number(dueDayOfMonth) <= 31 ? (
+                    <span className="text-[10px] font-black text-white bg-[#285F49] px-2 py-0.5 rounded-full shadow-2xs">
+                      {getOrdinalSuffix(Number(dueDayOfMonth))} of month
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-bold text-rose-700 bg-rose-100 border border-rose-300 px-2 py-0.5 rounded-full">
+                      Select Date *
+                    </span>
+                  )}
                 </div>
 
                 {/* Quick Presets & Calendar toggle */}
@@ -837,18 +871,25 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                       key={presetDay}
                       type="button"
                       onClick={() => setDueDayOfMonth(presetDay)}
-                      className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${dueDayOfMonth === presetDay
+                      className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                        Number(dueDayOfMonth) === presetDay
                           ? "bg-[#285F49] text-white shadow-2xs"
-                          : "bg-[#FAF7F2] text-slate-600 hover:bg-[#F7EEE5] hover:text-[#285F49] border border-[#E8E0D8]"
-                        }`}
+                          : dueDayOfMonth !== ""
+                          ? "bg-[#FAF7F2] text-slate-600 hover:bg-[#F7EEE5] hover:text-[#285F49] border border-[#E8E0D8]"
+                          : "bg-white text-slate-700 hover:bg-rose-50 hover:border-rose-300 border border-[#E8E0D8]"
+                      }`}
                     >
-                      {presetDay}th
+                      {getOrdinalSuffix(presetDay)}
                     </button>
                   ))}
                   <button
                     type="button"
                     onClick={() => setShowFullCalendar(!showFullCalendar)}
-                    className="px-2 py-1.5 rounded-lg text-xs font-bold border border-[#E8E0D8] bg-white text-slate-600 hover:bg-[#F7EEE5] transition cursor-pointer flex items-center gap-0.5"
+                    className={`px-2 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer flex items-center gap-0.5 ${
+                      dueDayOfMonth !== ""
+                        ? "border-[#E8E0D8] bg-white text-slate-600 hover:bg-[#F7EEE5]"
+                        : "border-rose-300 bg-white text-slate-700 hover:bg-rose-50"
+                    }`}
                     title="Choose any day 1 to 31"
                   >
                     <span>More</span>
@@ -863,7 +904,9 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                   <div className="flex items-center justify-between text-[10px] text-slate-500 font-medium">
                     <span>Select Recurring Billing Day of Month:</span>
                     <span className="font-bold text-[#285F49] font-mono">
-                      Day {dueDayOfMonth} ({getOrdinalSuffix(dueDayOfMonth)})
+                      {dueDayOfMonth !== ""
+                        ? `Day ${dueDayOfMonth} (${getOrdinalSuffix(Number(dueDayOfMonth))})`
+                        : "None selected"}
                     </span>
                   </div>
                   <div className="grid grid-cols-7 sm:grid-cols-11 gap-1 text-center">
@@ -875,10 +918,11 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                           setDueDayOfMonth(day);
                           setShowFullCalendar(false);
                         }}
-                        className={`h-7 rounded-lg text-xs font-semibold flex items-center justify-center transition cursor-pointer ${dueDayOfMonth === day
+                        className={`h-7 rounded-lg text-xs font-semibold flex items-center justify-center transition cursor-pointer ${
+                          Number(dueDayOfMonth) === day
                             ? "bg-[#285F49] text-white font-black shadow-xs ring-2 ring-[#285F49]/20"
                             : "bg-white hover:bg-[#F7EEE5] hover:text-[#285F49] text-slate-700 border border-[#E8E0D8]"
-                          }`}
+                        }`}
                       >
                         {day}
                       </button>

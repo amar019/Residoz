@@ -280,22 +280,20 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
       errors.state = "State is required.";
     }
 
-    // 5. Contact Phone (Required & Format Validation)
-    const trimmedPhone = phone.trim();
-    if (!trimmedPhone) {
-      errors.phone = "Contact phone is required.";
-    } else {
-      const digitsOnly = trimmedPhone.replace(/\D/g, "");
-      const isValidIndian10 = digitsOnly.length === 10 && /^[6-9]\d{9}$/.test(digitsOnly);
-      const isValidWith91 =
-        digitsOnly.length === 12 && digitsOnly.startsWith("91") && /^[6-9]\d{9}$/.test(digitsOnly.slice(2));
-      const isValidWith0 =
-        digitsOnly.length === 11 && digitsOnly.startsWith("0") && /^[6-9]\d{9}$/.test(digitsOnly.slice(1));
-      const isValidGeneral = digitsOnly.length >= 10 && digitsOnly.length <= 15;
+    // 5. Contact Phone (Required & Exactly 10-digit mobile number)
+    let digitsOnly = phone.replace(/\D/g, "");
+    if (digitsOnly.length === 12 && digitsOnly.startsWith("91")) {
+      digitsOnly = digitsOnly.slice(2);
+    } else if (digitsOnly.length === 11 && digitsOnly.startsWith("0")) {
+      digitsOnly = digitsOnly.slice(1);
+    }
 
-      if (!isValidIndian10 && !isValidWith91 && !isValidWith0 && !isValidGeneral) {
-        errors.phone = "Please enter a valid 10-digit mobile number (e.g. +919876543210 or 9876543210).";
-      }
+    if (!digitsOnly) {
+      errors.phone = "Contact mobile number is required.";
+    } else if (digitsOnly.length !== 10) {
+      errors.phone = `Mobile number must be exactly 10 digits (currently ${digitsOnly.length}).`;
+    } else if (!/^[6-9]\d{9}$/.test(digitsOnly)) {
+      errors.phone = "Mobile number must be a valid 10-digit number starting with 6, 7, 8, or 9.";
     }
 
     // 6. Contact Email (Optional, validate format if provided)
@@ -346,8 +344,8 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
         zipCode: zipCode.trim(),
       },
       contact: {
-        phone: phone.trim(),
-        email: email.trim(),
+        phone: phone.replace(/\D/g, "").slice(0, 10),
+        email: email.trim() || undefined,
       },
       photos: photoUrls,
       amenities: selectedAmenities,
@@ -723,23 +721,66 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Contact Phone <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="tel"
-                  placeholder="e.g. +919876543210"
-                  value={phone}
-                  onChange={(e) => {
-                    setPhone(e.target.value);
-                    if (formErrors.phone) setFormErrors((prev) => ({ ...prev, phone: undefined }));
-                  }}
-                  className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
-                    formErrors.phone
-                      ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
-                      : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
-                  }`}
-                />
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Contact Mobile (10 Digits) <span className="text-rose-500">*</span>
+                  </label>
+                  <span className={`text-[10px] font-mono ${phone.length === 10 ? "text-emerald-600 font-bold" : "text-slate-400"}`}>
+                    {phone.length}/10 digits
+                  </span>
+                </div>
+                <div className="relative">
+                  <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 pointer-events-none select-none text-slate-400 text-xs font-semibold border-r border-[#E8E0D8] pr-2">
+                    <Phone size={12} className="text-slate-400" />
+                    <span>+91</span>
+                  </div>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={10}
+                    placeholder="9876543210"
+                    value={phone}
+                    onKeyDown={(e) => {
+                      // Block any non-numeric key press
+                      if (
+                        !/[0-9]/.test(e.key) &&
+                        !["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Enter"].includes(e.key) &&
+                        !(e.ctrlKey || e.metaKey)
+                      ) {
+                        e.preventDefault();
+                      }
+                    }}
+                    onPaste={(e) => {
+                      e.preventDefault();
+                      const pasted = e.clipboardData.getData("text") || "";
+                      let digits = pasted.replace(/\D/g, "");
+                      if (digits.length === 12 && digits.startsWith("91")) {
+                        digits = digits.slice(2);
+                      } else if (digits.length === 11 && digits.startsWith("0")) {
+                        digits = digits.slice(1);
+                      }
+                      setPhone(digits.slice(0, 10));
+                      if (formErrors.phone) setFormErrors((prev) => ({ ...prev, phone: undefined }));
+                    }}
+                    onChange={(e) => {
+                      let raw = e.target.value.replace(/\D/g, "");
+                      if (raw.length === 12 && raw.startsWith("91")) {
+                        raw = raw.slice(2);
+                      } else if (raw.length === 11 && raw.startsWith("0")) {
+                        raw = raw.slice(1);
+                      }
+                      const onlyDigits = raw.slice(0, 10);
+                      setPhone(onlyDigits);
+                      if (formErrors.phone) setFormErrors((prev) => ({ ...prev, phone: undefined }));
+                    }}
+                    className={`w-full h-10 pl-16 pr-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                      formErrors.phone
+                        ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
+                        : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                    }`}
+                  />
+                </div>
                 {formErrors.phone && (
                   <p className="text-[10.5px] font-medium text-rose-600 flex items-center gap-1 mt-1 animate-in fade-in">
                     <AlertCircle size={11} className="shrink-0 text-rose-500" />

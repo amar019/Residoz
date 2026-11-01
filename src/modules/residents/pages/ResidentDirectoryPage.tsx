@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   MoreVertical,
   MessageCircle,
+  Building2,
 } from "lucide-react";
 import { Modal } from "../../../components/common/Modal";
 import { showToastSuccess } from "../../../lib/sweetalert";
@@ -36,6 +37,9 @@ import {
 } from "../../pgAdmin/pgAdminSlice";
 import { getBedsAPI } from "../../beds/bedsAPI";
 import { getRoomsAPI } from "../../rooms/roomsAPI";
+import { getPropertiesAPI } from "../../properties/propertyAPI";
+import { getPropertyCode } from "../../properties/propertyUtils";
+import type { Property } from "../../../types/property.types";
 import type { Bed, Room } from "../../../types/roomBed.types";
 import type {
   CreatePgUserDTO,
@@ -176,6 +180,8 @@ export default function ResidentDirectoryPage() {
   } = useAppSelector((state) => state.pgAdmin);
 
   // Occupancy and bed allocation states
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [selectedPropertyFilter, setSelectedPropertyFilter] = useState<string>("ALL");
   const [occupiedBeds, setOccupiedBeds] = useState<Bed[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
 
@@ -220,6 +226,9 @@ export default function ResidentDirectoryPage() {
     lastName: "",
     gender: "MALE",
     dateOfBirth: "",
+    joiningDate: "",
+    propertyCode: "",
+    propertyId: "",
   });
   const [onboardFormErrors, setOnboardFormErrors] = useState<{
     mobile?: string;
@@ -248,10 +257,14 @@ export default function ResidentDirectoryPage() {
 
   const loadOccupancyData = useCallback(async () => {
     try {
-      const [bedsRes, roomsRes] = await Promise.allSettled([
+      const [propsRes, bedsRes, roomsRes] = await Promise.allSettled([
+        getPropertiesAPI(),
         getBedsAPI({ status: "OCCUPIED" }),
         getRoomsAPI(),
       ]);
+      if (propsRes.status === "fulfilled" && propsRes.value?.success && Array.isArray(propsRes.value.data)) {
+        setProperties(propsRes.value.data);
+      }
       if (bedsRes.status === "fulfilled" && bedsRes.value?.success && Array.isArray(bedsRes.value.data)) {
         setOccupiedBeds(bedsRes.value.data);
       }
@@ -273,7 +286,7 @@ export default function ResidentDirectoryPage() {
 
   // Map resident userId -> allocated bed & room details (fallback lookup)
   const residentBedMap = useMemo(() => {
-    const map = new Map<string, { bed: Bed; roomNumber: string; rent?: number; dueDay?: number }>();
+    const map = new Map<string, { bed: Bed; roomNumber: string; rent?: number; dueDay?: number; propertyId?: string }>();
     for (const bed of occupiedBeds) {
       const rawUserId =
         (typeof bed.userId === "object" ? bed.userId?._id : bed.userId) ||
@@ -286,17 +299,111 @@ export default function ResidentDirectoryPage() {
         const roomNumber = room?.roomNumber ? `Room ${room.roomNumber}` : "Room";
         const rent = bed.allocation?.rentAmount ?? bed.rentAmount;
         const dueDay = bed.allocation?.dueDayOfMonth ?? bed.dueDayOfMonth;
+        const pId =
+          (typeof bed.propertyId === "object" ? bed.propertyId?._id : bed.propertyId) ||
+          (typeof room?.propertyId === "object" ? room.propertyId?._id : room?.propertyId);
 
         map.set(String(rawUserId), {
           bed,
           roomNumber,
           rent,
           dueDay,
+          propertyId: pId ? String(pId) : undefined,
         });
       }
     }
     return map;
   }, [occupiedBeds, roomMap]);
+
+  // Resolve property association (by propertyCode, propertyId, currentProperty, or allocation)
+  const getResidentProperty = useCallback(
+    (resident: PgResidentUser): { propertyId?: string; propertyName?: string; propertyCode?: string } => {
+      // 1. Direct propertyCode on resident or resident.profile
+      const residentPropCode =
+        (resident.propertyCode || (resident as any).property_code || resident.profile?.propertyCode || "").trim().toUpperCase();
+
+      if (residentPropCode) {
+        const matchedProp = properties.find(
+          (p) =>
+            getPropertyCode(p) === residentPropCode ||
+            (p.code || p.propertyCode || "").toUpperCase() === residentPropCode
+        );
+        if (matchedProp) {
+          return {
+            propertyId: matchedProp._id,
+            propertyName: matchedProp.name,
+            propertyCode: residentPropCode,
+          };
+        }
+        return {
+          propertyCode: residentPropCode,
+          propertyName: (resident as any).propertyName || `PG (${residentPropCode})`,
+        };
+      }
+
+      // 2. Direct currentProperty on resident
+      if (resident.currentProperty?._id) {
+        const prop = properties.find((p) => p._id === resident.currentProperty?._id);
+        return {
+          propertyId: resident.currentProperty._id,
+          propertyName: resident.currentProperty.name,
+          propertyCode: prop
+            ? getPropertyCode(prop)
+            : (resident.currentProperty as any).code || (resident as any).propertyCode,
+        };
+      }
+
+      // 3. propertyId on resident or resident.profile
+      const residentPropId =
+        resident.propertyId || (resident as any).property_id || resident.profile?.propertyId;
+      if (residentPropId) {
+        const propIdStr = typeof residentPropId === "object" ? (residentPropId as any)._id : residentPropId;
+        const matchedProp = properties.find((p) => p._id === propIdStr);
+        if (matchedProp) {
+          return {
+            propertyId: matchedProp._id,
+            propertyName: matchedProp.name,
+            propertyCode: getPropertyCode(matchedProp),
+          };
+        }
+      }
+
+      // 4. From currentAllocation
+      if (resident.currentAllocation?.bed) {
+        const alloc = getResidentAllocation(resident, residentBedMap);
+        if (alloc.propertyName) {
+          const matchedProp = properties.find(
+            (p) => p.name.toLowerCase() === alloc.propertyName?.toLowerCase()
+          );
+          return {
+            propertyId: matchedProp?._id,
+            propertyName: alloc.propertyName,
+            propertyCode: matchedProp ? getPropertyCode(matchedProp) : undefined,
+          };
+        }
+      }
+
+      // 5. From residentBedMap (allocated bed)
+      const resId = resident._id || (resident as any).id || (resident as any).userId;
+      if (residentBedMap && resId && residentBedMap.has(String(resId))) {
+        const allocInfo = residentBedMap.get(String(resId))!;
+        const bedPropId = allocInfo.propertyId;
+        if (bedPropId) {
+          const matchedProp = properties.find((p) => p._id === bedPropId);
+          if (matchedProp) {
+            return {
+              propertyId: matchedProp._id,
+              propertyName: matchedProp.name,
+              propertyCode: getPropertyCode(matchedProp),
+            };
+          }
+        }
+      }
+
+      return {};
+    },
+    [properties, residentBedMap]
+  );
 
   // Count of active residents with allocated beds
   const totalAllocated = useMemo(() => {
@@ -321,9 +428,9 @@ export default function ResidentDirectoryPage() {
     if (!searchQuery.trim()) return residents;
     const query = searchQuery.toLowerCase().trim();
     return residents.filter((r) => {
-      const fn = r.profile?.firstName?.toLowerCase() || "";
-      const ln = r.profile?.lastName?.toLowerCase() || "";
-      const fullName = `${fn} ${ln}`.trim();
+      const fn = r.profile?.firstName?.toLowerCase() || (r as any).firstName?.toLowerCase() || "";
+      const ln = r.profile?.lastName?.toLowerCase() || (r as any).lastName?.toLowerCase() || "";
+      const fullName = `${fn} ${ln}`.trim() || (r as any).name?.toLowerCase() || (r as any).fullName?.toLowerCase() || "";
       const mobile = r.mobile?.toLowerCase() || "";
       const alloc = getResidentAllocation(r, residentBedMap);
       const roomNum = alloc.roomNumber?.toLowerCase() || "";
@@ -431,6 +538,10 @@ export default function ResidentDirectoryPage() {
     const result = await dispatch(createPgUserThunk(payload));
     if (createPgUserThunk.fulfilled.match(result)) {
       closeOnboardModal();
+      // Immediately refetch all residents to ensure database populated relations and profiles are 100% synced
+      dispatch(fetchPgUsersThunk(statusFilter === "ALL" ? undefined : statusFilter));
+      loadOccupancyData();
+
       const resPayload = result.payload as any;
       const plainPassword = resPayload?.credentials?.plainPassword || "";
       const whatsAppShareLink = resPayload?.credentials?.whatsAppShareLink || "";
@@ -742,9 +853,23 @@ export default function ResidentDirectoryPage() {
                 {filteredResidents.filter(Boolean).map((resident, idx) => {
                   const residentId =
                     resident._id || (resident as any).id || (resident as any).userId || "";
-                  const residentName = resident.profile
-                    ? `${resident.profile.firstName} ${resident.profile.lastName}`.trim()
-                    : "Resident";
+                  const residentFirstName =
+                    resident.profile?.firstName || (resident as any).firstName || "";
+                  const residentLastName =
+                    resident.profile?.lastName || (resident as any).lastName || "";
+                  const residentFullName = `${residentFirstName} ${residentLastName}`.trim();
+                  const residentName =
+                    residentFullName ||
+                    (resident as any).name ||
+                    (resident as any).fullName ||
+                    "Resident";
+                  const avatarLetter = (
+                    residentFirstName?.[0] ||
+                    residentLastName?.[0] ||
+                    (resident as any).name?.[0] ||
+                    residentName?.[0] ||
+                    "R"
+                  ).toUpperCase();
                   const alloc = getResidentAllocation(resident, residentBedMap);
 
                   return (
@@ -756,7 +881,7 @@ export default function ResidentDirectoryPage() {
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
                           <div className="w-8 h-8 rounded-xl bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                            {resident.profile?.firstName?.[0] || "U"}
+                            {avatarLetter}
                           </div>
                           <div className="min-w-0">
                             <span className="font-semibold text-slate-900 block truncate text-xs">

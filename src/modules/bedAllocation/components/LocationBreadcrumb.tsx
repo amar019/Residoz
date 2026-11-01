@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
 import type { Building, Floor, Room } from "../../../types/roomBed.types";
+import { getPropertyCode } from "../../properties/propertyUtils";
 
 interface LocationBreadcrumbProps {
   properties: Property[];
@@ -64,26 +65,26 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const selectedProperty = properties.find((p) => p._id === selectedPropertyId);
-  const selectedBuilding = buildings.find((b) => b._id === selectedBuildingId);
-  const selectedFloor = floors.find((f) => f._id === selectedFloorId);
-  const selectedRoom = rooms.find((r) => r._id === selectedRoomId);
+  const selectedProperty = properties.find((p) => String(p._id) === String(selectedPropertyId));
+  const selectedBuilding = buildings.find((b) => String(b._id) === String(selectedBuildingId));
+  const selectedFloor = floors.find((f) => String(f._id) === String(selectedFloorId));
+  const selectedRoom = rooms.find((r) => String(r._id) === String(selectedRoomId));
 
   // Filtered lists for dropdowns
   const currentBuildings = buildings.filter((b) => {
     if (!selectedPropertyId) return true;
     const pId = typeof b.propertyId === "object" ? b.propertyId._id : b.propertyId;
-    return pId === selectedPropertyId;
+    return String(pId) === String(selectedPropertyId);
   });
 
   const currentFloors = floors.filter((f) => {
     if (selectedBuildingId) {
       const bId = typeof f.buildingId === "object" ? f.buildingId._id : f.buildingId;
-      if (bId && bId !== selectedBuildingId) return false;
+      if (bId && String(bId) !== String(selectedBuildingId)) return false;
     }
     if (selectedPropertyId) {
       const pId = typeof f.propertyId === "object" ? f.propertyId._id : f.propertyId;
-      if (pId && pId !== selectedPropertyId) return false;
+      if (pId && String(pId) !== String(selectedPropertyId)) return false;
     }
     return true;
   });
@@ -91,15 +92,15 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
   const currentRooms = rooms.filter((r) => {
     if (selectedFloorId) {
       const fId = typeof r.floorId === "object" ? r.floorId._id : r.floorId;
-      if (fId && fId !== selectedFloorId) return false;
+      if (fId && String(fId) !== String(selectedFloorId)) return false;
     }
     if (selectedBuildingId) {
       const bId = typeof r.buildingId === "object" ? r.buildingId._id : r.buildingId;
-      if (bId && bId !== selectedBuildingId) return false;
+      if (bId && String(bId) !== String(selectedBuildingId)) return false;
     }
     if (selectedPropertyId) {
       const pId = typeof r.propertyId === "object" ? r.propertyId._id : r.propertyId;
-      if (pId && pId !== selectedPropertyId) return false;
+      if (pId && String(pId) !== String(selectedPropertyId)) return false;
     }
     return true;
   });
@@ -133,7 +134,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
           </button>
 
           {openDropdown === "property" && (
-            <div className="absolute left-0 top-full mt-1.5 w-56 max-h-60 overflow-y-auto bg-white border border-[#E8E0D8] rounded-2xl shadow-lg z-50 py-1.5 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute left-0 top-full mt-1.5 w-60 max-h-60 overflow-y-auto bg-white border border-[#E8E0D8] rounded-2xl shadow-lg z-50 py-1.5 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Switch Property
               </div>
@@ -141,7 +142,8 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
                 <div className="px-3 py-2 text-xs text-slate-400 italic">No properties available</div>
               ) : (
                 properties.map((p) => {
-                  const isSelected = p._id === selectedPropertyId;
+                  const isSelected = String(p._id) === String(selectedPropertyId);
+                  const code = getPropertyCode(p);
                   return (
                     <button
                       key={p._id}
@@ -156,7 +158,14 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
                           : "text-slate-700 hover:bg-[#FAF7F2]"
                       }`}
                     >
-                      <span className="truncate">{p.name}</span>
+                      <div className="flex items-center gap-1.5 truncate min-w-0">
+                        <span className="truncate">{p.name}</span>
+                        {code && (
+                          <span className="font-mono text-[9px] px-1 py-0.2 rounded bg-white text-[#285F49] border border-[#E8E0D8] shrink-0 font-bold">
+                            {code}
+                          </span>
+                        )}
+                      </div>
                       {isSelected && <Check size={13} className="text-[#285F49] shrink-0" />}
                     </button>
                   );

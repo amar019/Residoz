@@ -225,8 +225,35 @@ const pgAdminSlice = createSlice({
       .addCase(createPgUserThunk.fulfilled, (state, action) => {
         state.isSubmitting = false;
         if (action.payload && typeof action.payload === "object") {
-          const userPayload = (action.payload as any).user || action.payload;
-          state.residents.unshift(userPayload);
+          const userObj = (action.payload as any).user || action.payload;
+          const profileObj =
+            (action.payload as any).profile || userObj.profile || {};
+          const propCode =
+            userObj.propertyCode ||
+            profileObj.propertyCode ||
+            action.meta.arg.propertyCode ||
+            undefined;
+          const propId =
+            userObj.propertyId ||
+            profileObj.propertyId ||
+            action.meta.arg.propertyId ||
+            undefined;
+          const fullResident: PgResidentUser = {
+            ...userObj,
+            propertyCode: propCode,
+            propertyId: propId,
+            profile: {
+              ...(userObj.profile || {}),
+              ...profileObj,
+              propertyCode: propCode,
+              propertyId: propId,
+              joiningDate: profileObj.joiningDate || action.meta.arg.joiningDate,
+            },
+          };
+          state.residents = [
+            fullResident,
+            ...state.residents.filter((r) => r._id !== fullResident._id),
+          ];
         }
         state.successMessage = "New resident onboarded successfully!";
       })

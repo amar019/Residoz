@@ -22,9 +22,12 @@ export interface UserProfileDetails {
   lastName: string;
   gender?: Gender;
   dateOfBirth?: string;
+  joiningDate?: string;
   address?: Address;
   emergencyContact?: EmergencyContact;
   profilePhoto?: string;
+  propertyCode?: string;
+  propertyId?: string;
 }
 
 export interface TenantDetails {
@@ -68,6 +71,8 @@ export interface CreatePgUserDTO {
   gender?: Gender;
   dateOfBirth?: string;
   joiningDate?: string;
+  propertyCode?: string;
+  propertyId?: string;
 }
 
 export interface OnboardPgUserResponseData {
@@ -126,6 +131,8 @@ export interface PgResidentUser {
   role: string;
   status: UserStatus;
   tenantId: string;
+  propertyCode?: string;
+  propertyId?: string;
   profile?: UserProfileDetails;
   currentProperty?: ResidentCurrentProperty;
   currentPg?: ResidentCurrentPg;

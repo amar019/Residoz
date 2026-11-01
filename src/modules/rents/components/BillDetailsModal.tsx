@@ -11,12 +11,14 @@ import {
   CheckCircle2,
   FileCheck2,
   Loader2,
+  Eye,
 } from "lucide-react";
 import type { RentBill, PaymentTransaction } from "../../../types/rent.types";
 import { getRentBillByIdAPI, downloadReceiptPdfAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showErrorAlert, showToastSuccess } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
+import { formatDueDate } from "../../../utils/dateUtils";
 
 interface BillDetailsModalProps {
   isOpen: boolean;
@@ -36,6 +38,8 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
   initialBill,
   onOpenRecordPayment,
   onOpenAdjustModal,
+  onOpenReceiptModal,
+  onOpenCancelPayment,
 }) => {
   const [bill, setBill] = useState<RentBill | null>(initialBill || null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -96,10 +100,10 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
     typeof bill?.userId === "object" && (bill.userId as any)?.profile
       ? `${(bill.userId as any).profile.firstName || ""} ${(bill.userId as any).profile.lastName || ""}`.trim()
       : typeof bill?.userId === "object" && (bill.userId as any)?.fullName
-      ? (bill.userId as any).fullName
-      : typeof bill?.userId === "object" && (bill.userId as any)?.name
-      ? (bill.userId as any).name
-      : (bill as any)?.residentFullName || (bill as any)?.residentName || "Resident";
+        ? (bill.userId as any).fullName
+        : typeof bill?.userId === "object" && (bill.userId as any)?.name
+          ? (bill.userId as any).name
+          : (bill as any)?.residentFullName || (bill as any)?.residentName || "Resident";
 
   const residentMobile =
     typeof bill?.userId === "object"
@@ -110,28 +114,27 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
     typeof bill?.propertyId === "object"
       ? (bill.propertyId as any)?.name
       : typeof (bill as any)?.property === "object"
-      ? (bill as any)?.property?.name
-      : typeof (bill as any)?.property === "string"
-      ? (bill as any)?.property
-      : "Assigned PG Property";
+        ? (bill as any)?.property?.name
+        : typeof (bill as any)?.property === "string"
+          ? (bill as any)?.property
+          : "Assigned PG Property";
 
   const roomNumberStr =
     typeof bill?.roomId === "object" && bill.roomId?.roomNumber
       ? bill.roomId.roomNumber
       : typeof (bill as any)?.room === "object" && (bill as any)?.room?.roomNumber
-      ? (bill as any)?.room?.roomNumber
-      : (bill as any)?.roomNumber || "";
+        ? (bill as any)?.room?.roomNumber
+        : (bill as any)?.roomNumber || "";
 
   const bedNumberStr =
     typeof bill?.bedId === "object" && bill.bedId?.bedNumber
       ? bill.bedId.bedNumber
       : typeof (bill as any)?.bed === "object" && (bill as any)?.bed?.bedNumber
-      ? (bill as any)?.bed?.bedNumber
-      : (bill as any)?.bedNumber || "";
+        ? (bill as any)?.bed?.bedNumber
+        : (bill as any)?.bedNumber || "";
 
-  const roomBedInfo = `${roomNumberStr ? `Room ${roomNumberStr}` : ""}${
-    bedNumberStr ? ` • Bed ${bedNumberStr}` : ""
-  }`.trim() || "Room & Bed Assigned";
+  const roomBedInfo = `${roomNumberStr ? `Room ${roomNumberStr}` : ""}${bedNumberStr ? ` • Bed ${bedNumberStr}` : ""
+    }`.trim() || "Room & Bed Assigned";
 
   const outstanding =
     bill?.outstandingAmount ??
@@ -172,7 +175,13 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
       await downloadReceiptPdfAPI(identifier, `Receipt-${identifier}.pdf`);
       showToastSuccess("Receipt PDF Downloaded");
     } catch (err: unknown) {
-      showErrorAlert("Receipt Download Failed", extractApiErrorMessage(err));
+      if (onOpenReceiptModal) {
+        onClose();
+        onOpenReceiptModal(identifier);
+        showToastSuccess("Receipt Opened", "You can print or save as PDF from the receipt preview.");
+      } else {
+        showErrorAlert("Receipt Download Failed", extractApiErrorMessage(err));
+      }
     } finally {
       setDownloadingReceiptId(null);
     }
@@ -255,7 +264,7 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                 <p className="text-xs text-slate-500">
                   Due Date:{" "}
                   <strong className="text-slate-800">
-                    {bill.dueDate ? new Date(bill.dueDate).toLocaleDateString() : "—"}
+                    {formatDueDate(bill.dueDate)}
                   </strong>
                 </p>
               </div>
@@ -417,24 +426,27 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                 <div className="space-y-2.5">
                   {bill.payments.map((pmt: PaymentTransaction, idx: number) => {
                     const isReversed = pmt.status === "REVERSED";
-                    const receiptIdentifier = pmt.receiptNumber || pmt._id;
+                    const receiptIdentifier =
+                      pmt.receiptNumber ||
+                      (typeof pmt.receiptId === "object"
+                        ? (pmt.receiptId as any)?.receiptNumber || (pmt.receiptId as any)?._id
+                        : pmt.receiptId) ||
+                      pmt._id;
 
                     return (
                       <div
                         key={pmt._id || idx}
-                        className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 text-xs transition ${
-                          isReversed
+                        className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 text-xs transition ${isReversed
                             ? "bg-slate-50 border-slate-200 opacity-60"
                             : "bg-white border-[#E8E0D8] hover:border-[#285F49]/40"
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-3">
                           <div
-                            className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold ${
-                              isReversed
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold ${isReversed
                                 ? "bg-rose-100 text-rose-700"
                                 : "bg-emerald-100 text-[#285F49]"
-                            }`}
+                              }`}
                           >
                             <FileCheck2 size={18} />
                           </div>
@@ -463,9 +475,23 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                           </div>
                         </div>
 
-                        {/* Download receipt PDF */}
+                        {/* Receipt Actions */}
                         {!isReversed && (
                           <div className="flex items-center gap-2">
+                            {onOpenReceiptModal && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onClose();
+                                  onOpenReceiptModal(receiptIdentifier);
+                                }}
+                                className="px-2.5 py-1.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+                                title="View receipt on screen"
+                              >
+                                <Eye size={12} />
+                                <span>View</span>
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => handleDownloadPdfReceipt(receiptIdentifier)}

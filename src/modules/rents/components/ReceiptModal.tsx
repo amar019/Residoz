@@ -39,14 +39,28 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
 
+  // Synchronize modal state lifecycle, avoiding race conditions and duplicate calls
   useEffect(() => {
+    // 1. Reset state completely when modal is closed
+    if (!isOpen) {
+      setReceipt(null);
+      setErrorMessage(null);
+      setIsLoading(false);
+      return;
+    }
+
+    // 2. If valid receipt payload is already provided upfront, use it directly without duplicate fetch
     if (initialReceipt) {
       setReceipt(initialReceipt);
+      setErrorMessage(null);
+      setIsLoading(false);
+      return;
     }
-  }, [initialReceipt]);
 
-  useEffect(() => {
-    if (!isOpen || !effectiveReceiptId) return;
+    // 3. Otherwise fetch live by effectiveReceiptId with strict unmount/supersede protection
+    if (!effectiveReceiptId) {
+      return;
+    }
 
     let isMounted = true;
     const fetchReceipt = async () => {
@@ -56,15 +70,23 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
         const res = await getPaymentReceiptAPI(effectiveReceiptId);
         if (isMounted) {
           if (res.success && res.data) {
-            setReceipt(res.data);
+            const raw = res.data as any;
+            const parsed =
+              raw?.receipt ||
+              (Array.isArray(raw?.receipts) ? raw.receipts[0] : null) ||
+              (Array.isArray(raw) ? raw[0] : null) ||
+              raw?.data?.receipt ||
+              raw?.data ||
+              raw;
+            setReceipt(parsed);
           } else {
-            setErrorMessage(res.message || "Failed to load payment receipt.");
+            setErrorMessage(res.message || "Receipt not found");
           }
         }
       } catch (err: unknown) {
         if (isMounted) {
           setErrorMessage(
-            extractApiErrorMessage(err, "Failed to load payment receipt")
+            extractApiErrorMessage(err, "Receipt not found")
           );
         }
       } finally {
@@ -76,21 +98,22 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, effectiveReceiptId]);
+  }, [isOpen, effectiveReceiptId, initialReceipt]);
 
   if (!isOpen) return null;
 
   const handleDownloadPdf = async () => {
-    if (!receipt) return;
-    const identifier = receipt.receiptNumber || receipt._id;
+    if (!receipt && !effectiveReceiptId) return;
+    const identifier = receipt?.receiptNumber || receipt?._id || effectiveReceiptId;
+    if (!identifier) return;
     setIsDownloading(true);
     try {
       await downloadReceiptPdfAPI(identifier, `Receipt-${identifier}.pdf`);
       showToastSuccess("Receipt PDF Downloaded", "Styled A4 Document");
     } catch (err: unknown) {
       showErrorAlert(
-        "PDF Download Failed",
-        extractApiErrorMessage(err, "Failed to download receipt PDF")
+        "PDF Download Unavailable",
+        "Backend PDF generator is unavailable for this record. Please use the Print button to print or 'Save as PDF' directly from your browser."
       );
     } finally {
       setIsDownloading(false);
@@ -239,7 +262,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
               <div className="sm:text-right">
                 <span className="text-xs text-slate-500 block mb-1">Amount Paid</span>
                 <span className="text-2xl font-black text-[#285F49]">
-                  ₹{receipt.amount.toLocaleString()}
+                  ₹{(receipt.amount || 0).toLocaleString()}
                 </span>
                 <div className="mt-1">
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF7F2] text-slate-700 border border-[#E8E0D8]">
@@ -280,7 +303,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             </div>
 
             {/* Associated Invoice Summary */}
-            {receipt.billId && (
+            {Boolean(receipt.billId || (receipt as any).bill) && (
               <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2 text-xs">
                 <span className="font-bold uppercase tracking-wider text-slate-500 text-[10px] block">
                   Associated Rent Invoice
@@ -289,25 +312,37 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
                   <div>
                     <span className="text-slate-500 text-[11px]">Period:</span>
                     <p className="font-bold font-mono text-slate-900">
-                      {typeof receipt.billId === "object" ? receipt.billId.monthPeriod : "—"}
+                      {typeof receipt.billId === "object"
+                        ? receipt.billId.monthPeriod
+                        : typeof (receipt as any).bill === "object"
+                        ? (receipt as any).bill.monthPeriod
+                        : "—"}
                     </p>
                   </div>
                   <div>
                     <span className="text-slate-500 text-[11px]">Total Invoice:</span>
                     <p className="font-bold text-slate-900">
                       ₹
-                      {typeof receipt.billId === "object"
-                        ? (receipt.billId.totalAmount || 0).toLocaleString()
-                        : "—"}
+                      {(
+                        (typeof receipt.billId === "object"
+                          ? receipt.billId.totalAmount
+                          : typeof (receipt as any).bill === "object"
+                          ? (receipt as any).bill.totalAmount
+                          : 0) || 0
+                      ).toLocaleString()}
                     </p>
                   </div>
                   <div>
                     <span className="text-slate-500 text-[11px]">Balance Remaining:</span>
                     <p className="font-bold text-amber-700">
                       ₹
-                      {typeof receipt.billId === "object"
-                        ? (receipt.billId.outstandingAmount ?? 0).toLocaleString()
-                        : "—"}
+                      {(
+                        (typeof receipt.billId === "object"
+                          ? receipt.billId.outstandingAmount ?? 0
+                          : typeof (receipt as any).bill === "object"
+                          ? (receipt as any).bill.outstandingAmount ?? (receipt as any).bill.remainingBalance ?? 0
+                          : 0) || 0
+                      ).toLocaleString()}
                     </p>
                   </div>
                 </div>

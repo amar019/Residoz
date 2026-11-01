@@ -11,7 +11,7 @@ export interface PropertyAddress {
 
 export interface PropertyContact {
   phone: string;
-  email: string;
+  email?: string;
 }
 
 export interface Property {

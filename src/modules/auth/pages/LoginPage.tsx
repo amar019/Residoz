@@ -11,6 +11,10 @@ import {
   X,
   CheckCircle2,
   KeyRound,
+  Building2,
+  Users,
+  IndianRupee,
+  ChevronDown,
 } from "lucide-react";
 
 import heroImg from "../../../assets/Hero1.png";
@@ -70,7 +74,12 @@ export default function LoginPage() {
   // If already authenticated or on successful login, navigate to appropriate dashboard
   useEffect(() => {
     if (isAuthenticated) {
-      const destination = user?.role === "SUPER_ADMIN" ? "/admin" : "/dashboard";
+      const destination =
+        user?.role === "SUPER_ADMIN"
+          ? "/admin"
+          : user?.role === "PG_USER"
+            ? "/resident"
+            : "/dashboard";
       navigate(destination, { replace: true });
     }
   }, [isAuthenticated, user?.role, navigate]);
@@ -130,8 +139,7 @@ export default function LoginPage() {
 
   // Strictly enforce entry of only 10 digits
   const handleMobileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let raw = e.target.value;
-    // Extract only digits
+    const raw = e.target.value;
     let digits = raw.replace(/\D/g, "");
 
     // If user pasted with 91 country code prefix (e.g. 12 digits starting with 91)
@@ -147,7 +155,6 @@ export default function LoginPage() {
 
     setMobile(digits);
 
-    // Dynamic real-time validation feedback once 10 digits reached or if error already visible
     if (clientErrors.mobile || digits.length === 10) {
       const err = getMobileValidationError(digits);
       setClientErrors((prev) => ({ ...prev, mobile: err }));
@@ -191,7 +198,6 @@ export default function LoginPage() {
         // Ignore localStorage errors
       }
 
-      console.log("Login successful:", result.payload.user);
       const destination =
         result.payload.user.role === "SUPER_ADMIN"
           ? "/admin"
@@ -203,39 +209,169 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="h-screen w-full flex flex-col lg:flex-row font-sans bg-[#F7EEE5] selection:bg-[#285F49]/20 selection:text-[#285F49] overflow-hidden">
-
+    <div className="h-screen w-full flex flex-col lg:flex-row font-sans bg-[#FAF7F2] selection:bg-[#285F49]/20 selection:text-[#285F49] overflow-x-hidden overflow-y-auto lg:overflow-hidden">
       {/* ============================================================== */}
-      {/* LEFT PANEL — Property Showcase (50% split)                    */}
+      {/* LEFT SECTION (approx. 56% width on desktop)                     */}
+      {/* Premium Property Showcase - Natural, Crisp & Breathable        */}
       {/* ============================================================== */}
       <section
-        className="w-full lg:w-1/2 h-56 sm:h-72 lg:h-full flex-shrink-0 relative overflow-hidden bg-slate-950"
+        className="w-full lg:w-[56%] xl:w-[57%] h-auto lg:h-full relative shrink-0 flex flex-col justify-between p-6 sm:p-10 lg:p-12 xl:p-14 pb-10 sm:pb-12 lg:pb-14 xl:pb-16 overflow-hidden text-white"
         aria-label="Residoz Property Showcase"
       >
+        {/* Full-bleed background property hero image - completely direct, natural and crystal clear */}
         <img
           src={heroImg}
-          alt="Residoz Property Showcase"
-          className="w-full h-full object-cover object-[70%_center] block select-none"
+          alt="Luxury Residential Property"
+          className="absolute inset-0 w-full h-full object-cover object-[75%_center] select-none"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+
+        {/* Subtle dark gradient restricted strictly behind the text region for sharp contrast against illuminated areas */}
+        <div className="absolute inset-y-0 left-0 w-full sm:w-[56%] lg:w-[48%] bg-gradient-to-r from-black/65 via-black/35 via-70% to-transparent pointer-events-none" />
+
+        {/* LEFT TOP: Residoz Brand Logo & Tagline */}
+        <header className="relative z-10 flex items-center gap-3">
+          <img
+            src={logoTransparent}
+            alt="Residoz Logo"
+            className="h-10 sm:h-11 w-auto object-contain drop-shadow-md"
+          />
+          <div className="flex flex-col">
+            <span className="text-2xl sm:text-[26px] font-black tracking-tight text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)] leading-none">
+              Residoz
+            </span>
+            <span className="text-[11px] font-semibold tracking-wide text-emerald-300 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] mt-1">
+              Smarter PG Management
+            </span>
+          </div>
+        </header>
+
+        {/* LEFT CENTER: Main Headline, Description & 4 Feature Highlights */}
+        <div className="relative z-10 my-8 sm:my-10 lg:my-auto max-w-[460px]">
+          {/* Main Headline with generous breathing room and adjusted scale */}
+          <h1 className="text-2xl sm:text-3xl lg:text-[34px] xl:text-[38px] font-black tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] leading-[1.18]">
+            Simplify Your{" "}
+            <span className="text-[#34d399] drop-shadow-[0_2px_12px_rgba(52,211,153,0.45)] inline-block">
+              PG Management
+            </span>
+          </h1>
+
+          {/* Description with enhanced legibility */}
+          <p className="text-white/95 text-sm sm:text-base font-normal mt-3 mb-6 sm:mb-7 leading-relaxed drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+            Manage properties, residents, rooms and finances — all in one place.
+          </p>
+
+          {/* 4 Feature Highlights */}
+          <div className="space-y-3.5">
+            {/* Feature 1: Property Management */}
+            <div className="flex items-center gap-3.5 group">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.12] backdrop-blur-md border border-white/[0.22] flex items-center justify-center text-emerald-300 shrink-0 shadow-sm transition-colors group-hover:bg-white/[0.20] group-hover:border-emerald-400/50">
+                <Building2 size={19} strokeWidth={2.2} />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-white tracking-wide leading-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+                  Property Management
+                </h3>
+                <p className="text-xs text-slate-200/90 font-medium mt-0.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                  Manage your PG properties easily.
+                </p>
+              </div>
+            </div>
+
+            {/* Feature 2: Resident Tracking */}
+            <div className="flex items-center gap-3.5 group">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.12] backdrop-blur-md border border-white/[0.22] flex items-center justify-center text-emerald-300 shrink-0 shadow-sm transition-colors group-hover:bg-white/[0.20] group-hover:border-emerald-400/50">
+                <Users size={19} strokeWidth={2.2} />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-white tracking-wide leading-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+                  Resident Tracking
+                </h3>
+                <p className="text-xs text-slate-200/90 font-medium mt-0.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                  Keep your residents organized.
+                </p>
+              </div>
+            </div>
+
+            {/* Feature 3: Rent & Deposits */}
+            <div className="flex items-center gap-3.5 group">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.12] backdrop-blur-md border border-white/[0.22] flex items-center justify-center text-emerald-300 shrink-0 shadow-sm transition-colors group-hover:bg-white/[0.20] group-hover:border-emerald-400/50">
+                <IndianRupee size={19} strokeWidth={2.4} />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-white tracking-wide leading-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+                  Rent & Deposits
+                </h3>
+                <p className="text-xs text-slate-200/90 font-medium mt-0.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                  Track collections and payments.
+                </p>
+              </div>
+            </div>
+
+            {/* Feature 4: Secure & Reliable */}
+            <div className="flex items-center gap-3.5 group">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.12] backdrop-blur-md border border-white/[0.22] flex items-center justify-center text-emerald-300 shrink-0 shadow-sm transition-colors group-hover:bg-white/[0.20] group-hover:border-emerald-400/50">
+                <ShieldCheck size={19} strokeWidth={2.2} />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-white tracking-wide leading-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+                  Secure & Reliable
+                </h3>
+                <p className="text-xs text-slate-200/90 font-medium mt-0.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                  Your data stays protected.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* LEFT BOTTOM: Copyright Notice with ample bottom breathing room */}
+        <footer className="relative z-10 pt-6 pb-2 text-xs text-white/75 font-normal drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+          © 2026 Residoz. All rights reserved.
+        </footer>
       </section>
 
       {/* ============================================================== */}
-      {/* RIGHT PANEL — Login Form (50% split, strictly fits viewport)   */}
+      {/* RIGHT SECTION (approx. 44% width on desktop)                    */}
+      {/* Warm Off-White Canvas with Centered Premium White Login Card   */}
       {/* ============================================================== */}
-      <section className="w-full lg:w-1/2 h-full bg-[#FAF7F2] flex flex-col justify-between px-6 py-4 sm:px-10 sm:py-6 lg:px-12 lg:py-6 xl:px-16 xl:py-7 overflow-hidden">
+      <section
+        className="w-full lg:w-[44%] xl:w-[43%] min-h-full flex-1 bg-[#FAF7F2] relative flex flex-col justify-center items-center p-6 sm:p-10 lg:p-8 xl:p-12 overflow-hidden"
+        aria-label="Admin Sign In"
+      >
+        {/* Subtle Decorative Botanical Leaf Watermark in Bottom-Right Corner */}
+        <svg
+          className="absolute -bottom-8 -right-8 w-48 h-48 sm:w-60 sm:h-60 text-[#285F49]/[0.07] pointer-events-none select-none"
+          viewBox="0 0 200 200"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M170 200C170 140 120 90 60 90C60 150 110 200 170 200Z"
+            fill="currentColor"
+          />
+          <path
+            d="M200 160C200 110 160 70 110 70C110 120 150 160 200 160Z"
+            fill="currentColor"
+            fillOpacity="0.75"
+          />
+          <path
+            d="M130 190C130 155 100 125 65 125C65 160 95 190 130 190Z"
+            fill="currentColor"
+            fillOpacity="0.5"
+          />
+        </svg>
 
-        {/* Form Container: Centered vertically and horizontally */}
-        <div className="w-full max-w-[420px] mx-auto my-auto bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8] shadow-sm">
-          {/* Residoz Brand Logo at top of form */}
-          <div className="flex items-center gap-3 mb-4 sm:mb-5">
+        {/* Centered Premium White Login Card */}
+        <div className="w-full max-w-[420px] bg-white rounded-3xl p-7 sm:p-9 border border-[#EDE5DC] shadow-[0_12px_40px_-10px_rgba(0,0,0,0.06),0_4px_16px_rgba(0,0,0,0.02)] relative z-10 my-auto">
+          {/* Card Top Brand Logo */}
+          <div className="flex items-center gap-3">
             <img
               src={logoTransparent}
               alt="Residoz Logo"
-              className="h-11 sm:h-12 w-auto object-contain"
+              className="h-10 sm:h-11 w-auto object-contain"
             />
             <div className="flex flex-col">
-              <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827] leading-none">
+              <span className="text-2xl sm:text-[25px] font-black tracking-tight text-[#111827] leading-none">
                 Residoz
               </span>
               <span className="text-[11px] font-medium tracking-wide text-slate-500 mt-1">
@@ -244,26 +380,26 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Form Title & Subtitle */}
-          <div className="mb-4 sm:mb-5">
-            <h2 className="text-2xl sm:text-[26px] font-extrabold text-[#111827] tracking-tight leading-tight">
+          {/* Heading & Subtitle */}
+          <div className="mt-5 mb-5">
+            <h2 className="text-2xl sm:text-[25px] font-black text-[#111827] tracking-tight leading-tight">
               Welcome back
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 font-normal">
-              Sign in to manage your property.
+            <p className="text-xs text-slate-500 mt-1 font-normal">
+              Sign in to your PG admin account to continue.
             </p>
           </div>
 
-          {/* API Error Alert */}
+          {/* API Error Notification */}
           {error && (
             <div
-              className="mb-3.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 animate-in fade-in space-y-1.5"
+              className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 animate-in fade-in space-y-1"
               role="alert"
               id="auth-error-alert"
             >
               <div className="flex items-start gap-2">
-                <AlertCircle size={15} className="text-rose-600 flex-shrink-0 mt-0.5" />
-                <div className="flex-1 leading-relaxed text-[11px]">
+                <AlertCircle size={15} className="text-rose-600 shrink-0 mt-0.5" />
+                <div className="flex-1 text-[11px] leading-relaxed">
                   <strong className="block font-semibold text-rose-900">
                     Authentication Notice
                   </strong>
@@ -281,7 +417,7 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* Main Login Form */}
+          {/* Login Form */}
           <form
             id="login-form"
             name="login"
@@ -291,10 +427,13 @@ export default function LoginPage() {
             onSubmit={handleSubmit}
             autoComplete="on"
           >
-            {/* Mobile Number Input */}
+            {/* Mobile Number Field */}
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <label htmlFor="login-mobile" className="block text-xs font-semibold text-[#111827]">
+                <label
+                  htmlFor="login-mobile"
+                  className="block text-xs font-bold text-slate-700"
+                >
                   Mobile number
                 </label>
                 <span
@@ -306,22 +445,24 @@ export default function LoginPage() {
                   {mobile.length}/10 digits
                 </span>
               </div>
-              <div className="relative flex items-center group">
-                {/* Fixed +91 country prefix badge with Phone icon */}
-                <div className="absolute left-3 flex items-center gap-1.5 pointer-events-none select-none z-10">
-                  <Phone
-                    size={15}
-                    className={`transition-colors duration-150 ${clientErrors.mobile
-                        ? "text-rose-500"
-                        : mobile.length === 10 && !clientErrors.mobile
-                          ? "text-[#285F49]"
-                          : "text-slate-400 group-focus-within:text-[#285F49]"
-                      }`}
-                  />
-                  <span className="text-xs font-bold text-slate-700 pl-1 border-r border-[#E8E0D8] pr-2">
-                    +91
-                  </span>
+
+              {/* Combined Country Code Selector + 10-Digit Mobile Input */}
+              <div
+                className={`flex items-center rounded-xl bg-white transition shadow-2xs border ${clientErrors.mobile
+                    ? "border-rose-300 ring-2 ring-rose-500/15"
+                    : mobile.length === 10 && !clientErrors.mobile
+                      ? "border-[#285F49] ring-2 ring-[#285F49]/15"
+                      : "border-[#E8E0D8] hover:border-slate-300 focus-within:border-[#285F49] focus-within:ring-2 focus-within:ring-[#285F49]/15"
+                  }`}
+              >
+                {/* Country Code Pill (+91) */}
+                <div className="flex items-center gap-1.5 px-3 py-2.5 bg-[#FAF7F2] border-r border-[#E8E0D8] text-xs font-bold text-slate-700 select-none shrink-0 rounded-l-xl">
+                  <Phone size={13} className="text-slate-500" />
+                  <span>+91</span>
+                  <ChevronDown size={11} className="text-slate-400" />
                 </div>
+
+                {/* Actual Mobile Input */}
                 <input
                   id="login-mobile"
                   name="username"
@@ -332,40 +473,50 @@ export default function LoginPage() {
                   value={mobile}
                   onChange={handleMobileChange}
                   onBlur={handleMobileBlur}
-                  placeholder="Enter 10-digit number"
+                  placeholder="Enter 10 digit mobile number"
                   autoComplete="username"
                   disabled={isLoading}
                   aria-invalid={Boolean(clientErrors.mobile)}
                   aria-describedby={clientErrors.mobile ? "mobile-error" : undefined}
-                  className={`w-full h-11 bg-white rounded-xl pl-20 pr-10 text-sm font-medium tracking-wide text-[#111827] placeholder:text-slate-400 placeholder:tracking-normal placeholder:font-normal focus:outline-none transition shadow-2xs disabled:bg-slate-50 ${clientErrors.mobile
-                      ? "border border-rose-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15"
-                      : mobile.length === 10 && !clientErrors.mobile
-                        ? "border border-[#285F49] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
-                        : "border border-[#E8E0D8] hover:border-slate-300 focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
-                    }`}
+                  className="w-full h-11 px-3 text-xs sm:text-sm font-medium tracking-wide text-[#111827] placeholder:text-slate-400 placeholder:tracking-normal placeholder:font-normal focus:outline-none bg-transparent rounded-r-xl disabled:bg-slate-50"
                 />
-                {/* Visual checkmark badge when 10 valid digits entered */}
+
+                {/* Valid checkmark indicator */}
                 {mobile.length === 10 && !clientErrors.mobile && (
-                  <div className="absolute right-3.5 text-[#285F49] pointer-events-none animate-in fade-in duration-150">
+                  <div className="pr-3 text-[#285F49] pointer-events-none animate-in fade-in duration-150 shrink-0">
                     <CheckCircle2 size={16} />
                   </div>
                 )}
               </div>
+
               {clientErrors.mobile && (
-                <p id="mobile-error" className="text-[11px] text-rose-600 flex items-center gap-1 mt-0.5 font-medium animate-in fade-in duration-150" role="alert">
-                  <AlertCircle size={11} className="flex-shrink-0" /> {clientErrors.mobile}
+                <p
+                  id="mobile-error"
+                  className="text-[11px] text-rose-600 flex items-center gap-1 mt-0.5 font-medium animate-in fade-in duration-150"
+                  role="alert"
+                >
+                  <AlertCircle size={11} className="shrink-0" /> {clientErrors.mobile}
                 </p>
               )}
             </div>
 
-            {/* Password Input */}
+            {/* Password Field */}
             <div className="space-y-1">
-              <label htmlFor="login-password" className="block text-xs font-semibold text-[#111827]">
+              <label
+                htmlFor="login-password"
+                className="block text-xs font-bold text-slate-700"
+              >
                 Password
               </label>
-              <div className="relative flex items-center">
+
+              <div
+                className={`relative flex items-center rounded-xl bg-white transition shadow-2xs border ${clientErrors.password
+                    ? "border-rose-300 ring-2 ring-rose-500/15"
+                    : "border-[#E8E0D8] hover:border-slate-300 focus-within:border-[#285F49] focus-within:ring-2 focus-within:ring-[#285F49]/15"
+                  }`}
+              >
                 <div className="absolute left-3.5 text-slate-400 pointer-events-none flex items-center justify-center">
-                  <Lock size={16} />
+                  <Lock size={15} />
                 </div>
                 <input
                   id="login-password"
@@ -383,20 +534,25 @@ export default function LoginPage() {
                   disabled={isLoading}
                   aria-invalid={Boolean(clientErrors.password)}
                   aria-describedby={clientErrors.password ? "password-error" : undefined}
-                  className="w-full h-11 bg-white border border-[#E8E0D8] rounded-xl pl-10 pr-10 text-sm text-[#111827] placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 transition shadow-2xs disabled:bg-slate-50"
+                  className="w-full h-11 pl-10 pr-10 text-xs sm:text-sm text-[#111827] placeholder:text-slate-400 focus:outline-none bg-transparent rounded-xl disabled:bg-slate-50"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3.5 text-slate-400 hover:text-slate-600 p-1 cursor-pointer transition"
+                  className="absolute right-3 text-slate-400 hover:text-slate-600 p-1 cursor-pointer transition"
                   tabIndex={-1}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
+
               {clientErrors.password && (
-                <p id="password-error" className="text-[11px] text-rose-600 flex items-center gap-1 mt-0.5" role="alert">
+                <p
+                  id="password-error"
+                  className="text-[11px] text-rose-600 flex items-center gap-1 mt-0.5"
+                  role="alert"
+                >
                   <AlertCircle size={11} /> {clientErrors.password}
                 </p>
               )}
@@ -416,25 +572,25 @@ export default function LoginPage() {
                   onChange={(e) => setRememberPassword(e.target.checked)}
                   className="w-4 h-4 rounded border-[#E8E0D8] text-[#285F49] focus:ring-[#285F49] cursor-pointer accent-[#285F49]"
                 />
-                <span className="font-medium">Remember password</span>
+                <span className="font-medium text-slate-700">Remember password</span>
               </label>
 
               <button
                 type="button"
                 onClick={() => setShowForgotModal(true)}
-                className="text-xs font-semibold text-[#285F49] hover:text-[#1F4B39] transition cursor-pointer"
+                className="text-xs font-semibold text-[#285F49] hover:underline transition cursor-pointer"
                 id="forgot-password-link"
               >
                 Forgot password?
               </button>
             </div>
 
-            {/* Full-width FlatX Primary Green Sign In Button */}
+            {/* Full-width Forest-Green Sign In Button */}
             <button
               type="submit"
               disabled={isLoading}
               id="login-submit-btn"
-              className="w-full h-11 bg-[#285F49] hover:bg-[#1F4B39] active:bg-[#17372A] text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-[#285F49]/20 transition duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-1"
+              className="w-full h-11 bg-[#20513D] hover:bg-[#184030] active:bg-[#123125] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-[#20513D]/25 transition duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-2"
             >
               {isLoading ? (
                 <>
@@ -450,20 +606,31 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Resident Self-Registration Callout */}
+          {/* OR Divider */}
+          <div className="relative my-4 flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-[#EDE5DC]" />
+            </div>
+            <div className="relative bg-white px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 select-none">
+              OR
+            </div>
+          </div>
 
-
-          {/* Security Reassurance Message */}
-          <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 pt-3 mt-3 border-t border-[#E8E0D8]">
-            <ShieldCheck size={15} className="text-[#285F49] flex-shrink-0" />
-            <span>Secure access to your Residoz account</span>
+          {/* Security Guarantee Banner */}
+          <div className="rounded-2xl bg-[#EEF7F2] border border-[#D5EADB] p-3 flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-emerald-100/70 text-[#20513D] flex items-center justify-center shrink-0">
+              <ShieldCheck size={18} strokeWidth={2.2} />
+            </div>
+            <div className="text-left">
+              <p className="text-xs font-bold text-slate-800 leading-tight">
+                Secure access to your Residoz account
+              </p>
+              <p className="text-[11px] text-slate-500 font-normal mt-0.5">
+                Your data is protected and encrypted
+              </p>
+            </div>
           </div>
         </div>
-
-        {/* Copyright Footer */}
-        <footer className="text-[11px] text-slate-400 text-center py-1 flex-shrink-0">
-          © 2026 Residoz. All rights reserved.
-        </footer>
       </section>
 
       {/* Forgot Password Modal */}
@@ -477,7 +644,7 @@ export default function LoginPage() {
           <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-[#E8E0D8] space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#F0D8C0]/50 text-[#285F49] border border-[#E8E0D8] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#FAF7F2] text-[#285F49] border border-[#E8E0D8] flex items-center justify-center">
                   <KeyRound size={17} />
                 </div>
                 <h3 id="forgot-modal-title" className="text-base font-bold text-[#111827]">
@@ -499,13 +666,16 @@ export default function LoginPage() {
 
             {forgotSubmitted ? (
               <div className="text-center py-4 space-y-3">
-                <div className="w-12 h-12 rounded-full bg-[#F7EEE5] text-[#285F49] flex items-center justify-center mx-auto border border-[#E8E0D8]">
+                <div className="w-12 h-12 rounded-full bg-[#FAF7F2] text-[#285F49] flex items-center justify-center mx-auto border border-[#E8E0D8]">
                   <CheckCircle2 size={26} />
                 </div>
                 <h4 className="text-sm font-bold text-[#111827]">OTP Code Sent</h4>
                 <p className="text-xs text-slate-500 leading-relaxed">
                   We have dispatched a verification code to{" "}
-                  <strong className="text-[#111827]">{forgotMobile || mobile || "your mobile"}</strong>.
+                  <strong className="text-[#111827]">
+                    {forgotMobile || mobile || "your mobile"}
+                  </strong>
+                  .
                 </p>
                 <button
                   type="button"
@@ -513,7 +683,7 @@ export default function LoginPage() {
                     setShowForgotModal(false);
                     setForgotSubmitted(false);
                   }}
-                  className="w-full h-10 bg-[#285F49] hover:bg-[#1F4B39] text-white rounded-xl text-xs font-semibold transition cursor-pointer"
+                  className="w-full h-10 bg-[#20513D] hover:bg-[#184030] text-white rounded-xl text-xs font-semibold transition cursor-pointer"
                 >
                   Return to Login
                 </button>
@@ -541,14 +711,14 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowForgotModal(false)}
-                    className="flex-1 h-10 bg-[#F7EEE5] hover:bg-[#EFE2D4] text-[#111827] border border-[#E8E0D8] rounded-xl text-xs font-medium transition cursor-pointer"
+                    className="flex-1 h-10 bg-[#FAF7F2] hover:bg-[#EDE5DC] text-[#111827] border border-[#E8E0D8] rounded-xl text-xs font-medium transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={() => setForgotSubmitted(true)}
-                    className="flex-1 h-10 bg-[#285F49] hover:bg-[#1F4B39] text-white rounded-xl text-xs font-semibold transition cursor-pointer shadow-sm shadow-[#285F49]/20"
+                    className="flex-1 h-10 bg-[#20513D] hover:bg-[#184030] text-white rounded-xl text-xs font-semibold transition cursor-pointer shadow-sm shadow-[#20513D]/20"
                   >
                     Send OTP
                   </button>

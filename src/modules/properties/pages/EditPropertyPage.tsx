@@ -35,6 +35,7 @@ import {
   showToastSuccess,
   showToastInfo,
 } from "../../../lib/sweetalert";
+import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 
 const COMMON_AMENITIES = [
   "WiFi",
@@ -289,6 +290,27 @@ export const EditPropertyPage: React.FC = () => {
       return;
     }
 
+    const digitsPhone = phone.replace(/\D/g, "").slice(0, 10);
+    if (phone.trim() && digitsPhone.length !== 10) {
+      const msg = `Contact mobile number must be exactly 10 digits (currently ${digitsPhone.length}).`;
+      setValidationError(msg);
+      showToastError(msg);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    const trimmedEmail = email.trim();
+    if (trimmedEmail) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(trimmedEmail)) {
+        const msg = "Please enter a valid email address (e.g. name@example.com).";
+        setValidationError(msg);
+        showToastError(msg);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -302,8 +324,8 @@ export const EditPropertyPage: React.FC = () => {
           zipCode: zipCode.trim(),
         },
         contact: {
-          phone: phone.trim(),
-          email: email.trim(),
+          phone: digitsPhone || undefined,
+          email: trimmedEmail || undefined,
         },
         amenities: selectedAmenities,
         rules: selectedRules,
@@ -321,15 +343,17 @@ export const EditPropertyPage: React.FC = () => {
         const errorMsg = res.message || "Failed to update property details.";
         setValidationError(errorMsg);
         showToastError(errorMsg);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     } catch (err: any) {
       console.error("Failed to update property:", err);
-      const errorMsg =
-        err?.response?.data?.message ||
-        err?.message ||
-        "An unexpected error occurred while saving changes.";
+      const errorMsg = extractApiErrorMessage(
+        err,
+        "An unexpected error occurred while saving changes.",
+      );
       setValidationError(errorMsg);
       showToastError(errorMsg);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } finally {
       setIsSubmitting(false);
     }
@@ -675,17 +699,57 @@ export const EditPropertyPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                 <div>
-                  <label className="block text-xs font-semibold text-[#111827] mb-1.5">
-                    Contact Phone Number
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      Contact Mobile (10 Digits)
+                    </label>
+                    <span className={`text-[10px] font-mono ${phone.length === 10 ? "text-emerald-600 font-bold" : "text-slate-400"}`}>
+                      {phone.length}/10 digits
+                    </span>
+                  </div>
                   <div className="relative">
-                    <Phone size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 pointer-events-none select-none text-slate-400 text-xs font-semibold border-r border-[#E8E0D8] pr-2">
+                      <Phone size={12} className="text-slate-400" />
+                      <span>+91</span>
+                    </div>
                     <input
                       type="tel"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={10}
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="e.g. +91 98765 43210"
-                      className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:ring-1 focus:ring-[#285F49]/20 transition"
+                      onKeyDown={(e) => {
+                        if (
+                          !/[0-9]/.test(e.key) &&
+                          !["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Enter"].includes(e.key) &&
+                          !(e.ctrlKey || e.metaKey)
+                        ) {
+                          e.preventDefault();
+                        }
+                      }}
+                      onPaste={(e) => {
+                        e.preventDefault();
+                        const pasted = e.clipboardData.getData("text") || "";
+                        let digits = pasted.replace(/\D/g, "");
+                        if (digits.length === 12 && digits.startsWith("91")) {
+                          digits = digits.slice(2);
+                        } else if (digits.length === 11 && digits.startsWith("0")) {
+                          digits = digits.slice(1);
+                        }
+                        setPhone(digits.slice(0, 10));
+                      }}
+                      onChange={(e) => {
+                        let raw = e.target.value.replace(/\D/g, "");
+                        if (raw.length === 12 && raw.startsWith("91")) {
+                          raw = raw.slice(2);
+                        } else if (raw.length === 11 && raw.startsWith("0")) {
+                          raw = raw.slice(1);
+                        }
+                        const onlyDigits = raw.slice(0, 10);
+                        setPhone(onlyDigits);
+                      }}
+                      placeholder="9876543210"
+                      className="w-full h-10 pl-16 pr-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:ring-1 focus:ring-[#285F49]/20 transition"
                     />
                   </div>
                 </div>

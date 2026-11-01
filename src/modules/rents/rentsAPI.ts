@@ -181,19 +181,51 @@ export const getReceiptPdfBlobAPI = async (
 };
 
 /**
- * Helper to download PDF receipt directly in browser
+ * Helper to download PDF receipt directly in browser with safe error parsing
  */
 export const downloadReceiptPdfAPI = async (
   identifier: string,
   filename?: string,
 ): Promise<void> => {
-  const blob = await getReceiptPdfBlobAPI(identifier);
-  const blobUrl = window.URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = blobUrl;
-  anchor.download = filename || `Receipt-${identifier}.pdf`;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  window.URL.revokeObjectURL(blobUrl);
+  try {
+    const blob = await getReceiptPdfBlobAPI(identifier);
+    // If server returned error JSON formatted as blob
+    if (blob.type === "application/json") {
+      const text = await blob.text();
+      try {
+        const json = JSON.parse(text);
+        if (json?.message || json?.error) {
+          throw new Error(json.message || "Failed to download receipt PDF.");
+        }
+      } catch (parseErr) {
+        if (parseErr instanceof Error && parseErr.message !== "Failed to download receipt PDF.") {
+          // non-json
+        } else {
+          throw parseErr;
+        }
+      }
+    }
+    const blobUrl = window.URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = blobUrl;
+    anchor.download = filename || `Receipt-${identifier}.pdf`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    window.URL.revokeObjectURL(blobUrl);
+  } catch (err: any) {
+    if (err?.response?.data instanceof Blob) {
+      try {
+        const text = await err.response.data.text();
+        const json = JSON.parse(text);
+        if (json?.message) {
+          err.message = json.message;
+          if (err.response) err.response.data = json;
+        }
+      } catch {
+        // ignore
+      }
+    }
+    throw err;
+  }
 };

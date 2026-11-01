@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { useSearchParams } from "react-router-dom";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 import {
   BedDouble,
   RefreshCw,
@@ -17,6 +18,7 @@ import { getPropertiesAPI } from "../../properties/propertyAPI";
 import { getBuildingsAPI } from "../../buildings/buildingsAPI";
 import { getFloorsAPI } from "../../floors/floorsAPI";
 import { getRoomsAPI } from "../../rooms/roomsAPI";
+import { getPropertyCode } from "../../properties/propertyUtils";
 import {
   getAvailableBedsAPI,
   getBedsAPI,
@@ -53,9 +55,11 @@ const getOrdinalSuffix = (day: number) => {
 };
 
 export const BedAllocationPage: React.FC = () => {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const preselectedBedId = searchParams.get("bedId") || "";
   const preselectedUserId = searchParams.get("userId") || "";
+  const preselectedPropertyId = searchParams.get("propertyId") || "";
   const initialTab = searchParams.get("tab") === "occupied" ? "occupied" : "allocate";
   const initialSearch = searchParams.get("search") || "";
 
@@ -87,7 +91,7 @@ export const BedAllocationPage: React.FC = () => {
   const [rentAmount, setRentAmount] = useState<number | "">("");
   const [depositAmount, setDepositAmount] = useState<number | "">("");
   const [maintenanceAmount, setMaintenanceAmount] = useState<number | "">("");
-  const [dueDayOfMonth, setDueDayOfMonth] = useState<number>(5);
+  const [dueDayOfMonth, setDueDayOfMonth] = useState<number | "">("");
   const [remarks, setRemarks] = useState<string>("");
   const [depositStatus, setDepositStatus] = useState<"PENDING" | "PAID" | "PARTIALLY_PAID">("PENDING");
   const [depositPaidAmount, setDepositPaidAmount] = useState<number | "">("");
@@ -384,8 +388,124 @@ export const BedAllocationPage: React.FC = () => {
     }
   }, [preselectedBedId, preselectedUserId, initialTab, initialSearch]);
 
+  // Cascading hierarchy selection handlers
+  const handleSelectProperty = useCallback(
+    (pId: string) => {
+      setSelectedPropertyId(pId);
+
+      // Find first building of this property
+      const propBuildings = buildings.filter((b) => {
+        const bpId = typeof b.propertyId === "object" ? b.propertyId?._id : b.propertyId;
+        return String(bpId) === String(pId);
+      });
+      const firstBldgId = propBuildings[0]?._id || "";
+      setSelectedBuildingId(firstBldgId);
+
+      // Find first floor
+      const bldgFloors = floors.filter((f) => {
+        const fpId = typeof f.propertyId === "object" ? f.propertyId?._id : f.propertyId;
+        const fbId = typeof f.buildingId === "object" ? f.buildingId?._id : f.buildingId;
+        if (firstBldgId && fbId && String(fbId) !== String(firstBldgId)) return false;
+        if (fpId && String(fpId) !== String(pId)) return false;
+        return true;
+      });
+      const firstFloorId = bldgFloors[0]?._id || "";
+      setSelectedFloorId(firstFloorId);
+
+      // Find first room
+      const floorRooms = rooms.filter((r) => {
+        const rpId = typeof r.propertyId === "object" ? r.propertyId?._id : r.propertyId;
+        const rbId = typeof r.buildingId === "object" ? r.buildingId?._id : r.buildingId;
+        const rfId = typeof r.floorId === "object" ? r.floorId?._id : r.floorId;
+        if (firstFloorId && rfId && String(rfId) !== String(firstFloorId)) return false;
+        if (firstBldgId && rbId && String(rbId) !== String(firstBldgId)) return false;
+        if (rpId && String(rpId) !== String(pId)) return false;
+        return true;
+      });
+      const firstRoomId = floorRooms[0]?._id || "";
+      setSelectedRoomId(firstRoomId);
+
+      if (firstRoomId) {
+        const roomBeds = allBeds.filter((b) => {
+          const rId = typeof b.roomId === "object" ? b.roomId?._id : b.roomId;
+          return String(rId) === String(firstRoomId);
+        });
+        const firstAvail = roomBeds.find((b) => b.status === "AVAILABLE") || roomBeds[0];
+        setSelectedBedId(firstAvail ? firstAvail._id : "");
+      } else {
+        setSelectedBedId("");
+      }
+    },
+    [buildings, floors, rooms, allBeds]
+  );
+
+  const handleSelectBuilding = useCallback(
+    (bId: string) => {
+      setSelectedBuildingId(bId);
+
+      const bldgFloors = floors.filter((f) => {
+        const fbId = typeof f.buildingId === "object" ? f.buildingId?._id : f.buildingId;
+        return String(fbId) === String(bId);
+      });
+      const firstFloorId = bldgFloors[0]?._id || "";
+      setSelectedFloorId(firstFloorId);
+
+      const floorRooms = rooms.filter((r) => {
+        const rfId = typeof r.floorId === "object" ? r.floorId?._id : r.floorId;
+        const rbId = typeof r.buildingId === "object" ? r.buildingId?._id : r.buildingId;
+        if (firstFloorId && rfId && String(rfId) !== String(firstFloorId)) return false;
+        if (rbId && String(rbId) !== String(bId)) return false;
+        return true;
+      });
+      const firstRoomId = floorRooms[0]?._id || "";
+      setSelectedRoomId(firstRoomId);
+
+      if (firstRoomId) {
+        const roomBeds = allBeds.filter((b) => {
+          const rId = typeof b.roomId === "object" ? b.roomId?._id : b.roomId;
+          return String(rId) === String(firstRoomId);
+        });
+        const firstAvail = roomBeds.find((b) => b.status === "AVAILABLE") || roomBeds[0];
+        setSelectedBedId(firstAvail ? firstAvail._id : "");
+      } else {
+        setSelectedBedId("");
+      }
+    },
+    [floors, rooms, allBeds]
+  );
+
+  const handleSelectFloor = useCallback(
+    (fId: string) => {
+      setSelectedFloorId(fId);
+
+      const floorRooms = rooms.filter((r) => {
+        const rfId = typeof r.floorId === "object" ? r.floorId?._id : r.floorId;
+        return String(rfId) === String(fId);
+      });
+      const firstRoomId = floorRooms[0]?._id || "";
+      setSelectedRoomId(firstRoomId);
+
+      if (firstRoomId) {
+        const roomBeds = allBeds.filter((b) => {
+          const rId = typeof b.roomId === "object" ? b.roomId?._id : b.roomId;
+          return String(rId) === String(firstRoomId);
+        });
+        const firstAvail = roomBeds.find((b) => b.status === "AVAILABLE") || roomBeds[0];
+        setSelectedBedId(firstAvail ? firstAvail._id : "");
+      } else {
+        setSelectedBedId("");
+      }
+    },
+    [rooms, allBeds]
+  );
+
+  const hasInitializedDefaults = useRef(false);
+
   // Handle automatic hierarchy defaults (cascade Property -> Building -> Floor -> Room)
   useEffect(() => {
+    if (properties.length === 0) return;
+    if (hasInitializedDefaults.current) return;
+
     // 1. If preselected bed exists in query params, resolve its full location chain
     if (preselectedBedId && allBeds.length > 0) {
       const targetBed = allBeds.find((b) => b._id === preselectedBedId);
@@ -396,115 +516,96 @@ export const BedAllocationPage: React.FC = () => {
           if (details.buildingId) setSelectedBuildingId(String(details.buildingId));
           if (details.floorId) setSelectedFloorId(String(details.floorId));
           if (details.roomId) setSelectedRoomId(String(details.roomId));
+          setSelectedBedId(targetBed._id);
+          hasInitializedDefaults.current = true;
           return;
         }
       }
     }
 
-    // 2. By default, locate the first available bed across all beds to show the available bed 1st
-    if (!preselectedBedId && !selectedBedId && allBeds.length > 0) {
-      const firstAvailBed = allBeds.find((b) => b.status === "AVAILABLE");
-      if (firstAvailBed) {
-        const details = getBedDetails(firstAvailBed);
-        if (details) {
-          if (details.propertyId) setSelectedPropertyId(String(details.propertyId));
-          if (details.buildingId) setSelectedBuildingId(String(details.buildingId));
-          if (details.floorId) setSelectedFloorId(String(details.floorId));
-          if (details.roomId) setSelectedRoomId(String(details.roomId));
-          setSelectedBedId(firstAvailBed._id);
+    // 2. If preselected propertyId exists in query params
+    if (preselectedPropertyId) {
+      const targetProp = properties.find((p) => String(p._id) === String(preselectedPropertyId));
+      if (targetProp) {
+        handleSelectProperty(targetProp._id);
+        hasInitializedDefaults.current = true;
+        return;
+      }
+    }
+
+    // 3. If preselected user exists, resolve their property (by propertyId, propertyCode, currentProperty)
+    if (preselectedUserId && users.length > 0) {
+      const targetUser = users.find((u) => String(u._id) === String(preselectedUserId));
+      if (targetUser) {
+        const propCode = (
+          targetUser.propertyCode ||
+          (targetUser as any).property_code ||
+          targetUser.profile?.propertyCode ||
+          ""
+        ).trim().toUpperCase();
+        const propId =
+          targetUser.propertyId ||
+          (targetUser as any).property_id ||
+          targetUser.currentProperty?._id ||
+          targetUser.profile?.propertyId;
+
+        const matchedProp = properties.find((p) => {
+          if (propId && String(p._id) === String(propId)) return true;
+          if (propCode && (getPropertyCode(p).toUpperCase() === propCode || (p.code || "").toUpperCase() === propCode))
+            return true;
+          return false;
+        });
+
+        if (matchedProp) {
+          handleSelectProperty(matchedProp._id);
+          hasInitializedDefaults.current = true;
           return;
         }
       }
     }
 
-    // 3. Default property fallback
-    if (!selectedPropertyId && properties.length > 0) {
-      setSelectedPropertyId(properties[0]._id);
+    // 4. Default to first property if nothing selected yet
+    if (!selectedPropertyId) {
+      handleSelectProperty(properties[0]._id);
+      hasInitializedDefaults.current = true;
     }
-  }, [properties, allBeds, preselectedBedId, selectedPropertyId, selectedBedId, getBedDetails]);
-
-  // When selectedPropertyId changes, ensure selectedBuildingId is valid (preferring buildings with available beds)
-  useEffect(() => {
-    if (!selectedPropertyId) return;
-    const propBuildings = buildings.filter((b) => {
-      const pId = typeof b.propertyId === "object" ? b.propertyId._id : b.propertyId;
-      return pId === selectedPropertyId;
-    });
-
-    if (propBuildings.length > 0) {
-      const exists = propBuildings.some((b) => b._id === selectedBuildingId);
-      if (!exists) {
-        const bldgWithAvail = propBuildings.find((bldg) =>
-          allBeds.some((b) => {
-            const bBldgId = typeof b.buildingId === "object" ? b.buildingId?._id : b.buildingId;
-            return bBldgId === bldg._id && b.status === "AVAILABLE";
-          })
-        );
-        setSelectedBuildingId(bldgWithAvail ? bldgWithAvail._id : propBuildings[0]._id);
-      }
-    } else {
-      setSelectedBuildingId("");
-    }
-  }, [selectedPropertyId, buildings, selectedBuildingId, allBeds]);
-
-  // When selectedBuildingId changes, ensure selectedFloorId is valid (preferring floors with available beds)
-  useEffect(() => {
-    if (!selectedBuildingId && !selectedPropertyId) return;
-    const bldgFloors = floors.filter((f) => {
-      const bId = typeof f.buildingId === "object" ? f.buildingId._id : f.buildingId;
-      const pId = typeof f.propertyId === "object" ? f.propertyId._id : f.propertyId;
-      if (selectedBuildingId && bId && bId !== selectedBuildingId) return false;
-      if (selectedPropertyId && pId && pId !== selectedPropertyId) return false;
-      return true;
-    });
-
-    if (bldgFloors.length > 0) {
-      const exists = bldgFloors.some((f) => f._id === selectedFloorId);
-      if (!exists) {
-        const floorWithAvail = bldgFloors.find((f) =>
-          allBeds.some((b) => {
-            const bFloorId = typeof b.floorId === "object" ? b.floorId?._id : b.floorId;
-            return bFloorId === f._id && b.status === "AVAILABLE";
-          })
-        );
-        setSelectedFloorId(floorWithAvail ? floorWithAvail._id : bldgFloors[0]._id);
-      }
-    } else {
-      setSelectedFloorId("");
-    }
-  }, [selectedPropertyId, selectedBuildingId, floors, selectedFloorId, allBeds]);
+  }, [
+    properties,
+    allBeds,
+    users,
+    preselectedBedId,
+    preselectedUserId,
+    preselectedPropertyId,
+    selectedPropertyId,
+    getBedDetails,
+    handleSelectProperty,
+  ]);
 
   // Filter rooms by selected property, building, floor
   const currentFloorRooms = useMemo(() => {
     return rooms.filter((r) => {
-      const pId = typeof r.propertyId === "object" ? r.propertyId._id : r.propertyId;
-      const bId = typeof r.buildingId === "object" ? r.buildingId._id : r.buildingId;
-      const fId = typeof r.floorId === "object" ? r.floorId._id : r.floorId;
+      const pId = typeof r.propertyId === "object" ? r.propertyId?._id : r.propertyId;
+      const bId = typeof r.buildingId === "object" ? r.buildingId?._id : r.buildingId;
+      const fId = typeof r.floorId === "object" ? r.floorId?._id : r.floorId;
 
-      if (selectedFloorId && fId && fId !== selectedFloorId) return false;
-      if (selectedBuildingId && bId && bId !== selectedBuildingId) return false;
-      if (selectedPropertyId && pId && pId !== selectedPropertyId) return false;
+      if (selectedFloorId && fId && String(fId) !== String(selectedFloorId)) return false;
+      if (selectedBuildingId && bId && String(bId) !== String(selectedBuildingId)) return false;
+      if (selectedPropertyId && pId && String(pId) !== String(selectedPropertyId)) return false;
       return true;
     });
   }, [rooms, selectedPropertyId, selectedBuildingId, selectedFloorId]);
 
-  // When currentFloorRooms changes, ensure selectedRoomId is valid (preferring rooms with available beds)
+  // When currentFloorRooms changes, ensure selectedRoomId is valid
   useEffect(() => {
     if (currentFloorRooms.length > 0) {
       const exists = currentFloorRooms.some((r) => r._id === selectedRoomId);
       if (!exists) {
-        const roomWithAvail = currentFloorRooms.find((r) =>
-          allBeds.some((b) => {
-            const bRoomId = typeof b.roomId === "object" ? b.roomId?._id : b.roomId;
-            return bRoomId === r._id && b.status === "AVAILABLE";
-          })
-        );
-        setSelectedRoomId(roomWithAvail ? roomWithAvail._id : currentFloorRooms[0]._id);
+        setSelectedRoomId(currentFloorRooms[0]._id);
       }
     } else {
       setSelectedRoomId("");
     }
-  }, [currentFloorRooms, selectedRoomId, allBeds]);
+  }, [currentFloorRooms, selectedRoomId]);
 
   // Active room entity
   const selectedRoom = useMemo(() => {
@@ -687,8 +788,8 @@ export const BedAllocationPage: React.FC = () => {
       setFormError("Maintenance amount cannot be negative.");
       return;
     }
-    if (!dueDayOfMonth || dueDayOfMonth < 1 || dueDayOfMonth > 31) {
-      setFormError("Due day of month must be between 1 and 31.");
+    if (!dueDayOfMonth || Number(dueDayOfMonth) < 1 || Number(dueDayOfMonth) > 31) {
+      setFormError("Please select a rent due day of the month.");
       return;
     }
 
@@ -735,18 +836,12 @@ export const BedAllocationPage: React.FC = () => {
       const res = await allocateBedAPI(selectedBedId, payload);
 
       if (res.success) {
+        const allocatedUserId = selectedUserId;
+        const allocatedBedNumber = selectedBed?.bedNumber || "Assigned Bed";
+        const allocatedResidentName = residentName;
+
         // Close modal first
         setIsAssignModalOpen(false);
-
-        showSuccessAlert(
-          "Bed Allocated Successfully!",
-          `<p><b>Bed ${selectedBed?.bedNumber}</b> has been successfully assigned to <b>${residentName}</b>.</p>
-           <p class="mt-2 text-slate-500 text-xs">Financial setup created, initial rent bill generated, and persistent Security Deposit record initialized.</p>
-           <div class="mt-2 flex flex-col gap-1 text-xs">
-             <a href="/deposits?userId=${selectedUserId}" class="text-[#285F49] font-bold underline">Manage Security Deposit & Collect Receipt →</a>
-             <a href="/rents?userId=${selectedUserId}" class="text-[#285F49] font-bold underline">View Invoices in Rent & Collections →</a>
-           </div>`,
-        );
 
         // Reset form & state
         setSelectedBedId("");
@@ -754,6 +849,7 @@ export const BedAllocationPage: React.FC = () => {
         setRentAmount("");
         setDepositAmount("");
         setMaintenanceAmount("");
+        setDueDayOfMonth("");
         setRemarks("");
         setDepositStatus("PENDING");
         setDepositPaidAmount("");
@@ -762,6 +858,41 @@ export const BedAllocationPage: React.FC = () => {
 
         // Reload fresh registry data
         loadAllocationData();
+
+        const result = await Swal.fire({
+          icon: "success",
+          title: "Bed Allocated Successfully!",
+          html: `
+            <div class="text-left space-y-2 mt-1">
+              <p class="text-xs text-slate-700">
+                <b>Bed ${allocatedBedNumber}</b> has been successfully assigned to <b>${allocatedResidentName}</b>.
+              </p>
+              <p class="text-[11px] text-slate-500">
+                Initial rent invoice has been generated. Proceed directly to Rent & Collections to record payment now.
+              </p>
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: "Record Payment →",
+          cancelButtonText: "Done",
+          confirmButtonColor: "#285F49",
+          cancelButtonColor: "#64748b",
+          reverseButtons: true,
+          iconColor: "#285F49",
+          customClass: {
+            popup: "rounded-3xl border border-[#E8E0D8] font-sans p-6 bg-white",
+            title: "text-lg font-bold text-[#111827]",
+            htmlContainer: "text-xs text-slate-600",
+            confirmButton:
+              "px-5 py-2.5 rounded-xl font-bold text-xs bg-[#285F49] hover:bg-[#1e4837] text-white shadow-md shadow-[#285F49]/20 transition cursor-pointer",
+            cancelButton:
+              "px-4 py-2.5 rounded-xl font-semibold text-xs border border-[#E8E0D8] text-slate-700 bg-white hover:bg-slate-50 transition cursor-pointer",
+          },
+        });
+
+        if (result.isConfirmed) {
+          navigate(`/rents?userId=${allocatedUserId}&action=record-payment`);
+        }
       } else {
         setFormError(res.message || "Failed to allocate bed.");
       }
@@ -863,42 +994,39 @@ export const BedAllocationPage: React.FC = () => {
         <div className="space-y-6 animate-in fade-in duration-150">
           {/* Top Location Breadcrumb */}
           <LocationBreadcrumb
-                properties={properties}
-                buildings={buildings}
-                floors={floors}
-                rooms={rooms}
-                selectedPropertyId={selectedPropertyId}
-                selectedBuildingId={selectedBuildingId}
-                selectedFloorId={selectedFloorId}
-                selectedRoomId={selectedRoomId}
-                onSelectProperty={(pId) => {
-                  setSelectedPropertyId(pId);
-                  setSelectedBuildingId("");
-                  setSelectedFloorId("");
-                  setSelectedRoomId("");
-                }}
-                onSelectBuilding={(bId) => {
-                  setSelectedBuildingId(bId);
-                  setSelectedFloorId("");
-                  setSelectedRoomId("");
-                }}
-                onSelectFloor={(fId) => {
-                  setSelectedFloorId(fId);
-                  setSelectedRoomId("");
-                }}
-                onSelectRoom={(rId) => {
-                  setSelectedRoomId(rId);
-                }}
-                availableBedsCount={availableBedsInSelectedRoom.length}
-                totalBedsCount={bedsInSelectedRoom.length}
-              />
+            properties={properties}
+            buildings={buildings}
+            floors={floors}
+            rooms={rooms}
+            selectedPropertyId={selectedPropertyId}
+            selectedBuildingId={selectedBuildingId}
+            selectedFloorId={selectedFloorId}
+            selectedRoomId={selectedRoomId}
+            onSelectProperty={handleSelectProperty}
+            onSelectBuilding={handleSelectBuilding}
+            onSelectFloor={handleSelectFloor}
+            onSelectRoom={(rId) => {
+              setSelectedRoomId(rId);
+              const roomBeds = allBeds.filter((b) => {
+                const bRoomId = typeof b.roomId === "object" ? b.roomId?._id : b.roomId;
+                return String(bRoomId) === String(rId);
+              });
+              const firstAvail = roomBeds.find((b) => b.status === "AVAILABLE") || roomBeds[0];
+              setSelectedBedId(firstAvail ? firstAvail._id : "");
+            }}
+            availableBedsCount={availableBedsInSelectedRoom.length}
+            totalBedsCount={bedsInSelectedRoom.length}
+          />
 
               {/* Step 1: Room Selection Cards */}
               <RoomSelectionCards
                 rooms={currentFloorRooms}
                 allBeds={allBeds}
                 selectedRoomId={selectedRoomId}
-                onSelectRoom={(rId) => setSelectedRoomId(rId)}
+                onSelectRoom={(rId) => {
+                  setSelectedRoomId(rId);
+                  setSelectedBedId("");
+                }}
                 isLoading={isLoading}
               />
 
