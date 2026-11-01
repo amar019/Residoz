@@ -29,7 +29,6 @@ import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import {
   showToastInfo,
-  showSuccessAlert,
   showErrorAlert,
 } from "../../../lib/sweetalert";
 import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";

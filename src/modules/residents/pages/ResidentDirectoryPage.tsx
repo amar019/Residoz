@@ -423,11 +423,20 @@ export default function ResidentDirectoryPage() {
     loadOccupancyData();
   };
 
-  // Filtered residents based on search query
+  // Filtered residents based on search query and property filter
   const filteredResidents = useMemo(() => {
-    if (!searchQuery.trim()) return residents;
+    let list = residents;
+
+    if (selectedPropertyFilter && selectedPropertyFilter !== "ALL") {
+      list = list.filter((r) => {
+        const prop = getResidentProperty(r);
+        return prop.propertyId === selectedPropertyFilter;
+      });
+    }
+
+    if (!searchQuery.trim()) return list;
     const query = searchQuery.toLowerCase().trim();
-    return residents.filter((r) => {
+    return list.filter((r) => {
       const fn = r.profile?.firstName?.toLowerCase() || (r as any).firstName?.toLowerCase() || "";
       const ln = r.profile?.lastName?.toLowerCase() || (r as any).lastName?.toLowerCase() || "";
       const fullName = `${fn} ${ln}`.trim() || (r as any).name?.toLowerCase() || (r as any).fullName?.toLowerCase() || "";
@@ -435,17 +444,20 @@ export default function ResidentDirectoryPage() {
       const alloc = getResidentAllocation(r, residentBedMap);
       const roomNum = alloc.roomNumber?.toLowerCase() || "";
       const bedNum = alloc.bedNumber?.toLowerCase() || "";
-      const propName = alloc.propertyName?.toLowerCase() || "";
+      const prop = getResidentProperty(r);
+      const propName = (prop.propertyName || alloc.propertyName || "").toLowerCase();
+      const propCode = (prop.propertyCode || "").toLowerCase();
 
       return (
         fullName.includes(query) ||
         mobile.includes(query) ||
         roomNum.includes(query) ||
         bedNum.includes(query) ||
-        propName.includes(query)
+        propName.includes(query) ||
+        propCode.includes(query)
       );
     });
-  }, [residents, searchQuery, residentBedMap]);
+  }, [residents, selectedPropertyFilter, searchQuery, residentBedMap, getResidentProperty]);
 
   const openOnboardModal = () => {
     setOnboardFormData({
@@ -776,6 +788,26 @@ export default function ResidentDirectoryPage() {
             </button>
           )}
         </div>
+
+        {/* Property Filter Dropdown */}
+        {properties.length > 0 && (
+          <div className="flex items-center gap-1.5 bg-[#FAF7F2] px-3 py-1.5 rounded-xl border border-[#E8E0D8] text-xs shrink-0">
+            <Building2 size={13} className="text-[#285F49] shrink-0" />
+            <select
+              value={selectedPropertyFilter}
+              onChange={(e) => setSelectedPropertyFilter(e.target.value)}
+              className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+              aria-label="Filter by Property"
+            >
+              <option value="ALL">All Properties ({properties.length})</option>
+              {properties.map((p) => (
+                <option key={p._id} value={p._id}>
+                  {p.name} {p.code ? `(${p.code})` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* Status Filter Segmented Controls */}
         <div className="flex items-center gap-1 bg-[#FAF7F2] p-1 rounded-xl border border-[#E8E0D8] text-xs overflow-x-auto self-start md:self-auto shrink-0">

@@ -36,7 +36,6 @@ import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
 import {
   getRentBillsAPI,
   getRentBillByIdAPI,
-  getPaymentReceiptAPI,
   downloadReceiptPdfAPI,
 } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";

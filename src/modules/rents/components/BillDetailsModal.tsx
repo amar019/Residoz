@@ -39,7 +39,6 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
   onOpenRecordPayment,
   onOpenAdjustModal,
   onOpenReceiptModal,
-  onOpenCancelPayment,
 }) => {
   const [bill, setBill] = useState<RentBill | null>(initialBill || null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
