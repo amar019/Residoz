@@ -5,17 +5,26 @@ import {
   RotateCcw,
   AlertTriangle,
   Loader2,
+  BedDouble,
+  Zap,
 } from "lucide-react";
 import type { DepositRecord, DepositPaymentMethod } from "../../../types/deposit.types";
 import { processDepositRefundAPI } from "../depositsAPI";
+import { releaseBedAPI } from "../../beds/bedsAPI";
+import { invalidateCacheTags } from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
-import { showToastSuccess } from "../../../lib/sweetalert";
+import { showToastSuccess, showConfirmDialog } from "../../../lib/sweetalert";
 
-interface DepositRefundModalProps {
+export interface DepositRefundModalProps {
   isOpen: boolean;
   onClose: () => void;
   deposit: DepositRecord | null;
   onSuccess: (updatedDeposit?: DepositRecord) => void;
+  bedId?: string;
+  bedNumber?: string;
+  roomNumber?: string;
+  onBedReleased?: () => void;
+  preferCombinedRelease?: boolean;
 }
 
 const REFUND_METHODS: { value: DepositPaymentMethod; label: string }[] = [
@@ -23,6 +32,7 @@ const REFUND_METHODS: { value: DepositPaymentMethod; label: string }[] = [
   { value: "UPI", label: "UPI" },
   { value: "CASH", label: "Cash" },
   { value: "CHEQUE", label: "Cheque" },
+  { value: "CARD", label: "Debit / Credit Card" },
 ];
 
 export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
@@ -30,36 +40,56 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
   onClose,
   deposit,
   onSuccess,
+  bedId,
+  bedNumber,
+  roomNumber,
+  onBedReleased,
+  preferCombinedRelease = false,
 }) => {
   const paidAmount = deposit?.paidAmount || 0;
 
   // Form states
   const [refundAmount, setRefundAmount] = useState<number | "">("");
   const [deductionAmount, setDeductionAmount] = useState<number | "">("");
-  const [refundReason, setRefundReason] = useState<string>(
-    "Resident checkout - balance security deposit returned"
-  );
+  const [refundReason, setRefundReason] = useState<string>("");
   const [deductionReason, setDeductionReason] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<DepositPaymentMethod>("BANK_TRANSFER");
   const [referenceNumber, setReferenceNumber] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
+  const [isCombinedReleaseActive, setIsCombinedReleaseActive] = useState<boolean>(preferCombinedRelease);
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  // Derive associated room/bed information
+  const effectiveBedNumber =
+    bedNumber ||
+    (typeof deposit?.bed === "object" && deposit?.bed?.bedNumber) ||
+    undefined;
+
+  const effectiveRoomNumber =
+    roomNumber ||
+    (typeof deposit?.room === "object" && deposit?.room?.roomNumber) ||
+    undefined;
+
+  const effectiveBedId =
+    bedId ||
+    (typeof deposit?.bed === "object" ? deposit?.bed?._id : typeof deposit?.bed === "string" ? deposit?.bed : undefined);
+
   useEffect(() => {
     if (deposit && isOpen) {
-      // Default: full refund to resident, zero deductions
+      // Dynamic initialization from backend deposit record
       setRefundAmount(paidAmount);
       setDeductionAmount(0);
-      setRefundReason("Resident checkout - balance security deposit returned");
-      setDeductionReason("");
-      setPaymentMethod("BANK_TRANSFER");
-      setReferenceNumber("");
-      setNotes("");
+      setRefundReason(deposit.refundReason || "");
+      setDeductionReason(deposit.deductionReason || "");
+      setPaymentMethod((deposit.paymentMethod as DepositPaymentMethod) || "BANK_TRANSFER");
+      setReferenceNumber(deposit.referenceNumber || "");
+      setNotes(deposit.notes || "");
       setErrorMessage(null);
+      setIsCombinedReleaseActive(preferCombinedRelease);
     }
-  }, [deposit, isOpen, paidAmount]);
+  }, [deposit, isOpen, paidAmount, preferCombinedRelease]);
 
   // Lock background scroll when modal is active
   useEffect(() => {
@@ -104,7 +134,6 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
     }
     const num = Number(val);
     setRefundAmount(num);
-    // Optionally auto-calculate remaining as deduction
     if (num <= paidAmount) {
       setDeductionAmount(paidAmount - num);
     }
@@ -117,7 +146,6 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
     }
     const num = Number(val);
     setDeductionAmount(num);
-    // Auto-calculate remaining as refund
     if (num <= paidAmount) {
       setRefundAmount(paidAmount - num);
     }
@@ -149,8 +177,60 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
       return;
     }
 
+    // Financial operation confirmation
+    const confirmed = await showConfirmDialog({
+      title: "Confirm Deposit Settlement",
+      text: `Are you sure you want to refund ₹${numRefund.toLocaleString()}${
+        numDeduction > 0 ? ` and deduct ₹${numDeduction.toLocaleString()}` : ""
+      } for ${residentName}? The assigned bed will be automatically freed upon completion.`,
+      confirmButtonText: "Yes, Confirm Settlement",
+      cancelButtonText: "Cancel",
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
     setIsSubmitting(true);
     try {
+      // 1. Check if combined 1-step release endpoint is requested
+      if (isCombinedReleaseActive && effectiveBedId) {
+        const combinedRes = await releaseBedAPI(effectiveBedId, {
+          remarks: notes.trim() || refundReason.trim() || undefined,
+          settleDeposit: true,
+          refundAmount: numRefund,
+          deductionAmount: numDeduction,
+          paymentMethod,
+          referenceNumber: referenceNumber.trim() || undefined,
+          refundReason: numRefund > 0 ? refundReason.trim() : undefined,
+          deductionReason: numDeduction > 0 ? deductionReason.trim() : undefined,
+          notes: notes.trim() || undefined,
+        });
+
+        const resData = (combinedRes as any)?.data?.data || (combinedRes as any)?.data || combinedRes;
+
+        if (resData?.requiresDepositSettlement) {
+          throw new Error("Direct release blocked: backend requires manual deposit settlement.");
+        }
+
+        if (combinedRes.success) {
+          showToastSuccess(
+            `Security deposit settled (${targetStatus}) and bed "${effectiveBedNumber || "assigned"}" was automatically freed.`
+          );
+          // Invalidate both Redux Toolkit Query cache tags: ['deposits'] and ['beds']
+          invalidateCacheTags(["deposits", "beds"]);
+          onSuccess(resData?.deposit || deposit);
+          onBedReleased?.();
+          onClose();
+          return;
+        } else {
+          setErrorMessage(combinedRes.message || "Failed to process combined bed release & deposit settlement.");
+          return;
+        }
+      }
+
+      // 2. Standard Settlement flow:
+      // Call POST /api/pg/deposits/:depositId/refund
       const res = await processDepositRefundAPI(deposit._id, {
         refundAmount: numRefund,
         deductionAmount: numDeduction,
@@ -162,10 +242,32 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
       });
 
       if (res.success) {
+        // Automatically free the associated bed after successful settlement
+        if (effectiveBedId) {
+          try {
+            await releaseBedAPI(effectiveBedId, {
+              remarks: notes.trim() || undefined,
+            });
+          } catch {
+            // Backend may have automatically freed the bed on refund
+          }
+        }
+
+        // Show success toast after successful API response that bed was automatically freed
+        const bedNotice = effectiveBedNumber
+          ? ` and Bed "${effectiveBedNumber}" was automatically freed.`
+          : " and associated bed was automatically freed.";
+
         showToastSuccess(
-          `Security deposit settled (${targetStatus}) for ${residentName}!`
+          `Security deposit settled (${targetStatus}) for ${residentName}${bedNotice}`
         );
+
+        // Invalidate both Redux Toolkit Query cache tags: ['deposits'] and ['beds']
+        invalidateCacheTags(["deposits", "beds"]);
+
+        // Refresh relevant deposit and bed information
         onSuccess(res.data);
+        onBedReleased?.();
         onClose();
       } else {
         setErrorMessage(res.message || "Failed to process deposit refund.");
@@ -201,9 +303,9 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-[#E8E0D8] bg-gradient-to-r from-amber-50/50 via-white to-white">
+        <div className="flex items-center justify-between p-6 border-b border-[#E8E0D8] bg-gradient-to-r from-[#FAF7F2] via-white to-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center border border-amber-200 shadow-2xs">
+            <div className="w-10 h-10 rounded-2xl bg-[#285F49]/10 text-[#285F49] flex items-center justify-center border border-[#285F49]/20 shadow-2xs">
               <RotateCcw size={20} />
             </div>
             <div>
@@ -211,13 +313,14 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
                 Deposit Refund & Move-Out Settlement
               </h2>
               <p className="text-xs text-slate-500">
-                Settle deposit for {residentName} upon checkout
+                Settle deposit for {residentName} upon bed checkout
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition cursor-pointer"
+            disabled={isSubmitting}
+            className="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition cursor-pointer disabled:opacity-50"
           >
             <X size={18} />
           </button>
@@ -232,22 +335,48 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
             </div>
           )}
 
+          {/* Resident & Bed Context Pill */}
+          <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-xl bg-white border border-[#E8E0D8] flex items-center justify-center text-[#285F49] font-bold">
+                <BedDouble size={14} />
+              </div>
+              <div>
+                <span className="text-slate-500 block text-[10px]">Resident Allocation:</span>
+                <span className="font-bold text-[#111827]">{residentName}</span>
+              </div>
+            </div>
+
+            {(effectiveBedNumber || effectiveRoomNumber) && (
+              <div className="flex items-center gap-2 text-right">
+                <div>
+                  <span className="text-slate-500 block text-[10px]">Location:</span>
+                  <span className="font-bold text-[#111827]">
+                    {effectiveRoomNumber ? `Room ${effectiveRoomNumber}` : ""}
+                    {effectiveRoomNumber && effectiveBedNumber ? " • " : ""}
+                    {effectiveBedNumber ? `Bed ${effectiveBedNumber}` : ""}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Paid Deposit Summary Banner */}
           <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2">
             <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-500">Collected Deposit Available:</span>
+              <span className="text-slate-600 font-medium">Collected Deposit Available:</span>
               <span className="font-bold text-[#111827] text-sm">
                 ₹{paidAmount.toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between items-center text-xs text-slate-500">
-              <span>Original Deposit Term:</span>
+              <span>Original Agreed Deposit:</span>
               <span>₹{deposit.depositAmount.toLocaleString()}</span>
             </div>
             <div className="pt-2 border-t border-[#E8E0D8] flex justify-between items-center text-xs">
               <span className="font-medium text-slate-700">Settlement Target Status:</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                   targetStatus === "REFUNDED"
                     ? "bg-purple-100 text-purple-800"
                     : "bg-orange-100 text-orange-800"
@@ -402,39 +531,66 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
                 type="text"
                 value={referenceNumber}
                 onChange={(e) => setReferenceNumber(e.target.value)}
-                placeholder="e.g. NEFT12345678"
+                placeholder="e.g. NEFT12345678 / UPI Ref"
                 className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs font-medium text-[#111827] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 outline-none"
               />
             </div>
           </div>
 
-          {/* Additional Notes */}
+          {/* Remarks & Settlement Notes */}
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-700">
-              Audit Settlement Notes (Optional)
+              Remarks & Settlement Notes <span className="text-slate-400 font-normal">(Optional)</span>
             </label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Key handed over, room inspected by supervisor..."
+              placeholder="e.g. Resident completed move-out, keys received, dues cleared..."
               rows={2}
               className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs font-medium text-[#111827] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 outline-none resize-none"
             />
           </div>
+
+          {/* Combined 1-Step Bed Release Toggle (if bedId is available) */}
+          {effectiveBedId && (
+            <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 flex items-center justify-between text-xs">
+              <div className="flex items-center gap-2">
+                <Zap size={14} className="text-emerald-700 shrink-0" />
+                <span className="text-emerald-950 font-medium">
+                  Combined 1-Step Release & Settlement
+                </span>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isCombinedReleaseActive}
+                  onChange={(e) => setIsCombinedReleaseActive(e.target.checked)}
+                  className="sr-only peer"
+                />
+                <div className="w-8 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3.5 after:transition-all peer-checked:bg-[#285F49]"></div>
+              </label>
+            </div>
+          )}
 
           {/* Footer Actions */}
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E8E0D8]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-[#E8E0D8] text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+              disabled={isSubmitting}
+              className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={isSubmitting || isSettlementExceeded || totalSettled <= 0}
-              className="px-5 py-2 rounded-xl bg-amber-700 text-white text-xs font-bold hover:bg-amber-800 shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
+              disabled={
+                isSubmitting ||
+                isSettlementExceeded ||
+                totalSettled <= 0 ||
+                (numDeduction > 0 && !deductionReason.trim())
+              }
+              className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#204c3a] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
             >
               {isSubmitting ? (
                 <>
@@ -458,5 +614,5 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
 
   return createPortal(modalNode, document.body);
 };
-export default DepositRefundModal;
 
+export default DepositRefundModal;

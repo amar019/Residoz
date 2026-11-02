@@ -1,9 +1,11 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { UserMinus, Loader2 } from "lucide-react";
 import type { Bed } from "../../../types/roomBed.types";
 import { releaseBedAPI } from "../bedsAPI";
+import { invalidateCacheTags } from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
-import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
+import { showToastSuccess, showErrorAlert, showConfirmDialog } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
 
 interface ReleaseBedModalProps {
@@ -13,6 +15,7 @@ interface ReleaseBedModalProps {
   onSuccess: () => void;
   occupantName?: string;
   roomNumber?: string;
+  onOpenDepositRefund?: (depositInfo: any) => void;
 }
 
 export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
@@ -22,7 +25,9 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
   onSuccess,
   occupantName,
   roomNumber,
+  onOpenDepositRefund,
 }) => {
+  const navigate = useNavigate();
   const [remarks, setRemarks] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -46,8 +51,50 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
         remarks: remarks.trim() || undefined,
       });
 
+      const resData = (res as any)?.data?.data || (res as any)?.data || res;
+      const requiresDepositSettlement = Boolean(
+        resData?.requiresDepositSettlement || (res as any)?.requiresDepositSettlement
+      );
+
+      // Business Rule 3: Direct Bed Release API Response Handling
+      if (requiresDepositSettlement) {
+        // Do not assume bed has been released.
+        // Preserve existing bed and deposit state.
+        // Do not show a successful release message.
+        const rawRedirectUrl =
+          resData?.depositSettlementRedirectUrl ||
+          (res as any)?.depositSettlementRedirectUrl ||
+          (resData?.depositId ? `/deposits?depositId=${resData.depositId}` : `/deposits`);
+
+        // Close release modal
+        onClose();
+
+        // Show settlement-required dialog linking to deposit settlement
+        const proceedToSettlement = await showConfirmDialog({
+          title: "Deposit Settlement Required",
+          text: `Resident "${residentName}" in Bed "${bed.bedNumber}" has an active security deposit. You must settle this deposit before the bed can be released.`,
+          confirmButtonText: "Proceed to Settlement",
+          cancelButtonText: "Cancel",
+          isDestructive: false,
+        });
+
+        if (proceedToSettlement) {
+          if (onOpenDepositRefund) {
+            onOpenDepositRefund(resData?.deposit || resData);
+          } else {
+            const cleanUrl = rawRedirectUrl.startsWith("/admin/deposits")
+              ? rawRedirectUrl.replace("/admin/deposits", "/deposits")
+              : rawRedirectUrl;
+            navigate(cleanUrl);
+          }
+        }
+        return;
+      }
+
       if (res.success) {
         showToastSuccess(`Bed "${bed.bedNumber}" released and reset to AVAILABLE.`);
+        // Invalidate both Redux Toolkit Query cache tags: ['deposits'] and ['beds']
+        invalidateCacheTags(["deposits", "beds"]);
         onSuccess();
         onClose();
       } else {
@@ -106,7 +153,7 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
             Releasing this bed terminates the active lease allocation and immediately resets the bed status to <b>AVAILABLE</b>.
           </p>
           <p className="text-amber-800">
-            The resident account is retained, and historical security deposit records remain safely preserved for move-out audit in <b>Finance &rarr; Security Deposits</b>.
+            Historical security deposit records remain safely preserved for move-out audit in <b>Finance &rarr; Security Deposits</b>.
           </p>
         </div>
 
@@ -130,7 +177,7 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-slate-700 hover:bg-[#FAF7F2] transition cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-slate-700 hover:bg-[#FAF7F2] transition cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>

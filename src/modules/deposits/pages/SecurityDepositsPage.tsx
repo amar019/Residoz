@@ -21,7 +21,7 @@ import type {
   DepositSummary,
   DepositPagination,
 } from "../../../types/deposit.types";
-import { getDepositsAPI } from "../depositsAPI";
+import { getDepositsAPI, getDepositByIdAPI } from "../depositsAPI";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { DepositPaymentModal } from "../components/DepositPaymentModal";
@@ -44,6 +44,7 @@ export const SecurityDepositsPage: React.FC = () => {
   // URL state synchronization
   const initialPropertyId = searchParams.get("propertyId") || "";
   const initialUserId = searchParams.get("userId") || "";
+  const initialDepositId = searchParams.get("depositId") || "";
   const initialStatus = (searchParams.get("status") as DepositStatus | "ALL") || "ALL";
   const initialSearch = searchParams.get("search") || "";
 
@@ -149,6 +150,43 @@ export const SecurityDepositsPage: React.FC = () => {
   useEffect(() => {
     loadDeposits();
   }, [loadDeposits]);
+
+  // Listen for cache invalidations from Redux Toolkit Query
+  useEffect(() => {
+    const handleCacheInvalidated = (e: Event) => {
+      const customEvent = e as CustomEvent<{ tags?: string[] }>;
+      if (customEvent.detail?.tags?.some((t) => t === "deposits")) {
+        loadDeposits();
+      }
+    };
+    window.addEventListener("residoz:cache_invalidated", handleCacheInvalidated);
+    return () => {
+      window.removeEventListener("residoz:cache_invalidated", handleCacheInvalidated);
+    };
+  }, [loadDeposits]);
+
+  // Deep-linking: auto-open refund modal when depositId is in query params
+  useEffect(() => {
+    if (!initialDepositId) return;
+
+    let isMounted = true;
+    const fetchDirectDeposit = async () => {
+      try {
+        const res = await getDepositByIdAPI(initialDepositId);
+        if (res.success && res.data && isMounted) {
+          setRefundModalDeposit(res.data);
+          setIsRefundModalOpen(true);
+        }
+      } catch (err) {
+        console.warn("Could not deep-link to deposit refund:", err);
+      }
+    };
+    fetchDirectDeposit();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [initialDepositId]);
 
   // Sync state to URL params for deep-linking
   const handleFilterChange = (newPropId: string, newStatus: DepositStatus | "ALL", newSearch: string) => {

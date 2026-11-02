@@ -300,8 +300,71 @@ export interface AllocateBedDTO {
   depositNotes?: string;
 }
 
+import type {
+  DepositRecord,
+  DepositResidentRef,
+  DepositRoomRef,
+  DepositPropertyRef,
+  DepositResidentProfile,
+} from "./deposit.types";
+
 export interface ReleaseBedDTO {
   remarks?: string;
+  settleDeposit?: boolean;
+  refundAmount?: number;
+  deductionAmount?: number;
+  paymentMethod?: string;
+  referenceNumber?: string;
+  refundReason?: string;
+  deductionReason?: string;
+  notes?: string;
+}
+
+export interface ReleaseBedResponseData {
+  bed?: Bed;
+  requiresDepositSettlement?: boolean;
+  depositSettlementRedirectUrl?: string;
+  deposit?: DepositRecord;
+  message?: string;
+  settled?: boolean;
+  [key: string]: unknown;
+}
+
+export interface BedCheckoutSummary {
+  hasActiveDeposit: boolean;
+  deposit?: DepositRecord | null;
+  depositId?: string;
+  depositAmount?: number;
+  paidAmount?: number;
+  pendingAmount?: number;
+  refundAmount?: number;
+  deductionAmount?: number;
+  resident?: DepositResidentRef | {
+    _id: string;
+    fullName?: string;
+    name?: string;
+    mobile?: string;
+    email?: string;
+    profile?: DepositResidentProfile;
+  };
+  bed?: Bed | {
+    _id: string;
+    bedNumber: string;
+    room?: DepositRoomRef | string;
+    roomId?: string;
+    roomNumber?: string;
+  };
+  room?: DepositRoomRef | {
+    _id: string;
+    roomNumber: string;
+  };
+  property?: DepositPropertyRef | {
+    _id: string;
+    name: string;
+  };
+  requiresDepositSettlement?: boolean;
+  depositSettlementRedirectUrl?: string;
+  message?: string;
 }
 
 export interface BedAllocationResponse {

@@ -36,6 +36,7 @@ import {
 import {
   getBedsAPI,
   deleteBedAPI,
+  getBedCheckoutSummaryAPI,
 } from "../../beds/bedsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import {
@@ -52,6 +53,9 @@ import { CreateBedModal } from "../../beds/components/CreateBedModal";
 import { EditBedModal } from "../../beds/components/EditBedModal";
 import { UpdateBedStatusModal } from "../../beds/components/UpdateBedStatusModal";
 import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";
+import { DepositRefundModal } from "../../deposits/components/DepositRefundModal";
+import { getDepositByIdAPI } from "../../deposits/depositsAPI";
+import type { DepositRecord } from "../../../types/deposit.types";
 import { RoomCard } from "../../rooms/components/RoomCard";
 
 export const RoomsBedsPage: React.FC = () => {
@@ -187,6 +191,12 @@ export const RoomsBedsPage: React.FC = () => {
   const [isReleaseBedOpen, setIsReleaseBedOpen] = useState(false);
   const [activeBedToRelease, setActiveBedToRelease] = useState<Bed | null>(null);
 
+  // Deposit refund modal states for Scenario A
+  const [isDepositRefundModalOpen, setIsDepositRefundModalOpen] = useState(false);
+  const [activeDepositForRefund, setActiveDepositForRefund] = useState<DepositRecord | null>(null);
+  const [activeBedForRefund, setActiveBedForRefund] = useState<Bed | null>(null);
+  const [, setCheckingBedId] = useState<string | null>(null);
+
   // 1. Fetch properties
   const loadProperties = useCallback(async () => {
     try {
@@ -302,6 +312,64 @@ export const RoomsBedsPage: React.FC = () => {
   useEffect(() => {
     loadRoomsAndBeds();
   }, [loadRoomsAndBeds]);
+
+  // Listen for cache invalidations from Redux Toolkit Query
+  useEffect(() => {
+    const handleCacheInvalidated = (e: Event) => {
+      const customEvent = e as CustomEvent<{ tags?: string[] }>;
+      if (customEvent.detail?.tags?.some((t) => t === "beds" || t === "deposits")) {
+        loadRoomsAndBeds();
+      }
+    };
+    window.addEventListener("residoz:cache_invalidated", handleCacheInvalidated);
+    return () => {
+      window.removeEventListener("residoz:cache_invalidated", handleCacheInvalidated);
+    };
+  }, [loadRoomsAndBeds]);
+
+  // Release bed button logic with checkout-summary inspection
+  const handleInitiateBedRelease = async (bed: Bed) => {
+    setCheckingBedId(bed._id);
+    try {
+      const summaryRes = await getBedCheckoutSummaryAPI(bed._id);
+      const summary = (summaryRes as any)?.data?.data || summaryRes?.data || summaryRes;
+
+      if (summary?.hasActiveDeposit) {
+        // Scenario A: hasActiveDeposit = true
+        // Keep backend as the source of truth for deposit data
+        let actualDeposit: DepositRecord | null = summary.deposit || null;
+
+        if (!actualDeposit && summary.depositId) {
+          try {
+            const depRes = await getDepositByIdAPI(summary.depositId);
+            if (depRes.success && depRes.data) {
+              actualDeposit = depRes.data;
+            }
+          } catch (fetchErr) {
+            console.error("Failed to fetch deposit record by ID:", fetchErr);
+          }
+        }
+
+        if (actualDeposit) {
+          setActiveBedForRefund(bed);
+          setActiveDepositForRefund(actualDeposit);
+          setIsDepositRefundModalOpen(true);
+          return;
+        }
+      }
+
+      // Scenario B: hasActiveDeposit = false
+      // Continue with standard bed release process
+      setActiveBedToRelease(bed);
+      setIsReleaseBedOpen(true);
+    } catch (err: unknown) {
+      console.warn("Could not retrieve checkout summary, falling back to release modal:", err);
+      setActiveBedToRelease(bed);
+      setIsReleaseBedOpen(true);
+    } finally {
+      setCheckingBedId(null);
+    }
+  };
 
   // Handle Property Filter Change
   const handlePropertyChange = (propId: string) => {
@@ -897,8 +965,7 @@ export const RoomsBedsPage: React.FC = () => {
                         getBedOccupantName={getBedOccupantName}
                         onAllocateBed={(bed) => navigate(`/bed-allocation?bedId=${bed._id}`)}
                         onReleaseBed={(bed) => {
-                          setActiveBedToRelease(bed);
-                          setIsReleaseBedOpen(true);
+                          handleInitiateBedRelease(bed);
                         }}
                         onUpdateBedStatus={(bed) => {
                           setActiveBedForStatus(bed);
@@ -974,8 +1041,7 @@ export const RoomsBedsPage: React.FC = () => {
                     getBedOccupantName={getBedOccupantName}
                     onAllocateBed={(bed) => navigate(`/bed-allocation?bedId=${bed._id}`)}
                     onReleaseBed={(bed) => {
-                      setActiveBedToRelease(bed);
-                      setIsReleaseBedOpen(true);
+                      handleInitiateBedRelease(bed);
                     }}
                     onUpdateBedStatus={(bed) => {
                       setActiveBedForStatus(bed);
@@ -1094,6 +1160,30 @@ export const RoomsBedsPage: React.FC = () => {
         }}
         bed={activeBedToRelease}
         onSuccess={loadRoomsAndBeds}
+        onOpenDepositRefund={() => {
+          if (activeBedToRelease) {
+            handleInitiateBedRelease(activeBedToRelease);
+          }
+        }}
+      />
+
+      {/* Deposit Refund & Move-Out Settlement Modal (Scenario A) */}
+      <DepositRefundModal
+        isOpen={isDepositRefundModalOpen}
+        onClose={() => {
+          setIsDepositRefundModalOpen(false);
+          setActiveDepositForRefund(null);
+          setActiveBedForRefund(null);
+        }}
+        deposit={activeDepositForRefund}
+        bedId={activeBedForRefund?._id}
+        bedNumber={activeBedForRefund?.bedNumber}
+        onSuccess={() => {
+          loadRoomsAndBeds();
+        }}
+        onBedReleased={() => {
+          loadRoomsAndBeds();
+        }}
       />
     </div>
   );

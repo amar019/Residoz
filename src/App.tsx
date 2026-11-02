@@ -94,6 +94,7 @@ function App() {
         <Route path="/room-bed-history" element={<RoomBedHistoryPage />} />
         <Route path="/rents" element={<RentManagementPage />} />
         <Route path="/deposits" element={<SecurityDepositsPage />} />
+        <Route path="/admin/deposits" element={<SecurityDepositsPage />} />
         <Route path="/residents" element={<ResidentDirectoryPage />} />
         <Route path="/enquiries" element={<EnquiryManagementPage />} />
         <Route path="/enquiries/:enquiryId" element={<EnquiryDetailPage />} />

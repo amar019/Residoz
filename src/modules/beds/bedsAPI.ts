@@ -8,6 +8,8 @@ import type {
   BedQueryParams,
   AllocateBedDTO,
   ReleaseBedDTO,
+  ReleaseBedResponseData,
+  BedCheckoutSummary,
   BedAllocationResponse,
 } from "../../types/roomBed.types";
 
@@ -131,15 +133,29 @@ export const allocateBedAPI = async (
 };
 
 /**
+ * GET /api/pg/beds/:bedId/checkout-summary
+ * Required Role: PG_ADMIN
+ * Retrieves checkout summary for an occupied bed, checking active deposit and financial details.
+ */
+export const getBedCheckoutSummaryAPI = async (
+  bedId: string,
+): Promise<ApiResponse<BedCheckoutSummary>> => {
+  const response = await api.get<ApiResponse<BedCheckoutSummary>>(
+    `/api/pg/beds/${bedId}/checkout-summary`,
+  );
+  return response.data;
+};
+
+/**
  * POST /api/pg/beds/:bedId/release
  * Required Role: PG_ADMIN
- * Release an occupied bed with optional remarks.
+ * Release an occupied bed with optional remarks and optional combined deposit settlement.
  */
 export const releaseBedAPI = async (
   bedId: string,
   payload?: ReleaseBedDTO,
-): Promise<ApiResponse<Bed>> => {
-  const response = await api.post<ApiResponse<Bed>>(
+): Promise<ApiResponse<ReleaseBedResponseData & Bed>> => {
+  const response = await api.post<ApiResponse<ReleaseBedResponseData & Bed>>(
     `/api/pg/beds/${bedId}/release`,
     payload || {},
   );
