@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import LoginPage from './modules/auth/pages/LoginPage'
 import DashboardPage from './modules/dashboard/DashboardPage'
 import SuperAdminPage from './modules/superAdmin/pages/SuperAdminPage'
+import FreeListingsPage from './modules/superAdmin/pages/FreeListingsPage'
 import PropertiesPage from './modules/properties/pages/PropertiesPage'
 import PropertyDetailPage from './modules/properties/pages/PropertyDetailPage'
 import EditPropertyPage from './modules/properties/pages/EditPropertyPage'
@@ -110,6 +111,7 @@ function App() {
         }
       >
         <Route path="/admin" element={<SuperAdminPage />} />
+        <Route path="/admin/listings" element={<FreeListingsPage />} />
       </Route>
 
       <Route

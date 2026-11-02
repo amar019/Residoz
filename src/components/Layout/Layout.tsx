@@ -22,6 +22,7 @@ import {
   History,
   MessageSquare,
   ShieldCheck,
+  ClipboardList,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../Redux/store";
 import { logoutThunk } from "../../modules/auth/authThunks";
@@ -113,7 +114,9 @@ const SUPER_ADMIN_NAV_GROUPS: NavGroupConfig[] = [
     title: "PLATFORM CONSOLE",
     items: [
       { id: "platform-tenants", label: "Tenant Organizations", icon: Building2, path: "/admin" },
-      { id: "platform-users", label: "Global User Status", icon: ShieldAlert, path: "/admin" },
+
+      { id: "platform-listings", label: "Free PG Listings", icon: ClipboardList, path: "/admin/listings" },
+
     ],
   },
 ];
@@ -131,6 +134,7 @@ const ROUTE_CONFIG: Record<string, { id: string; label: string }> = {
   "/enquiries": { id: "enquiries", label: "Enquiries & Complaints" },
   "/settings": { id: "settings", label: "Settings & Profile" },
   "/admin": { id: "platform-tenants", label: "Platform Console" },
+  "/admin/listings": { id: "platform-listings", label: "Free PG Listings" },
 };
 
 export const Layout: React.FC<LayoutProps> = ({
@@ -168,7 +172,8 @@ export const Layout: React.FC<LayoutProps> = ({
   const currentRouteMeta =
     ROUTE_CONFIG[location.pathname] ||
     (location.pathname.startsWith("/properties") ? ROUTE_CONFIG["/properties"] : undefined) ||
-    (location.pathname.startsWith("/enquiries") ? ROUTE_CONFIG["/enquiries"] : undefined);
+    (location.pathname.startsWith("/enquiries") ? ROUTE_CONFIG["/enquiries"] : undefined) ||
+    (location.pathname.startsWith("/admin/listings") ? ROUTE_CONFIG["/admin/listings"] : undefined);
   const matchedItem = currentRouteMeta
     ? currentRouteMeta
     : effectiveNavGroups.flatMap((g) => g.items).find((i) => i.path === location.pathname);
@@ -332,7 +337,7 @@ export const Layout: React.FC<LayoutProps> = ({
                     id: "dashboard",
                     label: "Dashboard",
                     icon: LayoutGrid,
-                    path: "/dashboard",
+                    path: user?.role === "SUPER_ADMIN" ? "/admin" : "/dashboard",
                   })
                 }
                 title={isSidebarCollapsed ? "Dashboard" : undefined}
