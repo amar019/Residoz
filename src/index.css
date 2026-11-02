@@ -61,6 +61,17 @@ html, body, #root {
   background: #D9CEC3;
 }
 
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.no-scrollbar {
+  -ms-overflow-style: none !important; /* IE and Edge */
+  scrollbar-width: none !important; /* Firefox */
+}
+
 /* Smooth page transitions between navigations */
 @keyframes pageEnter {
   0% {
