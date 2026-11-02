@@ -15,6 +15,14 @@ import type {
   ReleaseBedResponseData,
   BedCheckoutSummary,
 } from "../../types/roomBed.types";
+import type {
+  Listing,
+  ListingQueryParams,
+  ListingListResponse,
+  RejectListingDTO,
+  ClaimListingDTO,
+  UpdateListingDTO,
+} from "../../types/listing.types";
 
 /**
  * Axios-based BaseQuery for Redux Toolkit Query
@@ -61,7 +69,7 @@ const axiosBaseQuery =
 export const residozApi = createApi({
   reducerPath: "residozApi",
   baseQuery: axiosBaseQuery(),
-  tagTypes: ["deposits", "beds"],
+  tagTypes: ["deposits", "beds", "listings"],
   endpoints: (builder) => ({
     // 1. Deposits list
     getDeposits: builder.query<ApiResponse<DepositListResponse>, DepositQueryParams | void>({
@@ -133,6 +141,101 @@ export const residozApi = createApi({
         return ["beds", "deposits"];
       },
     }),
+
+    // 7. Free PG Listings list
+    getListings: builder.query<
+      ApiResponse<ListingListResponse | Listing[]>,
+      ListingQueryParams | void
+    >({
+      query: (params) => ({
+        url: "/api/admin/listings",
+        method: "GET",
+        params: params || {},
+      }),
+      providesTags: (result) => {
+        const raw = (result as any)?.data?.listings || (result as any)?.data || [];
+        const listings = Array.isArray(raw) ? raw : [];
+        return [
+          ...listings.map((item: any) => ({
+            type: "listings" as const,
+            id: item._id || item.id,
+          })),
+          { type: "listings" as const, id: "LIST" },
+        ];
+      },
+    }),
+
+    // 8. Free PG Listing by ID
+    getListingById: builder.query<ApiResponse<Listing>, string>({
+      query: (listingId) => ({
+        url: `/api/admin/listings/${listingId}`,
+        method: "GET",
+      }),
+      providesTags: (_result, _error, id) => [
+        { type: "listings" as const, id },
+        { type: "listings" as const, id: "LIST" },
+      ],
+    }),
+
+    // 9. Approve Free PG Listing
+    approveListing: builder.mutation<ApiResponse<Listing>, string>({
+      query: (listingId) => ({
+        url: `/api/admin/listings/${listingId}/approve`,
+        method: "PATCH",
+      }),
+      invalidatesTags: (_result, _error, listingId) => [
+        { type: "listings" as const, id: listingId },
+        { type: "listings" as const, id: "LIST" },
+      ],
+    }),
+
+    // 10. Reject Free PG Listing
+    rejectListing: builder.mutation<
+      ApiResponse<Listing>,
+      { listingId: string; payload?: RejectListingDTO }
+    >({
+      query: ({ listingId, payload }) => ({
+        url: `/api/admin/listings/${listingId}/reject`,
+        method: "PATCH",
+        data: payload || {},
+      }),
+      invalidatesTags: (_result, _error, { listingId }) => [
+        { type: "listings" as const, id: listingId },
+        { type: "listings" as const, id: "LIST" },
+      ],
+    }),
+
+    // 11. Edit / Update Free PG Listing
+    updateListing: builder.mutation<
+      ApiResponse<Listing>,
+      { listingId: string; payload: UpdateListingDTO }
+    >({
+      query: ({ listingId, payload }) => ({
+        url: `/api/admin/listings/${listingId}`,
+        method: "PATCH",
+        data: payload,
+      }),
+      invalidatesTags: (_result, _error, { listingId }) => [
+        { type: "listings" as const, id: listingId },
+        { type: "listings" as const, id: "LIST" },
+      ],
+    }),
+
+    // 12. Claim / Link Free PG Listing to Tenant organization
+    claimListing: builder.mutation<
+      ApiResponse<Listing>,
+      { listingId: string; payload: ClaimListingDTO }
+    >({
+      query: ({ listingId, payload }) => ({
+        url: `/api/admin/listings/${listingId}/claim`,
+        method: "POST",
+        data: payload,
+      }),
+      invalidatesTags: (_result, _error, { listingId }) => [
+        { type: "listings" as const, id: listingId },
+        { type: "listings" as const, id: "LIST" },
+      ],
+    }),
   }),
 });
 
@@ -143,6 +246,12 @@ export const {
   useGetBedsQuery,
   useGetBedCheckoutSummaryQuery,
   useReleaseBedMutation,
+  useGetListingsQuery,
+  useGetListingByIdQuery,
+  useApproveListingMutation,
+  useRejectListingMutation,
+  useUpdateListingMutation,
+  useClaimListingMutation,
 } = residozApi;
 
 let storeDispatch: ((action: any) => void) | null = null;
@@ -153,9 +262,11 @@ export const setStoreDispatch = (dispatch: (action: any) => void) => {
 
 /**
  * Global cache invalidation dispatcher for Redux Toolkit Query tags
- * Invalidates both ['deposits'] and ['beds'] across the application.
+ * Invalidates ['deposits'], ['beds'], and ['listings'] across the application.
  */
-export const invalidateCacheTags = (tags: ("deposits" | "beds" | string)[]) => {
+export const invalidateCacheTags = (
+  tags: ("deposits" | "beds" | "listings" | string)[]
+) => {
   if (storeDispatch) {
     storeDispatch(residozApi.util.invalidateTags(tags as any));
   }
