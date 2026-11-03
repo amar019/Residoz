@@ -138,7 +138,7 @@ export const PublicFooter: React.FC = () => {
               </li>
               <li className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Bangalore, Karnataka, India</span>
+                <span>Pune, Maharashtra, India</span>
               </li>
             </ul>
           </div>
@@ -146,7 +146,7 @@ export const PublicFooter: React.FC = () => {
 
         {/* Bottom Bar */}
         <div className="pt-8 mt-10 border-t border-[#1F4B39] flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
-          <p>© {new Date().getFullYear()} Residoz Technologies Inc. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Residoz. All rights reserved.</p>
           <div className="flex items-center gap-4">
             <Link to="/explore" className="hover:text-white transition-colors">
               Privacy Policy

@@ -32,7 +32,7 @@ export const PgPagination: React.FC<PgPaginationProps> = ({
           type="button"
           onClick={() => onPageChange(page - 1)}
           disabled={!pagination.hasPrevPage}
-          className="p-2 rounded-xl border border-[#E8E0D8] bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="p-2 rounded-xl border border-[#E8E0D8] bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
           aria-label="Previous Page"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -48,14 +48,14 @@ export const PgPagination: React.FC<PgPaginationProps> = ({
             return (
               <React.Fragment key={p}>
                 {showEllipsis && (
-                  <span className="px-2 text-xs text-gray-400">...</span>
+                  <span className="px-2 text-xs text-gray-400 font-bold select-none">...</span>
                 )}
                 <button
                   type="button"
                   onClick={() => onPageChange(p)}
-                  className={`w-9 h-9 rounded-xl text-xs font-bold transition-all ${
+                  className={`w-9 h-9 rounded-xl text-xs font-bold transition-all shadow-2xs ${
                     p === page
-                      ? "bg-[#285F49] text-white shadow-xs"
+                      ? "bg-[#285F49] text-white border border-[#285F49]"
                       : "bg-white text-gray-700 border border-[#E8E0D8] hover:bg-gray-50"
                   }`}
                 >
@@ -69,7 +69,7 @@ export const PgPagination: React.FC<PgPaginationProps> = ({
           type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={!pagination.hasNextPage}
-          className="p-2 rounded-xl border border-[#E8E0D8] bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="p-2 rounded-xl border border-[#E8E0D8] bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
           aria-label="Next Page"
         >
           <ChevronRight className="w-4 h-4" />
@@ -79,3 +79,4 @@ export const PgPagination: React.FC<PgPaginationProps> = ({
   );
 };
 
+export default PgPagination;

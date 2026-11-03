@@ -20,16 +20,20 @@ export const PgSearchBar: React.FC<PgSearchBarProps> = ({
   return (
     <form
       onSubmit={handleSubmit}
-      className="relative flex-1 flex items-center bg-white rounded-2xl border border-[#E8E0D8] px-3.5 py-2 shadow-2xs focus-within:border-[#285F49] focus-within:ring-2 focus-within:ring-[#285F49]/10 transition-all"
+      className="relative flex-1 flex items-center bg-white rounded-2xl border border-[#E8E0D8] px-3.5 py-1.5 sm:py-2 shadow-xs hover:border-[#285F49]/40 focus-within:border-[#285F49] focus-within:ring-3 focus-within:ring-[#285F49]/10 transition-all duration-200"
     >
-      <MapPin className="w-4 h-4 text-[#285F49] shrink-0 mr-2.5" />
+      <div className="w-8 h-8 rounded-xl bg-[#FAF5EE] flex items-center justify-center shrink-0 mr-2.5 text-[#285F49]">
+        <MapPin className="w-4 h-4" />
+      </div>
+
       <input
         type="text"
         value={locationValue}
         onChange={(e) => onLocationChange(e.target.value)}
         placeholder="Search by city, area, landmark, or PG name..."
-        className="w-full text-sm text-gray-900 placeholder-gray-400 focus:outline-hidden bg-transparent"
+        className="w-full text-sm font-medium text-gray-900 placeholder:text-gray-400 focus:outline-hidden bg-transparent pr-2"
       />
+
       {locationValue && (
         <button
           type="button"
@@ -37,19 +41,22 @@ export const PgSearchBar: React.FC<PgSearchBarProps> = ({
             onLocationChange("");
             setTimeout(onSearchSubmit, 0);
           }}
-          className="p-1 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 mr-1"
+          aria-label="Clear search"
+          className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 mr-2 transition-colors"
         >
-          <X className="w-3.5 h-3.5" />
+          <X className="w-4 h-4" />
         </button>
       )}
+
       <button
         type="submit"
-        className="px-3.5 py-1.5 rounded-xl bg-[#285F49] text-white text-xs font-bold hover:bg-[#1F4B39] transition-colors shrink-0 flex items-center gap-1.5"
+        className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 shadow-xs transition-all hover:shadow-md active:scale-98"
       >
-        <Search className="w-3.5 h-3.5" />
-        <span className="hidden sm:inline">Search</span>
+        <Search className="w-4 h-4" />
+        <span>Search</span>
       </button>
     </form>
   );
 };
 
+export default PgSearchBar;
