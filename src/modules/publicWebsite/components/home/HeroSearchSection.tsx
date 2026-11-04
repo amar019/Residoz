@@ -6,8 +6,7 @@ import {
   ShieldCheck,
   Zap,
   Home,
-  Bed,
-  Gem,
+
 } from "lucide-react";
 import { useGetPublicLocationsQuery } from "../../api/publicPgApi";
 import { deduplicateCities } from "../../utils/locationUtils";
