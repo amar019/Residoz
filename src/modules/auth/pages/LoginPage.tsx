@@ -21,7 +21,8 @@ import heroImg from "../../../assets/Hero1.png";
 import logoImg from "../../../assets/Logo.jpeg";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import { loginThunk } from "../authThunks";
-import { clearAuthError } from "../authSlice";
+import { clearAuth, clearAuthError } from "../authSlice";
+import { showErrorAlert } from "../../../lib/sweetalert";
 import { useProcessedLogo } from "../../../utils/useProcessedLogo";
 
 export default function LoginPage() {
@@ -74,17 +75,17 @@ export default function LoginPage() {
   // If already authenticated or on successful login, navigate to appropriate dashboard
   useEffect(() => {
     if (isAuthenticated) {
-      const destination =
-        user?.role === "SUPER_ADMIN"
-          ? "/admin"
-          : user?.role === "PG_USER"
-            ? "/resident"
-            : "/dashboard";
-      navigate(destination, { replace: true });
+      if (user?.role === "SUPER_ADMIN") {
+        navigate("/admin", { replace: true });
+      } else if (user?.role === "PG_ADMIN") {
+        navigate("/dashboard", { replace: true });
+      } else {
+        dispatch(clearAuth());
+      }
     }
-  }, [isAuthenticated, user?.role, navigate]);
+  }, [isAuthenticated, user?.role, navigate, dispatch]);
 
-  if (isAuthenticated) {
+  if (isAuthenticated && (user?.role === "SUPER_ADMIN" || user?.role === "PG_ADMIN")) {
     return null;
   }
 
@@ -184,6 +185,13 @@ export default function LoginPage() {
     );
 
     if (loginThunk.fulfilled.match(result)) {
+      const userRole = result.payload.user?.role;
+      if (userRole !== "SUPER_ADMIN" && userRole !== "PG_ADMIN") {
+        dispatch(clearAuth());
+        showErrorAlert("Access Denied", "This login is only for PG Admins.");
+        return;
+      }
+
       try {
         if (rememberPassword) {
           localStorage.setItem("residoz_remember_mobile", mobile.trim());
@@ -198,13 +206,17 @@ export default function LoginPage() {
         // Ignore localStorage errors
       }
 
-      const destination =
-        result.payload.user.role === "SUPER_ADMIN"
-          ? "/admin"
-          : result.payload.user.role === "PG_USER"
-            ? "/resident"
-            : "/dashboard";
+      const destination = userRole === "SUPER_ADMIN" ? "/admin" : "/dashboard";
       navigate(destination, { replace: true });
+    } else if (loginThunk.rejected.match(result)) {
+      const errMsg = result.payload || error || "";
+      if (
+        errMsg.includes("Access Denied") ||
+        errMsg.includes("PG Admins") ||
+        errMsg.includes("PG Administrators")
+      ) {
+        showErrorAlert("Access Denied", "This login is only for PG Admins.");
+      }
     }
   };
 

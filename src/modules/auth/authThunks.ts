@@ -1,4 +1,3 @@
-
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
@@ -23,6 +22,20 @@ export const loginThunk = createAsyncThunk<
                 return rejectWithValue(response.message);
             }
 
+            // Role restriction: Only SUPER_ADMIN and PG_ADMIN are permitted to log in through the admin dashboard
+            const userRole = response.data?.user?.role;
+            const isAuthorizedAdmin = userRole === "SUPER_ADMIN" || userRole === "PG_ADMIN";
+
+            if (!isAuthorizedAdmin) {
+                // Do not persist any tokens or credentials for unauthorized roles
+                localStorage.removeItem("residoz_access_token");
+                localStorage.removeItem("residoz_refresh_token");
+                localStorage.removeItem("residoz_user");
+                localStorage.removeItem("residoz_profile");
+
+                return rejectWithValue("Access Denied. This login is only for PG Admins.");
+            }
+
             if (response.data.accessToken) {
                 localStorage.setItem("residoz_access_token", response.data.accessToken);
             }
@@ -34,6 +47,11 @@ export const loginThunk = createAsyncThunk<
 
             return response.data;
         } catch (error: unknown) {
+            localStorage.removeItem("residoz_access_token");
+            localStorage.removeItem("residoz_refresh_token");
+            localStorage.removeItem("residoz_user");
+            localStorage.removeItem("residoz_profile");
+
             if (axios.isAxiosError(error)) {
                 if (error.response?.status === 429) {
                     return rejectWithValue(

@@ -1,8 +1,8 @@
-
 export type UserRole =
     | "SUPER_ADMIN"
     | "PG_ADMIN"
-    | "PG_USER";
+    | "PG_USER"
+    | "RESIDENT";
 
 export type AccountStatus =
     | "ACTIVE"
