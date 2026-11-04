@@ -18,6 +18,7 @@ import {
   Tv,
   Sparkles,
   Building2,
+  Building,
 } from "lucide-react";
 import type { PublicPgListing } from "../../types/publicPg.types";
 
@@ -43,8 +44,22 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
 
-  // Use STRICTLY only real photos from the backend. No hardcoded Unsplash fallbacks.
-  const photos = pg.photos && Array.isArray(pg.photos) ? pg.photos.filter(Boolean) : [];
+  // Property ID for linking
+  const propertyId = pg._id || pg.id;
+
+  // Property Name fallback
+  const propertyName = pg.name || pg.pgName || "PG Accommodation";
+
+  // Real photos from backend (no hardcoded Unsplash fallback)
+  const rawPhotos =
+    pg.photos && Array.isArray(pg.photos) && pg.photos.length > 0
+      ? pg.photos
+      : (pg as any).images && Array.isArray((pg as any).images)
+      ? (pg as any).images
+      : [];
+  const photos: string[] = rawPhotos.filter(
+    (p: any): p is string => typeof p === "string" && p.trim().length > 0
+  );
   const hasPhotos = photos.length > 0;
 
   const nextSlide = (e: React.MouseEvent) => {
@@ -76,31 +91,41 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
   };
 
   // Real pricing from backend
-  const rent = pg.pricing?.startingRent;
+  const rent =
+    pg.pricing?.startingRent ??
+    (pg as any).startingRent ??
+    (pg as any).rent;
+  const maxRent = pg.pricing?.maxRent ?? (pg as any).maxRent;
   const depositAmount =
-    (pg.pricing as any)?.deposit ??
-    (pg.pricing as any)?.securityDeposit ??
-    (pg as any)?.deposit ??
-    (pg as any)?.securityDeposit;
+    pg.pricing?.deposit ??
+    pg.pricing?.securityDeposit ??
+    (pg as any).deposit ??
+    (pg as any).securityDeposit;
 
-  // Real available beds from backend
-  const availableBeds = pg.occupancy?.availableBeds;
-  const isAvailable = typeof availableBeds === "number" && availableBeds > 0;
+  // Real available beds from backend (only shown when available, never fake)
+  const availableBeds = pg.occupancy?.availableBeds ?? (pg as any).availableBeds;
+  const hasBedsData = typeof availableBeds === "number";
+  const isAvailable = hasBedsData && availableBeds > 0;
 
-  // Masked host name from backend
+  // Host name resolution
+  const rawHostName =
+    pg.tenant?.name ||
+    pg.ownerName ||
+    pg.contact?.ownerName ||
+    (pg as any).ownerName;
+
   const getMaskedName = (name?: string) => {
-    if (!name) return "Host";
+    if (!name) return "Verified Host";
     const clean = name.trim();
     if (clean.length <= 2) return clean + "**";
     return clean.slice(0, 2) + "**";
   };
 
-  const hostDisplayName = getMaskedName(pg.tenant?.name);
-  const hostInitial = (pg.tenant?.name || "R").charAt(0).toUpperCase();
-
+  const hostDisplayName = getMaskedName(rawHostName);
+  const hostInitial = (rawHostName || "R").charAt(0).toUpperCase();
 
   // PG type label & icon
-  const getPgTypeInfo = (type: string) => {
+  const getPgTypeInfo = (type?: string) => {
     switch (type) {
       case "BOYS":
         return { label: "Boys PG", icon: <User className="w-3 h-3 text-blue-600" /> };
@@ -114,14 +139,23 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
 
   const pgTypeInfo = getPgTypeInfo(pg.pgType);
 
-  // Verification status strictly from backend
+  // Source & Verification handling strictly following backend data
+  const source = pg.source || ((pg as any).claimedTenant ? "VERIFIED_PARTNER" : "FREE_LISTING");
   const isVerified = Boolean((pg as any).isVerified || (pg as any).verified);
+  const isPartner = source === "VERIFIED_PARTNER";
+  const isCommunity = source === "FREE_LISTING";
 
   // Address string dynamically from backend data
+  const locality =
+    pg.address?.landmark ||
+    (pg.address as any)?.location ||
+    (pg as any)?.landmark ||
+    (pg as any)?.locality;
+
   const locationString = [
-    pg.address?.street,
-    pg.address?.city,
-    pg.address?.state,
+    locality,
+    pg.address?.city || (pg as any).city,
+    pg.address?.state || (pg as any).state,
   ]
     .filter(Boolean)
     .join(", ") || pg.address?.city || "Location on request";
@@ -143,7 +177,7 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
 
   return (
     <Link
-      to={`/pg/${pg._id}`}
+      to={`/pg/${propertyId}`}
       className="group block bg-white rounded-2xl border border-[#E8E0D8] hover:border-[#285F49]/40 hover:shadow-[0_10px_25px_rgba(40,95,73,0.08)] transition-all duration-300 overflow-hidden flex flex-col h-full"
     >
       {/* 1. PROPERTY IMAGE (180-200px desktop height) */}
@@ -159,7 +193,7 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
                 <div key={index} className="w-full h-full shrink-0 relative overflow-hidden">
                   <img
                     src={src}
-                    alt={`${pg.name} - Photo ${index + 1}`}
+                    alt={`${propertyName} - Photo ${index + 1}`}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                     loading={index === 0 ? "eager" : "lazy"}
                   />
@@ -215,14 +249,16 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
               <Building2 className="w-6 h-6" />
             </div>
             <span className="text-xs font-semibold text-gray-600">Photos Coming Soon</span>
-            <span className="text-[10px] text-gray-400 mt-0.5">Verified Property Listing</span>
+            <span className="text-[10px] text-gray-400 mt-0.5">
+              {isPartner ? "Partner PG Listing" : "Direct Owner PG"}
+            </span>
           </div>
         )}
 
         {/* Top Badges Overlay */}
-        <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 pointer-events-none">
-          {/* Available Beds Badge from real backend data */}
-          {typeof availableBeds === "number" && (
+        <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 pointer-events-none flex-wrap max-w-[80%]">
+          {/* Available Beds Badge - ONLY when occupancy data is genuinely available */}
+          {hasBedsData && (
             <span
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-xs backdrop-blur-xs ${
                 isAvailable
@@ -231,12 +267,32 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
               }`}
             >
               <Bed className="w-3 h-3 text-emerald-200" />
-              <span>{isAvailable ? `${availableBeds} Bed${availableBeds === 1 ? "" : "s"} Available` : "Sold Out"}</span>
+              <span>
+                {isAvailable
+                  ? `${availableBeds} Bed${availableBeds === 1 ? "" : "s"} Vacant`
+                  : "Sold Out"}
+              </span>
             </span>
           )}
 
-          {/* Genuine Verified Badge (Only if verified by backend) */}
-          {isVerified && (
+          {/* Genuine Verified Partner Badge (Only if verified and registered partner) */}
+          {isPartner && isVerified && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-emerald-800 shadow-xs backdrop-blur-xs border border-emerald-200">
+              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+              <span>Verified Partner</span>
+            </span>
+          )}
+
+          {/* Transparent Source Indicator: Free Community Listing (No fake verified badge) */}
+          {isCommunity && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-gray-700 shadow-xs backdrop-blur-xs border border-gray-200">
+              <Building className="w-3 h-3 text-[#285F49]" />
+              <span>Community Listing</span>
+            </span>
+          )}
+
+          {/* Fallback Verified Badge for other verified properties */}
+          {!isPartner && !isCommunity && isVerified && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-emerald-800 shadow-xs backdrop-blur-xs border border-emerald-200">
               <CheckCircle2 className="w-3 h-3 text-emerald-600" />
               <span>Verified</span>
@@ -268,7 +324,7 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
               <h3 className="text-base sm:text-[17px] font-bold text-gray-900 group-hover:text-[#285F49] transition-colors line-clamp-1 font-display">
-                {pg.name}
+                {propertyName}
               </h3>
               {/* Location with map pin */}
               <div className="flex items-center gap-1.5 text-xs text-gray-500 mt-1 min-w-0">
@@ -286,7 +342,7 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
             )}
           </div>
 
-          {/* Pricing Section: Monthly Rent prominent, Security Deposit secondary */}
+          {/* Pricing Section: Monthly Rent prominent, Maximum Rent when available, Security Deposit secondary */}
           <div className="pt-2.5 pb-2 px-3 rounded-xl bg-[#FAF8F5] border border-[#EFE8DF] flex items-baseline justify-between">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-gray-600 block leading-tight">
@@ -298,6 +354,11 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
                     <span className="text-xl sm:text-2xl font-black text-gray-900 font-display tracking-tight">
                       ₹{rent.toLocaleString("en-IN")}
                     </span>
+                    {typeof maxRent === "number" && maxRent > rent && (
+                      <span className="text-xs font-bold text-gray-500">
+                        - ₹{maxRent.toLocaleString("en-IN")}
+                      </span>
+                    )}
                     <span className="text-xs font-semibold text-gray-600">/ mo</span>
                   </>
                 ) : (

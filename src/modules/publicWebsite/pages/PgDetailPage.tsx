@@ -57,10 +57,15 @@ export const PgDetailPage: React.FC = () => {
   }, [id]);
 
   // Strictly use actual property images from backend. Zero hardcoded Unsplash fallback images.
-  const photos =
-    pg?.photos && Array.isArray(pg.photos)
-      ? pg.photos.filter((p) => typeof p === "string" && p.trim().length > 0)
+  const rawPhotos =
+    pg?.photos && Array.isArray(pg.photos) && pg.photos.length > 0
+      ? pg.photos
+      : (pg as any)?.images && Array.isArray((pg as any)?.images)
+      ? (pg as any)?.images
       : [];
+  const photos: string[] = rawPhotos.filter(
+    (p: any): p is string => typeof p === "string" && p.trim().length > 0
+  );
   const photoCount = photos.length;
 
   const handleCopyAddress = () => {
@@ -171,26 +176,59 @@ export const PgDetailPage: React.FC = () => {
     );
   }
 
+  // Property name fallback
+  const propertyName = pg.name || pg.pgName || "PG Accommodation";
+
   // Real backend pricing data
-  const startingRent = pg.pricing?.startingRent;
-  const maxRent = pg.pricing?.maxRent;
+  const startingRent =
+    pg.pricing?.startingRent ??
+    (pg as any).startingRent ??
+    (pg as any).rent;
+  const maxRent = pg.pricing?.maxRent ?? (pg as any).maxRent;
   const depositAmount =
-    (pg.pricing as any)?.deposit ??
-    (pg.pricing as any)?.securityDeposit ??
-    (pg as any)?.deposit ??
-    (pg as any)?.securityDeposit;
+    pg.pricing?.deposit ??
+    pg.pricing?.securityDeposit ??
+    (pg as any).deposit ??
+    (pg as any).securityDeposit;
 
   // Real backend occupancy data
-  const availableBeds = pg.occupancy?.availableBeds;
-  const totalBeds = pg.occupancy?.totalBeds;
+  const availableBeds = pg.occupancy?.availableBeds ?? (pg as any).availableBeds;
+  const totalBeds = pg.occupancy?.totalBeds ?? (pg as any).totalBeds;
   const isAvailable = typeof availableBeds === "number" && availableBeds > 0;
 
-  // Contact details
-  const phone = pg.contact?.phone || pg.tenant?.contactMobile;
-  const email = pg.contact?.email;
-
-  // Genuine verification status
+  // Source & Verification handling strictly following backend data
+  const source = pg.source || ((pg as any).claimedTenant ? "VERIFIED_PARTNER" : "FREE_LISTING");
   const isVerified = Boolean((pg as any).isVerified || (pg as any).verified);
+  const isPartner = source === "VERIFIED_PARTNER";
+  const isCommunity = source === "FREE_LISTING";
+
+  // Contact details
+  const phone =
+    pg.contact?.phone ||
+    pg.tenant?.contactMobile ||
+    (pg as any).mobile ||
+    (pg as any).mobileNumber ||
+    (pg as any).phone;
+  const email = pg.contact?.email || (pg as any).email;
+  const hostName =
+    pg.tenant?.name ||
+    pg.ownerName ||
+    pg.contact?.ownerName ||
+    (pg as any).ownerName;
+
+  // Dynamic room options strictly from backend (supports partner & free community formats)
+  const roomTypesList: string[] =
+    pg.roomOptions?.roomTypes && pg.roomOptions.roomTypes.length > 0
+      ? pg.roomOptions.roomTypes
+      : (pg as any).roomSharingOptions && (pg as any).roomSharingOptions.length > 0
+      ? (pg as any).roomSharingOptions.map((r: any) =>
+          typeof r === "string" ? r : r.sharingType ? `${r.sharingType.replace(/_/g, " ")} Sharing` : "Room Option"
+        )
+      : (pg as any).roomTypes && (pg as any).roomTypes.length > 0
+      ? (pg as any).roomTypes
+      : (pg.roomOptions?.sharingOptions || []).map((s) => `${s} Sharing`);
+
+  const hasRoomTypes = roomTypesList.length > 0;
 
   // PG Type label
   const getGenderLabel = (type?: string) => {
@@ -232,10 +270,6 @@ export const PgDetailPage: React.FC = () => {
     return { label: amenity, icon: <CheckCircle2 className="w-4 h-4" /> };
   };
 
-  // Dynamic room options strictly from backend
-  const hasRoomTypes = Boolean(pg.roomOptions?.roomTypes && pg.roomOptions.roomTypes.length > 0);
-  const hasSharingOptions = Boolean(pg.roomOptions?.sharingOptions && pg.roomOptions.sharingOptions.length > 0);
-
   return (
     <div className="min-h-screen bg-[#FAFAF8] py-6 sm:py-8">
       <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -263,7 +297,7 @@ export const PgDetailPage: React.FC = () => {
             )}
             <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
             <span className="font-semibold text-gray-900 truncate max-w-[200px] sm:max-w-xs">
-              {pg.name}
+              {propertyName}
             </span>
           </nav>
 
@@ -304,7 +338,7 @@ export const PgDetailPage: React.FC = () => {
         {/* 2. PROPERTY HEADER */}
         <div className="space-y-1.5">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-gray-900 tracking-tight font-display">
-            {pg.name}
+            {propertyName}
           </h1>
 
           <div className="flex items-center gap-1.5 text-xs sm:text-sm text-gray-600 font-medium">
@@ -339,7 +373,21 @@ export const PgDetailPage: React.FC = () => {
                 </span>
               )}
 
-              {isVerified && (
+              {isPartner && isVerified && (
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Verified Partner Property</span>
+                </span>
+              )}
+
+              {isCommunity && (
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#FAF5EE] text-gray-700 border border-[#E8E0D8]">
+                  <Building2 className="w-3.5 h-3.5 text-[#285F49]" />
+                  <span>Community Listing</span>
+                </span>
+              )}
+
+              {!isPartner && !isCommunity && isVerified && (
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Verified Property</span>
@@ -611,10 +659,9 @@ export const PgDetailPage: React.FC = () => {
                 </p>
               </div>
 
-              {hasRoomTypes || hasSharingOptions ? (
+              {hasRoomTypes ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
-                  {(pg.roomOptions?.roomTypes || (pg.roomOptions?.sharingOptions || []).map((s) => `${s} Sharing`)).map(
-                    (roomType, idx) => (
+                  {roomTypesList.map((roomType, idx) => (
                       <div
                         key={idx}
                         className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EFE8DF] space-y-3 flex flex-col justify-between"
@@ -881,11 +928,11 @@ export const PgDetailPage: React.FC = () => {
                 </span>
                 <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#FAF8F5] border border-[#EFE8DF]">
                   <div className="w-10 h-10 rounded-xl bg-[#E7EEE8] text-[#285F49] font-bold text-sm flex items-center justify-center shrink-0 font-display">
-                    {(pg.tenant?.name || "R").charAt(0).toUpperCase()}
+                    {(hostName || "R").charAt(0).toUpperCase()}
                   </div>
                   <div className="flex flex-col truncate">
                     <span className="text-xs font-bold text-gray-900 truncate">
-                      {pg.tenant?.name || "Verified PG Operator"}
+                      {hostName || (isPartner ? "Verified PG Operator" : "Direct PG Host")}
                     </span>
                     {pg.tenant?.code && (
                       <span className="text-[10px] font-mono text-gray-500">

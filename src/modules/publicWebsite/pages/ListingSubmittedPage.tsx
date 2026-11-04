@@ -1,0 +1,133 @@
+import React from "react";
+import { useLocation, Link } from "react-router-dom";
+import {
+  CheckCircle2,
+  Clock,
+  ShieldCheck,
+  Building2,
+  PlusCircle,
+  Home,
+  MapPin,
+  User,
+  Phone,
+} from "lucide-react";
+
+interface SubmissionLocationState {
+  pgName?: string;
+  city?: string;
+  state?: string;
+  ownerName?: string;
+  mobile?: string;
+  listingId?: string;
+}
+
+export const ListingSubmittedPage: React.FC = () => {
+  const location = useLocation();
+  const state = (location.state as SubmissionLocationState) || {};
+
+  // If someone directly opens /listing-submitted without state, we can still show a friendly message or fallback
+  const pgName = state.pgName || "Your PG Property";
+
+  return (
+    <div className="min-h-[85vh] bg-[#FAFAF8] py-12 sm:py-16 flex items-center justify-center px-4">
+      <div className="max-w-xl w-full bg-white rounded-3xl border border-[#E8E0D8] p-6 sm:p-10 shadow-sm text-center space-y-6">
+        {/* Success Icon */}
+        <div className="w-16 h-16 rounded-full bg-[#E7EEE8] text-[#285F49] flex items-center justify-center mx-auto shadow-2xs">
+          <CheckCircle2 className="w-9 h-9" />
+        </div>
+
+        {/* Headings */}
+        <div className="space-y-2">
+          <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight font-display">
+            Your PG has been submitted successfully!
+          </h1>
+          <p className="text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
+            Thank you for choosing Residoz. Our team will review your property details. Your listing will go live after approval.
+          </p>
+        </div>
+
+        {/* Submitted Listing Summary Card */}
+        <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#EFE8DF] text-left space-y-3.5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
+                Submitted Property
+              </span>
+              <h2 className="text-base font-bold text-gray-900 font-display mt-0.5">
+                {pgName}
+              </h2>
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+              <Clock className="w-3.5 h-3.5 text-amber-600" />
+              <span>Pending Review</span>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#E8E0D8] text-xs">
+            {state.city && (
+              <div className="flex items-center gap-1.5 text-gray-600">
+                <MapPin className="w-3.5 h-3.5 text-[#285F49] shrink-0" />
+                <span className="truncate">
+                  {state.city}
+                  {state.state ? `, ${state.state}` : ""}
+                </span>
+              </div>
+            )}
+            {state.ownerName && (
+              <div className="flex items-center gap-1.5 text-gray-600">
+                <User className="w-3.5 h-3.5 text-[#285F49] shrink-0" />
+                <span className="truncate">{state.ownerName}</span>
+              </div>
+            )}
+            {state.mobile && (
+              <div className="flex items-center gap-1.5 text-gray-600 col-span-2">
+                <Phone className="w-3.5 h-3.5 text-[#285F49] shrink-0" />
+                <span>+91 {state.mobile}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Timeline / What happens next */}
+        <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] text-left space-y-3">
+          <span className="text-xs font-bold text-gray-800 uppercase tracking-wide flex items-center gap-1.5">
+            <ShieldCheck className="w-4 h-4 text-[#285F49]" />
+            <span>Next Steps</span>
+          </span>
+          <ul className="space-y-2 text-xs text-gray-600 leading-relaxed list-disc list-inside">
+            <li>Our operations team verifies your address and amenities.</li>
+            <li>Verification is usually completed within <strong>24 to 48 hours</strong>.</li>
+            <li>Once approved, your PG will appear in public search and explore feeds automatically.</li>
+          </ul>
+        </div>
+
+        {/* CTAs */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <Link
+            to="/explore"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold transition-all shadow-xs"
+          >
+            <Building2 className="w-4 h-4" />
+            <span>Explore All PGs</span>
+          </Link>
+          <Link
+            to="/list-your-pg"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#FAF5EE] hover:bg-[#FAF0E4] border border-[#E8E0D8] text-gray-800 text-xs font-bold transition-colors"
+          >
+            <PlusCircle className="w-4 h-4 text-[#285F49]" />
+            <span>Submit Another PG</span>
+          </Link>
+          <Link
+            to="/"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-gray-600 hover:text-gray-900 text-xs font-bold transition-colors"
+          >
+            <Home className="w-4 h-4" />
+            <span>Home</span>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ListingSubmittedPage;

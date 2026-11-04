@@ -6,6 +6,7 @@ import type {
   PublicLocationsResponseData,
   PublicPgDetail,
   PropertyLookupResult,
+  FreeListingSubmitResponse,
 } from "../types/publicPg.types";
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL || "";
@@ -19,14 +20,17 @@ export const publicPgApi = createApi({
   reducerPath: "publicPgApi",
   baseQuery: fetchBaseQuery({
     baseUrl,
-    prepareHeaders: (headers) => {
-      headers.set("Content-Type", "application/json");
+    prepareHeaders: (headers, { endpoint }) => {
+      // When submitting multipart form data, omit Content-Type so browser sets boundary
+      if (endpoint !== "submitFreeListing") {
+        headers.set("Content-Type", "application/json");
+      }
       return headers;
     },
   }),
   tagTypes: ["PublicListings", "PublicLocations", "PublicPgDetail", "PropertyLookup"],
   endpoints: (builder) => ({
-    // 1. Public PG Listings with filters and pagination
+    // 1. Unified Public PG Listings feed (VERIFIED_PARTNER & FREE_LISTING)
     getPublicListings: builder.query<
       ApiResponse<PublicPgListingsResponseData>,
       PublicPgQueryParams | void
@@ -67,7 +71,20 @@ export const publicPgApi = createApi({
       providesTags: (_result, _error, id) => [{ type: "PublicPgDetail", id }],
     }),
 
-    // 4. Public Property Lookup by code
+    // 4. Submit Free Community PG Listing (Public without login)
+    submitFreeListing: builder.mutation<
+      ApiResponse<FreeListingSubmitResponse>,
+      FormData | Record<string, any>
+    >({
+      query: (body) => ({
+        url: "/api/pg/listings/submit",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["PublicListings", "PublicLocations"],
+    }),
+
+    // 5. Public Property Lookup by code
     lookupPropertyByCode: builder.query<ApiResponse<PropertyLookupResult>, string>({
       query: (code) => ({
         url: "/api/pg/properties/lookup",
@@ -83,7 +100,7 @@ export const {
   useGetPublicListingsQuery,
   useGetPublicLocationsQuery,
   useGetPublicPgByIdQuery,
+  useSubmitFreeListingMutation,
   useLookupPropertyByCodeQuery,
   useLazyLookupPropertyByCodeQuery,
 } = publicPgApi;
-

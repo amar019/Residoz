@@ -23,6 +23,8 @@ import HomePage from './modules/publicWebsite/pages/HomePage'
 import ExplorePage from './modules/publicWebsite/pages/ExplorePage'
 import PublicPgDetailPage from './modules/publicWebsite/pages/PgDetailPage'
 import PropertyLookupPage from './modules/publicWebsite/pages/PropertyLookupPage'
+import ListYourPgPage from './modules/publicWebsite/pages/ListYourPgPage'
+import ListingSubmittedPage from './modules/publicWebsite/pages/ListingSubmittedPage'
 import { useAppDispatch, useAppSelector } from './Redux/store'
 import { clearAuth } from './modules/auth/authSlice'
 
@@ -84,6 +86,8 @@ function App() {
         <Route path="/pgs" element={<Navigate to="/explore" replace />} />
         <Route path="/pg/:id" element={<PublicPgDetailPage />} />
         <Route path="/lookup" element={<PropertyLookupPage />} />
+        <Route path="/list-your-pg" element={<ListYourPgPage />} />
+        <Route path="/listing-submitted" element={<ListingSubmittedPage />} />
       </Route>
 
       <Route

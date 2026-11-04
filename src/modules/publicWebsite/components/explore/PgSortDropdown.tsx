@@ -12,21 +12,24 @@ export const PgSortDropdown: React.FC<PgSortDropdownProps> = ({
   sortOrder,
   onSortChange,
 }) => {
+  // Normalize key for select element value
   const currentKey = `${sortBy}-${sortOrder}`;
 
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value;
     switch (val) {
-      case "price-asc":
-        onSortChange("price", "asc");
+      case "createdAt-asc":
+        onSortChange("createdAt", "asc");
         break;
-      case "price-desc":
-        onSortChange("price", "desc");
+      case "startingRent-asc":
+        onSortChange("startingRent", "asc");
+        break;
+      case "startingRent-desc":
+        onSortChange("startingRent", "desc");
         break;
       case "name-asc":
         onSortChange("name", "asc");
         break;
-      case "recommended":
       case "createdAt-desc":
       default:
         onSortChange("createdAt", "desc");
@@ -41,14 +44,14 @@ export const PgSortDropdown: React.FC<PgSortDropdownProps> = ({
       </div>
       <span className="text-gray-400 font-medium hidden sm:inline">Sort by:</span>
       <select
-        value={currentKey === "createdAt-desc" ? "createdAt-desc" : currentKey}
+        value={currentKey}
         onChange={handleChange}
         className="bg-transparent text-gray-900 font-bold focus:outline-hidden cursor-pointer pr-1 py-0.5 text-xs sm:text-sm"
       >
-        <option value="createdAt-desc">Recommended</option>
         <option value="createdAt-desc">Newest Listings</option>
-        <option value="price-asc">Rent: Low to High</option>
-        <option value="price-desc">Rent: High to Low</option>
+        <option value="createdAt-asc">Oldest Listings</option>
+        <option value="startingRent-asc">Rent: Low to High</option>
+        <option value="startingRent-desc">Rent: High to Low</option>
         <option value="name-asc">Name: A to Z</option>
       </select>
     </div>

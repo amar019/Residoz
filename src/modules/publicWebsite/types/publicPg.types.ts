@@ -1,26 +1,37 @@
 export type PGType = "BOYS" | "GIRLS" | "CO_LIVING";
 
+export type ListingSource = "VERIFIED_PARTNER" | "FREE_LISTING" | string;
+
 export interface PublicPgAddress {
   street?: string;
   city: string;
   state: string;
   zipCode?: string;
   country?: string;
+  landmark?: string;
+  location?: string;
+  fullAddress?: string;
 }
 
 export interface PublicPgContact {
   phone?: string;
   email?: string;
+  ownerName?: string;
+  mobile?: string;
+  alternateMobile?: string;
 }
 
 export interface PublicPgPricing {
   startingRent: number;
   maxRent?: number;
+  deposit?: number;
+  securityDeposit?: number;
+  rent?: number;
 }
 
 export interface PublicPgOccupancy {
-  totalBeds: number;
-  availableBeds: number;
+  totalBeds?: number;
+  availableBeds?: number;
 }
 
 export interface PublicPgTenant {
@@ -30,30 +41,50 @@ export interface PublicPgTenant {
   contactMobile?: string;
 }
 
+export interface PublicPgRoomSharingOption {
+  sharingType: "SINGLE" | "DOUBLE" | "TRIPLE" | "FOUR" | "OTHER" | string;
+  rent?: number;
+  deposit?: number;
+  availableBeds?: number;
+  totalBeds?: number;
+}
+
 export interface PublicPgRoomOptions {
   roomTypes: string[];
   sharingOptions: number[];
-  totalRooms: number;
+  totalRooms?: number;
 }
 
 /**
- * Public PG Listing summary for catalog and search results
+ * Public PG Listing summary for unified catalog and search results
+ * Merges both VERIFIED_PARTNER and FREE_LISTING sources.
  */
 export interface PublicPgListing {
   _id: string;
+  id?: string;
   name: string;
+  pgName?: string;
   pgType: PGType | string;
   address: PublicPgAddress;
   contact?: PublicPgContact;
   photos: string[];
+  images?: string[];
   description?: string;
   amenities: string[];
-  rules: string[];
+  rules?: string[];
   checkInTime?: string;
   checkOutTime?: string;
   pricing: PublicPgPricing;
-  occupancy: PublicPgOccupancy;
-  tenant: PublicPgTenant;
+  occupancy?: PublicPgOccupancy;
+  tenant?: PublicPgTenant;
+  source?: ListingSource;
+  isVerified?: boolean;
+  verified?: boolean;
+  ownerName?: string;
+  mobile?: string;
+  mobileNumber?: string;
+  alternateMobile?: string;
+  roomSharingOptions?: PublicPgRoomSharingOption[];
   createdAt: string;
 }
 
@@ -62,6 +93,9 @@ export interface PublicPgListing {
  */
 export interface PublicPgDetail extends PublicPgListing {
   roomOptions?: PublicPgRoomOptions;
+  roomSharingOptions?: PublicPgRoomSharingOption[];
+  deposit?: number;
+  securityDeposit?: number;
 }
 
 export interface PublicPgPagination {
@@ -90,19 +124,20 @@ export interface PublicPgQueryParams {
   amenities?: string;
   page?: number;
   limit?: number;
-  sortBy?: "createdAt" | "name" | "price" | "startingRent" | string;
+  sortBy?: "createdAt" | "name" | "startingRent" | string;
   sortOrder?: "asc" | "desc";
 }
 
 export interface PopularLocationItem {
   city: string;
   state: string;
-  activePgCount: number;
+  activePgCount?: number;
+  count?: number;
 }
 
 export interface PublicLocationsResponseData {
   cities: string[];
-  states: string[];
+  states?: string[];
   popularLocations: PopularLocationItem[];
 }
 
@@ -122,3 +157,43 @@ export interface PropertyLookupResult {
   };
 }
 
+/**
+ * DTO for submitting a free PG listing
+ */
+export interface FreeListingSubmitDTO {
+  name: string;
+  pgType: "BOYS" | "GIRLS" | "CO_LIVING";
+  startingRent: number;
+  maxRent?: number;
+  description?: string;
+  ownerName: string;
+  mobile: string;
+  alternateMobile?: string;
+  street: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  landmark?: string;
+  roomTypes: string[];
+  sharingOptions: number[];
+  amenities: string[];
+  photos?: File[];
+}
+
+/**
+ * Response for submitting a free PG listing
+ */
+export interface FreeListingSubmitResponse {
+  success?: boolean;
+  message?: string;
+  isExistingOwner?: boolean;
+  listingId?: string;
+  data?: {
+    _id?: string;
+    name?: string;
+    pgName?: string;
+    status?: string;
+    isExistingOwner?: boolean;
+    [key: string]: any;
+  };
+}

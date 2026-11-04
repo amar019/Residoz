@@ -21,7 +21,7 @@ export const PublicNavbar: React.FC = () => {
     { label: "Home", path: "/" },
     { label: "Explore PGs", path: "/explore" },
     { label: "Verify PG Code", path: "/lookup" },
-    { label: "List Your PG", path: "/login", isSpecial: true },
+    { label: "List Your PG", path: "/list-your-pg", isSpecial: true },
   ];
 
   const isActive = (path: string) => {
@@ -73,26 +73,7 @@ export const PublicNavbar: React.FC = () => {
 
           {/* Right: Safe & Verified Indicator + Owner Login */}
           <div className="hidden md:flex items-center gap-3">
-            {/* Safe & Verified indicator */}
 
-
-            {isAuthenticated ? (
-              <Link
-                to={dashboardRoute}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#285F49] hover:bg-[#1F4B39] shadow-sm hover:shadow transition-all"
-              >
-                <LayoutDashboard className="w-4 h-4" />
-                <span>Go to Dashboard</span>
-              </Link>
-            ) : (
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-[#111827] hover:text-white hover:bg-[#285F49] hover:border-[#285F49] bg-[#FAF5EE] border border-[#E8E0D8] shadow-2xs transition-all duration-150"
-              >
-                <LogIn className="w-4 h-4 text-[#285F49] group-hover:text-white" />
-                <span>Owner Login</span>
-              </Link>
-            )}
           </div>
 
           {/* Mobile Menu Button */}

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import {
   SlidersHorizontal,
@@ -26,6 +26,7 @@ export const ExplorePage: React.FC = () => {
   // Extract query parameters from URL
   const page = parseInt(searchParams.get("page") || "1", 10);
   const locationParam = searchParams.get("location") || "";
+  const searchParam = searchParams.get("search") || locationParam;
   const cityParam = searchParams.get("city") || "";
   const stateParam = searchParams.get("state") || "";
   const pgTypeParam = searchParams.get("pgType") || "";
@@ -35,18 +36,46 @@ export const ExplorePage: React.FC = () => {
   const sortByParam = searchParams.get("sortBy") || "createdAt";
   const sortOrderParam = (searchParams.get("sortOrder") as "asc" | "desc") || "desc";
 
-  // Local search input state (before submit)
-  const [searchInputValue, setSearchInputValue] = useState(locationParam);
+  // Local search input state (for typing)
+  const [searchInputValue, setSearchInputValue] = useState(searchParam);
+  const [prevSearchParam, setPrevSearchParam] = useState(searchParam);
+  if (prevSearchParam !== searchParam) {
+    setPrevSearchParam(searchParam);
+    setSearchInputValue(searchParam);
+  }
+  const isFirstMount = useRef(true);
 
-  // Sync searchInputValue if locationParam changes externally (e.g. browser back/forward)
-  React.useEffect(() => {
-    setSearchInputValue(locationParam);
-  }, [locationParam]);
+  // Debounce search input to avoid spamming API on every keystroke
+  useEffect(() => {
+    if (isFirstMount.current) {
+      isFirstMount.current = false;
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      const trimmed = searchInputValue.trim();
+      if (trimmed !== searchParam) {
+        const updated = new URLSearchParams(searchParams);
+        if (trimmed) {
+          updated.set("search", trimmed);
+          updated.set("location", trimmed);
+        } else {
+          updated.delete("search");
+          updated.delete("location");
+        }
+        updated.set("page", "1");
+        setSearchParams(updated);
+      }
+    }, 450);
+
+    return () => clearTimeout(timer);
+  }, [searchInputValue, searchParam, searchParams, setSearchParams]);
 
   // Filter state structure
   const filters: FilterState = useMemo(
     () => ({
       location: locationParam || undefined,
+      search: searchParam || undefined,
       city: cityParam || undefined,
       state: stateParam || undefined,
       pgType: pgTypeParam || undefined,
@@ -54,13 +83,14 @@ export const ExplorePage: React.FC = () => {
       maxRent: maxRentParam || undefined,
       amenities: amenitiesParam ? amenitiesParam.split(",").filter(Boolean) : undefined,
     }),
-    [locationParam, cityParam, stateParam, pgTypeParam, minRentParam, maxRentParam, amenitiesParam]
+    [locationParam, searchParam, cityParam, stateParam, pgTypeParam, minRentParam, maxRentParam, amenitiesParam]
   );
 
-  // Query payload for RTK Query
+  // Query payload for unified endpoint GET /api/pg/listings
   const queryParams = useMemo(
     () => ({
       location: locationParam || undefined,
+      search: searchParam || undefined,
       city: cityParam || undefined,
       state: stateParam || undefined,
       pgType: pgTypeParam || undefined,
@@ -74,6 +104,7 @@ export const ExplorePage: React.FC = () => {
     }),
     [
       locationParam,
+      searchParam,
       cityParam,
       stateParam,
       pgTypeParam,
@@ -90,7 +121,7 @@ export const ExplorePage: React.FC = () => {
 
   const pgs = data?.data?.pgs || [];
   const pagination = data?.data?.pagination;
-  const total = pagination?.total || 0;
+  const total = pagination?.total ?? pgs.length;
 
   // Update URL helper
   const updateUrlParams = (newParams: Record<string, string | undefined>) => {
@@ -102,7 +133,7 @@ export const ExplorePage: React.FC = () => {
         updated.delete(key);
       }
     });
-    // Reset to page 1 on filter/sort change unless page is specifically passed
+    // Reset to page 1 on filter/sort change unless page is explicitly specified
     if (!newParams.page) {
       updated.set("page", "1");
     }
@@ -112,6 +143,7 @@ export const ExplorePage: React.FC = () => {
   const handleFilterChange = (newFilters: FilterState) => {
     updateUrlParams({
       city: newFilters.city,
+      state: newFilters.state,
       pgType: newFilters.pgType,
       minRent: newFilters.minRent,
       maxRent: newFilters.maxRent,
@@ -125,9 +157,11 @@ export const ExplorePage: React.FC = () => {
     setSearchParams(new URLSearchParams());
   };
 
-  const handleSearchSubmit = () => {
+  const handleSearchSubmit = (explicitValue?: string) => {
+    const val = (explicitValue !== undefined ? explicitValue : searchInputValue).trim();
     updateUrlParams({
-      location: searchInputValue.trim() || undefined,
+      search: val || undefined,
+      location: val || undefined,
       page: "1",
     });
   };
@@ -136,6 +170,7 @@ export const ExplorePage: React.FC = () => {
     updateUrlParams({
       sortBy,
       sortOrder,
+      page: "1",
     });
   };
 
@@ -145,12 +180,17 @@ export const ExplorePage: React.FC = () => {
   };
 
   // Helper to remove individual filter tag
-  const handleRemoveFilterTag = (type: "location" | "city" | "pgType" | "budget" | "amenity", value?: string) => {
-    if (type === "location") {
+  const handleRemoveFilterTag = (
+    type: "search" | "city" | "state" | "pgType" | "budget" | "amenity",
+    value?: string
+  ) => {
+    if (type === "search") {
       setSearchInputValue("");
-      updateUrlParams({ location: undefined, page: "1" });
+      updateUrlParams({ search: undefined, location: undefined, page: "1" });
     } else if (type === "city") {
       updateUrlParams({ city: undefined, page: "1" });
+    } else if (type === "state") {
+      updateUrlParams({ state: undefined, page: "1" });
     } else if (type === "pgType") {
       updateUrlParams({ pgType: undefined, page: "1" });
     } else if (type === "budget") {
@@ -167,10 +207,11 @@ export const ExplorePage: React.FC = () => {
 
   const activeFiltersCount =
     (filters.city ? 1 : 0) +
+    (filters.state ? 1 : 0) +
     (filters.pgType ? 1 : 0) +
     (filters.minRent || filters.maxRent ? 1 : 0) +
     (filters.amenities && filters.amenities.length > 0 ? filters.amenities.length : 0) +
-    (locationParam ? 1 : 0);
+    (searchParam ? 1 : 0);
 
   return (
     <div className="min-h-screen bg-[#FAFAF8] py-6 sm:py-8">
@@ -201,61 +242,68 @@ export const ExplorePage: React.FC = () => {
               </p>
             </div>
 
-            <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
-              {/* Dynamic properties count badge */}
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#E7EEE8] text-[#285F49] border border-[#285F49]/20 shadow-2xs">
-                <Building2 className="w-3.5 h-3.5" />
-                <span>
-                  {isLoading
-                    ? "Searching..."
-                    : `${total} ${total === 1 ? "Property" : "Properties"} Available`}
+            {/* Dynamic Results Count Pill */}
+            {!isLoading && (
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs self-start md:self-auto">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-xs sm:text-sm font-bold text-gray-800">
+                  {total} {total === 1 ? "Property Available" : "Properties Available"}
                 </span>
-              </span>
-
-              {/* Mobile Filter Trigger Button */}
-              <button
-                type="button"
-                onClick={() => setMobileFilterOpen(true)}
-                className="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#E8E0D8] text-xs font-bold text-gray-800 shadow-2xs hover:bg-[#FAF8F5] transition-colors"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-[#285F49]" />
-                <span>Filters</span>
-                {activeFiltersCount > 0 && (
-                  <span className="w-5 h-5 rounded-full bg-[#285F49] text-white text-[10px] font-bold flex items-center justify-center ml-0.5">
-                    {activeFiltersCount}
-                  </span>
-                )}
-              </button>
-            </div>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* 2. SEARCH & SORT CONTROLS TOOLBAR */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        {/* 2. SEARCH & SORT BAR */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {/* Main Prominent Search Input with Autocomplete */}
           <PgSearchBar
             locationValue={searchInputValue}
             onLocationChange={setSearchInputValue}
             onSearchSubmit={handleSearchSubmit}
           />
-          <PgSortDropdown
-            sortBy={sortByParam}
-            sortOrder={sortOrderParam}
-            onSortChange={handleSortChange}
-          />
+
+          {/* Controls: Mobile Filter Trigger + Sort Dropdown */}
+          <div className="flex items-center gap-2">
+            {/* Mobile Filter Button */}
+            <button
+              type="button"
+              onClick={() => setMobileFilterOpen(true)}
+              className="lg:hidden flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-[#E8E0D8] text-xs font-bold text-gray-700 shadow-xs hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+            >
+              <SlidersHorizontal className="w-4 h-4 text-[#285F49]" />
+              <span>Filters</span>
+              {activeFiltersCount > 0 && (
+                <span className="w-5 h-5 rounded-full bg-[#285F49] text-white text-[11px] font-bold flex items-center justify-center">
+                  {activeFiltersCount}
+                </span>
+              )}
+            </button>
+
+            {/* Contract-Aligned Sort Dropdown */}
+            <PgSortDropdown
+              sortBy={sortByParam}
+              sortOrder={sortOrderParam}
+              onSortChange={handleSortChange}
+            />
+          </div>
         </div>
 
-        {/* Active Applied Filter Chips (If any filters applied) */}
+        {/* 3. ACTIVE FILTERS TAGS BAR */}
         {activeFiltersCount > 0 && (
-          <div className="flex items-center gap-2 flex-wrap pt-1">
-            <span className="text-xs font-semibold text-gray-500">Active Filters:</span>
+          <div className="flex items-center gap-2 flex-wrap bg-[#FAF8F5] p-3 rounded-2xl border border-[#EFE8DF]">
+            <span className="text-xs font-bold text-gray-500 uppercase tracking-wider mr-1">
+              Active Filters:
+            </span>
 
-            {locationParam && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-white border border-[#E8E0D8] text-gray-800 shadow-2xs">
-                <span>Keyword: {locationParam}</span>
+            {searchParam && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#E8E0D8] text-xs font-semibold text-gray-800 shadow-2xs">
+                <span>"{searchParam}"</span>
                 <button
                   type="button"
-                  onClick={() => handleRemoveFilterTag("location")}
-                  className="hover:text-rose-600 transition-colors"
+                  onClick={() => handleRemoveFilterTag("search")}
+                  className="hover:text-rose-600 transition-colors cursor-pointer"
+                  aria-label="Remove search filter"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -263,12 +311,13 @@ export const ExplorePage: React.FC = () => {
             )}
 
             {filters.city && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-white border border-[#E8E0D8] text-gray-800 shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#E8E0D8] text-xs font-semibold text-gray-800 shadow-2xs">
                 <span>City: {filters.city}</span>
                 <button
                   type="button"
                   onClick={() => handleRemoveFilterTag("city")}
-                  className="hover:text-rose-600 transition-colors"
+                  className="hover:text-rose-600 transition-colors cursor-pointer"
+                  aria-label="Remove city filter"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -276,19 +325,20 @@ export const ExplorePage: React.FC = () => {
             )}
 
             {filters.pgType && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-white border border-[#E8E0D8] text-gray-800 shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#E8E0D8] text-xs font-semibold text-gray-800 shadow-2xs">
                 <span>
                   Type:{" "}
                   {filters.pgType === "BOYS"
                     ? "Boys PG"
                     : filters.pgType === "GIRLS"
-                      ? "Girls PG"
-                      : "Co-Living"}
+                    ? "Girls PG"
+                    : "Co-Living"}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleRemoveFilterTag("pgType")}
-                  className="hover:text-rose-600 transition-colors"
+                  className="hover:text-rose-600 transition-colors cursor-pointer"
+                  aria-label="Remove PG type filter"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -296,14 +346,20 @@ export const ExplorePage: React.FC = () => {
             )}
 
             {(filters.minRent || filters.maxRent) && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-white border border-[#E8E0D8] text-gray-800 shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#E8E0D8] text-xs font-semibold text-gray-800 shadow-2xs">
                 <span>
-                  Budget: ₹{filters.minRent || "0"} - ₹{filters.maxRent || "Any"}
+                  Budget:{" "}
+                  {filters.minRent && filters.maxRent
+                    ? `₹${Number(filters.minRent).toLocaleString("en-IN")} - ₹${Number(filters.maxRent).toLocaleString("en-IN")}`
+                    : filters.minRent
+                    ? `> ₹${Number(filters.minRent).toLocaleString("en-IN")}`
+                    : `< ₹${Number(filters.maxRent).toLocaleString("en-IN")}`}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleRemoveFilterTag("budget")}
-                  className="hover:text-rose-600 transition-colors"
+                  className="hover:text-rose-600 transition-colors cursor-pointer"
+                  aria-label="Remove budget filter"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -313,13 +369,14 @@ export const ExplorePage: React.FC = () => {
             {filters.amenities?.map((amenity) => (
               <span
                 key={amenity}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-white border border-[#E8E0D8] text-gray-800 shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#E8E0D8] text-xs font-semibold text-gray-800 shadow-2xs"
               >
                 <span>{amenity}</span>
                 <button
                   type="button"
                   onClick={() => handleRemoveFilterTag("amenity", amenity)}
-                  className="hover:text-rose-600 transition-colors"
+                  className="hover:text-rose-600 transition-colors cursor-pointer"
+                  aria-label={`Remove ${amenity} filter`}
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -329,7 +386,7 @@ export const ExplorePage: React.FC = () => {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#285F49] hover:underline ml-1"
+              className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-[#285F49] hover:underline cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Clear All</span>
@@ -337,9 +394,9 @@ export const ExplorePage: React.FC = () => {
           </div>
         )}
 
-        {/* 3. MAIN CONTENT LAYOUT (Sidebar + Property Grid) */}
-        <div className="flex items-start gap-6 lg:gap-8">
-          {/* Desktop Filter Sidebar (220-240px wide) */}
+        {/* 4. MAIN CONTENT AREA: SIDEBAR (240px) + PROPERTY GRID */}
+        <div className="flex gap-8 items-start">
+          {/* Filter Sidebar (Desktop 240px Sticky Panel + Mobile Drawer) */}
           <PgFilterSidebar
             filters={filters}
             onFilterChange={handleFilterChange}
@@ -349,86 +406,83 @@ export const ExplorePage: React.FC = () => {
             totalResultsCount={total}
           />
 
-          {/* Listings Results Area */}
-          <div className="flex-1 min-w-0 space-y-8">
-            {isLoading || isFetching ? (
-              /* Loading Skeletons matching exact card structure */
+          {/* Right Area: Property Cards Grid */}
+          <div className="flex-1 min-w-0 space-y-6">
+            {/* Loading Skeleton */}
+            {isLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {[1, 2, 3, 4, 5, 6].map((i) => (
                   <div
                     key={i}
-                    className="bg-white rounded-2xl border border-[#E8E0D8] overflow-hidden flex flex-col justify-between animate-pulse shadow-xs"
+                    className="bg-white rounded-2xl border border-[#E8E0D8] overflow-hidden animate-pulse space-y-4 p-4"
                   >
-                    <div className="w-full h-48 bg-gray-200" />
-                    <div className="p-4 sm:p-5 space-y-4">
-                      <div className="space-y-2">
-                        <div className="h-5 bg-gray-200 rounded-md w-3/4" />
-                        <div className="h-4 bg-gray-200 rounded-md w-1/2" />
-                      </div>
-                      <div className="h-14 bg-gray-100 rounded-xl" />
-                      <div className="flex gap-2">
-                        <div className="h-6 bg-gray-200 rounded-lg w-16" />
-                        <div className="h-6 bg-gray-200 rounded-lg w-20" />
-                      </div>
-                      <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
-                        <div className="h-6 bg-gray-200 rounded-full w-24" />
-                        <div className="h-4 bg-gray-200 rounded w-16" />
-                      </div>
+                    <div className="h-48 bg-gray-200 rounded-xl w-full" />
+                    <div className="space-y-2">
+                      <div className="h-5 bg-gray-200 rounded-md w-3/4" />
+                      <div className="h-3 bg-gray-200 rounded-md w-1/2" />
                     </div>
+                    <div className="h-10 bg-gray-100 rounded-xl" />
+                    <div className="h-4 bg-gray-200 rounded-md w-2/3" />
                   </div>
                 ))}
               </div>
             ) : isError ? (
               /* Error State */
-              <div className="bg-white border border-[#E8E0D8] rounded-2xl p-10 text-center max-w-md mx-auto shadow-xs space-y-4">
-                <div className="w-14 h-14 rounded-full bg-amber-50 flex items-center justify-center mx-auto text-amber-600">
-                  <AlertCircle className="w-8 h-8" />
+              <div className="bg-white rounded-3xl border border-[#E8E0D8] p-10 sm:p-12 text-center max-w-lg mx-auto shadow-xs space-y-4">
+                <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center mx-auto text-rose-600">
+                  <AlertCircle className="w-7 h-7" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-gray-900 font-display">
-                    Unable to load listings
-                  </h2>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <h3 className="text-lg font-bold text-gray-900 font-display">
+                    Unable to Load PG Listings
+                  </h3>
+                  <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto leading-relaxed">
                     {(error as any)?.data?.message ||
-                      "A temporary network issue occurred while loading properties."}
+                      "A temporary error occurred while retrieving properties. Please verify your connection or try again."}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#285F49] hover:bg-[#1F4B39] transition-colors shadow-xs"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
                 >
-                  Clear Filters & Retry
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Reset Filters & Retry</span>
                 </button>
               </div>
             ) : pgs.length === 0 ? (
               /* Empty State */
-              <div className="bg-white rounded-2xl border border-[#E8E0D8] p-10 sm:p-14 text-center max-w-md mx-auto space-y-4 shadow-xs">
-                <div className="w-16 h-16 rounded-full bg-[#FAF5EE] flex items-center justify-center mx-auto text-[#285F49]">
-                  <Building2 className="w-8 h-8" />
+              <div className="bg-white rounded-3xl border border-[#E8E0D8] p-12 text-center max-w-md mx-auto shadow-xs space-y-4">
+                <div className="w-14 h-14 rounded-2xl bg-[#FAF5EE] border border-[#E8E0D8] flex items-center justify-center mx-auto text-[#285F49]">
+                  <Building2 className="w-7 h-7" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-gray-900 font-display">
-                    No PGs Found
-                  </h2>
-                  <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-xs mx-auto leading-relaxed">
-                    We couldn't find any properties matching your current filters. Try relaxing your budget or clearing filters.
+                  <h3 className="text-lg font-bold text-gray-900 font-display">
+                    No Matching PGs Found
+                  </h3>
+                  <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                    We couldn't find any accommodations matching your current search criteria. Try adjusting your filters or search location.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs sm:text-sm font-bold transition-all shadow-xs"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
                 >
-                  Reset All Filters
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Clear All Filters</span>
                 </button>
               </div>
             ) : (
-              /* Property Listing Grid */
+              /* Property Listing Cards (3 per row on desktop) */
               <>
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div
+                  className={`grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 transition-opacity duration-200 ${
+                    isFetching ? "opacity-60 pointer-events-none" : "opacity-100"
+                  }`}
+                >
                   {pgs.map((pg) => (
-                    <PgCard key={pg._id} pg={pg} />
+                    <PgCard key={pg._id || pg.id} pg={pg} />
                   ))}
                 </div>
 
