@@ -251,35 +251,7 @@ export const HeroSearchSection: React.FC = () => {
               />
             </div>
 
-            {/* Floating Card 1: Comfortable Rooms (Top-Right Overlap) */}
-            <div className="absolute top-6 sm:top-8 right-1 sm:right-4 lg:right-2 xl:right-4 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl shadow-lg shadow-gray-950/10 border border-[#E8E0D8]/90 flex items-center gap-2 transition-transform hover:-translate-y-0.5">
-              <div className="w-7 h-7 rounded-lg bg-[#E7EEE8] flex items-center justify-center shrink-0">
-                <Bed className="w-3.5 h-3.5 text-[#285F49]" />
-              </div>
-              <span className="text-xs font-black text-[#111827] tracking-tight whitespace-nowrap">
-                Comfortable Rooms
-              </span>
-            </div>
 
-            {/* Floating Card 2: Modern Amenities (Middle-Left Overlap) */}
-            <div className="absolute top-[32%] -left-2 sm:-left-4 lg:-left-6 xl:-left-8 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl shadow-lg shadow-gray-950/10 border border-[#E8E0D8]/90 flex items-center gap-2 transition-transform hover:-translate-y-0.5">
-              <div className="w-7 h-7 rounded-lg bg-[#E7EEE8] flex items-center justify-center shrink-0">
-                <Gem className="w-3.5 h-3.5 text-[#285F49]" />
-              </div>
-              <span className="text-xs font-black text-[#111827] tracking-tight whitespace-nowrap">
-                Modern Amenities
-              </span>
-            </div>
-
-            {/* Floating Card 3: Prime Locations (Bottom-Right Overlap) */}
-            <div className="absolute bottom-10 sm:bottom-14 right-2 sm:right-6 lg:right-3 xl:right-6 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl shadow-lg shadow-gray-950/10 border border-[#E8E0D8]/90 flex items-center gap-2 transition-transform hover:-translate-y-0.5">
-              <div className="w-7 h-7 rounded-lg bg-[#E7EEE8] flex items-center justify-center shrink-0">
-                <MapPin className="w-3.5 h-3.5 text-[#285F49]" />
-              </div>
-              <span className="text-xs font-black text-[#111827] tracking-tight whitespace-nowrap">
-                Prime Locations
-              </span>
-            </div>
 
 
 
