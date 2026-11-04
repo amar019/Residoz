@@ -41,15 +41,19 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles 
     return <Navigate to="/login" replace />;
   }
 
+  // Deny dashboard access to RESIDENT and all unauthorized roles
+  if (!user?.role || (user.role !== "SUPER_ADMIN" && user.role !== "PG_ADMIN")) {
+    return <Navigate to="/login" replace />;
+  }
+
   // Super Admin is strictly isolated to platform administration
-  if (user?.role === "SUPER_ADMIN" && (!allowedRoles || !allowedRoles.includes("SUPER_ADMIN"))) {
+  if (user.role === "SUPER_ADMIN" && (!allowedRoles || !allowedRoles.includes("SUPER_ADMIN"))) {
     return <Navigate to="/admin" replace />;
   }
 
   // PG Admins are not permitted to access platform super admin console
-  if (allowedRoles && user?.role && !allowedRoles.includes(user.role as any)) {
-    const fallback = user.role === "SUPER_ADMIN" ? "/admin" : "/dashboard";
-    return <Navigate to={fallback} replace />;
+  if (user.role === "PG_ADMIN" && (!allowedRoles || !allowedRoles.includes("PG_ADMIN"))) {
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <>{children}</>;
@@ -76,7 +80,9 @@ function App() {
   const defaultRoute =
     user?.role === "SUPER_ADMIN"
       ? "/admin"
-      : "/dashboard";
+      : user?.role === "PG_ADMIN"
+        ? "/dashboard"
+        : "/login";
 
   return (
     <Routes>
