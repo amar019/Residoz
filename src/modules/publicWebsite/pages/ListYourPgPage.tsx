@@ -1,0 +1,1280 @@
+import React, { useState, useId, useMemo } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import {
+  Building2,
+  User,
+  Users,
+  Bed,
+  CheckCircle2,
+  X,
+  AlertCircle,
+  ArrowRight,
+  Home,
+  ChevronRight,
+  ShieldCheck,
+  Info,
+  LogIn,
+  Loader2,
+  Wifi,
+  Wind,
+  Utensils,
+  Zap,
+  Tv,
+  ShowerHead,
+  Shield,
+  Layers,
+  MapPin,
+  Camera,
+  Check,
+} from "lucide-react";
+import { useGetPublicLocationsQuery } from "../api/publicPgApi";
+import { publicListingService } from "../services/publicListingService";
+
+// Essential amenity chips (8 top essentials + 4 extra)
+const PRIMARY_AMENITIES = [
+  { id: "WiFi", label: "WiFi", icon: <Wifi className="w-3.5 h-3.5" /> },
+  { id: "Food", label: "Food / Mess", icon: <Utensils className="w-3.5 h-3.5" /> },
+  { id: "AC", label: "AC", icon: <Wind className="w-3.5 h-3.5" /> },
+  { id: "Power Backup", label: "Power Backup", icon: <Zap className="w-3.5 h-3.5" /> },
+  { id: "Daily Cleaning", label: "Daily Cleaning" },
+  { id: "CCTV", label: "CCTV Security", icon: <Shield className="w-3.5 h-3.5" /> },
+  { id: "Attached Bathroom", label: "Attached Bath", icon: <ShowerHead className="w-3.5 h-3.5" /> },
+  { id: "Laundry", label: "Laundry", icon: <Layers className="w-3.5 h-3.5" /> },
+];
+
+const EXTRA_AMENITIES = [
+  { id: "Geyser", label: "Geyser", icon: <Zap className="w-3.5 h-3.5" /> },
+  { id: "TV", label: "Television", icon: <Tv className="w-3.5 h-3.5" /> },
+  { id: "Refrigerator", label: "Refrigerator" },
+  { id: "Lift", label: "Elevator / Lift" },
+];
+
+// Room options with smart labels
+const ROOM_OPTIONS = [
+  { id: "Single Room", label: "Single Room", sub: "Private Room" },
+  { id: "Double Sharing", label: "Double Sharing", sub: "2 Sharing" },
+  { id: "Triple Sharing", label: "Triple Sharing", sub: "3 Sharing" },
+  { id: "Four Sharing", label: "Four Sharing", sub: "4+ Sharing" },
+];
+
+// Popular cities for instant 1-tap selection
+const POPULAR_CITY_PRESETS = [
+  { name: "Pune", state: "Maharashtra" },
+  { name: "Bengaluru", state: "Karnataka" },
+  { name: "Hyderabad", state: "Telangana" },
+  { name: "Delhi NCR", state: "Delhi" },
+  { name: "Mumbai", state: "Maharashtra" },
+  { name: "Noida", state: "Uttar Pradesh" },
+];
+
+// Quick budget presets
+const BUDGET_PRESETS = ["6000", "8000", "10000", "12000", "15000"];
+
+// City to State Auto-Resolution map
+const CITY_TO_STATE: Record<string, string> = {
+  pune: "Maharashtra",
+  mumbai: "Maharashtra",
+  nagpur: "Maharashtra",
+  nashik: "Maharashtra",
+  bengaluru: "Karnataka",
+  bangalore: "Karnataka",
+  mysuru: "Karnataka",
+  hyderabad: "Telangana",
+  delhi: "Delhi",
+  "new delhi": "Delhi",
+  "delhi ncr": "Delhi",
+  noida: "Uttar Pradesh",
+  gurugram: "Haryana",
+  gurgaon: "Haryana",
+  chennai: "Tamil Nadu",
+  kolkata: "West Bengal",
+  ahmedabad: "Gujarat",
+  jaipur: "Rajasthan",
+  kota: "Rajasthan",
+  indore: "Madhya Pradesh",
+  bhopal: "Madhya Pradesh",
+  chandigarh: "Chandigarh",
+  kochi: "Kerala",
+};
+
+interface FormErrors {
+  name?: string;
+  startingRent?: string;
+  city?: string;
+  locality?: string;
+  zipCode?: string;
+  ownerName?: string;
+  mobile?: string;
+}
+
+export const ListYourPgPage: React.FC = () => {
+  const navigate = useNavigate();
+  const fileInputId = useId();
+
+  // Dynamic locations from backend API
+  const { data: locationsData } = useGetPublicLocationsQuery();
+  const apiCities = useMemo(() => {
+    const raw = [
+      ...(locationsData?.data?.popularLocations || []).map((p) => p.city),
+      ...(locationsData?.data?.cities || []),
+    ];
+    return Array.from(new Set(raw.filter(Boolean).map((c) => c.trim()))).sort();
+  }, [locationsData]);
+
+  // Form State with Smart Defaults
+  const [name, setName] = useState("");
+  const [pgType, setPgType] = useState<"BOYS" | "GIRLS" | "CO_LIVING">("CO_LIVING");
+  const [startingRent, setStartingRent] = useState("8000");
+  const [city, setCity] = useState("Pune");
+  const [locality, setLocality] = useState("");
+  const [zipCode, setZipCode] = useState("");
+
+  // Owner Info
+  const [ownerName, setOwnerName] = useState("");
+  const [mobile, setMobile] = useState("");
+
+  // Rooms & Amenities
+  const [selectedRooms, setSelectedRooms] = useState<string[]>([
+    "Single Room",
+    "Double Sharing",
+  ]);
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([
+    "WiFi",
+    "Food",
+    "Daily Cleaning",
+    "Power Backup",
+  ]);
+  const [showMoreAmenities, setShowMoreAmenities] = useState(false);
+
+  // Photos
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
+
+  // Validation States
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  // UI / Status states
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [existingOwnerMatch, setExistingOwnerMatch] = useState<{
+    mobile: string;
+    message?: string;
+  } | null>(null);
+
+  // Helper to normalize phone number to clean 10 digits
+  const cleanPhone = (val: string) => {
+    let digits = val.replace(/\D/g, "");
+    if (digits.startsWith("91") && digits.length === 12) {
+      digits = digits.slice(2);
+    } else if (digits.startsWith("0") && digits.length === 11) {
+      digits = digits.slice(1);
+    }
+    return digits;
+  };
+
+  // Field validator helper
+  const validateField = (field: keyof FormErrors, value?: string): string | undefined => {
+    switch (field) {
+      case "name": {
+        const val = value !== undefined ? value : name;
+        if (!val.trim()) return "PG name is required.";
+        if (val.trim().length < 3) return "Name must be at least 3 characters.";
+        return undefined;
+      }
+      case "startingRent": {
+        const val = value !== undefined ? value : startingRent;
+        const num = Number(val);
+        if (!val || isNaN(num) || num <= 0) return "Starting rent is required.";
+        if (num < 1000) return "Minimum monthly rent is ₹1,000.";
+        return undefined;
+      }
+      case "city": {
+        const val = value !== undefined ? value : city;
+        if (!val.trim()) return "City is required.";
+        return undefined;
+      }
+      case "locality": {
+        const val = value !== undefined ? value : locality;
+        if (!val.trim()) return "Area or locality is required.";
+        if (val.trim().length < 3) return "Locality must be at least 3 characters.";
+        return undefined;
+      }
+      case "zipCode": {
+        const val = value !== undefined ? value : zipCode;
+        if (val.trim()) {
+          const clean = val.replace(/\D/g, "");
+          if (clean.length !== 6) return "PIN code must be exactly 6 digits.";
+        }
+        return undefined;
+      }
+      case "ownerName": {
+        const val = value !== undefined ? value : ownerName;
+        if (!val.trim()) return "Owner full name is required.";
+        if (val.trim().length < 2) return "Please enter a valid full name.";
+        return undefined;
+      }
+      case "mobile": {
+        const val = value !== undefined ? value : mobile;
+        const clean = cleanPhone(val);
+        if (!clean) return "Mobile number is required.";
+        if (clean.length !== 10) return "Enter a valid 10-digit Indian mobile number.";
+        return undefined;
+      }
+      default:
+        return undefined;
+    }
+  };
+
+  const validateAll = (): FormErrors => {
+    const errs: FormErrors = {};
+    const nameErr = validateField("name");
+    if (nameErr) errs.name = nameErr;
+
+    const rentErr = validateField("startingRent");
+    if (rentErr) errs.startingRent = rentErr;
+
+    const cityErr = validateField("city");
+    if (cityErr) errs.city = cityErr;
+
+    const localityErr = validateField("locality");
+    if (localityErr) errs.locality = localityErr;
+
+    const zipErr = validateField("zipCode");
+    if (zipErr) errs.zipCode = zipErr;
+
+    const ownerErr = validateField("ownerName");
+    if (ownerErr) errs.ownerName = ownerErr;
+
+    const mobileErr = validateField("mobile");
+    if (mobileErr) errs.mobile = mobileErr;
+
+    return errs;
+  };
+
+  const handleBlur = (field: keyof FormErrors) => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    const err = validateField(field);
+    setErrors((prev) => ({ ...prev, [field]: err }));
+  };
+
+  const handleChange = (
+    field: keyof FormErrors,
+    val: string,
+    setter: (v: string) => void
+  ) => {
+    setter(val);
+    if (touched[field]) {
+      const err = validateField(field, val);
+      setErrors((prev) => ({ ...prev, [field]: err }));
+    }
+  };
+
+  // Toggle helpers
+  const toggleRoom = (roomLabel: string) => {
+    setSelectedRooms((prev) =>
+      prev.includes(roomLabel)
+        ? prev.length > 1
+          ? prev.filter((r) => r !== roomLabel)
+          : prev
+        : [...prev, roomLabel]
+    );
+  };
+
+  const toggleAmenity = (id: string) => {
+    setSelectedAmenities((prev) =>
+      prev.includes(id) ? prev.filter((a) => a !== id) : [...prev, id]
+    );
+  };
+
+  // Quick preset handlers
+  const handleCityPreset = (cityName: string) => {
+    setCity(cityName);
+    if (touched.city) {
+      setErrors((prev) => ({ ...prev, city: undefined }));
+    }
+  };
+
+  const handleRentPreset = (amount: string) => {
+    setStartingRent(amount);
+    if (touched.startingRent) {
+      setErrors((prev) => ({ ...prev, startingRent: undefined }));
+    }
+  };
+
+  // Photo handlers
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files) return;
+    const files = Array.from(e.target.files);
+    const validFiles: File[] = [];
+    let err = "";
+
+    for (const f of files) {
+      if (!f.type.startsWith("image/")) {
+        err = "Please select valid image files (JPEG, PNG, WebP).";
+        continue;
+      }
+      if (f.size > 10 * 1024 * 1024) {
+        err = "Images must be under 10MB each.";
+        continue;
+      }
+      validFiles.push(f);
+    }
+
+    if (err) setFormError(err);
+    const combined = [...photos, ...validFiles].slice(0, 10);
+    setPhotos(combined);
+    setPhotoPreviews(combined.map((f) => URL.createObjectURL(f)));
+  };
+
+  const handleRemovePhoto = (idx: number) => {
+    const updatedP = photos.filter((_, i) => i !== idx);
+    const updatedPrev = photoPreviews.filter((_, i) => i !== idx);
+    setPhotos(updatedP);
+    setPhotoPreviews(updatedPrev);
+  };
+
+  // Polished input styling helper: turns RED on error, elegant focus ring otherwise
+  const getInputClass = (hasError: boolean, extra: string = "") =>
+    `w-full px-4 py-2.5 rounded-xl border text-sm transition-all duration-200 outline-none ${hasError
+      ? "border-rose-400 bg-rose-50/40 text-rose-950 placeholder:text-rose-300 focus:bg-white focus:border-rose-500 focus:ring-4 focus:ring-rose-500/15 shadow-[0_1px_2px_rgba(244,63,94,0.04)]"
+      : "border-[#E5DDD5] bg-[#FBF9F6] text-stone-900 placeholder:text-stone-400 hover:bg-white hover:border-[#D5CBC1] focus:bg-white focus:border-[#285F49] focus:ring-4 focus:ring-[#285F49]/10 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
+    } ${extra}`;
+
+  // Submit Handler
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    setExistingOwnerMatch(null);
+
+    // Mark all fields as touched for comprehensive red highlighting
+    setTouched({
+      name: true,
+      startingRent: true,
+      city: true,
+      locality: true,
+      zipCode: true,
+      ownerName: true,
+      mobile: true,
+    });
+
+    const validationErrors = validateAll();
+    setErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) {
+      setFormError("Please correct the highlighted fields before submitting.");
+      // Smoothly scroll and focus the first invalid field
+      const fieldOrder = [
+        { key: "name", id: "field-name" },
+        { key: "startingRent", id: "field-startingRent" },
+        { key: "city", id: "field-city" },
+        { key: "locality", id: "field-locality" },
+        { key: "zipCode", id: "field-zipCode" },
+        { key: "ownerName", id: "field-ownerName" },
+        { key: "mobile", id: "field-mobile" },
+      ];
+      for (const f of fieldOrder) {
+        if (validationErrors[f.key as keyof FormErrors]) {
+          const el = document.getElementById(f.id);
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            el.focus();
+          }
+          break;
+        }
+      }
+      return;
+    }
+
+    const rentNum = Number(startingRent);
+    const cleanMobile = cleanPhone(mobile);
+
+    // Auto-resolve State from City map or fallback
+    const lowerCity = city.trim().toLowerCase();
+    const resolvedState = CITY_TO_STATE[lowerCity] || "Maharashtra";
+    const resolvedZip = zipCode.replace(/\D/g, "") || "411001";
+
+    setIsSubmitting(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("name", name.trim());
+      formData.append("pgName", name.trim());
+      formData.append("pgType", pgType);
+      formData.append("startingRent", String(rentNum));
+      formData.append("rent", String(rentNum));
+
+      // Owner info
+      formData.append("ownerName", ownerName.trim());
+      formData.append("mobile", cleanMobile);
+      formData.append("mobileNumber", cleanMobile);
+
+      // Address synthesized cleanly
+      formData.append("street", locality.trim());
+      formData.append("city", city.trim());
+      formData.append("state", resolvedState);
+      formData.append("zipCode", resolvedZip);
+      formData.append("pincode", resolvedZip);
+      formData.append("landmark", locality.trim());
+      formData.append(
+        "address",
+        JSON.stringify({
+          street: locality.trim(),
+          city: city.trim(),
+          state: resolvedState,
+          zipCode: resolvedZip,
+          landmark: locality.trim(),
+        })
+      );
+
+      // Rooms & Amenities
+      const sharingNumbers = selectedRooms.map((r) => {
+        if (r.includes("Single")) return 1;
+        if (r.includes("Double")) return 2;
+        if (r.includes("Triple")) return 3;
+        return 4;
+      });
+
+      formData.append("roomTypes", JSON.stringify(selectedRooms));
+      formData.append("sharingOptions", JSON.stringify(sharingNumbers));
+      formData.append(
+        "roomSharingOptions",
+        JSON.stringify(
+          selectedRooms.map((r) => ({
+            sharingType: r.toUpperCase().replace(/\s+/g, "_"),
+            rent: rentNum,
+          }))
+        )
+      );
+      formData.append("amenities", JSON.stringify(selectedAmenities));
+
+      // Photos
+      photos.forEach((file) => {
+        formData.append("photos", file);
+      });
+
+      // Submit through decoupled service
+      const result = await publicListingService.submitListing(formData);
+
+      if (result.isExistingOwner) {
+        setIsSubmitting(false);
+        setExistingOwnerMatch({
+          mobile: cleanMobile,
+          message:
+            result.message ||
+            "This mobile number matches an existing registered PG owner account.",
+        });
+        window.scrollTo({ top: 150, behavior: "smooth" });
+        return;
+      }
+
+      // Success -> navigate to confirmation
+      navigate("/listing-submitted", {
+        replace: true,
+        state: {
+          pgName: name.trim(),
+          city: city.trim(),
+          state: resolvedState,
+          ownerName: ownerName.trim(),
+          mobile: cleanMobile,
+          listingId: result.listingId,
+        },
+      });
+    } catch (err: any) {
+      setIsSubmitting(false);
+      setFormError(
+        err.message ||
+        "Could not submit your PG listing. Please verify your details and try again."
+      );
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-[#F9F7F4] via-[#FAFAF8] to-[#F5F2EB] py-8 sm:py-12 selection:bg-[#285F49]/15 selection:text-[#285F49]">
+      <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+
+        {/* =========================================================
+            1. REFINED TOP HERO & HEADER
+        ========================================================== */}
+        <div className="relative rounded-3xl bg-white/70 backdrop-blur-md p-6 sm:p-8 border border-[#E8E0D8]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] overflow-hidden">
+          {/* Subtle warm ambient glow in top corner */}
+          <div className="absolute -top-12 -right-12 w-64 h-64 bg-gradient-to-br from-[#E7EEE8]/60 to-[#FAF5EE]/30 rounded-full blur-3xl pointer-events-none" />
+
+          <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5">
+            <div className="space-y-2">
+              <nav className="flex items-center gap-1.5 text-xs text-stone-500 font-medium">
+                <Link to="/" className="hover:text-[#285F49] flex items-center gap-1 transition-colors">
+                  <Home className="w-3.5 h-3.5" />
+                  <span>Home</span>
+                </Link>
+                <ChevronRight className="w-3 h-3 text-stone-400" />
+                <Link to="/explore" className="hover:text-[#285F49] transition-colors">
+                  Explore PGs
+                </Link>
+                <ChevronRight className="w-3 h-3 text-stone-400" />
+                <span className="font-semibold text-stone-800">List Your PG</span>
+              </nav>
+
+              <div className="pt-1">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#285F49] bg-[#E7EEE8] px-2.5 py-0.5 rounded-md mb-2">
+
+                  <span>Free Host Discovery</span>
+                </span>
+                <h1 className="text-2xl sm:text-4xl font-black text-stone-900 tracking-tight font-display">
+                  List Your PG for Free
+                </h1>
+                <p className="text-xs sm:text-sm text-stone-500 max-w-xl leading-relaxed mt-1">
+                  Connect directly with verified students and working professionals. Zero commission, zero middleman, instant tenant leads.
+                </p>
+              </div>
+            </div>
+
+            {/* Trust Badges */}
+            <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold bg-[#E7EEE8] text-[#285F49] border border-[#285F49]/20 shadow-2xs">
+                <ShieldCheck className="w-4 h-4 text-[#285F49]" />
+                <span>100% Free Listing</span>
+              </div>
+              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold bg-white text-stone-700 border border-[#E8E0D8] shadow-2xs">
+
+                <span>Direct Tenant Calls</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Existing Owner Notice Banner */}
+        {existingOwnerMatch && (
+          <div className="p-5 rounded-2xl bg-amber-50/90 border border-amber-200 text-amber-950 shadow-xs space-y-3 animate-in fade-in duration-200">
+            <div className="flex items-start gap-3">
+              <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <h3 className="text-sm font-bold text-amber-950 font-display">
+                  Owner Account Already Registered
+                </h3>
+                <p className="text-xs text-amber-900/90 mt-0.5 leading-relaxed">
+                  The mobile number <span className="font-bold">+91 {existingOwnerMatch.mobile}</span> already has an active Residoz Owner dashboard. Log in to manage all your properties together.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 pt-1">
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold transition-all shadow-xs"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Go to Owner Login</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setExistingOwnerMatch(null)}
+                className="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-xs font-semibold text-amber-900 hover:bg-amber-100/50 cursor-pointer transition-colors"
+              >
+                Change Mobile Number
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Form Error Banner */}
+        {formError && (
+          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-between text-rose-900 text-xs sm:text-sm font-medium animate-in fade-in duration-200 shadow-2xs">
+            <div className="flex items-center gap-2.5">
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{formError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFormError(null)}
+              className="text-rose-500 hover:text-rose-700 p-1 rounded-lg hover:bg-rose-100/50 cursor-pointer transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {/* =========================================================
+            2. MAIN SPLIT LAYOUT: STREAMLINED FORM (LEFT) + LIVE PREVIEW (RIGHT)
+        ========================================================== */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* =========================================================
+              LEFT COLUMN: 3 INTUITIVE STREAMLINED FORM CARDS (~60%)
+          ========================================================== */}
+          <form onSubmit={handleSubmit} noValidate className="lg:col-span-7 space-y-6">
+
+            {/* CARD 1: PROPERTY & RENT */}
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-6">
+              <div className="flex items-center gap-3 pb-4 border-b border-[#F2ECE5]">
+                <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#285F49] to-[#1E4837] text-white flex items-center justify-center font-black text-xs shadow-xs ring-2 ring-[#285F49]/10">
+                  1
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-stone-900 font-display tracking-tight">
+                    Property & Rent
+                  </h2>
+                  <p className="text-[11px] text-stone-500">
+                    What is your PG called and what is the starting monthly rent?
+                  </p>
+                </div>
+              </div>
+
+              {/* PG Name */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="field-name"
+                  className={`text-xs font-bold transition-colors ${errors.name && touched.name ? "text-rose-600" : "text-stone-700"
+                    }`}
+                >
+                  PG Name <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  id="field-name"
+                  type="text"
+                  value={name}
+                  onBlur={() => handleBlur("name")}
+                  onChange={(e) => handleChange("name", e.target.value, setName)}
+                  placeholder="e.g. Sunshine Luxury Living PG"
+                  className={getInputClass(Boolean(errors.name && touched.name))}
+                />
+                {errors.name && touched.name && (
+                  <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5 mt-1.5 animate-in fade-in">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{errors.name}</span>
+                  </p>
+                )}
+              </div>
+
+              {/* Accommodation Type (1-Tap Selection) */}
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-stone-700">
+                  Accommodation Type <span className="text-rose-500">*</span>
+                </label>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {[
+                    { id: "BOYS", label: "Boys PG", icon: <User className="w-4 h-4" /> },
+                    { id: "GIRLS", label: "Girls PG", icon: <User className="w-4 h-4" /> },
+                    { id: "CO_LIVING", label: "Co-Living", icon: <Users className="w-4 h-4" /> },
+                  ].map((t) => {
+                    const isSelected = pgType === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setPgType(t.id as any)}
+                        className={`py-3 px-3 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer ${isSelected
+                          ? "bg-gradient-to-r from-[#285F49] to-[#1E4837] text-white border-[#285F49] shadow-[0_4px_12px_rgba(40,95,73,0.25)] ring-2 ring-[#285F49]/20"
+                          : "bg-[#FAF8F5] text-stone-700 border-[#E8E0D8] hover:bg-white hover:border-[#D5CBC1] hover:shadow-2xs"
+                          }`}
+                      >
+                        <span className={isSelected ? "text-white" : "text-[#285F49]"}>
+                          {t.icon}
+                        </span>
+                        <span>{t.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Starting Monthly Rent with 1-Tap Presets */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="field-startingRent"
+                    className={`text-xs font-bold transition-colors ${errors.startingRent && touched.startingRent
+                      ? "text-rose-600"
+                      : "text-stone-700"
+                      }`}
+                  >
+                    Starting Monthly Rent <span className="text-rose-500">*</span>
+                  </label>
+                  <span className="text-[11px] text-stone-400 font-medium">₹ / month</span>
+                </div>
+
+                <div className="relative">
+                  <span
+                    className={`absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold ${errors.startingRent && touched.startingRent
+                      ? "text-rose-500"
+                      : "text-stone-500"
+                      }`}
+                  >
+                    ₹
+                  </span>
+                  <input
+                    id="field-startingRent"
+                    type="number"
+                    min={1000}
+                    value={startingRent}
+                    onBlur={() => handleBlur("startingRent")}
+                    onChange={(e) =>
+                      handleChange("startingRent", e.target.value, setStartingRent)
+                    }
+                    placeholder="8000"
+                    className={getInputClass(
+                      Boolean(errors.startingRent && touched.startingRent),
+                      "pl-9 font-bold text-base text-stone-900"
+                    )}
+                  />
+                </div>
+
+                {errors.startingRent && touched.startingRent && (
+                  <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5 mt-1.5 animate-in fade-in">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{errors.startingRent}</span>
+                  </p>
+                )}
+
+                {/* Quick rent chips */}
+                <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                  <span className="text-[11px] text-stone-400 mr-1 font-medium">Quick Presets:</span>
+                  {BUDGET_PRESETS.map((b) => (
+                    <button
+                      key={b}
+                      type="button"
+                      onClick={() => handleRentPreset(b)}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all duration-200 cursor-pointer ${startingRent === b
+                        ? "bg-[#285F49] text-white border-[#285F49] shadow-2xs"
+                        : "bg-white text-stone-600 border-[#E8E0D8] hover:bg-[#FAF8F5] hover:border-[#D5CBC1]"
+                        }`}
+                    >
+                      ₹{Number(b).toLocaleString("en-IN")}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* City Selection (Quick 1-Tap City Chips + Autocomplete) */}
+              <div className="space-y-3 pt-3 border-t border-[#F2ECE5]">
+                <label className="text-xs font-bold text-stone-700">
+                  City & Locality <span className="text-rose-500">*</span>
+                </label>
+
+                {/* 1-Tap Popular Cities */}
+                <div className="flex items-center gap-2 flex-wrap">
+                  {POPULAR_CITY_PRESETS.map((c) => {
+                    const isSelected = city.toLowerCase() === c.name.toLowerCase();
+                    return (
+                      <button
+                        key={c.name}
+                        type="button"
+                        onClick={() => handleCityPreset(c.name)}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 cursor-pointer ${isSelected
+                          ? "bg-[#285F49] text-white border-[#285F49] shadow-2xs font-bold"
+                          : "bg-[#FAF8F5] text-stone-700 border-[#E8E0D8] hover:bg-white hover:border-[#D5CBC1]"
+                          }`}
+                      >
+                        {c.name}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-1">
+                  {/* City Input/Datalist */}
+                  <div className="sm:col-span-1">
+                    <input
+                      id="field-city"
+                      type="text"
+                      list="city-options-list"
+                      value={city}
+                      onBlur={() => handleBlur("city")}
+                      onChange={(e) => handleChange("city", e.target.value, setCity)}
+                      placeholder="City..."
+                      className={getInputClass(
+                        Boolean(errors.city && touched.city),
+                        "font-semibold text-xs"
+                      )}
+                    />
+                    <datalist id="city-options-list">
+                      {apiCities.map((c) => (
+                        <option key={c} value={c} />
+                      ))}
+                    </datalist>
+                    {errors.city && touched.city && (
+                      <p className="text-[10px] font-semibold text-rose-600 mt-1">
+                        {errors.city}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Area / Locality Input */}
+                  <div className="sm:col-span-2">
+                    <input
+                      id="field-locality"
+                      type="text"
+                      value={locality}
+                      onBlur={() => handleBlur("locality")}
+                      onChange={(e) =>
+                        handleChange("locality", e.target.value, setLocality)
+                      }
+                      placeholder="Area / Locality (e.g. Baner Road, near Metro)"
+                      className={getInputClass(
+                        Boolean(errors.locality && touched.locality),
+                        "text-xs"
+                      )}
+                    />
+                    {errors.locality && touched.locality && (
+                      <p className="text-[10px] font-semibold text-rose-600 mt-1">
+                        {errors.locality}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Optional PIN Code */}
+                  <div className="sm:col-span-1">
+                    <input
+                      id="field-zipCode"
+                      type="text"
+                      maxLength={6}
+                      value={zipCode}
+                      onBlur={() => handleBlur("zipCode")}
+                      onChange={(e) =>
+                        handleChange("zipCode", e.target.value, setZipCode)
+                      }
+                      placeholder="PIN Code"
+                      className={getInputClass(
+                        Boolean(errors.zipCode && touched.zipCode),
+                        "text-xs"
+                      )}
+                    />
+                    {errors.zipCode && touched.zipCode && (
+                      <p className="text-[10px] font-semibold text-rose-600 mt-1">
+                        {errors.zipCode}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* CARD 2: ROOMS & AMENITIES */}
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-6">
+              <div className="flex items-center gap-3 pb-4 border-b border-[#F2ECE5]">
+                <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#285F49] to-[#1E4837] text-white flex items-center justify-center font-black text-xs shadow-xs ring-2 ring-[#285F49]/10">
+                  2
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-stone-900 font-display tracking-tight">
+                    Rooms & Amenities
+                  </h2>
+                  <p className="text-[11px] text-stone-500">
+                    Tap to toggle room options and included facilities
+                  </p>
+                </div>
+              </div>
+
+              {/* Room Sharing Chips */}
+              <div className="space-y-2.5">
+                <label className="text-xs font-bold text-stone-700">
+                  Available Room Configurations
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {ROOM_OPTIONS.map((opt) => {
+                    const isSelected = selectedRooms.includes(opt.id);
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => toggleRoom(opt.id)}
+                        className={`p-3 rounded-2xl border text-center transition-all duration-200 cursor-pointer ${isSelected
+                          ? "bg-gradient-to-b from-[#F2F7F4] to-[#E9F1EC] border-[#285F49] text-[#285F49] shadow-xs font-bold ring-1 ring-[#285F49]/30"
+                          : "bg-[#FAF8F5] border-[#E8E0D8] text-stone-600 hover:bg-white hover:border-[#D5CBC1] font-medium"
+                          }`}
+                      >
+                        <Bed className={`w-4 h-4 mx-auto mb-1.5 transition-colors ${isSelected ? "text-[#285F49]" : "text-stone-400"}`} />
+                        <span className="text-xs block leading-tight">{opt.label}</span>
+                        <span className={`text-[10px] mt-0.5 block ${isSelected ? "text-[#285F49]/80" : "text-stone-400"}`}>
+                          {opt.sub}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Top Essential Amenities Chips */}
+              <div className="space-y-3 pt-3 border-t border-[#F2ECE5]">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-stone-700">
+                    Key Facilities Included
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowMoreAmenities(!showMoreAmenities)}
+                    className="text-xs font-bold text-[#285F49] hover:text-[#1F4B39] hover:underline cursor-pointer transition-colors"
+                  >
+                    {showMoreAmenities ? "Show Fewer" : "+ More Amenities"}
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {PRIMARY_AMENITIES.map((am) => {
+                    const isSelected = selectedAmenities.includes(am.id);
+                    return (
+                      <button
+                        key={am.id}
+                        type="button"
+                        onClick={() => toggleAmenity(am.id)}
+                        className={`py-2.5 px-3 rounded-xl border text-xs flex items-center gap-2 transition-all duration-200 cursor-pointer ${isSelected
+                          ? "bg-gradient-to-r from-[#EBF3EE] to-[#E2EEE6] border-[#285F49]/40 text-[#285F49] font-bold shadow-2xs ring-1 ring-[#285F49]/15"
+                          : "bg-[#FAF8F5] border-[#E8E0D8] text-stone-700 hover:bg-white hover:border-[#D5CBC1] font-medium"
+                          }`}
+                      >
+                        <span className={isSelected ? "text-[#285F49]" : "text-stone-500"}>
+                          {am.icon}
+                        </span>
+                        <span className="truncate">{am.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Expanded Extra Amenities */}
+                {showMoreAmenities && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 animate-in fade-in duration-200">
+                    {EXTRA_AMENITIES.map((am) => {
+                      const isSelected = selectedAmenities.includes(am.id);
+                      return (
+                        <button
+                          key={am.id}
+                          type="button"
+                          onClick={() => toggleAmenity(am.id)}
+                          className={`py-2.5 px-3 rounded-xl border text-xs flex items-center gap-2 transition-all duration-200 cursor-pointer ${isSelected
+                            ? "bg-gradient-to-r from-[#EBF3EE] to-[#E2EEE6] border-[#285F49]/40 text-[#285F49] font-bold shadow-2xs ring-1 ring-[#285F49]/15"
+                            : "bg-[#FAF8F5] border-[#E8E0D8] text-stone-700 hover:bg-white hover:border-[#D5CBC1] font-medium"
+                            }`}
+                        >
+                          <span className={isSelected ? "text-[#285F49]" : "text-stone-500"}>
+                            {am.icon}
+                          </span>
+                          <span className="truncate">{am.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* CARD 3: OWNER CONTACT & PHOTOS */}
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-6">
+              <div className="flex items-center gap-3 pb-4 border-b border-[#F2ECE5]">
+                <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#285F49] to-[#1E4837] text-white flex items-center justify-center font-black text-xs shadow-xs ring-2 ring-[#285F49]/10">
+                  3
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-stone-900 font-display tracking-tight">
+                    Contact & Photographs
+                  </h2>
+                  <p className="text-[11px] text-stone-500">
+                    Tenants will directly contact you through this verified phone number
+                  </p>
+                </div>
+              </div>
+
+              {/* Owner Name & Mobile in 2 Columns */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Owner Name */}
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="field-ownerName"
+                    className={`text-xs font-bold transition-colors ${errors.ownerName && touched.ownerName ? "text-rose-600" : "text-stone-700"
+                      }`}
+                  >
+                    Owner Full Name <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    id="field-ownerName"
+                    type="text"
+                    value={ownerName}
+                    onBlur={() => handleBlur("ownerName")}
+                    onChange={(e) => handleChange("ownerName", e.target.value, setOwnerName)}
+                    placeholder="e.g. Rajesh Kumar"
+                    className={getInputClass(Boolean(errors.ownerName && touched.ownerName))}
+                  />
+                  {errors.ownerName && touched.ownerName && (
+                    <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5 mt-1.5 animate-in fade-in">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{errors.ownerName}</span>
+                    </p>
+                  )}
+                </div>
+
+                {/* Mobile Number */}
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="field-mobile"
+                    className={`text-xs font-bold transition-colors ${errors.mobile && touched.mobile ? "text-rose-600" : "text-stone-700"
+                      }`}
+                  >
+                    10-Digit Mobile Number <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <span
+                      className={`absolute left-4 top-1/2 -translate-y-1/2 text-xs font-bold ${errors.mobile && touched.mobile ? "text-rose-500" : "text-stone-500"
+                        }`}
+                    >
+                      +91
+                    </span>
+                    <input
+                      id="field-mobile"
+                      type="tel"
+                      maxLength={14}
+                      value={mobile}
+                      onBlur={() => handleBlur("mobile")}
+                      onChange={(e) => handleChange("mobile", e.target.value, setMobile)}
+                      placeholder="9876543210"
+                      className={getInputClass(
+                        Boolean(errors.mobile && touched.mobile),
+                        "pl-12 font-semibold"
+                      )}
+                    />
+                  </div>
+                  {errors.mobile && touched.mobile && (
+                    <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5 mt-1.5 animate-in fade-in">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{errors.mobile}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Photos Dropzone */}
+              <div className="space-y-2.5 pt-3 border-t border-[#F2ECE5]">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-stone-700">
+                    Property Photos <span className="text-[11px] font-normal text-stone-400">(Recommended)</span>
+                  </label>
+                  <span className="text-[11px] text-stone-400 font-semibold">
+                    {photos.length} / 10 added
+                  </span>
+                </div>
+
+                {photos.length < 10 && (
+                  <label
+                    htmlFor={fileInputId}
+                    className="border-2 border-dashed border-[#D5CBC1] hover:border-[#285F49] bg-gradient-to-b from-[#FAF8F5] to-[#F5F1EB]/50 hover:bg-[#FAF5EE] rounded-2xl p-5 flex items-center justify-center gap-3.5 cursor-pointer transition-all duration-200 group shadow-2xs"
+                  >
+                    <div className="w-10 h-10 rounded-2xl bg-white border border-[#E8E0D8] flex items-center justify-center text-[#285F49] shadow-xs group-hover:scale-105 transition-transform">
+                      <Camera className="w-4 h-4" />
+                    </div>
+                    <div className="text-left">
+                      <span className="text-xs font-bold text-stone-900 block">
+                        Tap to select room & building photographs
+                      </span>
+                      <span className="text-[10px] text-stone-500 block">
+                        JPEG, PNG, WebP up to 10MB each
+                      </span>
+                    </div>
+                    <input
+                      id={fileInputId}
+                      type="file"
+                      multiple
+                      accept="image/jpeg,image/png,image/webp,image/jpg"
+                      onChange={handlePhotoSelect}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+
+                {/* Previews Thumbnails */}
+                {photoPreviews.length > 0 && (
+                  <div className="flex items-center gap-2.5 overflow-x-auto pt-2 pb-1">
+                    {photoPreviews.map((src, idx) => (
+                      <div
+                        key={idx}
+                        className="relative w-16 h-16 rounded-2xl overflow-hidden border border-[#E8E0D8] shrink-0 group shadow-2xs"
+                      >
+                        <img src={src} alt="Preview" className="w-full h-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => handleRemovePhoto(idx)}
+                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* SUBMIT BUTTON BAR */}
+            <div className="bg-gradient-to-r from-[#FAF5EE] via-[#FCFAF7] to-[#F4EEE5] rounded-3xl p-6 sm:p-7 border border-[#E8E0D8]/90 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="text-left space-y-0.5">
+                <span className="text-sm font-bold text-stone-900 block font-display">
+                  Publish Your PG on Residoz
+                </span>
+                <span className="text-xs text-stone-500 block">
+                  Reviewed and activated within 24 hours. Zero brokerage forever.
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-[#285F49] to-[#1E4837] hover:from-[#1E4837] hover:to-[#173629] disabled:bg-stone-400 text-white font-bold text-xs sm:text-sm shadow-[0_6px_20px_rgba(40,95,73,0.25)] hover:shadow-[0_8px_25px_rgba(40,95,73,0.35)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Publishing Listing...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Submit PG for Free</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+
+          {/* =========================================================
+              RIGHT COLUMN: LIVE REAL-TIME PROPERTY CARD PREVIEW (~40%)
+          ========================================================== */}
+          <div className="lg:col-span-5 sticky top-24 space-y-5">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1.5">
+
+                <span>Live Marketplace Preview</span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/80 shadow-2xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Live Feed</span>
+              </span>
+            </div>
+
+            {/* The Live PG Card */}
+            <div className="bg-white rounded-3xl border border-[#E8E0D8]/90 shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden flex flex-col transition-all duration-200 hover:shadow-[0_12px_40px_rgba(40,95,73,0.08)]">
+              {/* Photo Area */}
+              <div className="relative h-48 w-full bg-gradient-to-br from-[#FAF5EE] via-[#F4EEE5] to-[#EAE3DA] overflow-hidden select-none flex items-center justify-center text-center">
+                {photoPreviews.length > 0 ? (
+                  <img
+                    src={photoPreviews[0]}
+                    alt="Cover preview"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="p-4 space-y-2">
+                    <div className="w-12 h-12 rounded-2xl bg-white border border-[#E8E0D8] text-[#285F49] mx-auto flex items-center justify-center shadow-xs">
+                      <Building2 className="w-6 h-6" />
+                    </div>
+                    <span className="text-xs font-bold text-stone-800 block">
+                      {name || "Your PG Name"}
+                    </span>
+                    <span className="text-[10px] text-stone-400 block font-medium">
+                      Photos will display here
+                    </span>
+                  </div>
+                )}
+
+                {/* Live Badges */}
+                <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#285F49] text-white shadow-xs">
+                    Community Listing
+                  </span>
+                </div>
+
+                <div className="absolute top-3 right-3">
+                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 backdrop-blur-xs text-stone-800 shadow-xs border border-white/60">
+                    {pgType === "BOYS" ? "Boys" : pgType === "GIRLS" ? "Girls" : "Co-Living"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Information Body */}
+              <div className="p-5 space-y-3.5">
+                <div>
+                  <h3 className="text-base font-bold text-stone-900 font-display line-clamp-1">
+                    {name.trim() || "Your PG Accommodation"}
+                  </h3>
+                  <div className="flex items-center gap-1 text-xs text-stone-500 mt-0.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#285F49] shrink-0" />
+                    <span className="truncate">
+                      {locality.trim() ? `${locality}, ${city}` : city || "Location on Request"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Price Bar */}
+                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#FAF8F5] to-[#F5EFEB] border border-[#EAE3DA] flex items-baseline justify-between shadow-2xs">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
+                      Monthly Rent
+                    </span>
+                    <span className="text-xl font-black text-stone-950 font-display">
+                      ₹{Number(startingRent || 0).toLocaleString("en-IN")}
+                    </span>
+                    <span className="text-xs text-stone-500 font-medium"> / mo</span>
+                  </div>
+                  <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                    Zero Brokerage
+                  </span>
+                </div>
+
+                {/* Selected Amenities Chips */}
+                <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                  {selectedAmenities.slice(0, 3).map((a) => (
+                    <span
+                      key={a}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-[#FAF8F5] text-stone-700 border border-[#E8E0D8]"
+                    >
+                      <Check className="w-3 h-3 text-[#285F49]" />
+                      <span>{a}</span>
+                    </span>
+                  ))}
+                  {selectedAmenities.length > 3 && (
+                    <span className="text-[10px] font-semibold text-stone-400 px-1">
+                      +{selectedAmenities.length - 3} more
+                    </span>
+                  )}
+                </div>
+
+                {/* Footer preview */}
+                <div className="pt-3 border-t border-[#F2ECE5] flex items-center justify-between text-xs text-stone-500">
+                  <span className="font-medium truncate">
+                    Host: {ownerName.trim() || "Property Owner"}
+                  </span>
+                  <span className="font-bold text-[#285F49] shrink-0 hover:underline cursor-pointer">
+                    View Details →
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Why Residoz Perks Card */}
+            <div className="p-5 rounded-3xl bg-white border border-[#E8E0D8]/90 space-y-3 shadow-2xs">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone-700 block">
+                Why PG Owners Choose Residoz
+              </span>
+              <ul className="space-y-2 text-xs text-stone-600">
+                <li className="flex items-center gap-2.5">
+                  <div className="w-5 h-5 rounded-full bg-[#E7EEE8] text-[#285F49] flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#285F49]" />
+                  </div>
+                  <span>100% Free listing with no hidden subscription fees</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <div className="w-5 h-5 rounded-full bg-[#E7EEE8] text-[#285F49] flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#285F49]" />
+                  </div>
+                  <span>Direct tenant inquiries on your mobile or WhatsApp</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <div className="w-5 h-5 rounded-full bg-[#E7EEE8] text-[#285F49] flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#285F49]" />
+                  </div>
+                  <span>Active discovery across top colleges and tech parks</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ListYourPgPage;

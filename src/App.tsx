@@ -18,6 +18,13 @@ import EnquiryManagementPage from './modules/enquiries/pages/EnquiryManagementPa
 import EnquiryDetailPage from './modules/enquiries/pages/EnquiryDetailPage'
 import SettingsPage from './modules/settings/pages/SettingsPage'
 import Layout from './components/Layout/Layout'
+import { PublicLayout } from './modules/publicWebsite/components/layout/PublicLayout'
+import HomePage from './modules/publicWebsite/pages/HomePage'
+import ExplorePage from './modules/publicWebsite/pages/ExplorePage'
+import PublicPgDetailPage from './modules/publicWebsite/pages/PgDetailPage'
+import PropertyLookupPage from './modules/publicWebsite/pages/PropertyLookupPage'
+import ListYourPgPage from './modules/publicWebsite/pages/ListYourPgPage'
+import ListingSubmittedPage from './modules/publicWebsite/pages/ListingSubmittedPage'
 import { useAppDispatch, useAppSelector } from './Redux/store'
 import { clearAuth } from './modules/auth/authSlice'
 
@@ -72,6 +79,17 @@ function App() {
 
   return (
     <Routes>
+      {/* Public Consumer Website Routes (No Auth Guard, Dedicated PublicLayout) */}
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/explore" element={<ExplorePage />} />
+        <Route path="/pgs" element={<Navigate to="/explore" replace />} />
+        <Route path="/pg/:id" element={<PublicPgDetailPage />} />
+        <Route path="/lookup" element={<PropertyLookupPage />} />
+        <Route path="/list-your-pg" element={<ListYourPgPage />} />
+        <Route path="/listing-submitted" element={<ListingSubmittedPage />} />
+      </Route>
+
       <Route
         path="/login"
         element={isAuthenticated ? <Navigate to={defaultRoute} replace /> : <LoginPage />}
@@ -116,7 +134,7 @@ function App() {
 
       <Route
         path="*"
-        element={<Navigate to={isAuthenticated ? defaultRoute : "/login"} replace />}
+        element={<Navigate to={isAuthenticated ? defaultRoute : "/"} replace />}
       />
     </Routes>
   );

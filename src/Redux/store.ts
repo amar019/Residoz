@@ -8,6 +8,7 @@ import superAdminReducer from "../modules/superAdmin/superAdminSlice";
 import propertyReducer from "../modules/properties/propertySlice";
 import enquiryReducer from "../modules/enquiries/enquirySlice";
 import { residozApi, setStoreDispatch } from "./services/residozApi";
+import { publicPgApi } from "../modules/publicWebsite/api/publicPgApi";
 
 export const store = configureStore({
     reducer: {
@@ -18,9 +19,10 @@ export const store = configureStore({
         property: propertyReducer,
         enquiry: enquiryReducer,
         [residozApi.reducerPath]: residozApi.reducer,
+        [publicPgApi.reducerPath]: publicPgApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
-        getDefaultMiddleware().concat(residozApi.middleware),
+        getDefaultMiddleware().concat(residozApi.middleware, publicPgApi.middleware),
 });
 
 setStoreDispatch(store.dispatch);
