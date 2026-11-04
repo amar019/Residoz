@@ -6,7 +6,6 @@ import {
   Users,
   Bed,
   CheckCircle2,
-  Sparkles,
   X,
   AlertCircle,
   ArrowRight,
