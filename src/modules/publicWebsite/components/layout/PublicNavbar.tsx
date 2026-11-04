@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   ShieldCheck,
-  LogIn,
   LayoutDashboard,
   Menu,
   X,
@@ -21,6 +20,7 @@ export const PublicNavbar: React.FC = () => {
     { label: "Home", path: "/" },
     { label: "Explore PGs", path: "/explore" },
     { label: "Verify PG Code", path: "/lookup" },
+    { label: "Manage Your PG", path: "/manage-your-pg" },
     { label: "List Your PG", path: "/list-your-pg", isSpecial: true },
   ];
 
@@ -71,9 +71,32 @@ export const PublicNavbar: React.FC = () => {
             })}
           </nav>
 
-          {/* Right: Safe & Verified Indicator + Owner Login */}
+          {/* Right: Dashboard (if logged in) + Download App with Play Store link */}
           <div className="hidden md:flex items-center gap-3">
+            {isAuthenticated && (
+              <Link
+                to={dashboardRoute}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#285F49] hover:bg-[#1F4B39] shadow-2xs hover:shadow-xs transition-all"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5" />
+                <span>Dashboard</span>
+              </Link>
+            )}
 
+            <a
+              href="https://play.google.com/store/apps/details?id=com.residoz.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-[#111827] hover:text-[#285F49] bg-[#FAF5EE] hover:bg-white border border-[#E8E0D8] hover:border-[#285F49]/40 shadow-2xs hover:shadow-xs transition-all duration-150"
+            >
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M32.5 17.5C28.5 21.6 26.2 28.1 26.2 36.7v438.6c0 8.6 2.3 15.1 6.3 19.2l1.1 1.1 245.7-245.7v-5.8L33.6 16.4l-1.1 1.1z" fill="#00D3FF" />
+                <path d="M360.7 348.6l-81.4-81.4v-5.8l81.4-81.4 1.8 1 96.4 54.8c27.5 15.6 27.5 41.2 0 56.9l-96.4 54.8-1.8 1.1z" fill="#FFC800" />
+                <path d="M362.5 347.5L279.3 264.3 32.5 511.1c9.1 9.6 23.9 10.8 40.5 1.4l289.5-165" fill="#FF3A44" />
+                <path d="M362.5 164.5L73 2.5C56.4-6.9 41.6-5.7 32.5 3.9L279.3 250.7l83.2-86.2z" fill="#00F076" />
+              </svg>
+              <span>Download App</span>
+            </a>
           </div>
 
           {/* Mobile Menu Button */}
@@ -122,7 +145,7 @@ export const PublicNavbar: React.FC = () => {
               <span>Safe & Verified PG Accommodations</span>
             </div>
 
-            {isAuthenticated ? (
+            {isAuthenticated && (
               <Link
                 to={dashboardRoute}
                 onClick={() => setMobileMenuOpen(false)}
@@ -131,16 +154,23 @@ export const PublicNavbar: React.FC = () => {
                 <LayoutDashboard className="w-4 h-4" />
                 Go to Dashboard
               </Link>
-            ) : (
-              <Link
-                to="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-[#111827] bg-[#FAF5EE] border border-[#E8E0D8]"
-              >
-                <LogIn className="w-4 h-4 text-[#285F49]" />
-                Owner Login
-              </Link>
             )}
+
+            <a
+              href="https://play.google.com/store/apps/details?id=com.residoz.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-bold text-[#111827] bg-[#FAF5EE] border border-[#E8E0D8] hover:bg-white transition-colors"
+            >
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M32.5 17.5C28.5 21.6 26.2 28.1 26.2 36.7v438.6c0 8.6 2.3 15.1 6.3 19.2l1.1 1.1 245.7-245.7v-5.8L33.6 16.4l-1.1 1.1z" fill="#00D3FF" />
+                <path d="M360.7 348.6l-81.4-81.4v-5.8l81.4-81.4 1.8 1 96.4 54.8c27.5 15.6 27.5 41.2 0 56.9l-96.4 54.8-1.8 1.1z" fill="#FFC800" />
+                <path d="M362.5 347.5L279.3 264.3 32.5 511.1c9.1 9.6 23.9 10.8 40.5 1.4l289.5-165" fill="#FF3A44" />
+                <path d="M362.5 164.5L73 2.5C56.4-6.9 41.6-5.7 32.5 3.9L279.3 250.7l83.2-86.2z" fill="#00F076" />
+              </svg>
+              <span>Download App</span>
+            </a>
           </div>
         </div>
       )}

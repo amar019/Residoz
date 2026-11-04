@@ -97,6 +97,14 @@ export const PublicFooter: React.FC = () => {
             <ul className="space-y-2 text-sm text-gray-300">
               <li>
                 <Link
+                  to="/manage-your-pg"
+                  className="hover:text-white transition-colors"
+                >
+                  Manage Your PG
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/list-your-pg"
                   className="hover:text-white transition-colors text-emerald-300 font-semibold flex items-center gap-1.5"
                 >
