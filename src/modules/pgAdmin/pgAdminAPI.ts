@@ -8,6 +8,7 @@ import type {
   PgResidentUser,
   UpdateProfileDTO,
   UserStatus,
+  GetPgUsersQueryParams,
 } from "../../types/management.types";
 
 /**
@@ -48,12 +49,27 @@ export const createPgUserAPI = async (
  * GET /api/pg/users
  * Required Role: PG_ADMIN
  * List all users belonging to the PG Admin's tenant organization.
- * Optional query parameter: ?status=ACTIVE (ACTIVE, INACTIVE, SUSPENDED, PENDING)
+ * Query parameters: ?status=ACTIVE (ACTIVE, INACTIVE, SUSPENDED, PENDING), ?unallocated=true
  */
 export const getPgUsersAPI = async (
-  status?: UserStatus | string,
+  filterOrStatus?: UserStatus | string | GetPgUsersQueryParams,
 ): Promise<ApiResponse<PgResidentUser[]>> => {
-  const params = status && status !== "ALL" ? { status } : undefined;
+  let params: Record<string, string | boolean> | undefined;
+
+  if (typeof filterOrStatus === "string") {
+    if (filterOrStatus !== "ALL") {
+      params = { status: filterOrStatus };
+    }
+  } else if (filterOrStatus && typeof filterOrStatus === "object") {
+    params = {};
+    if (filterOrStatus.status && filterOrStatus.status !== "ALL") {
+      params.status = filterOrStatus.status;
+    }
+    if (filterOrStatus.unallocated !== undefined) {
+      params.unallocated = filterOrStatus.unallocated;
+    }
+  }
+
   const response = await api.get<ApiResponse<PgResidentUser[]>>("/api/pg/users", { params });
   return response.data;
 };

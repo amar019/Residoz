@@ -187,6 +187,7 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
         firstName: quickFirstName.trim(),
         lastName: quickLastName.trim(),
         gender: quickGender,
+        joiningDate: new Date().toISOString().split("T")[0],
       };
 
       const res = await createPgUserAPI(payload);
@@ -231,9 +232,16 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
       } else {
         setQuickError(res.message || "Failed to onboard resident.");
       }
-    } catch (err: unknown) {
-      const msg = extractApiErrorMessage(err, "Failed to onboard resident.");
-      setQuickError(msg);
+    } catch (err: any) {
+      if (err.response?.data?.code === "RESIDENT_CURRENTLY_OCCUPIED") {
+        setQuickError(
+          err.response?.data?.message ||
+            "Resident is currently occupying a bed in another PG. They must be vacated by their previous PG first."
+        );
+      } else {
+        const msg = extractApiErrorMessage(err, "Failed to onboard resident.");
+        setQuickError(msg);
+      }
     } finally {
       setIsQuickSubmitting(false);
     }

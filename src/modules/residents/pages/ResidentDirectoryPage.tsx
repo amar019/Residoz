@@ -24,7 +24,7 @@ import {
   Building2,
 } from "lucide-react";
 import { Modal } from "../../../components/common/Modal";
-import { showToastSuccess } from "../../../lib/sweetalert";
+import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import {
   fetchPgUsersThunk,
@@ -466,6 +466,9 @@ export default function ResidentDirectoryPage() {
       lastName: "",
       gender: "MALE",
       dateOfBirth: "",
+      joiningDate: new Date().toISOString().split("T")[0],
+      propertyCode: selectedPropertyFilter !== "ALL" ? selectedPropertyFilter : "",
+      propertyId: "",
     });
     setOnboardFormErrors({});
     setIsOnboardUserModalOpen(true);
@@ -545,6 +548,12 @@ export default function ResidentDirectoryPage() {
       lastName: onboardFormData.lastName.trim(),
       gender: onboardFormData.gender,
       ...(isoDob ? { dateOfBirth: isoDob } : {}),
+      ...(onboardFormData.joiningDate?.trim()
+        ? { joiningDate: onboardFormData.joiningDate.trim() }
+        : {}),
+      ...(onboardFormData.propertyCode?.trim()
+        ? { propertyCode: onboardFormData.propertyCode.trim() }
+        : {}),
     };
 
     const result = await dispatch(createPgUserThunk(payload));
@@ -571,6 +580,19 @@ export default function ResidentDirectoryPage() {
         showToastSuccess("Resident Onboarded Successfully!");
       }
       setTimeout(() => dispatch(clearPgAdminMessages()), 4000);
+    } else if (createPgUserThunk.rejected.match(result)) {
+      const errMsg = result.payload || error || "Failed to onboard resident";
+      if (
+        errMsg.includes("occupying a bed") ||
+        errMsg.includes("RESIDENT_CURRENTLY_OCCUPIED") ||
+        errMsg.includes("vacated")
+      ) {
+        showErrorAlert(
+          "Resident Occupied Elsewhere",
+          errMsg ||
+            "This resident currently holds an active bed in another PG. The resident must be vacated by their previous PG first."
+        );
+      }
     }
   };
 
@@ -581,6 +603,11 @@ export default function ResidentDirectoryPage() {
       lastName: resident.profile?.lastName || "",
       gender: resident.profile?.gender || "MALE",
       dateOfBirth: resident.profile?.dateOfBirth ? resident.profile.dateOfBirth.split("T")[0] : "",
+      joiningDate: resident.joiningDate
+        ? resident.joiningDate.split("T")[0]
+        : resident.profile?.joiningDate
+        ? resident.profile.joiningDate.split("T")[0]
+        : "",
       address: {
         street: resident.profile?.address?.street || "",
         city: resident.profile?.address?.city || "",
@@ -979,12 +1006,18 @@ export default function ResidentDirectoryPage() {
                                 : "No deposit"}
                             </span>
                           </div>
+                        ) : resident.deposit || resident.depositRecord ? (
+                          <div className="space-y-0.5">
+                            <span className="text-[10.5px] text-emerald-700 font-medium block">
+                              Deposit: ₹{Number(resident.deposit?.depositAmount ?? resident.deposit?.amount ?? resident.depositRecord?.amount ?? 0).toLocaleString()}
+                            </span>
+                          </div>
                         ) : (
                           <span className="text-slate-400 text-xs">—</span>
                         )}
                       </td>
 
-                      {/* 4. Due Day & Allocation Date */}
+                      {/* 4. Due Day & Allocation Date / Joining Date */}
                       <td className="py-3 px-3 whitespace-nowrap">
                         {alloc.isAllocated ? (
                           <div className="space-y-0.5">
@@ -1000,7 +1033,14 @@ export default function ResidentDirectoryPage() {
                             </span>
                           </div>
                         ) : (
-                          <span className="text-slate-400 text-xs">—</span>
+                          <div className="space-y-0.5">
+                            <span className="text-[10px] text-slate-400 block font-medium">Joined</span>
+                            <span className="text-[11px] text-slate-700 block font-medium">
+                              {resident.joiningDate || resident.profile?.joiningDate
+                                ? formatDate(resident.joiningDate || resident.profile?.joiningDate!)
+                                : "—"}
+                            </span>
+                          </div>
                         )}
                       </td>
 
@@ -1312,6 +1352,61 @@ export default function ResidentDirectoryPage() {
             </div>
           </div>
 
+          {/* Joining Date and Optional Property Pre-assignment */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-semibold text-slate-700">Joining Date</label>
+                <span className="text-[10px] text-slate-400">Optional</span>
+              </div>
+              <input
+                type="date"
+                value={onboardFormData.joiningDate || ""}
+                onChange={(e) =>
+                  setOnboardFormData({ ...onboardFormData, joiningDate: e.target.value })
+                }
+                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+              />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-semibold text-slate-700">Pre-assign Property</label>
+                <span className="text-[10px] text-slate-400">Optional</span>
+              </div>
+              <select
+                value={onboardFormData.propertyCode || ""}
+                onChange={(e) =>
+                  setOnboardFormData({ ...onboardFormData, propertyCode: e.target.value })
+                }
+                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+              >
+                <option value="">None (Link to tenant)</option>
+                {properties.map((prop) => {
+                  const code = getPropertyCode(prop);
+                  return (
+                    <option key={prop._id || code} value={code}>
+                      {prop.name} ({code})
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          </div>
+
+          {error && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2 animate-in fade-in">
+              <AlertCircle size={15} className="text-rose-600 shrink-0 mt-0.5" />
+              <div className="flex-1 text-[11px] leading-relaxed">
+                <strong className="block font-semibold text-rose-900">
+                  {error.includes("occupying a bed") || error.includes("RESIDENT_CURRENTLY_OCCUPIED")
+                    ? "Resident Occupied Elsewhere"
+                    : "Onboarding Notice"}
+                </strong>
+                <span>{error}</span>
+              </div>
+            </div>
+          )}
+
           <div className="flex gap-3 pt-2">
             <button
               type="button"
@@ -1505,6 +1600,19 @@ export default function ResidentDirectoryPage() {
                   className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
                 />
               </div>
+            </div>
+
+            {/* Joining Date */}
+            <div className="space-y-1">
+              <label className="text-[11px] font-semibold text-slate-700">Joining Date</label>
+              <input
+                type="date"
+                value={editUserFormData.joiningDate || ""}
+                onChange={(e) =>
+                  setEditUserFormData({ ...editUserFormData, joiningDate: e.target.value })
+                }
+                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+              />
             </div>
 
             {/* Emergency Contact */}
@@ -1710,7 +1818,7 @@ export default function ResidentDirectoryPage() {
                 <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">
                   Personal Details
                 </span>
-                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                <div className="grid grid-cols-3 gap-2 text-[11px]">
                   <div>
                     <span className="text-slate-400 block">Gender</span>
                     <span className="font-semibold text-slate-800">
@@ -1725,8 +1833,39 @@ export default function ResidentDirectoryPage() {
                         : "Not specified"}
                     </span>
                   </div>
+                  <div>
+                    <span className="text-slate-400 block">Joining Date</span>
+                    <span className="font-semibold text-emerald-800">
+                      {viewingResident.joiningDate || viewingResident.profile?.joiningDate
+                        ? new Date(viewingResident.joiningDate || viewingResident.profile?.joiningDate!).toLocaleDateString()
+                        : "Not specified"}
+                    </span>
+                  </div>
                 </div>
               </div>
+
+              {/* Security Deposit Details (if available) */}
+              {(viewingResident.deposit || viewingResident.depositRecord) && (
+                <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-100 space-y-1.5">
+                  <span className="text-[10px] font-bold uppercase text-emerald-800 tracking-wider">
+                    Security Deposit Details
+                  </span>
+                  <div className="grid grid-cols-2 gap-2 text-[11px]">
+                    <div>
+                      <span className="text-slate-500 block">Deposit Amount</span>
+                      <span className="font-bold text-emerald-900">
+                        ₹{Number(viewingResident.deposit?.depositAmount ?? viewingResident.deposit?.amount ?? viewingResident.depositRecord?.amount ?? 0).toLocaleString()}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500 block">Deposit Status</span>
+                      <span className="font-semibold text-emerald-800">
+                        {viewingResident.deposit?.status || viewingResident.depositRecord?.status || "RECORDED"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Emergency Contact */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">

@@ -52,6 +52,7 @@ export interface UpdateProfileDTO {
   lastName?: string;
   gender?: Gender;
   dateOfBirth?: string;
+  joiningDate?: string;
   address?: Address;
   emergencyContact?: EmergencyContact;
   profilePhoto?: string;
@@ -131,15 +132,38 @@ export interface PgResidentUser {
   role: string;
   status: UserStatus;
   tenantId: string;
+  joiningDate?: string;
   propertyCode?: string;
   propertyId?: string;
   profile?: UserProfileDetails;
   currentProperty?: ResidentCurrentProperty;
   currentPg?: ResidentCurrentPg;
+  currentBuilding?: {
+    _id: string;
+    name: string;
+  };
+  building?: {
+    _id: string;
+    name: string;
+  };
   currentAllocation?: ResidentCurrentAllocation | null;
+  bedAllocation?: ResidentCurrentAllocation | null;
+  depositRecord?: any;
+  deposit?: {
+    _id?: string;
+    depositAmount?: number;
+    amount?: number;
+    status?: string;
+    paidAt?: string;
+  };
   lastLoginAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface GetPgUsersQueryParams {
+  status?: UserStatus | "ALL" | string;
+  unallocated?: boolean;
 }
 
 export interface UpdateUserStatusDTO {

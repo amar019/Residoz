@@ -12,6 +12,7 @@ import type {
   TenantDetails,
   UpdatePgTenantDTO,
   CreatePgUserDTO,
+  GetPgUsersQueryParams,
   OnboardPgUserResponseData,
   PgResidentUser,
   UpdateProfileDTO,
@@ -75,11 +76,11 @@ export const updatePgMeThunk = createAsyncThunk<
 // 4.3 GET /api/pg/users
 export const fetchPgUsersThunk = createAsyncThunk<
   PgResidentUser[],
-  string | undefined,
+  string | GetPgUsersQueryParams | undefined,
   { rejectValue: string }
->("pgAdmin/fetchPgUsers", async (status, { rejectWithValue }) => {
+>("pgAdmin/fetchPgUsers", async (filter, { rejectWithValue }) => {
   try {
-    const res = await getPgUsersAPI(status);
+    const res = await getPgUsersAPI(filter);
     return res.data;
   } catch (err: any) {
     return rejectWithValue(
@@ -98,8 +99,15 @@ export const createPgUserThunk = createAsyncThunk<
     const res = await createPgUserAPI(payload);
     return res.data;
   } catch (err: any) {
+    const resData = err.response?.data;
+    if (resData?.code === "RESIDENT_CURRENTLY_OCCUPIED") {
+      return rejectWithValue(
+        resData.message ||
+          "Resident is currently occupying a bed in another PG. The resident must be vacated by their previous PG first."
+      );
+    }
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to onboard resident",
+      resData?.message || err.message || "Failed to onboard resident",
     );
   }
 });
@@ -240,6 +248,7 @@ const pgAdminSlice = createSlice({
             undefined;
           const fullResident: PgResidentUser = {
             ...userObj,
+            joiningDate: userObj.joiningDate || profileObj.joiningDate || action.meta.arg.joiningDate,
             propertyCode: propCode,
             propertyId: propId,
             profile: {
