@@ -123,12 +123,12 @@ export const ListingClaimModal: React.FC<ListingClaimModalProps> = ({
       onClose={onClose}
       maxWidth="max-w-lg"
       title={
-        <div className="flex items-center gap-2.5 text-[#111827]">
-          <div className="w-8 h-8 rounded-xl bg-[#285F49]/10 text-[#285F49] flex items-center justify-center border border-[#285F49]/20 shrink-0">
+        <div className="flex items-center gap-2.5 text-[#17251D]">
+          <div className="w-8 h-8 rounded-xl bg-[#28513D]/10 text-[#28513D] flex items-center justify-center border border-[#28513D]/20 shrink-0">
             <Building2 size={18} />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#111827]">
+            <h3 className="text-base font-bold text-[#17251D]">
               Link Listing to Tenant Organization
             </h3>
             <p className="text-xs text-slate-500 font-normal">
@@ -147,16 +147,16 @@ export const ListingClaimModal: React.FC<ListingClaimModalProps> = ({
         )}
 
         {/* Listing Header Preview */}
-        <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-1.5">
+        <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">
               Public Listing
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#285F49]/10 text-[#285F49] border border-[#285F49]/20">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#28513D]/10 text-[#28513D] border border-[#28513D]/20">
               Ready for Claim
             </span>
           </div>
-          <div className="text-sm font-bold text-[#111827]">{listingTitle}</div>
+          <div className="text-sm font-bold text-[#17251D]">{listingTitle}</div>
           <div className="text-xs text-slate-600 flex flex-wrap gap-x-3 gap-y-1">
             <span>Location: {listing.city || listing.address?.city || "—"}</span>
             <span>Owner: {listing.ownerName || listing.contact?.name || "—"}</span>
@@ -179,16 +179,16 @@ export const ListingClaimModal: React.FC<ListingClaimModalProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by tenant name, code, or mobile..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white"
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white"
             />
           </div>
         </div>
 
         {/* Tenants List */}
-        <div className="border border-[#E8E0D8] rounded-2xl max-h-56 overflow-y-auto divide-y divide-slate-100 bg-white">
+        <div className="border border-[#D9DED7] rounded-2xl max-h-56 overflow-y-auto divide-y divide-slate-100 bg-white">
           {isLoadingTenants ? (
             <div className="p-6 text-center text-slate-500 flex flex-col items-center gap-2">
-              <RefreshCw size={18} className="animate-spin text-[#285F49]" />
+              <RefreshCw size={18} className="animate-spin text-[#28513D]" />
               <span>Loading tenant organizations...</span>
             </div>
           ) : filteredTenants.length === 0 ? (
@@ -206,16 +206,16 @@ export const ListingClaimModal: React.FC<ListingClaimModalProps> = ({
                   onClick={() => setSelectedTenantId(tid)}
                   className={`p-3 flex items-center justify-between cursor-pointer transition-all ${
                     isSelected
-                      ? "bg-[#FAF7F2] border-l-4 border-l-[#285F49]"
+                      ? "bg-[#F5F1E8] border-l-4 border-l-[#28513D]"
                       : "hover:bg-slate-50"
                   }`}
                 >
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-xs text-[#111827]">
+                      <span className="font-bold text-xs text-[#17251D]">
                         {tenant.name}
                       </span>
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
                         {tenant.code}
                       </span>
                     </div>
@@ -233,7 +233,7 @@ export const ListingClaimModal: React.FC<ListingClaimModalProps> = ({
                       name="selectedTenant"
                       checked={isSelected}
                       onChange={() => setSelectedTenantId(tid)}
-                      className="accent-[#285F49] w-4 h-4 cursor-pointer"
+                      className="accent-[#28513D] w-4 h-4 cursor-pointer"
                     />
                   </div>
                 </div>
@@ -245,7 +245,7 @@ export const ListingClaimModal: React.FC<ListingClaimModalProps> = ({
         {/* Selected Tenant Confirmation Note */}
         {selectedTenant && (
           <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start gap-2">
-            <ShieldCheck size={16} className="shrink-0 mt-0.5 text-[#285F49]" />
+            <ShieldCheck size={16} className="shrink-0 mt-0.5 text-[#28513D]" />
             <div className="text-xs space-y-0.5">
               <div className="font-bold">
                 Selected: {selectedTenant.name} ({selectedTenant.code})
@@ -264,14 +264,14 @@ export const ListingClaimModal: React.FC<ListingClaimModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={isClaiming}
-            className="px-4 py-2 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-slate-50 font-bold text-xs transition-all disabled:opacity-50 cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-[#D9DED7] text-slate-700 hover:bg-slate-50 font-bold text-xs transition-all disabled:opacity-50 cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isClaiming || !selectedTenantId}
-            className="px-4.5 py-2 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-[#285F49]/20 transition-all disabled:opacity-50 cursor-pointer"
+            className="px-4.5 py-2 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-[#28513D]/20 transition-all disabled:opacity-50 cursor-pointer"
           >
             {isClaiming ? (
               <>

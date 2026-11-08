@@ -5,7 +5,7 @@ import moveImg from "../../../../assets/Move.png";
 
 export const HowItWorksSection: React.FC = () => {
   return (
-    <section className="relative w-full bg-[#FAF5EE] overflow-hidden pt-16 sm:pt-20 pb-12 sm:pb-16">
+    <section className="relative w-full bg-[#F5F1E8] overflow-hidden pt-16 sm:pt-20 pb-12 sm:pb-16">
       {/* Top Wave: Seamless organic transition from White to Warm Cream */}
       <div className="absolute top-0 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none -mt-px z-10">
         <svg
@@ -80,9 +80,9 @@ export const HowItWorksSection: React.FC = () => {
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
         {/* Section Header */}
         <div className="text-center mb-10 sm:mb-12">
-          <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-black text-[#111827] tracking-tight font-display inline-flex items-center justify-center flex-wrap gap-2.5 sm:gap-3.5">
+          <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-black text-[#17251D] tracking-tight font-display inline-flex items-center justify-center flex-wrap gap-2.5 sm:gap-3.5">
             <span>How it</span>
-            <span className="relative inline-flex items-center justify-center px-5 sm:px-6 py-1 -rotate-3 sm:-rotate-6 rounded-full bg-[#285F49] text-white text-2xl sm:text-3xl lg:text-4xl font-black shadow-[3px_3px_0px_0px_#111827] border-2 border-dashed border-[#1B4332]">
+            <span className="relative inline-flex items-center justify-center px-5 sm:px-6 py-1 -rotate-3 sm:-rotate-6 rounded-full bg-[#28513D] text-white text-2xl sm:text-3xl lg:text-4xl font-black shadow-[3px_3px_0px_0px_#17251D] border-2 border-dashed border-[#19382A]">
               works?
             </span>
           </h2>
@@ -100,7 +100,7 @@ export const HowItWorksSection: React.FC = () => {
             >
               <path
                 d="M 12 10 C 18 80, 6 170, 12 250 C 18 330, 6 420, 12 490"
-                stroke="#285F49"
+                stroke="#28513D"
                 strokeWidth="2"
               />
             </svg>
@@ -111,7 +111,7 @@ export const HowItWorksSection: React.FC = () => {
             <div className="relative flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
               {/* Left Photo */}
               <div className="w-full md:w-1/2 flex justify-center md:justify-end">
-                <div className="w-[190px] sm:w-[210px] h-[145px] sm:h-[160px] rounded-3xl overflow-hidden shadow-xs border border-black/5 bg-[#FAF5EE]">
+                <div className="w-[190px] sm:w-[210px] h-[145px] sm:h-[160px] rounded-3xl overflow-hidden shadow-xs border border-black/5 bg-[#F5F1E8]">
                   <img
                     src={discoverImg}
                     alt="Discover verified PGs"
@@ -123,15 +123,15 @@ export const HowItWorksSection: React.FC = () => {
 
               {/* Center Dot (Desktop) */}
               <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center justify-center z-10">
-                <div className="w-5 h-5 rounded-full bg-[#285F49] border-2 border-[#FAF5EE] shadow-xs flex items-center justify-center">
+                <div className="w-5 h-5 rounded-full bg-[#28513D] border-2 border-[#F5F1E8] shadow-xs flex items-center justify-center">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-200" />
                 </div>
               </div>
 
               {/* Right Card */}
               <div className="w-full md:w-1/2 flex justify-center md:justify-start">
-                <div className="w-full max-w-[260px] sm:max-w-[280px] bg-[#FAF5EE] rounded-3xl border border-[#111827] shadow-[4px_4px_0px_0px_#111827] px-5 py-4 sm:px-6 sm:py-5">
-                  <h3 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight font-display">
+                <div className="w-full max-w-[260px] sm:max-w-[280px] bg-[#F5F1E8] rounded-3xl border border-[#17251D] shadow-[4px_4px_0px_0px_#17251D] px-5 py-4 sm:px-6 sm:py-5">
+                  <h3 className="text-lg sm:text-xl font-bold text-[#17251D] tracking-tight font-display">
                     Discover
                   </h3>
                   <p className="mt-1.5 text-xs sm:text-[13px] text-gray-600 leading-relaxed font-normal">
@@ -145,8 +145,8 @@ export const HowItWorksSection: React.FC = () => {
             <div className="relative flex flex-col-reverse md:flex-row items-center justify-between gap-4 md:gap-8">
               {/* Left Card */}
               <div className="w-full md:w-1/2 flex justify-center md:justify-end">
-                <div className="w-full max-w-[260px] sm:max-w-[280px] bg-[#FAF5EE] rounded-3xl border border-[#111827] shadow-[4px_4px_0px_0px_#111827] px-5 py-4 sm:px-6 sm:py-5">
-                  <h3 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight font-display">
+                <div className="w-full max-w-[260px] sm:max-w-[280px] bg-[#F5F1E8] rounded-3xl border border-[#17251D] shadow-[4px_4px_0px_0px_#17251D] px-5 py-4 sm:px-6 sm:py-5">
+                  <h3 className="text-lg sm:text-xl font-bold text-[#17251D] tracking-tight font-display">
                     Connect
                   </h3>
                   <p className="mt-1.5 text-xs sm:text-[13px] text-gray-600 leading-relaxed font-normal">
@@ -157,14 +157,14 @@ export const HowItWorksSection: React.FC = () => {
 
               {/* Center Dot (Desktop) */}
               <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center justify-center z-10">
-                <div className="w-5 h-5 rounded-full bg-[#285F49] border-2 border-[#FAF5EE] shadow-xs flex items-center justify-center">
+                <div className="w-5 h-5 rounded-full bg-[#28513D] border-2 border-[#F5F1E8] shadow-xs flex items-center justify-center">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-200" />
                 </div>
               </div>
 
               {/* Right Photo */}
               <div className="w-full md:w-1/2 flex justify-center md:justify-start">
-                <div className="w-[190px] sm:w-[210px] h-[145px] sm:h-[160px] rounded-3xl overflow-hidden shadow-xs border border-black/5 bg-[#FAF5EE]">
+                <div className="w-[190px] sm:w-[210px] h-[145px] sm:h-[160px] rounded-3xl overflow-hidden shadow-xs border border-black/5 bg-[#F5F1E8]">
                   <img
                     src={connectImg}
                     alt="Connect with compatible roommates"
@@ -179,7 +179,7 @@ export const HowItWorksSection: React.FC = () => {
             <div className="relative flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8">
               {/* Left Photo */}
               <div className="w-full md:w-1/2 flex justify-center md:justify-end">
-                <div className="w-[190px] sm:w-[210px] h-[145px] sm:h-[160px] rounded-3xl overflow-hidden shadow-xs border border-black/5 bg-[#FAF5EE]">
+                <div className="w-[190px] sm:w-[210px] h-[145px] sm:h-[160px] rounded-3xl overflow-hidden shadow-xs border border-black/5 bg-[#F5F1E8]">
                   <img
                     src={moveImg}
                     alt="Book your space and move in"
@@ -191,15 +191,15 @@ export const HowItWorksSection: React.FC = () => {
 
               {/* Center Dot (Desktop) */}
               <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center justify-center z-10">
-                <div className="w-5 h-5 rounded-full bg-[#285F49] border-2 border-[#FAF5EE] shadow-xs flex items-center justify-center">
+                <div className="w-5 h-5 rounded-full bg-[#28513D] border-2 border-[#F5F1E8] shadow-xs flex items-center justify-center">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-200" />
                 </div>
               </div>
 
               {/* Right Card */}
               <div className="w-full md:w-1/2 flex justify-center md:justify-start">
-                <div className="w-full max-w-[260px] sm:max-w-[280px] bg-[#FAF5EE] rounded-3xl border border-[#111827] shadow-[4px_4px_0px_0px_#111827] px-5 py-4 sm:px-6 sm:py-5">
-                  <h3 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight font-display">
+                <div className="w-full max-w-[260px] sm:max-w-[280px] bg-[#F5F1E8] rounded-3xl border border-[#17251D] shadow-[4px_4px_0px_0px_#17251D] px-5 py-4 sm:px-6 sm:py-5">
+                  <h3 className="text-lg sm:text-xl font-bold text-[#17251D] tracking-tight font-display">
                     Move
                   </h3>
                   <p className="mt-1.5 text-xs sm:text-[13px] text-gray-600 leading-relaxed font-normal">

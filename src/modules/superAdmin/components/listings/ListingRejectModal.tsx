@@ -76,12 +76,12 @@ export const ListingRejectModal: React.FC<ListingRejectModalProps> = ({
       onClose={onClose}
       maxWidth="max-w-md"
       title={
-        <div className="flex items-center gap-2.5 text-[#111827]">
+        <div className="flex items-center gap-2.5 text-[#17251D]">
           <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-200 shrink-0">
             <XCircle size={18} />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#111827]">Reject PG Listing</h3>
+            <h3 className="text-base font-bold text-[#17251D]">Reject PG Listing</h3>
             <p className="text-xs text-slate-500 font-normal">
               Review and specify rejection rationale
             </p>
@@ -98,11 +98,11 @@ export const ListingRejectModal: React.FC<ListingRejectModalProps> = ({
         )}
 
         {/* Listing preview banner */}
-        <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-1">
+        <div className="p-3 rounded-xl bg-[#F5F1E8] border border-[#D9DED7] space-y-1">
           <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">
             Target Submission
           </div>
-          <div className="text-sm font-bold text-[#111827] truncate">{listingTitle}</div>
+          <div className="text-sm font-bold text-[#17251D] truncate">{listingTitle}</div>
           <div className="text-xs text-slate-600 flex items-center gap-2">
             <span>Owner: {listing.ownerName || listing.contact?.name || "—"}</span>
             <span>•</span>
@@ -143,7 +143,7 @@ export const ListingRejectModal: React.FC<ListingRejectModalProps> = ({
             value={rejectionReason}
             onChange={(e) => setRejectionReason(e.target.value)}
             placeholder="Explain why this listing is being rejected..."
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-xs text-[#111827] placeholder:text-slate-400 bg-white resize-none"
+            className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-xs text-[#17251D] placeholder:text-slate-400 bg-white resize-none"
           />
         </div>
 
@@ -153,7 +153,7 @@ export const ListingRejectModal: React.FC<ListingRejectModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="px-4 py-2 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-slate-50 font-bold text-xs transition-all disabled:opacity-50 cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-[#D9DED7] text-slate-700 hover:bg-slate-50 font-bold text-xs transition-all disabled:opacity-50 cursor-pointer"
           >
             Cancel
           </button>

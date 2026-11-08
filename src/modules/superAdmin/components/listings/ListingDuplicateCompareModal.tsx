@@ -82,12 +82,12 @@ export const ListingDuplicateCompareModal: React.FC<ListingDuplicateCompareModal
       onClose={onClose}
       maxWidth="max-w-3xl"
       title={
-        <div className="flex items-center gap-2.5 text-[#111827]">
+        <div className="flex items-center gap-2.5 text-[#17251D]">
           <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-300 shrink-0">
             <AlertTriangle size={18} />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#111827]">
+            <h3 className="text-base font-bold text-[#17251D]">
               Duplicate Detection & Property Comparison
             </h3>
             <p className="text-xs text-slate-500 font-normal">
@@ -117,9 +117,9 @@ export const ListingDuplicateCompareModal: React.FC<ListingDuplicateCompareModal
         {/* Side-by-Side Comparison Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Left Column: Submitted Public Listing */}
-          <div className="rounded-2xl border border-[#E8E0D8] bg-[#FAF7F2] p-4 space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E8E0D8]">
-              <span className="font-bold text-xs text-[#285F49] uppercase tracking-wide">
+          <div className="rounded-2xl border border-[#D9DED7] bg-[#F5F1E8] p-4 space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-[#D9DED7]">
+              <span className="font-bold text-xs text-[#28513D] uppercase tracking-wide">
                 1. Submitted Public Listing
               </span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
@@ -130,7 +130,7 @@ export const ListingDuplicateCompareModal: React.FC<ListingDuplicateCompareModal
             <div className="space-y-2.5 text-xs">
               <div>
                 <span className="text-[10.5px] font-bold text-slate-500 uppercase">PG Name</span>
-                <div className="font-bold text-sm text-[#111827]">{listingTitle}</div>
+                <div className="font-bold text-sm text-[#17251D]">{listingTitle}</div>
               </div>
 
               <div>
@@ -172,7 +172,7 @@ export const ListingDuplicateCompareModal: React.FC<ListingDuplicateCompareModal
                 {listingRent && (
                   <div className="text-right">
                     <span className="text-[10.5px] font-bold text-slate-500 uppercase">Starting Rent</span>
-                    <div className="font-bold text-xs text-[#285F49] mt-0.5 font-mono">
+                    <div className="font-bold text-xs text-[#28513D] mt-0.5 font-mono">
                       ₹{listingRent.toLocaleString()}/mo
                     </div>
                   </div>
@@ -197,7 +197,7 @@ export const ListingDuplicateCompareModal: React.FC<ListingDuplicateCompareModal
                 <span className="text-[10.5px] font-bold text-slate-500 uppercase">
                   Registered Property
                 </span>
-                <div className="font-bold text-sm text-[#111827]">
+                <div className="font-bold text-sm text-[#17251D]">
                   {regPropName}
                 </div>
               </div>
@@ -261,7 +261,7 @@ export const ListingDuplicateCompareModal: React.FC<ListingDuplicateCompareModal
           <ul className="list-disc pl-4 space-y-1 text-[11px] text-slate-600">
             <li>
               <strong>If it's the exact same property:</strong> Link it to the existing tenant via{" "}
-              <span className="text-[#285F49] font-bold">Claim Listing</span>, or reject it as a duplicate submission.
+              <span className="text-[#28513D] font-bold">Claim Listing</span>, or reject it as a duplicate submission.
             </li>
             <li>
               <strong>If it's a new separate branch / building:</strong> You can approve it as a distinct listing and optionally link it to their tenant account later.
@@ -274,7 +274,7 @@ export const ListingDuplicateCompareModal: React.FC<ListingDuplicateCompareModal
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-slate-50 font-bold text-xs transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-[#D9DED7] text-slate-700 hover:bg-slate-50 font-bold text-xs transition-all cursor-pointer"
           >
             Close Comparison
           </button>
@@ -315,7 +315,7 @@ export const ListingDuplicateCompareModal: React.FC<ListingDuplicateCompareModal
                   onClose();
                   onApprove();
                 }}
-                className="px-4 py-2 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-[#285F49]/20 transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-[#28513D]/20 transition-all cursor-pointer"
               >
                 <CheckCircle2 size={14} />
                 <span>Approve Listing</span>

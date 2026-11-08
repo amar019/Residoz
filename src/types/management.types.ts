@@ -30,12 +30,26 @@ export interface UserProfileDetails {
   propertyId?: string;
 }
 
+export interface TenantSubscriptionInfo {
+  status?: "TRIAL" | "ACTIVE" | "PENDING_VERIFICATION" | "GRACE_PERIOD" | "EXPIRED";
+  daysRemaining?: number;
+  trialStartDate?: string;
+  trialEndDate?: string;
+  currentPeriodStart?: string | null;
+  currentPeriodEnd?: string | null;
+  planId?: any;
+}
+
 export interface TenantDetails {
   _id?: string;
   code: string;
   name: string;
   contactMobile?: string;
   status?: "ACTIVE" | "INACTIVE" | "SUSPENDED";
+  subscription?: TenantSubscriptionInfo;
+  daysRemaining?: number;
+  trialStartDate?: string;
+  trialEndDate?: string;
   createdAt?: string;
   updatedAt?: string;
 }

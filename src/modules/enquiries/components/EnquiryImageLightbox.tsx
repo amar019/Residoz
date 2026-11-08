@@ -143,7 +143,7 @@ export const EnquiryImageLightbox: React.FC<EnquiryImageLightboxProps> = ({
               }}
               className={`relative w-12 h-12 rounded-lg overflow-hidden border-2 transition shrink-0 cursor-pointer ${
                 idx === currentIndex
-                  ? "border-[#285F49] ring-2 ring-[#285F49]/40 scale-105"
+                  ? "border-[#28513D] ring-2 ring-[#28513D]/40 scale-105"
                   : "border-white/20 opacity-60 hover:opacity-100"
               }`}
             >

@@ -398,19 +398,19 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
       >
         <div className="p-6 space-y-5">
             {/* Property Summary Pill */}
-            <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center justify-between gap-3">
+            <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-sm text-[#111827] truncate">
+                  <h3 className="font-bold text-sm text-[#17251D] truncate">
                     {createdProperty.name}
                   </h3>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] shrink-0">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] shrink-0">
                     {createdProperty.pgType === "CO_ED" ? "Co-Ed" : `${createdProperty.pgType} Hostel`}
                   </span>
                 </div>
                 {formattedAddress && (
                   <p className="text-xs text-slate-500 mt-0.5 truncate flex items-center gap-1">
-                    <MapPin size={12} className="text-[#285F49] shrink-0" />
+                    <MapPin size={12} className="text-[#28513D] shrink-0" />
                     <span>{formattedAddress}</span>
                   </p>
                 )}
@@ -421,21 +421,21 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
             </div>
 
             {/* Auto-Generated Property Code Container */}
-            <div className="p-5 rounded-3xl bg-gradient-to-br from-[#FAF7F2] to-[#F7EEE5]/60 border-2 border-[#285F49]/25 text-center space-y-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#285F49]/10 text-[#285F49] text-[10px] font-bold uppercase tracking-wider">
+            <div className="p-5 rounded-3xl bg-gradient-to-br from-[#F5F1E8] to-[#F5F1E8]/60 border-2 border-[#28513D]/25 text-center space-y-3">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#28513D]/10 text-[#28513D] text-[10px] font-bold uppercase tracking-wider">
                 <Sparkles size={11} /> Auto-Generated Unique Code
               </span>
 
               <div className="flex items-center justify-center gap-2 pt-1">
-                <div className="px-6 py-2.5 rounded-2xl bg-white border border-[#E8E0D8] shadow-xs select-all">
-                  <span className="font-mono text-3xl font-black text-[#285F49] tracking-widest">
+                <div className="px-6 py-2.5 rounded-2xl bg-white border border-[#D9DED7] shadow-xs select-all">
+                  <span className="font-mono text-3xl font-black text-[#28513D] tracking-widest">
                     {propCode || "N/A"}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleCopyCode(propCode)}
-                  className="h-12 px-4 rounded-2xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#285F49]/20 transition cursor-pointer"
+                  className="h-12 px-4 rounded-2xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#28513D]/20 transition cursor-pointer"
                   title="Copy Code"
                 >
                   {hasCopiedCode ? <Check size={16} /> : <Copy size={16} />}
@@ -463,7 +463,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
               <button
                 type="button"
                 onClick={() => handleCopyInvite(createdProperty.name, propCode)}
-                className="flex-1 h-11 px-4 rounded-xl bg-white hover:bg-[#FAF7F2] text-[#285F49] border border-[#E8E0D8] text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+                className="flex-1 h-11 px-4 rounded-xl bg-white hover:bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 {hasCopiedInvite ? <Check size={15} /> : <Copy size={15} />}
                 <span>{hasCopiedInvite ? "Invite Copied!" : "Copy Full Invite"}</span>
@@ -471,9 +471,9 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
             </div>
 
             {/* Educational Info Box */}
-            <div className="p-3.5 rounded-2xl bg-[#F7EEE5]/70 border border-[#E8E0D8] text-xs text-slate-700 space-y-1">
-              <p className="font-bold text-[#111827] flex items-center gap-1.5">
-                <Building2 size={14} className="text-[#285F49]" /> Resident Registration Flow
+            <div className="p-3.5 rounded-2xl bg-[#F5F1E8]/70 border border-[#D9DED7] text-xs text-slate-700 space-y-1">
+              <p className="font-bold text-[#17251D] flex items-center gap-1.5">
+                <Building2 size={14} className="text-[#28513D]" /> Resident Registration Flow
               </p>
               <p className="text-[11px] text-slate-600 leading-relaxed">
                 When prospective residents enter <strong>{propCode}</strong> on the Residoz registration screen, they will see <strong>{createdProperty.name}</strong> confirmed immediately, linking their profile directly to this building.
@@ -481,11 +481,11 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
             </div>
 
             {/* Footer Navigation */}
-            <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[#E8E0D8]">
+            <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[#D9DED7]">
               <button
                 type="button"
                 onClick={handleResetAndClose}
-                className="px-5 py-2.5 rounded-xl border border-[#E8E0D8] hover:bg-[#FAF7F2] text-slate-700 text-xs font-bold transition cursor-pointer"
+                className="px-5 py-2.5 rounded-xl border border-[#D9DED7] hover:bg-[#F5F1E8] text-slate-700 text-xs font-bold transition cursor-pointer"
               >
                 Done
               </button>
@@ -496,7 +496,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                   handleResetAndClose();
                   navigate(`/properties/${id}`);
                 }}
-                className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#285F49]/20 transition cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#28513D]/20 transition cursor-pointer"
               >
                 <span>View Property Details</span>
                 <ArrowRight size={14} />
@@ -527,8 +527,8 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
 
           {/* Section 1: Basic Information */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#285F49]" />
+            <h3 className="text-xs font-bold text-[#17251D] uppercase tracking-wider flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#28513D]" />
               Basic Information
             </h3>
 
@@ -545,10 +545,10 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                     setName(e.target.value);
                     if (formErrors.name) setFormErrors((prev) => ({ ...prev, name: undefined }));
                   }}
-                  className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                  className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#17251D] focus:outline-none transition ${
                     formErrors.name
                       ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
-                      : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                      : "border-[#D9DED7] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15"
                   }`}
                 />
                 {formErrors.name && (
@@ -578,8 +578,8 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                       }}
                       className={`h-10 rounded-xl text-xs font-bold transition flex items-center justify-center border cursor-pointer ${
                         pgType === type
-                          ? "bg-[#285F49] border-[#285F49] text-white shadow-2xs"
-                          : "bg-white border-[#E8E0D8] text-slate-600 hover:bg-[#FAF7F2]"
+                          ? "bg-[#28513D] border-[#28513D] text-white shadow-2xs"
+                          : "bg-white border-[#D9DED7] text-slate-600 hover:bg-[#F5F1E8]"
                       }`}
                     >
                       {type === "BOYS" ? "Boys" : type === "GIRLS" ? "Girls" : "Co-Ed"}
@@ -598,8 +598,8 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
 
           {/* Section 2: Address */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-2">
-              <MapPin size={14} className="text-[#285F49]" />
+            <h3 className="text-xs font-bold text-[#17251D] uppercase tracking-wider flex items-center gap-2">
+              <MapPin size={14} className="text-[#28513D]" />
               Address Details
             </h3>
 
@@ -616,10 +616,10 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                     setStreet(e.target.value);
                     if (formErrors.street) setFormErrors((prev) => ({ ...prev, street: undefined }));
                   }}
-                  className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                  className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#17251D] focus:outline-none transition ${
                     formErrors.street
                       ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
-                      : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                      : "border-[#D9DED7] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15"
                   }`}
                 />
                 {formErrors.street && (
@@ -643,10 +643,10 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                       setCity(e.target.value);
                       if (formErrors.city) setFormErrors((prev) => ({ ...prev, city: undefined }));
                     }}
-                    className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                    className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#17251D] focus:outline-none transition ${
                       formErrors.city
                         ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
-                        : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                        : "border-[#D9DED7] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15"
                     }`}
                   />
                   {formErrors.city && (
@@ -669,10 +669,10 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                       setState(e.target.value);
                       if (formErrors.state) setFormErrors((prev) => ({ ...prev, state: undefined }));
                     }}
-                    className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                    className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#17251D] focus:outline-none transition ${
                       formErrors.state
                         ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
-                        : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                        : "border-[#D9DED7] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15"
                     }`}
                   />
                   {formErrors.state && (
@@ -695,10 +695,10 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                       setZipCode(e.target.value);
                       if (formErrors.zipCode) setFormErrors((prev) => ({ ...prev, zipCode: undefined }));
                     }}
-                    className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                    className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#17251D] focus:outline-none transition ${
                       formErrors.zipCode
                         ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
-                        : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                        : "border-[#D9DED7] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15"
                     }`}
                   />
                   {formErrors.zipCode && (
@@ -714,8 +714,8 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
 
           {/* Section 3: Contact */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-2">
-              <Phone size={14} className="text-[#285F49]" />
+            <h3 className="text-xs font-bold text-[#17251D] uppercase tracking-wider flex items-center gap-2">
+              <Phone size={14} className="text-[#28513D]" />
               Contact Information
             </h3>
 
@@ -730,7 +730,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                   </span>
                 </div>
                 <div className="relative">
-                  <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 pointer-events-none select-none text-slate-400 text-xs font-semibold border-r border-[#E8E0D8] pr-2">
+                  <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 pointer-events-none select-none text-slate-400 text-xs font-semibold border-r border-[#D9DED7] pr-2">
                     <Phone size={12} className="text-slate-400" />
                     <span>+91</span>
                   </div>
@@ -774,10 +774,10 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                       setPhone(onlyDigits);
                       if (formErrors.phone) setFormErrors((prev) => ({ ...prev, phone: undefined }));
                     }}
-                    className={`w-full h-10 pl-16 pr-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                    className={`w-full h-10 pl-16 pr-3.5 rounded-xl border bg-white text-xs text-[#17251D] focus:outline-none transition ${
                       formErrors.phone
                         ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
-                        : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                        : "border-[#D9DED7] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15"
                     }`}
                   />
                 </div>
@@ -801,10 +801,10 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                     setEmail(e.target.value);
                     if (formErrors.email) setFormErrors((prev) => ({ ...prev, email: undefined }));
                   }}
-                  className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#111827] focus:outline-none transition ${
+                  className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs text-[#17251D] focus:outline-none transition ${
                     formErrors.email
                       ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
-                      : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                      : "border-[#D9DED7] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15"
                   }`}
                 />
                 {formErrors.email && (
@@ -820,8 +820,8 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
           {/* Section 4: Photo File Upload (Multipart Form Data up to 10 files, 5MB each) */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-2">
-                <Upload size={14} className="text-[#285F49]" />
+              <h3 className="text-xs font-bold text-[#17251D] uppercase tracking-wider flex items-center gap-2">
+                <Upload size={14} className="text-[#28513D]" />
                 Property Photos (Direct Upload or Cloudinary)
               </h3>
               <span className="text-[11px] text-slate-400 font-medium">
@@ -837,7 +837,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                 e.preventDefault();
                 handleFileSelect(e.dataTransfer.files);
               }}
-              className="p-6 border-2 border-dashed border-[#E8E0D8] hover:border-[#285F49] rounded-2xl bg-[#FAF7F2] hover:bg-[#F7EEE5]/50 transition-all cursor-pointer text-center group"
+              className="p-6 border-2 border-dashed border-[#D9DED7] hover:border-[#28513D] rounded-2xl bg-[#F5F1E8] hover:bg-[#F5F1E8]/50 transition-all cursor-pointer text-center group"
             >
               <input
                 ref={fileInputRef}
@@ -847,10 +847,10 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                 className="hidden"
                 onChange={(e) => handleFileSelect(e.target.files)}
               />
-              <div className="w-12 h-12 rounded-2xl bg-[#F0D8C0]/50 border border-[#E8E0D8] text-[#285F49] flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-2xl bg-[#F0D8C0]/50 border border-[#D9DED7] text-[#28513D] flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
                 <Upload size={22} />
               </div>
-              <p className="text-xs font-bold text-[#111827]">
+              <p className="text-xs font-bold text-[#17251D]">
                 Click or drag & drop property photos here
               </p>
               <p className="text-[11px] text-slate-500 mt-0.5">
@@ -868,7 +868,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                   {files.map((file, idx) => (
                     <div
                       key={idx}
-                      className="relative rounded-xl border border-[#E8E0D8] bg-white overflow-hidden shadow-2xs group"
+                      className="relative rounded-xl border border-[#D9DED7] bg-white overflow-hidden shadow-2xs group"
                     >
                       <img
                         src={filePreviews[idx]}
@@ -876,7 +876,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                         className="w-full h-20 object-cover"
                       />
                       <div className="p-1.5 bg-white text-[10px] text-slate-500 truncate">
-                        <p className="font-medium text-[#111827] truncate">{file.name}</p>
+                        <p className="font-medium text-[#17251D] truncate">{file.name}</p>
                         <p className="text-[9px]">{(file.size / (1024 * 1024)).toFixed(2)} MB</p>
                       </div>
                       <button
@@ -904,12 +904,12 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                   placeholder="https://res.cloudinary.com/.../photo.webp"
                   value={customPhotoUrl}
                   onChange={(e) => setCustomPhotoUrl(e.target.value)}
-                  className="flex-1 h-9 px-3 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                  className="flex-1 h-9 px-3 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] focus:outline-none focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15"
                 />
                 <button
                   type="button"
                   onClick={handleAddCustomPhotoUrl}
-                  className="px-3.5 h-9 rounded-xl bg-[#FAF7F2] hover:bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+                  className="px-3.5 h-9 rounded-xl bg-[#F5F1E8] hover:bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
                 >
                   <Plus size={14} /> Add URL
                 </button>
@@ -920,7 +920,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                   {photoUrls.map((url, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#FAF7F2] border border-[#E8E0D8] text-xs text-slate-600 font-mono text-[11px]"
+                      className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#F5F1E8] border border-[#D9DED7] text-xs text-slate-600 font-mono text-[11px]"
                     >
                       <span className="truncate flex-1">{url}</span>
                       <button
@@ -939,8 +939,8 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
 
           {/* Section 5: Amenities */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-2">
-              <Check size={14} className="text-[#285F49]" />
+            <h3 className="text-xs font-bold text-[#17251D] uppercase tracking-wider flex items-center gap-2">
+              <Check size={14} className="text-[#28513D]" />
               Amenities
             </h3>
 
@@ -954,8 +954,8 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                     onClick={() => toggleAmenity(amenity)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition border flex items-center gap-1.5 cursor-pointer ${
                       isSelected
-                        ? "bg-[#285F49] text-white border-[#285F49] shadow-2xs"
-                        : "bg-white text-slate-600 border-[#E8E0D8] hover:border-slate-300"
+                        ? "bg-[#28513D] text-white border-[#28513D] shadow-2xs"
+                        : "bg-white text-slate-600 border-[#D9DED7] hover:border-slate-300"
                     }`}
                   >
                     {isSelected && <Check size={13} />}
@@ -978,12 +978,12 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                     handleAddCustomAmenity();
                   }
                 }}
-                className="flex-1 h-8 px-3 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                className="flex-1 h-8 px-3 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] focus:outline-none focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15"
               />
               <button
                 type="button"
                 onClick={handleAddCustomAmenity}
-                className="px-3 h-8 rounded-xl bg-[#FAF7F2] hover:bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                className="px-3 h-8 rounded-xl bg-[#F5F1E8] hover:bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] text-xs font-semibold flex items-center gap-1 cursor-pointer"
               >
                 <Plus size={13} /> Add
               </button>
@@ -992,8 +992,8 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
 
           {/* Section 6: House Rules */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-2">
-              <ShieldAlert size={14} className="text-[#285F49]" />
+            <h3 className="text-xs font-bold text-[#17251D] uppercase tracking-wider flex items-center gap-2">
+              <ShieldAlert size={14} className="text-[#28513D]" />
               House Rules
             </h3>
 
@@ -1007,8 +1007,8 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                     onClick={() => toggleRule(rule)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition border flex items-center gap-1.5 cursor-pointer ${
                       isSelected
-                        ? "bg-[#111827] text-white border-[#111827] shadow-2xs"
-                        : "bg-white text-slate-600 border-[#E8E0D8] hover:border-slate-300"
+                        ? "bg-[#17251D] text-white border-[#17251D] shadow-2xs"
+                        : "bg-white text-slate-600 border-[#D9DED7] hover:border-slate-300"
                     }`}
                   >
                     {isSelected && <Check size={13} />}
@@ -1031,12 +1031,12 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                     handleAddCustomRule();
                   }
                 }}
-                className="flex-1 h-8 px-3 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                className="flex-1 h-8 px-3 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] focus:outline-none focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15"
               />
               <button
                 type="button"
                 onClick={handleAddCustomRule}
-                className="px-3 h-8 rounded-xl bg-[#FAF7F2] hover:bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                className="px-3 h-8 rounded-xl bg-[#F5F1E8] hover:bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] text-xs font-semibold flex items-center gap-1 cursor-pointer"
               >
                 <Plus size={13} /> Add
               </button>
@@ -1044,12 +1044,12 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
           </div>
 
           {/* Footer Submit */}
-          <div className="pt-4 border-t border-[#E8E0D8] flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-[#D9DED7] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={handleResetAndClose}
               disabled={isSubmitting}
-              className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-slate-600 hover:bg-[#FAF7F2] text-xs font-semibold transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-[#D9DED7] text-slate-600 hover:bg-[#F5F1E8] text-xs font-semibold transition cursor-pointer"
             >
               Cancel
             </button>
@@ -1057,7 +1057,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition flex items-center gap-2 cursor-pointer"
+              className="px-6 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#28513D]/20 transition flex items-center gap-2 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

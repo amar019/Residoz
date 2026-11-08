@@ -79,6 +79,52 @@ api.interceptors.response.use(
       ).toLowerCase();
       const url = error.config?.url || "";
 
+      // 1. Account Suspended Check (e.g. resident suspended by PG Admin)
+      const errorCode = data?.error?.code || data?.code;
+      if (errorCode === "ACCOUNT_SUSPENDED") {
+        console.warn("Account suspended. Clearing session and routing to /suspended");
+        localStorage.removeItem("residoz_access_token");
+        localStorage.removeItem("residoz_refresh_token");
+        localStorage.removeItem("residoz_user");
+        localStorage.removeItem("residoz_profile");
+        window.dispatchEvent(new CustomEvent("residoz:account_suspended"));
+        if (!window.location.pathname.startsWith("/suspended")) {
+          window.location.href = "/suspended";
+        }
+        return Promise.reject(error);
+      }
+
+      // 2. Subscription Expired Check (Rule 6: Read-Only Preservation)
+      if (errorCode === "SUBSCRIPTION_EXPIRED") {
+        // Do NOT log the user out - read-only access and data exports are strictly preserved!
+        window.dispatchEvent(
+          new CustomEvent("residoz:subscription_expired", {
+            detail: data?.error?.details || data?.details || null,
+          }),
+        );
+        return Promise.reject(error);
+      }
+
+      // 3. Bed Limit Exceeded Check (Rule 2: Zero Data Loss / Upgrade Dialog)
+      if (errorCode === "PLAN_BED_LIMIT_EXCEEDED") {
+        window.dispatchEvent(
+          new CustomEvent("residoz:bed_limit_exceeded", {
+            detail: data?.error?.details || data?.details || null,
+          }),
+        );
+        return Promise.reject(error);
+      }
+
+      // 4. Property Limit Exceeded Check (Rule 3: Multi-property tier check)
+      if (errorCode === "PLAN_PROPERTY_LIMIT_EXCEEDED") {
+        window.dispatchEvent(
+          new CustomEvent("residoz:property_limit_exceeded", {
+            detail: data?.error?.details || data?.details || null,
+          }),
+        );
+        return Promise.reject(error);
+      }
+
       // Avoid redirecting when failing login attempt (e.g. wrong password)
       const isLoginRequest = url.includes("/api/auth/login");
 

@@ -104,11 +104,11 @@ export const Modal: React.FC<ModalProps> = ({
         {/* Header */}
         {!hideHeader && (
           <div
-            className={`flex items-center justify-between px-6 py-4.5 border-b border-[#E8E0D8] bg-white shrink-0 ${headerClassName}`}
+            className={`flex items-center justify-between px-6 py-4.5 border-b border-[#D9DED7] bg-white shrink-0 ${headerClassName}`}
           >
             <div className="flex items-center gap-3 min-w-0">
               {IconOrElement && (
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#285F49] border border-emerald-100/60 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#28513D] border border-emerald-100/60 flex items-center justify-center shrink-0">
                   {renderIcon()}
                 </div>
               )}
@@ -116,7 +116,7 @@ export const Modal: React.FC<ModalProps> = ({
                 {title && (
                   <h2
                     id={ariaLabelledBy}
-                    className="text-[17px] font-bold text-[#111827] tracking-tight truncate leading-tight"
+                    className="text-[17px] font-bold text-[#17251D] tracking-tight truncate leading-tight"
                   >
                     {title}
                   </h2>
@@ -151,7 +151,7 @@ export const Modal: React.FC<ModalProps> = ({
 
         {/* Footer */}
         {footer && (
-          <div className="px-6 py-4 border-t border-[#E8E0D8] bg-white flex items-center justify-end gap-3 shrink-0">
+          <div className="px-6 py-4 border-t border-[#D9DED7] bg-white flex items-center justify-end gap-3 shrink-0">
             {footer}
           </div>
         )}

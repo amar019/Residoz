@@ -31,7 +31,7 @@ export const WhyChooseUsSection: React.FC = () => {
   ];
 
   return (
-    <section className="py-16 bg-white border-b border-[#E8E0D8]">
+    <section className="py-16 bg-white border-b border-[#D9DED7]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-12">
 
@@ -49,9 +49,9 @@ export const WhyChooseUsSection: React.FC = () => {
             return (
               <div
                 key={i}
-                className="bg-[#FAFAF8] p-6 rounded-2xl border border-[#E8E0D8] hover:border-[#285F49]/40 hover:bg-[#F7EEE5]/30 transition-all duration-200 group"
+                className="bg-[#FDFCF8] p-6 rounded-2xl border border-[#D9DED7] hover:border-[#28513D]/40 hover:bg-[#F5F1E8]/30 transition-all duration-200 group"
               >
-                <div className="w-12 h-12 rounded-xl bg-[#285F49]/10 text-[#285F49] flex items-center justify-center mb-4 group-hover:bg-[#285F49] group-hover:text-white transition-colors">
+                <div className="w-12 h-12 rounded-xl bg-[#28513D]/10 text-[#28513D] flex items-center justify-center mb-4 group-hover:bg-[#28513D] group-hover:text-white transition-colors">
                   <Icon className="w-6 h-6" />
                 </div>
                 <h3 className="text-base font-bold text-gray-900 mb-2">

@@ -241,7 +241,7 @@ export const EnquiryChangeStatusModal: React.FC<EnquiryChangeStatusModalProps> =
               value={statusNote}
               onChange={(e) => setStatusNote(e.target.value)}
               placeholder='e.g., "Plumber dispatched to fix pipe"'
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] transition"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] transition"
             />
           </div>
 
@@ -259,14 +259,14 @@ export const EnquiryChangeStatusModal: React.FC<EnquiryChangeStatusModalProps> =
               type="button"
               onClick={onClose}
               disabled={isUpdatingStatus}
-              className="flex-1 h-10 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
+              className="flex-1 h-10 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#D9DED7]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isUpdatingStatus}
-              className="flex-1 h-10 rounded-xl bg-[#285F49] hover:bg-[#1E4837] active:bg-[#163629] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-[#285F49]/20 disabled:opacity-50"
+              className="flex-1 h-10 rounded-xl bg-[#28513D] hover:bg-[#19382A] active:bg-[#19382A] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-[#28513D]/20 disabled:opacity-50"
             >
               {isUpdatingStatus ? (
                 <>

@@ -41,7 +41,7 @@ export const ListingStatusBadge: React.FC<StatusBadgeProps> = ({
       <span
         className={`inline-flex items-center font-bold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs ${sizeClasses}`}
       >
-        <CheckCircle2 size={size === "sm" ? 11 : 13} className="shrink-0 text-[#285F49]" />
+        <CheckCircle2 size={size === "sm" ? 11 : 13} className="shrink-0 text-[#28513D]" />
         <span>Approved</span>
       </span>
     );

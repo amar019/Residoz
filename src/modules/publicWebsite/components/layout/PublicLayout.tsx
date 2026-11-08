@@ -8,7 +8,7 @@ export const PublicLayout: React.FC = () => {
   const hideFooter = location.pathname.startsWith("/list-your-pg");
 
   return (
-    <div className="h-full w-full overflow-y-auto flex flex-col bg-[#FAFAF8] custom-scrollbar selection:bg-[#285F49]/15 selection:text-[#17372A]">
+    <div className="h-full w-full overflow-y-auto flex flex-col bg-[#FDFCF8] custom-scrollbar selection:bg-[#28513D]/15 selection:text-[#19382A]">
       <PublicNavbar />
       <main className="flex-1 w-full animate-page-enter">
         <Outlet />

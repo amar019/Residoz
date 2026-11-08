@@ -13,7 +13,7 @@ export const PublicFooter: React.FC = () => {
   const processedLogo = useProcessedLogo(logoImg);
 
   return (
-    <footer className="bg-[#17372A] text-white border-t border-[#1F4B39] mt-auto">
+    <footer className="bg-[#19382A] text-white border-t border-[#19382A] mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Brand Info */}
@@ -162,7 +162,7 @@ export const PublicFooter: React.FC = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 mt-10 border-t border-[#1F4B39] flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
+        <div className="pt-8 mt-10 border-t border-[#19382A] flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
           <p>© {new Date().getFullYear()} Residoz. All rights reserved.</p>
           <div className="flex items-center gap-4">
             <Link to="/explore" className="hover:text-white transition-colors">

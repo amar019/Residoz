@@ -147,19 +147,19 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
       role="dialog"
     >
       <div
-        className="relative w-full bg-white rounded-[24px] shadow-2xl shadow-slate-900/20 border border-[#E8E0D8] overflow-hidden flex flex-col max-h-[calc(100dvh-32px)] animate-in fade-in zoom-in-95 duration-200"
+        className="relative w-full bg-white rounded-[24px] shadow-2xl shadow-slate-900/20 border border-[#D9DED7] overflow-hidden flex flex-col max-h-[calc(100dvh-32px)] animate-in fade-in zoom-in-95 duration-200"
         style={{ width: "min(640px, calc(100vw - 32px))" }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-[#E8E0D8] bg-[#FAF7F2]">
+        <div className="flex items-center justify-between p-6 border-b border-[#D9DED7] bg-[#F5F1E8]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FAF7F2] to-white text-[#285F49] flex items-center justify-center border border-[#E8E0D8] shadow-2xs">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#F5F1E8] to-white text-[#28513D] flex items-center justify-center border border-[#D9DED7] shadow-2xs">
               <ShieldCheck size={20} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-[#111827]">Security Deposit Record</h2>
+                <h2 className="text-base font-bold text-[#17251D]">Security Deposit Record</h2>
                 {deposit && (
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStatusBadge(
@@ -187,7 +187,7 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
         <div className="p-6 space-y-4 max-h-[80vh] overflow-y-auto custom-scrollbar">
           {isLoading ? (
             <div className="py-12 flex flex-col items-center justify-center gap-3 text-slate-400">
-              <Loader2 size={24} className="animate-spin text-[#285F49]" />
+              <Loader2 size={24} className="animate-spin text-[#28513D]" />
               <p className="text-xs">Loading deposit details...</p>
             </div>
           ) : errorMessage ? (
@@ -199,12 +199,12 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
             <>
               {/* Resident & Room Tile */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-1">
+                <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-1">
                   <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider">
                     <User size={13} />
                     <span>Resident</span>
                   </div>
-                  <p className="font-bold text-sm text-[#111827]">{residentName}</p>
+                  <p className="font-bold text-sm text-[#17251D]">{residentName}</p>
                   {deposit.resident?.mobile && (
                     <p className="text-xs text-slate-500">{deposit.resident.mobile}</p>
                   )}
@@ -213,12 +213,12 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
                   )}
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-1">
+                <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-1">
                   <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider">
                     <Building2 size={13} />
                     <span>Location</span>
                   </div>
-                  <p className="font-bold text-sm text-[#111827]">{propertyName}</p>
+                  <p className="font-bold text-sm text-[#17251D]">{propertyName}</p>
                   <p className="text-xs text-slate-500 font-medium">
                     {roomBedInfo || "Room / Bed allocated"}
                   </p>
@@ -226,14 +226,14 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
               </div>
 
               {/* Financial Balance Summary */}
-              <div className="p-4 rounded-2xl border border-[#E8E0D8] bg-white shadow-2xs space-y-3">
+              <div className="p-4 rounded-2xl border border-[#D9DED7] bg-white shadow-2xs space-y-3">
                 <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                   Financial Terms & Balances
                 </h4>
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                     <span className="text-[10px] font-semibold text-slate-500 block">Stipulated</span>
-                    <span className="text-sm font-bold text-[#111827]">
+                    <span className="text-sm font-bold text-[#17251D]">
                       ₹{deposit.depositAmount.toLocaleString()}
                     </span>
                   </div>
@@ -253,7 +253,7 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
 
                 {/* Settlement numbers if refunded/deducted */}
                 {((deposit.refundAmount || 0) > 0 || (deposit.deductionAmount || 0) > 0) && (
-                  <div className="pt-2 border-t border-[#E8E0D8] grid grid-cols-2 gap-2 text-center text-xs">
+                  <div className="pt-2 border-t border-[#D9DED7] grid grid-cols-2 gap-2 text-center text-xs">
                     <div className="p-2 rounded-xl bg-purple-50 text-purple-900 border border-purple-100">
                       <span className="text-[10px] text-purple-600 block">Refunded to Resident</span>
                       <span className="font-bold">₹{(deposit.refundAmount || 0).toLocaleString()}</span>
@@ -267,18 +267,18 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
               </div>
 
               {/* Payment Details */}
-              <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2 text-xs">
+              <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2 text-xs">
                 <h4 className="font-bold text-slate-700 uppercase tracking-wider text-[11px]">
                   Payment Details
                 </h4>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <span className="text-slate-400 block text-[10px]">Payment Method:</span>
-                    <span className="font-semibold text-[#111827]">{deposit.paymentMethod || "—"}</span>
+                    <span className="font-semibold text-[#17251D]">{deposit.paymentMethod || "—"}</span>
                   </div>
                   <div>
                     <span className="text-slate-400 block text-[10px]">Payment Date:</span>
-                    <span className="font-semibold text-[#111827]">
+                    <span className="font-semibold text-[#17251D]">
                       {deposit.paymentDate
                         ? new Date(deposit.paymentDate).toLocaleDateString("en-IN")
                         : "—"}
@@ -286,7 +286,7 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
                   </div>
                   <div>
                     <span className="text-slate-400 block text-[10px]">Receipt Number:</span>
-                    <span className="font-mono font-semibold text-[#285F49]">
+                    <span className="font-mono font-semibold text-[#28513D]">
                       {deposit.receiptNumber || "—"}
                     </span>
                   </div>
@@ -296,7 +296,7 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
                   </div>
                 </div>
                 {deposit.notes && (
-                  <div className="pt-2 border-t border-[#E8E0D8]">
+                  <div className="pt-2 border-t border-[#D9DED7]">
                     <span className="text-slate-400 block text-[10px]">Payment Remarks:</span>
                     <span className="text-slate-600 italic">{deposit.notes}</span>
                   </div>
@@ -337,7 +337,7 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
 
         {/* Modal Footer Actions */}
         {deposit && (
-          <div className="p-4 bg-[#FAF7F2] border-t border-[#E8E0D8] flex flex-wrap items-center justify-between gap-2">
+          <div className="p-4 bg-[#F5F1E8] border-t border-[#D9DED7] flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               {deposit.paidAmount > 0 && (
                 <button
@@ -346,7 +346,7 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
                     onClose();
                     onViewReceipt(deposit);
                   }}
-                  className="px-3.5 py-2 rounded-xl border border-[#285F49] text-[#285F49] hover:bg-[#285F49]/10 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl border border-[#28513D] text-[#28513D] hover:bg-[#28513D]/10 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <FileCheck2 size={14} />
                   <span>View Receipt</span>
@@ -362,7 +362,7 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
                     onClose();
                     onRecordPayment(deposit);
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#285F49] text-white text-xs font-bold hover:bg-[#1e4837] shadow-sm flex items-center gap-1.5 transition cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#28513D] text-white text-xs font-bold hover:bg-[#19382A] shadow-sm flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <CreditCard size={14} />
                   <span>Collect Payment</span>

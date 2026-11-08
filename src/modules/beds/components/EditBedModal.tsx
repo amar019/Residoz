@@ -90,30 +90,30 @@ export const EditBedModal: React.FC<EditBedModalProps> = ({
             value={bedNumber}
             onChange={(e) => setBedNumber(e.target.value)}
             required
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] bg-white"
           />
         </div>
 
         {/* Current Status Note */}
-        <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E8E0D8] text-[11px] text-slate-600 flex justify-between items-center">
+        <div className="p-3 rounded-xl bg-[#F5F1E8] border border-[#D9DED7] text-[11px] text-slate-600 flex justify-between items-center">
           <span className="font-semibold">Current Bed Status:</span>
-          <span className="font-bold text-[#111827]">{bed.status}</span>
+          <span className="font-bold text-[#17251D]">{bed.status}</span>
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8E0D8]">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#D9DED7]">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-slate-700 hover:bg-[#FAF7F2] transition cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-[#D9DED7] text-xs font-semibold text-slate-700 hover:bg-[#F5F1E8] transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? (
               <>

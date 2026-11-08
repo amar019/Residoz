@@ -338,7 +338,7 @@ export const ListYourPgPage: React.FC = () => {
   const getInputClass = (hasError: boolean, extra: string = "") =>
     `w-full px-4 py-2.5 rounded-xl border text-sm transition-all duration-200 outline-none ${hasError
       ? "border-rose-400 bg-rose-50/40 text-rose-950 placeholder:text-rose-300 focus:bg-white focus:border-rose-500 focus:ring-4 focus:ring-rose-500/15 shadow-[0_1px_2px_rgba(244,63,94,0.04)]"
-      : "border-[#E5DDD5] bg-[#FBF9F6] text-stone-900 placeholder:text-stone-400 hover:bg-white hover:border-[#D5CBC1] focus:bg-white focus:border-[#285F49] focus:ring-4 focus:ring-[#285F49]/10 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
+      : "border-[#E5DDD5] bg-[#FBF9F6] text-stone-900 placeholder:text-stone-400 hover:bg-white hover:border-[#D5CBC1] focus:bg-white focus:border-[#28513D] focus:ring-4 focus:ring-[#28513D]/10 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
     } ${extra}`;
 
   // Submit Handler
@@ -490,25 +490,25 @@ export const ListYourPgPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#F9F7F4] via-[#FAFAF8] to-[#F5F2EB] py-8 sm:py-12 selection:bg-[#285F49]/15 selection:text-[#285F49]">
+    <div className="min-h-screen bg-gradient-to-b from-[#F9F7F4] via-[#FDFCF8] to-[#F5F2EB] py-8 sm:py-12 selection:bg-[#28513D]/15 selection:text-[#28513D]">
       <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
 
         {/* =========================================================
             1. REFINED TOP HERO & HEADER
         ========================================================== */}
-        <div className="relative rounded-3xl bg-white/70 backdrop-blur-md p-6 sm:p-8 border border-[#E8E0D8]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] overflow-hidden">
+        <div className="relative rounded-3xl bg-white/70 backdrop-blur-md p-6 sm:p-8 border border-[#D9DED7]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] overflow-hidden">
           {/* Subtle warm ambient glow in top corner */}
-          <div className="absolute -top-12 -right-12 w-64 h-64 bg-gradient-to-br from-[#E7EEE8]/60 to-[#FAF5EE]/30 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -top-12 -right-12 w-64 h-64 bg-gradient-to-br from-[#E7EEE8]/60 to-[#F5F1E8]/30 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div className="space-y-2">
               <nav className="flex items-center gap-1.5 text-xs text-stone-500 font-medium">
-                <Link to="/" className="hover:text-[#285F49] flex items-center gap-1 transition-colors">
+                <Link to="/" className="hover:text-[#28513D] flex items-center gap-1 transition-colors">
                   <Home className="w-3.5 h-3.5" />
                   <span>Home</span>
                 </Link>
                 <ChevronRight className="w-3 h-3 text-stone-400" />
-                <Link to="/explore" className="hover:text-[#285F49] transition-colors">
+                <Link to="/explore" className="hover:text-[#28513D] transition-colors">
                   Explore PGs
                 </Link>
                 <ChevronRight className="w-3 h-3 text-stone-400" />
@@ -516,7 +516,7 @@ export const ListYourPgPage: React.FC = () => {
               </nav>
 
               <div className="pt-1">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#285F49] bg-[#E7EEE8] px-2.5 py-0.5 rounded-md mb-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#28513D] bg-[#E7EEE8] px-2.5 py-0.5 rounded-md mb-2">
 
                   <span>Free Host Discovery</span>
                 </span>
@@ -531,11 +531,11 @@ export const ListYourPgPage: React.FC = () => {
 
             {/* Trust Badges */}
             <div className="flex items-center gap-2.5 flex-wrap shrink-0">
-              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold bg-[#E7EEE8] text-[#285F49] border border-[#285F49]/20 shadow-2xs">
-                <ShieldCheck className="w-4 h-4 text-[#285F49]" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold bg-[#E7EEE8] text-[#28513D] border border-[#28513D]/20 shadow-2xs">
+                <ShieldCheck className="w-4 h-4 text-[#28513D]" />
                 <span>100% Free Listing</span>
               </div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold bg-white text-stone-700 border border-[#E8E0D8] shadow-2xs">
+              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold bg-white text-stone-700 border border-[#D9DED7] shadow-2xs">
 
                 <span>Direct Tenant Calls</span>
               </div>
@@ -560,7 +560,7 @@ export const ListYourPgPage: React.FC = () => {
             <div className="flex items-center gap-3 pt-1">
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold transition-all shadow-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold transition-all shadow-xs"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Go to Owner Login</span>
@@ -603,9 +603,9 @@ export const ListYourPgPage: React.FC = () => {
           <form onSubmit={handleSubmit} noValidate className="lg:col-span-7 space-y-6">
 
             {/* CARD 1: PROPERTY & RENT */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-6">
-              <div className="flex items-center gap-3 pb-4 border-b border-[#F2ECE5]">
-                <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#285F49] to-[#1E4837] text-white flex items-center justify-center font-black text-xs shadow-xs ring-2 ring-[#285F49]/10">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-6">
+              <div className="flex items-center gap-3 pb-4 border-b border-[#F0F2EE]">
+                <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#28513D] to-[#19382A] text-white flex items-center justify-center font-black text-xs shadow-xs ring-2 ring-[#28513D]/10">
                   1
                 </div>
                 <div>
@@ -662,11 +662,11 @@ export const ListYourPgPage: React.FC = () => {
                         type="button"
                         onClick={() => setPgType(t.id as any)}
                         className={`py-3 px-3 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer ${isSelected
-                          ? "bg-gradient-to-r from-[#285F49] to-[#1E4837] text-white border-[#285F49] shadow-[0_4px_12px_rgba(40,95,73,0.25)] ring-2 ring-[#285F49]/20"
-                          : "bg-[#FAF8F5] text-stone-700 border-[#E8E0D8] hover:bg-white hover:border-[#D5CBC1] hover:shadow-2xs"
+                          ? "bg-gradient-to-r from-[#28513D] to-[#19382A] text-white border-[#28513D] shadow-[0_4px_12px_rgba(40,95,73,0.25)] ring-2 ring-[#28513D]/20"
+                          : "bg-[#F5F1E8] text-stone-700 border-[#D9DED7] hover:bg-white hover:border-[#D5CBC1] hover:shadow-2xs"
                           }`}
                       >
-                        <span className={isSelected ? "text-white" : "text-[#285F49]"}>
+                        <span className={isSelected ? "text-white" : "text-[#28513D]"}>
                           {t.icon}
                         </span>
                         <span>{t.label}</span>
@@ -733,8 +733,8 @@ export const ListYourPgPage: React.FC = () => {
                       type="button"
                       onClick={() => handleRentPreset(b)}
                       className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all duration-200 cursor-pointer ${startingRent === b
-                        ? "bg-[#285F49] text-white border-[#285F49] shadow-2xs"
-                        : "bg-white text-stone-600 border-[#E8E0D8] hover:bg-[#FAF8F5] hover:border-[#D5CBC1]"
+                        ? "bg-[#28513D] text-white border-[#28513D] shadow-2xs"
+                        : "bg-white text-stone-600 border-[#D9DED7] hover:bg-[#F5F1E8] hover:border-[#D5CBC1]"
                         }`}
                     >
                       ₹{Number(b).toLocaleString("en-IN")}
@@ -744,7 +744,7 @@ export const ListYourPgPage: React.FC = () => {
               </div>
 
               {/* City Selection (Quick 1-Tap City Chips + Autocomplete) */}
-              <div className="space-y-3 pt-3 border-t border-[#F2ECE5]">
+              <div className="space-y-3 pt-3 border-t border-[#F0F2EE]">
                 <label className="text-xs font-bold text-stone-700">
                   City & Locality <span className="text-rose-500">*</span>
                 </label>
@@ -759,8 +759,8 @@ export const ListYourPgPage: React.FC = () => {
                         type="button"
                         onClick={() => handleCityPreset(c.name)}
                         className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 cursor-pointer ${isSelected
-                          ? "bg-[#285F49] text-white border-[#285F49] shadow-2xs font-bold"
-                          : "bg-[#FAF8F5] text-stone-700 border-[#E8E0D8] hover:bg-white hover:border-[#D5CBC1]"
+                          ? "bg-[#28513D] text-white border-[#28513D] shadow-2xs font-bold"
+                          : "bg-[#F5F1E8] text-stone-700 border-[#D9DED7] hover:bg-white hover:border-[#D5CBC1]"
                           }`}
                       >
                         {c.name}
@@ -848,9 +848,9 @@ export const ListYourPgPage: React.FC = () => {
             </div>
 
             {/* CARD 2: ROOMS & AMENITIES */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-6">
-              <div className="flex items-center gap-3 pb-4 border-b border-[#F2ECE5]">
-                <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#285F49] to-[#1E4837] text-white flex items-center justify-center font-black text-xs shadow-xs ring-2 ring-[#285F49]/10">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-6">
+              <div className="flex items-center gap-3 pb-4 border-b border-[#F0F2EE]">
+                <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#28513D] to-[#19382A] text-white flex items-center justify-center font-black text-xs shadow-xs ring-2 ring-[#28513D]/10">
                   2
                 </div>
                 <div>
@@ -877,13 +877,13 @@ export const ListYourPgPage: React.FC = () => {
                         type="button"
                         onClick={() => toggleRoom(opt.id)}
                         className={`p-3 rounded-2xl border text-center transition-all duration-200 cursor-pointer ${isSelected
-                          ? "bg-gradient-to-b from-[#F2F7F4] to-[#E9F1EC] border-[#285F49] text-[#285F49] shadow-xs font-bold ring-1 ring-[#285F49]/30"
-                          : "bg-[#FAF8F5] border-[#E8E0D8] text-stone-600 hover:bg-white hover:border-[#D5CBC1] font-medium"
+                          ? "bg-gradient-to-b from-[#F2F7F4] to-[#E9F1EC] border-[#28513D] text-[#28513D] shadow-xs font-bold ring-1 ring-[#28513D]/30"
+                          : "bg-[#F5F1E8] border-[#D9DED7] text-stone-600 hover:bg-white hover:border-[#D5CBC1] font-medium"
                           }`}
                       >
-                        <Bed className={`w-4 h-4 mx-auto mb-1.5 transition-colors ${isSelected ? "text-[#285F49]" : "text-stone-400"}`} />
+                        <Bed className={`w-4 h-4 mx-auto mb-1.5 transition-colors ${isSelected ? "text-[#28513D]" : "text-stone-400"}`} />
                         <span className="text-xs block leading-tight">{opt.label}</span>
-                        <span className={`text-[10px] mt-0.5 block ${isSelected ? "text-[#285F49]/80" : "text-stone-400"}`}>
+                        <span className={`text-[10px] mt-0.5 block ${isSelected ? "text-[#28513D]/80" : "text-stone-400"}`}>
                           {opt.sub}
                         </span>
                       </button>
@@ -893,7 +893,7 @@ export const ListYourPgPage: React.FC = () => {
               </div>
 
               {/* Top Essential Amenities Chips */}
-              <div className="space-y-3 pt-3 border-t border-[#F2ECE5]">
+              <div className="space-y-3 pt-3 border-t border-[#F0F2EE]">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-stone-700">
                     Key Facilities Included
@@ -901,7 +901,7 @@ export const ListYourPgPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowMoreAmenities(!showMoreAmenities)}
-                    className="text-xs font-bold text-[#285F49] hover:text-[#1F4B39] hover:underline cursor-pointer transition-colors"
+                    className="text-xs font-bold text-[#28513D] hover:text-[#19382A] hover:underline cursor-pointer transition-colors"
                   >
                     {showMoreAmenities ? "Show Fewer" : "+ More Amenities"}
                   </button>
@@ -916,11 +916,11 @@ export const ListYourPgPage: React.FC = () => {
                         type="button"
                         onClick={() => toggleAmenity(am.id)}
                         className={`py-2.5 px-3 rounded-xl border text-xs flex items-center gap-2 transition-all duration-200 cursor-pointer ${isSelected
-                          ? "bg-gradient-to-r from-[#EBF3EE] to-[#E2EEE6] border-[#285F49]/40 text-[#285F49] font-bold shadow-2xs ring-1 ring-[#285F49]/15"
-                          : "bg-[#FAF8F5] border-[#E8E0D8] text-stone-700 hover:bg-white hover:border-[#D5CBC1] font-medium"
+                          ? "bg-gradient-to-r from-[#EBF3EE] to-[#E2EEE6] border-[#28513D]/40 text-[#28513D] font-bold shadow-2xs ring-1 ring-[#28513D]/15"
+                          : "bg-[#F5F1E8] border-[#D9DED7] text-stone-700 hover:bg-white hover:border-[#D5CBC1] font-medium"
                           }`}
                       >
-                        <span className={isSelected ? "text-[#285F49]" : "text-stone-500"}>
+                        <span className={isSelected ? "text-[#28513D]" : "text-stone-500"}>
                           {am.icon}
                         </span>
                         <span className="truncate">{am.label}</span>
@@ -940,11 +940,11 @@ export const ListYourPgPage: React.FC = () => {
                           type="button"
                           onClick={() => toggleAmenity(am.id)}
                           className={`py-2.5 px-3 rounded-xl border text-xs flex items-center gap-2 transition-all duration-200 cursor-pointer ${isSelected
-                            ? "bg-gradient-to-r from-[#EBF3EE] to-[#E2EEE6] border-[#285F49]/40 text-[#285F49] font-bold shadow-2xs ring-1 ring-[#285F49]/15"
-                            : "bg-[#FAF8F5] border-[#E8E0D8] text-stone-700 hover:bg-white hover:border-[#D5CBC1] font-medium"
+                            ? "bg-gradient-to-r from-[#EBF3EE] to-[#E2EEE6] border-[#28513D]/40 text-[#28513D] font-bold shadow-2xs ring-1 ring-[#28513D]/15"
+                            : "bg-[#F5F1E8] border-[#D9DED7] text-stone-700 hover:bg-white hover:border-[#D5CBC1] font-medium"
                             }`}
                         >
-                          <span className={isSelected ? "text-[#285F49]" : "text-stone-500"}>
+                          <span className={isSelected ? "text-[#28513D]" : "text-stone-500"}>
                             {am.icon}
                           </span>
                           <span className="truncate">{am.label}</span>
@@ -957,9 +957,9 @@ export const ListYourPgPage: React.FC = () => {
             </div>
 
             {/* CARD 3: OWNER CONTACT & PHOTOS */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-6">
-              <div className="flex items-center gap-3 pb-4 border-b border-[#F2ECE5]">
-                <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#285F49] to-[#1E4837] text-white flex items-center justify-center font-black text-xs shadow-xs ring-2 ring-[#285F49]/10">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-6">
+              <div className="flex items-center gap-3 pb-4 border-b border-[#F0F2EE]">
+                <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#28513D] to-[#19382A] text-white flex items-center justify-center font-black text-xs shadow-xs ring-2 ring-[#28513D]/10">
                   3
                 </div>
                 <div>
@@ -1040,7 +1040,7 @@ export const ListYourPgPage: React.FC = () => {
               </div>
 
               {/* Photos Dropzone */}
-              <div className="space-y-2.5 pt-3 border-t border-[#F2ECE5]">
+              <div className="space-y-2.5 pt-3 border-t border-[#F0F2EE]">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-stone-700">
                     Property Photos <span className="text-[11px] font-normal text-stone-400">(Recommended)</span>
@@ -1053,9 +1053,9 @@ export const ListYourPgPage: React.FC = () => {
                 {photos.length < 10 && (
                   <label
                     htmlFor={fileInputId}
-                    className="border-2 border-dashed border-[#D5CBC1] hover:border-[#285F49] bg-gradient-to-b from-[#FAF8F5] to-[#F5F1EB]/50 hover:bg-[#FAF5EE] rounded-2xl p-5 flex items-center justify-center gap-3.5 cursor-pointer transition-all duration-200 group shadow-2xs"
+                    className="border-2 border-dashed border-[#D5CBC1] hover:border-[#28513D] bg-gradient-to-b from-[#F5F1E8] to-[#F5F1EB]/50 hover:bg-[#F5F1E8] rounded-2xl p-5 flex items-center justify-center gap-3.5 cursor-pointer transition-all duration-200 group shadow-2xs"
                   >
-                    <div className="w-10 h-10 rounded-2xl bg-white border border-[#E8E0D8] flex items-center justify-center text-[#285F49] shadow-xs group-hover:scale-105 transition-transform">
+                    <div className="w-10 h-10 rounded-2xl bg-white border border-[#D9DED7] flex items-center justify-center text-[#28513D] shadow-xs group-hover:scale-105 transition-transform">
                       <Camera className="w-4 h-4" />
                     </div>
                     <div className="text-left">
@@ -1083,7 +1083,7 @@ export const ListYourPgPage: React.FC = () => {
                     {photoPreviews.map((src, idx) => (
                       <div
                         key={idx}
-                        className="relative w-16 h-16 rounded-2xl overflow-hidden border border-[#E8E0D8] shrink-0 group shadow-2xs"
+                        className="relative w-16 h-16 rounded-2xl overflow-hidden border border-[#D9DED7] shrink-0 group shadow-2xs"
                       >
                         <img src={src} alt="Preview" className="w-full h-full object-cover" />
                         <button
@@ -1101,7 +1101,7 @@ export const ListYourPgPage: React.FC = () => {
             </div>
 
             {/* SUBMIT BUTTON BAR */}
-            <div className="bg-gradient-to-r from-[#FAF5EE] via-[#FCFAF7] to-[#F4EEE5] rounded-3xl p-6 sm:p-7 border border-[#E8E0D8]/90 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="bg-gradient-to-r from-[#F5F1E8] via-[#FCFAF7] to-[#F4EEE5] rounded-3xl p-6 sm:p-7 border border-[#D9DED7]/90 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-left space-y-0.5">
                 <span className="text-sm font-bold text-stone-900 block font-display">
                   Publish Your PG on Residoz
@@ -1114,7 +1114,7 @@ export const ListYourPgPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-[#285F49] to-[#1E4837] hover:from-[#1E4837] hover:to-[#173629] disabled:bg-stone-400 text-white font-bold text-xs sm:text-sm shadow-[0_6px_20px_rgba(40,95,73,0.25)] hover:shadow-[0_8px_25px_rgba(40,95,73,0.35)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-[#28513D] to-[#19382A] hover:from-[#19382A] hover:to-[#19382A] disabled:bg-stone-400 text-white font-bold text-xs sm:text-sm shadow-[0_6px_20px_rgba(40,95,73,0.25)] hover:shadow-[0_8px_25px_rgba(40,95,73,0.35)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-98"
               >
                 {isSubmitting ? (
                   <>
@@ -1147,9 +1147,9 @@ export const ListYourPgPage: React.FC = () => {
             </div>
 
             {/* The Live PG Card */}
-            <div className="bg-white rounded-3xl border border-[#E8E0D8]/90 shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden flex flex-col transition-all duration-200 hover:shadow-[0_12px_40px_rgba(40,95,73,0.08)]">
+            <div className="bg-white rounded-3xl border border-[#D9DED7]/90 shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden flex flex-col transition-all duration-200 hover:shadow-[0_12px_40px_rgba(40,95,73,0.08)]">
               {/* Photo Area */}
-              <div className="relative h-48 w-full bg-gradient-to-br from-[#FAF5EE] via-[#F4EEE5] to-[#EAE3DA] overflow-hidden select-none flex items-center justify-center text-center">
+              <div className="relative h-48 w-full bg-gradient-to-br from-[#F5F1E8] via-[#F4EEE5] to-[#EAE3DA] overflow-hidden select-none flex items-center justify-center text-center">
                 {photoPreviews.length > 0 ? (
                   <img
                     src={photoPreviews[0]}
@@ -1158,7 +1158,7 @@ export const ListYourPgPage: React.FC = () => {
                   />
                 ) : (
                   <div className="p-4 space-y-2">
-                    <div className="w-12 h-12 rounded-2xl bg-white border border-[#E8E0D8] text-[#285F49] mx-auto flex items-center justify-center shadow-xs">
+                    <div className="w-12 h-12 rounded-2xl bg-white border border-[#D9DED7] text-[#28513D] mx-auto flex items-center justify-center shadow-xs">
                       <Building2 className="w-6 h-6" />
                     </div>
                     <span className="text-xs font-bold text-stone-800 block">
@@ -1172,7 +1172,7 @@ export const ListYourPgPage: React.FC = () => {
 
                 {/* Live Badges */}
                 <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#285F49] text-white shadow-xs">
+                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#28513D] text-white shadow-xs">
                     Community Listing
                   </span>
                 </div>
@@ -1191,7 +1191,7 @@ export const ListYourPgPage: React.FC = () => {
                     {name.trim() || "Your PG Accommodation"}
                   </h3>
                   <div className="flex items-center gap-1 text-xs text-stone-500 mt-0.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#285F49] shrink-0" />
+                    <MapPin className="w-3.5 h-3.5 text-[#28513D] shrink-0" />
                     <span className="truncate">
                       {locality.trim() ? `${locality}, ${city}` : city || "Location on Request"}
                     </span>
@@ -1199,7 +1199,7 @@ export const ListYourPgPage: React.FC = () => {
                 </div>
 
                 {/* Price Bar */}
-                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#FAF8F5] to-[#F5EFEB] border border-[#EAE3DA] flex items-baseline justify-between shadow-2xs">
+                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#F5F1E8] to-[#F5EFEB] border border-[#EAE3DA] flex items-baseline justify-between shadow-2xs">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
                       Monthly Rent
@@ -1219,9 +1219,9 @@ export const ListYourPgPage: React.FC = () => {
                   {selectedAmenities.slice(0, 3).map((a) => (
                     <span
                       key={a}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-[#FAF8F5] text-stone-700 border border-[#E8E0D8]"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-[#F5F1E8] text-stone-700 border border-[#D9DED7]"
                     >
-                      <Check className="w-3 h-3 text-[#285F49]" />
+                      <Check className="w-3 h-3 text-[#28513D]" />
                       <span>{a}</span>
                     </span>
                   ))}
@@ -1233,11 +1233,11 @@ export const ListYourPgPage: React.FC = () => {
                 </div>
 
                 {/* Footer preview */}
-                <div className="pt-3 border-t border-[#F2ECE5] flex items-center justify-between text-xs text-stone-500">
+                <div className="pt-3 border-t border-[#F0F2EE] flex items-center justify-between text-xs text-stone-500">
                   <span className="font-medium truncate">
                     Host: {ownerName.trim() || "Property Owner"}
                   </span>
-                  <span className="font-bold text-[#285F49] shrink-0 hover:underline cursor-pointer">
+                  <span className="font-bold text-[#28513D] shrink-0 hover:underline cursor-pointer">
                     View Details →
                   </span>
                 </div>
@@ -1245,26 +1245,26 @@ export const ListYourPgPage: React.FC = () => {
             </div>
 
             {/* Why Residoz Perks Card */}
-            <div className="p-5 rounded-3xl bg-white border border-[#E8E0D8]/90 space-y-3 shadow-2xs">
+            <div className="p-5 rounded-3xl bg-white border border-[#D9DED7]/90 space-y-3 shadow-2xs">
               <span className="text-xs font-bold uppercase tracking-wider text-stone-700 block">
                 Why PG Owners Choose Residoz
               </span>
               <ul className="space-y-2 text-xs text-stone-600">
                 <li className="flex items-center gap-2.5">
-                  <div className="w-5 h-5 rounded-full bg-[#E7EEE8] text-[#285F49] flex items-center justify-center shrink-0">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#285F49]" />
+                  <div className="w-5 h-5 rounded-full bg-[#E7EEE8] text-[#28513D] flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#28513D]" />
                   </div>
                   <span>100% Free listing with no hidden subscription fees</span>
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <div className="w-5 h-5 rounded-full bg-[#E7EEE8] text-[#285F49] flex items-center justify-center shrink-0">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#285F49]" />
+                  <div className="w-5 h-5 rounded-full bg-[#E7EEE8] text-[#28513D] flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#28513D]" />
                   </div>
                   <span>Direct tenant inquiries on your mobile or WhatsApp</span>
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <div className="w-5 h-5 rounded-full bg-[#E7EEE8] text-[#285F49] flex items-center justify-center shrink-0">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#285F49]" />
+                  <div className="w-5 h-5 rounded-full bg-[#E7EEE8] text-[#28513D] flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#28513D]" />
                   </div>
                   <span>Active discovery across top colleges and tech parks</span>
                 </li>

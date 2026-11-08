@@ -230,12 +230,12 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
       onClose={onClose}
       maxWidth="max-w-2xl"
       title={
-        <div className="flex items-center gap-2.5 text-[#111827]">
-          <div className="w-8 h-8 rounded-xl bg-[#285F49]/10 text-[#285F49] flex items-center justify-center border border-[#285F49]/20 shrink-0">
+        <div className="flex items-center gap-2.5 text-[#17251D]">
+          <div className="w-8 h-8 rounded-xl bg-[#28513D]/10 text-[#28513D] flex items-center justify-center border border-[#28513D]/20 shrink-0">
             <Edit3 size={18} />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#111827]">Edit Public PG Listing</h3>
+            <h3 className="text-base font-bold text-[#17251D]">Edit Public PG Listing</h3>
             <p className="text-xs text-slate-500 font-normal">
               Modify submission parameters before or after platform approval
             </p>
@@ -253,7 +253,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
 
         {/* Section 1: Property Identity */}
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#285F49] uppercase tracking-wide">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#28513D] uppercase tracking-wide">
             <Home size={14} />
             <span>Property Basic Information</span>
           </div>
@@ -269,7 +269,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Zolo Starlight Luxury PG"
                 required
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white font-medium"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white font-medium"
               />
             </div>
 
@@ -280,7 +280,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
               <select
                 value={pgType}
                 onChange={(e) => setPgType(e.target.value as PGType)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white font-medium"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white font-medium"
               >
                 <option value="BOYS">Boys PG</option>
                 <option value="GIRLS">Girls PG</option>
@@ -292,7 +292,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
 
         {/* Section 2: Owner Contact */}
         <div className="space-y-3 pt-2 border-t border-slate-100">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#285F49] uppercase tracking-wide">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#28513D] uppercase tracking-wide">
             <Phone size={14} />
             <span>Owner & Contact Details</span>
           </div>
@@ -307,7 +307,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
                 placeholder="e.g. Rajesh Kumar"
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white"
               />
             </div>
 
@@ -321,7 +321,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                 onChange={(e) => setMobile(e.target.value)}
                 placeholder="e.g. 9876543210"
                 required
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white font-mono"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white font-mono"
               />
             </div>
 
@@ -334,7 +334,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="e.g. owner@gmail.com"
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white"
               />
             </div>
           </div>
@@ -342,7 +342,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
 
         {/* Section 3: Location */}
         <div className="space-y-3 pt-2 border-t border-slate-100">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#285F49] uppercase tracking-wide">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#28513D] uppercase tracking-wide">
             <MapPin size={14} />
             <span>Address & Location</span>
           </div>
@@ -357,7 +357,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                 value={street}
                 onChange={(e) => setStreet(e.target.value)}
                 placeholder="e.g. #42, 1st Cross, Koramangala 4th Block"
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white"
               />
             </div>
 
@@ -371,7 +371,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="e.g. Bengaluru"
                 required
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white font-medium"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white font-medium"
               />
             </div>
 
@@ -382,7 +382,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                 value={state}
                 onChange={(e) => setState(e.target.value)}
                 placeholder="e.g. Karnataka"
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white"
               />
             </div>
 
@@ -393,7 +393,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                 value={zipCode}
                 onChange={(e) => setZipCode(e.target.value)}
                 placeholder="e.g. 560034"
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white font-mono"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white font-mono"
               />
             </div>
 
@@ -406,7 +406,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                 value={landmark}
                 onChange={(e) => setLandmark(e.target.value)}
                 placeholder="e.g. Near Sony World Signal"
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white"
               />
             </div>
           </div>
@@ -414,7 +414,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
 
         {/* Section 4: Pricing & Sharing */}
         <div className="space-y-3 pt-2 border-t border-slate-100">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#285F49] uppercase tracking-wide">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#28513D] uppercase tracking-wide">
             <DollarSign size={14} />
             <span>Pricing & Room Sharing Options</span>
           </div>
@@ -429,7 +429,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                 value={startingRent}
                 onChange={(e) => setStartingRent(e.target.value)}
                 placeholder="e.g. 7500"
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white font-mono"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white font-mono"
               />
             </div>
             <div className="space-y-1">
@@ -441,7 +441,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                 value={minRent}
                 onChange={(e) => setMinRent(e.target.value)}
                 placeholder="e.g. 6000"
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white font-mono"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white font-mono"
               />
             </div>
             <div className="space-y-1">
@@ -453,7 +453,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                 value={maxRent}
                 onChange={(e) => setMaxRent(e.target.value)}
                 placeholder="e.g. 15000"
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white font-mono"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white font-mono"
               />
             </div>
           </div>
@@ -467,7 +467,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
               <button
                 type="button"
                 onClick={handleAddSharingOption}
-                className="px-2 py-1 rounded-lg text-[10px] font-bold bg-[#FAF7F2] text-[#285F49] border border-[#E8E0D8] hover:bg-[#F7EEE5] flex items-center gap-1 cursor-pointer"
+                className="px-2 py-1 rounded-lg text-[10px] font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] hover:bg-[#F5F1E8] flex items-center gap-1 cursor-pointer"
               >
                 <Plus size={11} />
                 <span>Add Sharing Tier</span>
@@ -483,7 +483,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                   <select
                     value={opt.sharingType}
                     onChange={(e) => handleSharingChange(idx, "sharingType", e.target.value)}
-                    className="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#111827]"
+                    className="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#17251D]"
                   >
                     <option value="SINGLE">Single Room</option>
                     <option value="DOUBLE">Double Sharing</option>
@@ -533,7 +533,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                   onClick={() => toggleAmenity(item)}
                   className={`px-2.5 py-1 rounded-xl text-[11px] font-medium transition-all cursor-pointer ${
                     isSelected
-                      ? "bg-[#285F49] text-white font-bold shadow-2xs"
+                      ? "bg-[#28513D] text-white font-bold shadow-2xs"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200"
                   }`}
                 >
@@ -546,7 +546,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
 
         {/* Section 6: Rules & Description */}
         <div className="space-y-3 pt-2 border-t border-slate-100">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#285F49] uppercase tracking-wide">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#28513D] uppercase tracking-wide">
             <FileText size={14} />
             <span>Description & Rules</span>
           </div>
@@ -560,7 +560,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe the property, nearby landmarks, facilities, food timings..."
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] bg-white resize-none"
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] bg-white resize-none"
             />
           </div>
 
@@ -580,7 +580,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                   }
                 }}
                 placeholder="e.g. Gate closes at 10:30 PM"
-                className="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 text-xs bg-white"
+                className="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 text-xs bg-white"
               />
               <button
                 type="button"
@@ -596,7 +596,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
                 {rules.map((rule, idx) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[#FAF7F2] border border-[#E8E0D8] text-[11px] text-slate-700"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[#F5F1E8] border border-[#D9DED7] text-[11px] text-slate-700"
                   >
                     <span>{rule}</span>
                     <button
@@ -619,14 +619,14 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="px-4 py-2 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-slate-50 font-bold text-xs transition-all disabled:opacity-50 cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-[#D9DED7] text-slate-700 hover:bg-slate-50 font-bold text-xs transition-all disabled:opacity-50 cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isLoading}
-            className="px-5 py-2 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-[#285F49]/20 transition-all disabled:opacity-50 cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-[#28513D]/20 transition-all disabled:opacity-50 cursor-pointer"
           >
             {isLoading ? (
               <>

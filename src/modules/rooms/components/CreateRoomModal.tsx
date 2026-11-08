@@ -248,7 +248,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
             {/* Section 1: Room Details */}
             <div className="space-y-3.5">
               <div className="flex items-center gap-2 pb-1 border-b border-slate-100">
-                <span className="w-1.5 h-3.5 rounded-full bg-[#285F49]"></span>
+                <span className="w-1.5 h-3.5 rounded-full bg-[#28513D]"></span>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">Room Details</h3>
                 <span className="text-[11px] text-slate-400 font-normal hidden sm:inline">
                   — Location hierarchy & room number
@@ -266,7 +266,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                     value={propertyId}
                     onChange={(e) => handlePropertyChange(e.target.value)}
                     required
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] transition-all cursor-pointer"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs font-medium text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] transition-all cursor-pointer"
                   >
                     {properties.map((p) => (
                       <option key={p._id} value={p._id}>
@@ -287,7 +287,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                     onChange={(e) => handleBuildingChange(e.target.value)}
                     required
                     disabled={filteredBuildings.length === 0}
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed transition-all cursor-pointer"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs font-medium text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed transition-all cursor-pointer"
                   >
                     {filteredBuildings.length === 0 ? (
                       <option value="">No buildings</option>
@@ -312,7 +312,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                     onChange={(e) => setFloorId(e.target.value)}
                     required
                     disabled={filteredFloors.length === 0}
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed transition-all cursor-pointer"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs font-medium text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed transition-all cursor-pointer"
                   >
                     {filteredFloors.length === 0 ? (
                       <option value="">No floors</option>
@@ -338,7 +338,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                     value={roomNumber}
                     onChange={(e) => handleRoomNumberChange(e.target.value)}
                     required
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-medium text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] transition-all"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs font-medium text-[#17251D] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] transition-all"
                   />
                 </div>
               </div>
@@ -347,7 +347,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
             {/* Section 2: Room Configuration */}
             <div className="space-y-3.5">
               <div className="flex items-center gap-2 pb-1 border-b border-slate-100">
-                <span className="w-1.5 h-3.5 rounded-full bg-[#285F49]"></span>
+                <span className="w-1.5 h-3.5 rounded-full bg-[#28513D]"></span>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">Room Configuration</h3>
                 <span className="text-[11px] text-slate-400 font-normal hidden sm:inline">
                   — Capacity and status setup
@@ -364,7 +364,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                     id="room-type-select"
                     value={roomType}
                     onChange={(e) => handleRoomTypeChange(e.target.value)}
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] transition-all cursor-pointer"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs font-medium text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] transition-all cursor-pointer"
                   >
                     {COMMON_ROOM_TYPES.map((t) => (
                       <option key={t.value} value={t.value}>
@@ -387,7 +387,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                     value={sharingCount}
                     onChange={(e) => setSharingCount(parseInt(e.target.value, 10) || 1)}
                     required
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs font-medium text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] transition-all"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs font-medium text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] transition-all"
                   />
                 </div>
 
@@ -397,7 +397,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                     <span>Room Status</span>
                     <span className="text-[10px] text-slate-400 font-normal">Active by default</span>
                   </label>
-                  <div className="w-full h-11 px-3.5 rounded-xl border border-[#E8E0D8] bg-[#FAF7F2]/60 flex items-center justify-between text-xs text-slate-700">
+                  <div className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-[#F5F1E8]/60 flex items-center justify-between text-xs text-slate-700">
                     <span className="font-semibold text-slate-800 flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
                       Active
@@ -414,13 +414,13 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
             <div className="space-y-3.5">
               <div className="flex items-center justify-between pb-1 border-b border-slate-100">
                 <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-3.5 rounded-full bg-[#285F49]"></span>
+                  <span className="w-1.5 h-3.5 rounded-full bg-[#28513D]"></span>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">Amenities & Features</h3>
                   <span className="text-[11px] text-slate-400 font-normal hidden sm:inline">
                     — Select available room amenities
                   </span>
                 </div>
-                <span className="text-[11px] font-semibold text-[#285F49] bg-[#285F49]/8 px-2.5 py-0.5 rounded-full border border-[#285F49]/15">
+                <span className="text-[11px] font-semibold text-[#28513D] bg-[#28513D]/8 px-2.5 py-0.5 rounded-full border border-[#28513D]/15">
                   {selectedAmenities.length} selected
                 </span>
               </div>
@@ -436,14 +436,14 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                       onClick={() => toggleAmenity(amenity)}
                       className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs transition-all border cursor-pointer select-none ${
                         isSelected
-                          ? "bg-[#F7EEE5] border-[#285F49]/50 text-[#285F49] font-semibold shadow-2xs"
-                          : "bg-white border-[#E8E0D8] text-slate-700 hover:bg-[#FAF7F2] hover:border-[#D9CEC3]"
+                          ? "bg-[#F5F1E8] border-[#28513D]/50 text-[#28513D] font-semibold shadow-2xs"
+                          : "bg-white border-[#D9DED7] text-slate-700 hover:bg-[#F5F1E8] hover:border-[#D9CEC3]"
                       }`}
                     >
                       <div
                         className={`w-4 h-4 rounded-md flex items-center justify-center shrink-0 border transition-all ${
                           isSelected
-                            ? "bg-[#285F49] border-[#285F49] text-white"
+                            ? "bg-[#28513D] border-[#28513D] text-white"
                             : "border-slate-300 bg-white"
                         }`}
                       >
@@ -464,13 +464,13 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                     .map((custom) => (
                       <span
                         key={custom}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F7EEE5] border border-[#285F49]/30 text-xs font-medium text-[#285F49]"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F5F1E8] border border-[#28513D]/30 text-xs font-medium text-[#28513D]"
                       >
                         <span className="truncate max-w-[140px]">{custom}</span>
                         <button
                           type="button"
                           onClick={() => toggleAmenity(custom)}
-                          className="text-[#285F49]/70 hover:text-rose-600 transition cursor-pointer"
+                          className="text-[#28513D]/70 hover:text-rose-600 transition cursor-pointer"
                           title="Remove amenity"
                         >
                           <X size={12} />
@@ -493,13 +493,13 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                       addCustomAmenity();
                     }
                   }}
-                  className="flex-1 h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] transition-all"
+                  className="flex-1 h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] transition-all"
                 />
                 <button
                   type="button"
                   onClick={addCustomAmenity}
                   disabled={!customAmenity.trim()}
-                  className="h-10 px-4 rounded-xl border border-[#E8E0D8] bg-[#FAF7F2] hover:bg-[#F2ECE5] active:bg-[#EDE0D2] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-[#285F49] flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+                  className="h-10 px-4 rounded-xl border border-[#D9DED7] bg-[#F5F1E8] hover:bg-[#F0F2EE] active:bg-[#EDE0D2] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-[#28513D] flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
                 >
                   <Plus size={14} />
                   <span>Add</span>
@@ -509,7 +509,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
           </div>
 
           {/* 3. Modal Footer (Pinned and accessible) */}
-          <div className="px-6 py-4 bg-[#FAF7F2]/60 border-t border-[#E8E0D8] flex items-center justify-between sm:justify-end gap-3 shrink-0">
+          <div className="px-6 py-4 bg-[#F5F1E8]/60 border-t border-[#D9DED7] flex items-center justify-between sm:justify-end gap-3 shrink-0">
             <div className="text-[11px] text-slate-500 hidden sm:block mr-auto">
               <span className="text-rose-500 font-bold">*</span> Required fields
             </div>
@@ -517,14 +517,14 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="h-10 px-4.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-slate-50 active:bg-slate-100 text-xs font-semibold text-slate-700 transition-all cursor-pointer shadow-2xs focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-50"
+              className="h-10 px-4.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-slate-50 active:bg-slate-100 text-xs font-semibold text-slate-700 transition-all cursor-pointer shadow-2xs focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || filteredFloors.length === 0}
-              className="h-10 px-5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] active:bg-[#17372A] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#285F49]/40"
+              className="h-10 px-5 rounded-xl bg-[#28513D] hover:bg-[#19382A] active:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#28513D]/40"
             >
               {isSubmitting ? (
                 <>

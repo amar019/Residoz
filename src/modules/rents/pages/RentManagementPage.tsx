@@ -734,19 +734,19 @@ export const RentManagementPage: React.FC = () => {
   return (
     <div className="w-full space-y-4 sm:space-y-4.5 animate-in fade-in duration-200">
       {/* 1. Compact Header Card with Integrated Tabs */}
-      <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE5DC] px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3">
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Title & Context */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] flex items-center justify-center shrink-0 shadow-2xs">
               <Receipt size={20} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-black text-[#111827] tracking-tight leading-none">
+                <h1 className="text-lg sm:text-xl font-black text-[#17251D] tracking-tight leading-none">
                   Rent & Invoices
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EAF4EF] text-[#285F49] border border-[#C5DCCE]">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EAF4EF] text-[#28513D] border border-[#C5DCCE]">
                   {monthPeriod ? `Period: ${monthPeriod}` : "All Cycles"}
                 </span>
               </div>
@@ -760,9 +760,9 @@ export const RentManagementPage: React.FC = () => {
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
             <a
               href="/deposits"
-              className="h-9 px-3 rounded-xl border border-[#EDE5DC] bg-[#FAF7F2] hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+              className="h-9 px-3 rounded-xl border border-[#EDE8DA] bg-[#F5F1E8] hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
             >
-              <ShieldCheck size={14} className="text-[#285F49]" />
+              <ShieldCheck size={14} className="text-[#28513D]" />
               <span className="hidden sm:inline">Security Deposits</span>
               <span className="sm:hidden">Deposits</span>
             </a>
@@ -773,17 +773,17 @@ export const RentManagementPage: React.FC = () => {
                 if (activeTab === "bills") loadBills();
               }}
               disabled={isLoading}
-              className="h-9 px-3 rounded-xl border border-[#EDE5DC] bg-white hover:bg-[#FAF7F2] text-slate-700 hover:text-[#285F49] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs disabled:opacity-50"
+              className="h-9 px-3 rounded-xl border border-[#EDE8DA] bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs disabled:opacity-50"
               title="Refresh rent records"
             >
-              <RefreshCw size={13} className={isLoading ? "animate-spin text-[#285F49]" : ""} />
+              <RefreshCw size={13} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
               <span className="hidden sm:inline">Refresh</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsGenerateModalOpen(true)}
-              className="h-9 px-3.5 rounded-xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-1.5 transition cursor-pointer shrink-0"
+              className="h-9 px-3.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-1.5 transition cursor-pointer shrink-0"
             >
               <Plus size={15} />
               <span>Generate Monthly Bills</span>
@@ -792,7 +792,7 @@ export const RentManagementPage: React.FC = () => {
         </div>
 
         {/* Tab Navigation Row */}
-        <div className="flex items-center gap-2 pt-2.5 border-t border-[#EDE5DC]">
+        <div className="flex items-center gap-2 pt-2.5 border-t border-[#EDE8DA]">
           <button
             type="button"
             onClick={() => {
@@ -800,14 +800,14 @@ export const RentManagementPage: React.FC = () => {
               updateUrlParams("tab", "bills");
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${activeTab === "bills"
-              ? "bg-[#285F49] text-white shadow-2xs"
-              : "text-slate-600 hover:bg-[#FAF7F2] hover:text-[#285F49]"
+              ? "bg-[#28513D] text-white shadow-2xs"
+              : "text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D]"
               }`}
           >
             <Receipt size={14} />
             <span>Rent Invoices & Bills</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] ${activeTab === "bills" ? "bg-white/20 text-white font-black" : "bg-[#FAF7F2] text-slate-700 border border-[#EDE5DC]"
+              className={`px-1.5 py-0.2 rounded-full text-[10px] ${activeTab === "bills" ? "bg-white/20 text-white font-black" : "bg-[#F5F1E8] text-slate-700 border border-[#EDE8DA]"
                 }`}
             >
               {bills.length}
@@ -821,11 +821,11 @@ export const RentManagementPage: React.FC = () => {
               updateUrlParams("tab", "reminders");
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${activeTab === "reminders"
-              ? "bg-[#285F49] text-white shadow-2xs"
-              : "text-slate-600 hover:bg-[#FAF7F2] hover:text-[#285F49]"
+              ? "bg-[#28513D] text-white shadow-2xs"
+              : "text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D]"
               }`}
           >
-            <Bell size={14} className={activeTab === "reminders" ? "text-white" : "text-[#285F49]"} />
+            <Bell size={14} className={activeTab === "reminders" ? "text-white" : "text-[#28513D]"} />
             <span>Overdue Reminders Tracker</span>
             {stats.overdueCount > 0 && (
               <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-rose-500 text-white font-black animate-pulse">
@@ -848,8 +848,8 @@ export const RentManagementPage: React.FC = () => {
               updateUrlParams("isOverdue", "");
             }}
             className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${statusFilter === "ALL" && !isOverdueOnly
-              ? "bg-white border-[#285F49] ring-1 ring-[#285F49]/15"
-              : "bg-white border-[#EDE5DC] hover:border-slate-300"
+              ? "bg-white border-[#28513D] ring-1 ring-[#28513D]/15"
+              : "bg-white border-[#EDE8DA] hover:border-slate-300"
               }`}
             title="Click to view all invoices"
           >
@@ -859,7 +859,7 @@ export const RentManagementPage: React.FC = () => {
               </span>
               <Receipt size={14} className="text-slate-400" />
             </div>
-            <p className="text-xl sm:text-2xl font-black text-[#111827] tracking-tight mt-1">
+            <p className="text-xl sm:text-2xl font-black text-[#17251D] tracking-tight mt-1">
               ₹{stats.totalInvoiced.toLocaleString("en-IN")}
             </p>
             <p className="text-[11px] text-slate-500 mt-0.5 truncate">
@@ -877,7 +877,7 @@ export const RentManagementPage: React.FC = () => {
             }}
             className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${statusFilter === "PAID"
               ? "bg-emerald-50/70 border-emerald-500 ring-1 ring-emerald-500/20"
-              : "bg-white border-[#EDE5DC] hover:border-emerald-300"
+              : "bg-white border-[#EDE8DA] hover:border-emerald-300"
               }`}
             title="Click to filter Paid invoices"
           >
@@ -905,7 +905,7 @@ export const RentManagementPage: React.FC = () => {
             }}
             className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${statusFilter === "PENDING"
               ? "bg-amber-50/70 border-amber-500 ring-1 ring-amber-500/20"
-              : "bg-white border-[#EDE5DC] hover:border-amber-300"
+              : "bg-white border-[#EDE8DA] hover:border-amber-300"
               }`}
             title="Click to filter Pending dues"
           >
@@ -933,7 +933,7 @@ export const RentManagementPage: React.FC = () => {
             }}
             className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${isOverdueOnly || statusFilter === "OVERDUE"
               ? "bg-rose-50/70 border-rose-500 ring-1 ring-rose-500/20"
-              : "bg-white border-[#EDE5DC] hover:border-rose-300"
+              : "bg-white border-[#EDE8DA] hover:border-rose-300"
               }`}
             title="Click to filter Overdue invoices"
           >
@@ -974,7 +974,7 @@ export const RentManagementPage: React.FC = () => {
       ) : (
         <div className="space-y-3.5 sm:space-y-4">
           {/* Filter Toolbar */}
-          <div className="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-[#EDE5DC] shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3">
+          <div className="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-[#EDE8DA] shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3">
             <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
               {/* Search Box */}
               <div className="relative flex-1 min-w-[200px]">
@@ -984,7 +984,7 @@ export const RentManagementPage: React.FC = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search resident, mobile, invoice #, room..."
-                  className="w-full h-9 pl-9 pr-8 rounded-xl border border-[#EDE5DC] text-xs font-medium text-slate-800 bg-[#FAF7F2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] transition"
+                  className="w-full h-9 pl-9 pr-8 rounded-xl border border-[#EDE8DA] text-xs font-medium text-slate-800 bg-[#F5F1E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] transition"
                 />
                 {searchQuery && (
                   <button
@@ -998,7 +998,7 @@ export const RentManagementPage: React.FC = () => {
               </div>
 
               {/* Quick Status Filter Segmented Pills */}
-              <div className="flex items-center gap-1 bg-[#FAF7F2] p-1 rounded-xl border border-[#EDE5DC] overflow-x-auto shrink-0">
+              <div className="flex items-center gap-1 bg-[#F5F1E8] p-1 rounded-xl border border-[#EDE8DA] overflow-x-auto shrink-0">
                 {(
                   [
                     { id: "ALL", label: "All" },
@@ -1023,8 +1023,8 @@ export const RentManagementPage: React.FC = () => {
                       updateUrlParams("status", s.id);
                     }}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap ${statusFilter === s.id && (s.id !== "OVERDUE" || isOverdueOnly)
-                      ? "bg-[#285F49] text-white shadow-2xs"
-                      : "text-slate-600 hover:text-[#285F49] hover:bg-white"
+                      ? "bg-[#28513D] text-white shadow-2xs"
+                      : "text-slate-600 hover:text-[#28513D] hover:bg-white"
                       }`}
                   >
                     {s.label}
@@ -1035,8 +1035,8 @@ export const RentManagementPage: React.FC = () => {
               {/* Billing Period Selector & Advanced Filters Toggle */}
               <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
                 {/* Month Picker */}
-                <div className="flex items-center bg-[#FAF7F2] border border-[#EDE5DC] rounded-xl h-9 px-2 gap-1.5 shadow-2xs">
-                  <Calendar size={13} className="text-[#285F49]" />
+                <div className="flex items-center bg-[#F5F1E8] border border-[#EDE8DA] rounded-xl h-9 px-2 gap-1.5 shadow-2xs">
+                  <Calendar size={13} className="text-[#28513D]" />
                   <input
                     type="month"
                     value={monthPeriod}
@@ -1054,14 +1054,14 @@ export const RentManagementPage: React.FC = () => {
                   type="button"
                   onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
                   className={`h-9 px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs ${showAdvancedFilters || activeAdvancedFilterCount > 0
-                    ? "bg-[#EAF4EF] text-[#285F49] border-[#C5DCCE]"
-                    : "bg-white text-slate-700 hover:bg-[#FAF7F2] border-[#EDE5DC]"
+                    ? "bg-[#EAF4EF] text-[#28513D] border-[#C5DCCE]"
+                    : "bg-white text-slate-700 hover:bg-[#F5F1E8] border-[#EDE8DA]"
                     }`}
                 >
                   <Filter size={13} />
                   <span>Filters</span>
                   {activeAdvancedFilterCount > 0 && (
-                    <span className="w-4 h-4 rounded-full bg-[#285F49] text-white text-[10px] font-black flex items-center justify-center">
+                    <span className="w-4 h-4 rounded-full bg-[#28513D] text-white text-[10px] font-black flex items-center justify-center">
                       {activeAdvancedFilterCount}
                     </span>
                   )}
@@ -1072,7 +1072,7 @@ export const RentManagementPage: React.FC = () => {
 
             {/* Collapsible Advanced Filters */}
             {showAdvancedFilters && (
-              <div className="pt-3 border-t border-[#EDE5DC] grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 items-center">
+              <div className="pt-3 border-t border-[#EDE8DA] grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 items-center">
                 {/* Property Filter */}
                 <div className="space-y-1">
                   <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
@@ -1084,7 +1084,7 @@ export const RentManagementPage: React.FC = () => {
                       setSelectedPropertyId(e.target.value);
                       updateUrlParams("propertyId", e.target.value);
                     }}
-                    className="w-full h-8 px-2.5 rounded-lg border border-[#EDE5DC] text-xs font-semibold text-slate-700 bg-[#FAF7F2] focus:bg-white focus:outline-none"
+                    className="w-full h-8 px-2.5 rounded-lg border border-[#EDE8DA] text-xs font-semibold text-slate-700 bg-[#F5F1E8] focus:bg-white focus:outline-none"
                   >
                     <option value="">All Properties ({properties.length})</option>
                     {properties.map((p) => (
@@ -1106,7 +1106,7 @@ export const RentManagementPage: React.FC = () => {
                       setSelectedUserId(e.target.value);
                       updateUrlParams("userId", e.target.value);
                     }}
-                    className="w-full h-8 px-2.5 rounded-lg border border-[#EDE5DC] text-xs font-semibold text-slate-700 bg-[#FAF7F2] focus:bg-white focus:outline-none"
+                    className="w-full h-8 px-2.5 rounded-lg border border-[#EDE8DA] text-xs font-semibold text-slate-700 bg-[#F5F1E8] focus:bg-white focus:outline-none"
                   >
                     <option value="">All Residents ({residents.length})</option>
                     {residents.map((r) => {
@@ -1132,8 +1132,8 @@ export const RentManagementPage: React.FC = () => {
                       type="button"
                       onClick={() => handleSetQuickPeriod(currentMonthPeriod)}
                       className={`flex-1 h-8 px-2 rounded-lg text-[11px] font-bold border transition ${monthPeriod === currentMonthPeriod
-                        ? "bg-[#285F49] text-white border-[#285F49]"
-                        : "bg-[#FAF7F2] text-slate-600 border-[#EDE5DC] hover:bg-white"
+                        ? "bg-[#28513D] text-white border-[#28513D]"
+                        : "bg-[#F5F1E8] text-slate-600 border-[#EDE8DA] hover:bg-white"
                         }`}
                     >
                       Current
@@ -1142,8 +1142,8 @@ export const RentManagementPage: React.FC = () => {
                       type="button"
                       onClick={() => handleSetQuickPeriod(getLastMonthPeriod())}
                       className={`flex-1 h-8 px-2 rounded-lg text-[11px] font-bold border transition ${monthPeriod === getLastMonthPeriod()
-                        ? "bg-[#285F49] text-white border-[#285F49]"
-                        : "bg-[#FAF7F2] text-slate-600 border-[#EDE5DC] hover:bg-white"
+                        ? "bg-[#28513D] text-white border-[#28513D]"
+                        : "bg-[#F5F1E8] text-slate-600 border-[#EDE8DA] hover:bg-white"
                         }`}
                     >
                       Last
@@ -1152,8 +1152,8 @@ export const RentManagementPage: React.FC = () => {
                       type="button"
                       onClick={() => handleSetQuickPeriod("")}
                       className={`flex-1 h-8 px-2 rounded-lg text-[11px] font-bold border transition ${monthPeriod === ""
-                        ? "bg-[#285F49] text-white border-[#285F49]"
-                        : "bg-[#FAF7F2] text-slate-600 border-[#EDE5DC] hover:bg-white"
+                        ? "bg-[#28513D] text-white border-[#28513D]"
+                        : "bg-[#F5F1E8] text-slate-600 border-[#EDE8DA] hover:bg-white"
                         }`}
                     >
                       All
@@ -1166,7 +1166,7 @@ export const RentManagementPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="h-8 px-3 rounded-lg border border-[#EDE5DC] bg-white hover:bg-[#FAF7F2] text-slate-600 text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+                    className="h-8 px-3 rounded-lg border border-[#EDE8DA] bg-white hover:bg-[#F5F1E8] text-slate-600 text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
                   >
                     <X size={13} />
                     <span>Reset All Filters</span>
@@ -1185,19 +1185,19 @@ export const RentManagementPage: React.FC = () => {
           )}
 
           {/* 4. Desktop & Mobile Invoices Workspace */}
-          <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE5DC] shadow-[0_1px_3px_rgba(0,0,0,0.02)] overflow-hidden">
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] shadow-[0_1px_3px_rgba(0,0,0,0.02)] overflow-hidden">
             {isLoading ? (
               <div className="py-20 text-center text-slate-400 space-y-2.5">
-                <div className="w-8 h-8 border-2 border-[#285F49] border-t-transparent rounded-full animate-spin mx-auto" />
+                <div className="w-8 h-8 border-2 border-[#28513D] border-t-transparent rounded-full animate-spin mx-auto" />
                 <p className="text-xs font-semibold">Synchronizing rent bills with server...</p>
               </div>
             ) : filteredBills.length === 0 ? (
               <div className="py-16 text-center p-6 space-y-3">
-                <div className="w-12 h-12 rounded-xl bg-[#F7EEE5] text-[#285F49] mx-auto flex items-center justify-center border border-[#E8E0D8]">
+                <div className="w-12 h-12 rounded-xl bg-[#F5F1E8] text-[#28513D] mx-auto flex items-center justify-center border border-[#D9DED7]">
                   <Receipt size={24} />
                 </div>
                 <div className="space-y-0.5">
-                  <h3 className="text-sm font-bold text-[#111827]">No Rent Invoices Found</h3>
+                  <h3 className="text-sm font-bold text-[#17251D]">No Rent Invoices Found</h3>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">
                     No rent bills match the selected period or filters. Generate invoices for all active residents now.
                   </p>
@@ -1205,7 +1205,7 @@ export const RentManagementPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsGenerateModalOpen(true)}
-                  className="px-4 py-2 rounded-xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 inline-flex items-center gap-1.5 cursor-pointer transition mt-2"
+                  className="px-4 py-2 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 inline-flex items-center gap-1.5 cursor-pointer transition mt-2"
                 >
                   <Plus size={15} />
                   <span>Generate Monthly Rent Bills</span>
@@ -1216,7 +1216,7 @@ export const RentManagementPage: React.FC = () => {
                 {/* Desktop View Table */}
                 <div className="hidden lg:block overflow-x-auto">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-[#FAF7F2] text-slate-600 font-bold uppercase tracking-wider text-[10.5px] border-b border-[#EDE5DC]">
+                    <thead className="bg-[#F5F1E8] text-slate-600 font-bold uppercase tracking-wider text-[10.5px] border-b border-[#EDE8DA]">
                       <tr>
                         <th className="px-4 py-3">Invoice & Cycle</th>
                         <th className="px-4 py-3">Resident</th>
@@ -1228,7 +1228,7 @@ export const RentManagementPage: React.FC = () => {
                         <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EDE5DC] text-slate-700">
+                    <tbody className="divide-y divide-[#EDE8DA] text-slate-700">
                       {filteredBills.map((b, bIdx) => {
                         const residentFullName =
                           b.residentFullName ||
@@ -1272,11 +1272,11 @@ export const RentManagementPage: React.FC = () => {
                         return (
                           <tr
                             key={b._id || b.billNumber || `bill-row-${bIdx}`}
-                            className="hover:bg-[#FAF7F2]/60 transition-colors group"
+                            className="hover:bg-[#F5F1E8]/60 transition-colors group"
                           >
                             {/* Invoice Code & Billing Period */}
                             <td className="px-4 py-3">
-                              <span className="font-mono font-bold text-[#111827] block">
+                              <span className="font-mono font-bold text-[#17251D] block">
                                 #{b.billNumber || b._id.slice(-6)}
                               </span>
                               <span className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
@@ -1287,7 +1287,7 @@ export const RentManagementPage: React.FC = () => {
                             {/* Resident Details with Room & Bed Context */}
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 rounded-full bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+                                <div className="w-7 h-7 rounded-full bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
                                   {profilePhoto ? (
                                     <img
                                       src={profilePhoto}
@@ -1299,7 +1299,7 @@ export const RentManagementPage: React.FC = () => {
                                   )}
                                 </div>
                                 <div className="min-w-0">
-                                  <div className="font-bold text-[#111827] truncate max-w-[150px]">
+                                  <div className="font-bold text-[#17251D] truncate max-w-[150px]">
                                     {residentFullName}
                                   </div>
                                   <div className="text-[10px] text-slate-500 flex items-center gap-1 truncate max-w-[170px]">
@@ -1333,7 +1333,7 @@ export const RentManagementPage: React.FC = () => {
 
                             {/* Total Amount */}
                             <td className="px-4 py-3 text-right">
-                              <span className="font-black text-[#111827] text-sm">
+                              <span className="font-black text-[#17251D] text-sm">
                                 ₹{(b.totalAmount || 0).toLocaleString("en-IN")}
                               </span>
                               <span className="block text-[10px] text-slate-400">
@@ -1407,7 +1407,7 @@ export const RentManagementPage: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => handleOpenRecordPayment(b)}
-                                    className="h-7 px-2.5 rounded-lg bg-[#285F49] hover:bg-[#1f4b39] text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs transition cursor-pointer"
+                                    className="h-7 px-2.5 rounded-lg bg-[#28513D] hover:bg-[#19382A] text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs transition cursor-pointer"
                                     title="Record payment for this bill"
                                   >
                                     <CreditCard size={12} />
@@ -1418,11 +1418,11 @@ export const RentManagementPage: React.FC = () => {
                                     type="button"
                                     onClick={() => handleOpenReceiptForBill(b)}
                                     disabled={loadingReceiptBillId === b._id || downloadingBillId === b._id}
-                                    className="h-7 px-2 rounded-lg bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#285F49] border border-[#C5DCCE] text-[11px] font-bold flex items-center gap-1 transition cursor-pointer disabled:opacity-60"
+                                    className="h-7 px-2 rounded-lg bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#28513D] border border-[#C5DCCE] text-[11px] font-bold flex items-center gap-1 transition cursor-pointer disabled:opacity-60"
                                     title="View receipt"
                                   >
                                     {loadingReceiptBillId === b._id ? (
-                                      <Loader2 size={12} className="animate-spin text-[#285F49]" />
+                                      <Loader2 size={12} className="animate-spin text-[#28513D]" />
                                     ) : (
                                       <FileCheck2 size={12} />
                                     )}
@@ -1436,7 +1436,7 @@ export const RentManagementPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => handleOpenDetails(b)}
-                                  className="p-1.5 rounded-lg border border-[#EDE5DC] bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-[#285F49] transition cursor-pointer"
+                                  className="p-1.5 rounded-lg border border-[#EDE8DA] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-[#28513D] transition cursor-pointer"
                                   title="View invoice details"
                                 >
                                   <Eye size={13} />
@@ -1446,7 +1446,7 @@ export const RentManagementPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => handleOpenAdjust(b)}
-                                  className="p-1.5 rounded-lg border border-[#EDE5DC] bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-[#285F49] transition cursor-pointer"
+                                  className="p-1.5 rounded-lg border border-[#EDE8DA] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-[#28513D] transition cursor-pointer"
                                   title="Adjust charges & discounts"
                                 >
                                   <Sliders size={13} />
@@ -1458,11 +1458,11 @@ export const RentManagementPage: React.FC = () => {
                                     type="button"
                                     onClick={() => handleDownloadPdf(b)}
                                     disabled={downloadingBillId === b._id || loadingReceiptBillId === b._id}
-                                    className="p-1.5 rounded-lg border border-[#EDE5DC] bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-[#285F49] transition cursor-pointer disabled:opacity-60"
+                                    className="p-1.5 rounded-lg border border-[#EDE8DA] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-[#28513D] transition cursor-pointer disabled:opacity-60"
                                     title="Download PDF Receipt"
                                   >
                                     {downloadingBillId === b._id ? (
-                                      <Loader2 size={13} className="animate-spin text-[#285F49]" />
+                                      <Loader2 size={13} className="animate-spin text-[#28513D]" />
                                     ) : (
                                       <Download size={13} />
                                     )}
@@ -1478,7 +1478,7 @@ export const RentManagementPage: React.FC = () => {
                 </div>
 
                 {/* Mobile / Tablet Responsive Cards View */}
-                <div className="block lg:hidden divide-y divide-[#EDE5DC]">
+                <div className="block lg:hidden divide-y divide-[#EDE8DA]">
                   {filteredBills.map((b, bIdx) => {
                     const residentFullName =
                       b.residentFullName ||
@@ -1507,7 +1507,7 @@ export const RentManagementPage: React.FC = () => {
                         {/* Top Meta: Invoice # & Status */}
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-mono font-bold text-xs text-[#111827]">
+                            <span className="font-mono font-bold text-xs text-[#17251D]">
                               #{b.billNumber || b._id.slice(-6)}
                             </span>
                             <span className="text-[11px] text-slate-500">• {b.monthPeriod}</span>
@@ -1561,7 +1561,7 @@ export const RentManagementPage: React.FC = () => {
                         </div>
 
                         {/* Financial Split */}
-                        <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#FAF7F2] border border-[#EDE5DC] text-center text-xs">
+                        <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA] text-center text-xs">
                           <div>
                             <span className="text-[10px] font-bold uppercase text-slate-500 block">Total</span>
                             <span className="font-bold text-slate-900 mt-0.5 block">
@@ -1591,7 +1591,7 @@ export const RentManagementPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleOpenRecordPayment(b)}
-                              className="flex-1 h-8 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition"
+                              className="flex-1 h-8 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition"
                             >
                               <CreditCard size={13} />
                               <span>Record Payment</span>
@@ -1601,10 +1601,10 @@ export const RentManagementPage: React.FC = () => {
                               type="button"
                               onClick={() => handleOpenReceiptForBill(b)}
                               disabled={loadingReceiptBillId === b._id || downloadingBillId === b._id}
-                              className="flex-1 h-8 rounded-xl bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#285F49] border border-[#C5DCCE] text-xs font-bold flex items-center justify-center gap-1.5 transition disabled:opacity-60 cursor-pointer"
+                              className="flex-1 h-8 rounded-xl bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#28513D] border border-[#C5DCCE] text-xs font-bold flex items-center justify-center gap-1.5 transition disabled:opacity-60 cursor-pointer"
                             >
                               {loadingReceiptBillId === b._id ? (
-                                <Loader2 size={13} className="animate-spin text-[#285F49]" />
+                                <Loader2 size={13} className="animate-spin text-[#28513D]" />
                               ) : (
                                 <FileCheck2 size={13} />
                               )}
@@ -1619,11 +1619,11 @@ export const RentManagementPage: React.FC = () => {
                                 type="button"
                                 onClick={() => handleDownloadPdf(b)}
                                 disabled={downloadingBillId === b._id || loadingReceiptBillId === b._id}
-                                className="p-2 rounded-xl border border-[#EDE5DC] bg-white text-slate-600 hover:text-[#285F49] transition cursor-pointer disabled:opacity-60"
+                                className="p-2 rounded-xl border border-[#EDE8DA] bg-white text-slate-600 hover:text-[#28513D] transition cursor-pointer disabled:opacity-60"
                                 title="Download PDF Receipt"
                               >
                                 {downloadingBillId === b._id ? (
-                                  <Loader2 size={14} className="animate-spin text-[#285F49]" />
+                                  <Loader2 size={14} className="animate-spin text-[#28513D]" />
                                 ) : (
                                   <Download size={14} />
                                 )}
@@ -1633,7 +1633,7 @@ export const RentManagementPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleOpenDetails(b)}
-                              className="p-2 rounded-xl border border-[#EDE5DC] bg-white text-slate-600 hover:text-[#285F49]"
+                              className="p-2 rounded-xl border border-[#EDE8DA] bg-white text-slate-600 hover:text-[#28513D]"
                               title="Invoice Details"
                             >
                               <Eye size={14} />
@@ -1642,7 +1642,7 @@ export const RentManagementPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleOpenAdjust(b)}
-                              className="p-2 rounded-xl border border-[#EDE5DC] bg-white text-slate-600 hover:text-[#285F49]"
+                              className="p-2 rounded-xl border border-[#EDE8DA] bg-white text-slate-600 hover:text-[#28513D]"
                               title="Adjust Charges"
                             >
                               <Sliders size={14} />

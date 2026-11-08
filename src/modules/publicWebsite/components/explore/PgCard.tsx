@@ -178,10 +178,10 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
   return (
     <Link
       to={`/pg/${propertyId}`}
-      className="group block bg-white rounded-2xl border border-[#E8E0D8] hover:border-[#285F49]/40 hover:shadow-[0_10px_25px_rgba(40,95,73,0.08)] transition-all duration-300 overflow-hidden flex flex-col h-full"
+      className="group block bg-white rounded-2xl border border-[#D9DED7] hover:border-[#28513D]/40 hover:shadow-[0_10px_25px_rgba(40,95,73,0.08)] transition-all duration-300 overflow-hidden flex flex-col h-full"
     >
       {/* 1. PROPERTY IMAGE (180-200px desktop height) */}
-      <div className="relative h-48 w-full overflow-hidden bg-[#FAF5EE] select-none">
+      <div className="relative h-48 w-full overflow-hidden bg-[#F5F1E8] select-none">
         {hasPhotos ? (
           <>
             {/* Sliding Images Container */}
@@ -244,8 +244,8 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
           </>
         ) : (
           /* Graceful Missing Image State (No hardcoded photos) */
-          <div className="w-full h-full flex flex-col items-center justify-center bg-[#FAF5EE] text-gray-400 p-4 text-center">
-            <div className="w-12 h-12 rounded-2xl bg-white/80 border border-[#E8E0D8] flex items-center justify-center text-[#285F49] mb-2 shadow-2xs">
+          <div className="w-full h-full flex flex-col items-center justify-center bg-[#F5F1E8] text-gray-400 p-4 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-white/80 border border-[#D9DED7] flex items-center justify-center text-[#28513D] mb-2 shadow-2xs">
               <Building2 className="w-6 h-6" />
             </div>
             <span className="text-xs font-semibold text-gray-600">Photos Coming Soon</span>
@@ -262,7 +262,7 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
             <span
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-xs backdrop-blur-xs ${
                 isAvailable
-                  ? "bg-[#285F49] text-white"
+                  ? "bg-[#28513D] text-white"
                   : "bg-gray-800/85 text-gray-200"
               }`}
             >
@@ -286,7 +286,7 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
           {/* Transparent Source Indicator: Free Community Listing (No fake verified badge) */}
           {isCommunity && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-gray-700 shadow-xs backdrop-blur-xs border border-gray-200">
-              <Building className="w-3 h-3 text-[#285F49]" />
+              <Building className="w-3 h-3 text-[#28513D]" />
               <span>Community Listing</span>
             </span>
           )}
@@ -323,19 +323,19 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
           {/* Header Row: Property Name & Gender Badge */}
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
-              <h3 className="text-base sm:text-[17px] font-bold text-gray-900 group-hover:text-[#285F49] transition-colors line-clamp-1 font-display">
+              <h3 className="text-base sm:text-[17px] font-bold text-gray-900 group-hover:text-[#28513D] transition-colors line-clamp-1 font-display">
                 {propertyName}
               </h3>
               {/* Location with map pin */}
               <div className="flex items-center gap-1.5 text-xs text-gray-500 mt-1 min-w-0">
-                <MapPin className="w-3.5 h-3.5 text-[#285F49] shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-[#28513D] shrink-0" />
                 <span className="truncate">{locationString}</span>
               </div>
             </div>
 
             {/* Gender / PG Type Pill */}
             {pg.pgType && (
-              <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FAF5EE] text-gray-700 border border-[#E8E0D8]">
+              <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F5F1E8] text-gray-700 border border-[#D9DED7]">
                 {pgTypeInfo.icon}
                 <span>{pgTypeInfo.label}</span>
               </span>
@@ -343,7 +343,7 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
           </div>
 
           {/* Pricing Section: Monthly Rent prominent, Maximum Rent when available, Security Deposit secondary */}
-          <div className="pt-2.5 pb-2 px-3 rounded-xl bg-[#FAF8F5] border border-[#EFE8DF] flex items-baseline justify-between">
+          <div className="pt-2.5 pb-2 px-3 rounded-xl bg-[#F5F1E8] border border-[#EFE8DF] flex items-baseline justify-between">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-gray-600 block leading-tight">
                 Monthly Rent
@@ -385,9 +385,9 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
               {displayedAmenities.map((amenity, idx) => (
                 <span
                   key={idx}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white text-gray-700 border border-[#E8E0D8]"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white text-gray-700 border border-[#D9DED7]"
                 >
-                  <span className="text-[#285F49]">{amenity.icon}</span>
+                  <span className="text-[#28513D]">{amenity.icon}</span>
                   <span>{amenity.label}</span>
                 </span>
               ))}
@@ -402,9 +402,9 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
         </div>
 
         {/* 3. CARD FOOTER: Host Details & View Details CTA */}
-        <div className="pt-3 border-t border-[#F2ECE5] flex items-center justify-between text-xs text-gray-500">
+        <div className="pt-3 border-t border-[#F0F2EE] flex items-center justify-between text-xs text-gray-500">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-6 h-6 rounded-full bg-[#E7EEE8] text-[#285F49] font-bold text-[11px] flex items-center justify-center shrink-0">
+            <div className="w-6 h-6 rounded-full bg-[#E7EEE8] text-[#28513D] font-bold text-[11px] flex items-center justify-center shrink-0">
               {hostInitial}
             </div>
             <div className="truncate text-[11px]">
@@ -415,7 +415,7 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
           </div>
 
           {/* Clear View Details Interaction */}
-          <span className="inline-flex items-center gap-1 text-xs font-bold text-[#285F49] group-hover:text-[#1F4B39] shrink-0 ml-2 group-hover:translate-x-0.5 transition-transform">
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-[#28513D] group-hover:text-[#19382A] shrink-0 ml-2 group-hover:translate-x-0.5 transition-transform">
             <span>View Details</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </span>

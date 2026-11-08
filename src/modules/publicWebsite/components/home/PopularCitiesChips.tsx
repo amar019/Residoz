@@ -30,12 +30,12 @@ export const PopularCitiesChips: React.FC = () => {
           <Link
             key={`${item.city}-${idx}`}
             to={`/explore?city=${encodeURIComponent(item.city)}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-gray-700 hover:text-[#285F49] border border-[#E8E0D8] hover:border-[#285F49] shadow-2xs hover:shadow-xs transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-gray-700 hover:text-[#28513D] border border-[#D9DED7] hover:border-[#28513D] shadow-2xs hover:shadow-xs transition-all"
           >
-            <MapPin className="w-3 h-3 text-[#285F49]" />
+            <MapPin className="w-3 h-3 text-[#28513D]" />
             <span className="font-semibold">{item.city}</span>
             {item.count !== undefined && item.count > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#285F49]/10 text-[#285F49]">
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#28513D]/10 text-[#28513D]">
                 {item.count} PGs
               </span>
             )}

@@ -87,10 +87,10 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
   const headerTitle = (
     <div className="flex items-center gap-2">
       <span className="truncate">{property.name}</span>
-      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F0D8C0]/60 text-[#285F49] border border-[#E8E0D8]">
+      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F0D8C0]/60 text-[#28513D] border border-[#D9DED7]">
         {property.pgType}
       </span>
-      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EEF4F1] text-[#285F49] border border-[#C5DCCE]">
+      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EEF4F1] text-[#28513D] border border-[#C5DCCE]">
         {property.status}
       </span>
     </div>
@@ -100,10 +100,10 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
     <button
       onClick={handleRefresh}
       disabled={isDashboardLoading}
-      className="p-1.5 rounded-lg border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-500 hover:text-[#111827] transition cursor-pointer"
+      className="p-1.5 rounded-lg border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-500 hover:text-[#17251D] transition cursor-pointer"
       title="Refresh Analytics"
     >
-      <RefreshCw size={15} className={isDashboardLoading ? "animate-spin text-[#285F49]" : ""} />
+      <RefreshCw size={15} className={isDashboardLoading ? "animate-spin text-[#28513D]" : ""} />
     </button>
   );
 
@@ -114,7 +114,7 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
       </span>
       <button
         onClick={onClose}
-        className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-bold transition cursor-pointer shadow-xs"
+        className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold transition cursor-pointer shadow-xs"
       >
         Close Dashboard
       </button>
@@ -143,7 +143,7 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
         {/* 1. Core Occupancy KPI Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
           {/* Total Capacity */}
-          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2">
+          <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 Total Beds
@@ -151,7 +151,7 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
               <BedDouble size={16} className="text-slate-400" />
             </div>
             <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-black text-[#111827]">{totalBeds}</span>
+              <span className="text-2xl font-black text-[#17251D]">{totalBeds}</span>
               <span className="text-xs text-slate-400">capacity</span>
             </div>
           </div>
@@ -187,35 +187,35 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
           {/* Occupancy Rate */}
           <div className="p-4 rounded-2xl bg-[#EEF4F1] border border-[#C5DCCE] space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#285F49]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#28513D]">
                 Occupancy
               </span>
-              <TrendingUp size={16} className="text-[#285F49]" />
+              <TrendingUp size={16} className="text-[#28513D]" />
             </div>
             <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-black text-[#285F49]">{occupancyRate}%</span>
-              <span className="text-xs text-[#285F49]/80">full</span>
+              <span className="text-2xl font-black text-[#28513D]">{occupancyRate}%</span>
+              <span className="text-xs text-[#28513D]/80">full</span>
             </div>
           </div>
         </div>
 
         {/* 2. Visual Capacity Progress Bar */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] space-y-2.5">
+        <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] space-y-2.5">
           <div className="flex justify-between items-center text-xs">
             <span className="font-bold text-slate-700">Occupancy Capacity Progress</span>
-            <span className="font-mono font-bold text-[#285F49]">
+            <span className="font-mono font-bold text-[#28513D]">
               {occupiedBeds} of {totalBeds} beds occupied ({occupancyRate}%)
             </span>
           </div>
-          <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-[#E8E0D8]/60 p-0.5">
+          <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-[#D9DED7]/60 p-0.5">
             <div
-              className="h-full bg-gradient-to-r from-[#285F49] to-emerald-500 rounded-full transition-all duration-500"
+              className="h-full bg-gradient-to-r from-[#28513D] to-emerald-500 rounded-full transition-all duration-500"
               style={{ width: `${Math.min(100, Math.max(0, occupancyRate))}%` }}
             />
           </div>
           <div className="flex justify-between text-[11px] text-slate-500 pt-1">
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#285F49]" />
+              <span className="w-2 h-2 rounded-full bg-[#28513D]" />
               Occupied: <strong>{occupiedBeds}</strong>
             </span>
             <span className="flex items-center gap-1.5">
@@ -232,15 +232,15 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
         {/* 3. Financial & Operational Highlights (If available from backend) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Financial Overview */}
-          <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#111827]">
-              <IndianRupee size={15} className="text-[#285F49]" />
+          <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#17251D]">
+              <IndianRupee size={15} className="text-[#28513D]" />
               <span>Financial Overview</span>
             </div>
             <div className="space-y-2 text-xs">
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">Monthly Revenue</span>
-                <span className="font-bold text-[#111827]">
+                <span className="font-bold text-[#17251D]">
                   {monthlyRevenue !== undefined ? `₹${monthlyRevenue.toLocaleString()}` : "—"}
                 </span>
               </div>
@@ -258,9 +258,9 @@ export const PropertyDashboardModal: React.FC<PropertyDashboardModalProps> = ({
           </div>
 
           {/* Operational Metrics */}
-          <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#111827]">
-              <Building2 size={15} className="text-[#285F49]" />
+          <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#17251D]">
+              <Building2 size={15} className="text-[#28513D]" />
               <span>Property Composition</span>
             </div>
             <div className="space-y-2 text-xs">

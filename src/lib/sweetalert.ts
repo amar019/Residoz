@@ -1,4 +1,5 @@
 import Swal from "sweetalert2";
+import { lightTheme } from "../constants/theme";
 
 /**
  * Custom Residoz Toast Mixin
@@ -15,7 +16,7 @@ export const Toast = Swal.mixin({
     toast.onmouseleave = Swal.resumeTimer;
   },
   customClass: {
-    popup: "rounded-2xl shadow-xl border border-[#E8E0D8] font-sans text-xs bg-white text-[#111827]",
+    popup: "rounded-2xl shadow-xl border border-[#D9DED7] font-sans text-xs bg-[#FBF9F3] text-[#17251D]",
   },
 });
 
@@ -27,7 +28,7 @@ export const showToastSuccess = (title: string, text?: string) => {
     icon: "success",
     title,
     text,
-    iconColor: "#285F49",
+    iconColor: lightTheme.primary,
   });
 };
 
@@ -39,7 +40,7 @@ export const showToastError = (title: string, text?: string) => {
     icon: "error",
     title,
     text,
-    iconColor: "#e11d48",
+    iconColor: lightTheme.danger,
   });
 };
 
@@ -51,7 +52,7 @@ export const showToastInfo = (title: string, text?: string) => {
     icon: "info",
     title,
     text,
-    iconColor: "#285F49",
+    iconColor: lightTheme.primary,
   });
 };
 
@@ -64,13 +65,13 @@ export const showSuccessAlert = (title: string, htmlOrText?: string) => {
     title,
     html: htmlOrText,
     confirmButtonText: "Great, Got It",
-    confirmButtonColor: "#285F49", // FlatX Primary Green
-    iconColor: "#285F49",
+    confirmButtonColor: lightTheme.primary, // Residoz Primary Deep Fern
+    iconColor: lightTheme.primary,
     customClass: {
-      popup: "rounded-3xl border border-[#E8E0D8] font-sans p-6 bg-white",
-      title: "text-lg font-bold text-[#111827]",
-      htmlContainer: "text-xs text-slate-600",
-      confirmButton: "px-5 py-2.5 rounded-xl font-bold text-xs shadow-md shadow-[#285F49]/20 hover:brightness-110",
+      popup: "rounded-3xl border border-[#D9DED7] font-sans p-6 bg-[#FBF9F3]",
+      title: "text-lg font-bold text-[#17251D]",
+      htmlContainer: "text-xs text-[#647168]",
+      confirmButton: "px-5 py-2.5 rounded-xl font-bold text-xs text-[#FDFCF8] shadow-md shadow-[#28513D]/20 hover:brightness-110",
     },
   });
 };
@@ -84,13 +85,13 @@ export const showErrorAlert = (title: string, htmlOrText?: string) => {
     title,
     html: htmlOrText || "An unexpected error occurred. Please try again.",
     confirmButtonText: "Dismiss",
-    confirmButtonColor: "#e11d48", // Rose 600
-    iconColor: "#f43f5e",
+    confirmButtonColor: lightTheme.danger, // Residoz Muted Terracotta
+    iconColor: lightTheme.danger,
     customClass: {
-      popup: "rounded-3xl border border-[#E8E0D8] font-sans p-6 bg-white",
-      title: "text-lg font-bold text-[#111827]",
-      htmlContainer: "text-xs text-slate-600",
-      confirmButton: "px-5 py-2.5 rounded-xl font-bold text-xs shadow-md shadow-rose-600/20",
+      popup: "rounded-3xl border border-[#D9DED7] font-sans p-6 bg-[#FBF9F3]",
+      title: "text-lg font-bold text-[#17251D]",
+      htmlContainer: "text-xs text-[#647168]",
+      confirmButton: "px-5 py-2.5 rounded-xl font-bold text-xs text-[#FDFCF8] shadow-md shadow-[#A64A42]/20",
     },
   });
 };
@@ -117,21 +118,21 @@ export const showConfirmDialog = async ({
     text,
     icon: isDestructive ? "warning" : "question",
     showCancelButton: true,
-    confirmButtonColor: isDestructive ? "#e11d48" : "#285F49",
-    cancelButtonColor: "#64748b",
+    confirmButtonColor: isDestructive ? lightTheme.danger : lightTheme.primary,
+    cancelButtonColor: lightTheme.text2,
     confirmButtonText,
     cancelButtonText,
     reverseButtons: true,
     focusCancel: isDestructive,
-    iconColor: isDestructive ? "#f43f5e" : "#285F49",
+    iconColor: isDestructive ? lightTheme.danger : lightTheme.primary,
     customClass: {
-      popup: "rounded-3xl border border-[#E8E0D8] font-sans p-6 bg-white",
-      title: "text-base font-bold text-[#111827]",
-      htmlContainer: "text-xs text-slate-600",
+      popup: "rounded-3xl border border-[#D9DED7] font-sans p-6 bg-[#FBF9F3]",
+      title: "text-base font-bold text-[#17251D]",
+      htmlContainer: "text-xs text-[#647168]",
       confirmButton:
-        "px-5 py-2.5 rounded-xl font-bold text-xs shadow-md" +
-        (isDestructive ? " shadow-rose-600/20" : " shadow-[#285F49]/20"),
-      cancelButton: "px-4 py-2.5 rounded-xl font-semibold text-xs border border-[#E8E0D8] text-slate-700 bg-white hover:bg-slate-50",
+        "px-5 py-2.5 rounded-xl font-bold text-xs text-[#FDFCF8] shadow-md" +
+        (isDestructive ? " shadow-[#A64A42]/20" : " shadow-[#28513D]/20"),
+      cancelButton: "px-4 py-2.5 rounded-xl font-semibold text-xs border border-[#D9DED7] text-[#17251D] bg-[#FBF9F3] hover:bg-[#F5F1E8]",
     },
   });
 

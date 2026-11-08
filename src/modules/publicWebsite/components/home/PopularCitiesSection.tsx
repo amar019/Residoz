@@ -15,20 +15,20 @@ export const PopularCitiesSection: React.FC = () => {
   const displayCities = deduplicateCities(popular, cities);
 
   return (
-    <section className="py-16 lg:py-20 bg-white border-b border-[#E8E0D8]">
+    <section className="py-16 lg:py-20 bg-white border-b border-[#D9DED7]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Section Heading & Explore Tag */}
         <div className="text-center space-y-2">
           {/* Small label: EXPLORE */}
           <div className="flex items-center justify-center gap-3">
-            <span className="h-0.5 w-12 bg-[#285F49]/30 rounded-full" />
-            <span className="text-[11px] font-black tracking-widest text-[#285F49] uppercase">
+            <span className="h-0.5 w-12 bg-[#28513D]/30 rounded-full" />
+            <span className="text-[11px] font-black tracking-widest text-[#28513D] uppercase">
               EXPLORE
             </span>
-            <span className="h-0.5 w-12 bg-[#285F49]/30 rounded-full" />
+            <span className="h-0.5 w-12 bg-[#28513D]/30 rounded-full" />
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-[#111827] tracking-tight font-display">
+          <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-[#17251D] tracking-tight font-display">
             Popular Cities
           </h2>
           <p className="text-sm sm:text-base text-[#64748B] max-w-xl mx-auto">
@@ -47,7 +47,7 @@ export const PopularCitiesSection: React.FC = () => {
             ))}
           </div>
         ) : displayCities.length === 0 ? (
-          <div className="bg-[#FAF5EE] rounded-2xl border border-[#E8E0D8] p-8 text-center max-w-md mx-auto">
+          <div className="bg-[#F5F1E8] rounded-2xl border border-[#D9DED7] p-8 text-center max-w-md mx-auto">
             <Building2 className="w-10 h-10 text-gray-400 mx-auto mb-2" />
             <h3 className="text-sm font-bold text-gray-800">Cities loading soon</h3>
             <p className="text-xs text-gray-500 mt-1">
@@ -60,14 +60,14 @@ export const PopularCitiesSection: React.FC = () => {
               <Link
                 key={`${item.city}-${idx}`}
                 to={`/explore?city=${encodeURIComponent(item.city)}`}
-                className="group bg-[#FAF5EE]/50 hover:bg-[#FAF5EE] rounded-2xl border border-[#E8E0D8] hover:border-[#285F49]/40 p-5 shadow-2xs hover:shadow-md transition-all duration-200 flex items-center justify-between"
+                className="group bg-[#F5F1E8]/50 hover:bg-[#F5F1E8] rounded-2xl border border-[#D9DED7] hover:border-[#28513D]/40 p-5 shadow-2xs hover:shadow-md transition-all duration-200 flex items-center justify-between"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-11 h-11 rounded-xl bg-white border border-[#E8E0D8] flex items-center justify-center text-[#285F49] group-hover:bg-[#285F49] group-hover:text-white transition-colors shadow-2xs shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-white border border-[#D9DED7] flex items-center justify-center text-[#28513D] group-hover:bg-[#28513D] group-hover:text-white transition-colors shadow-2xs shrink-0">
                     <MapPin className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-[#111827] group-hover:text-[#285F49] transition-colors truncate">
+                    <h3 className="text-sm font-bold text-[#17251D] group-hover:text-[#28513D] transition-colors truncate">
                       {item.city}
                     </h3>
                     <p className="text-xs text-[#64748B] truncate">
@@ -78,7 +78,7 @@ export const PopularCitiesSection: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="w-8 h-8 rounded-full bg-white border border-[#E8E0D8] flex items-center justify-center text-gray-400 group-hover:text-[#285F49] group-hover:border-[#285F49]/40 transition-colors shrink-0 ml-2">
+                <div className="w-8 h-8 rounded-full bg-white border border-[#D9DED7] flex items-center justify-center text-gray-400 group-hover:text-[#28513D] group-hover:border-[#28513D]/40 transition-colors shrink-0 ml-2">
                   <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </div>
               </Link>
@@ -89,7 +89,7 @@ export const PopularCitiesSection: React.FC = () => {
         <div className="text-center pt-2">
           <Link
             to="/explore"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#285F49] hover:text-[#1F4B39] group"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#28513D] hover:text-[#19382A] group"
           >
             <span>Browse all cities & locations</span>
             <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />

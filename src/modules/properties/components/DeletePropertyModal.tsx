@@ -43,7 +43,7 @@ export const DeletePropertyModal: React.FC<DeletePropertyModalProps> = ({
         </div>
 
         <div className="space-y-1">
-          <h3 className="text-base font-bold text-[#111827]">
+          <h3 className="text-base font-bold text-[#17251D]">
             Delete "{property.name}"?
           </h3>
           <p className="text-xs text-slate-500 leading-relaxed">
@@ -59,12 +59,12 @@ export const DeletePropertyModal: React.FC<DeletePropertyModalProps> = ({
           </span>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E8E0D8]">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#D9DED7]">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="flex-1 h-10 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-[#FAF7F2] text-xs font-semibold transition cursor-pointer"
+            className="flex-1 h-10 rounded-xl border border-[#D9DED7] text-slate-700 hover:bg-[#F5F1E8] text-xs font-semibold transition cursor-pointer"
           >
             Cancel
           </button>

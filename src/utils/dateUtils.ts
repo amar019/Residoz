@@ -75,3 +75,35 @@ export const parseCalendarDate = (
     return null;
   }
 };
+
+/**
+ * Calculates remaining whole calendar days between today and a target end date.
+ * Strictly prioritizes server-provided daysRemaining if present.
+ * Uses calendar date comparison (midnight-to-midnight) so that any two dates
+ * sharing the same calendar end date (e.g. 11 Dec 2026) produce the EXACT same day count,
+ * avoiding intra-day timestamp/floating-point drift (e.g. 36d vs 37d).
+ */
+export const getSubscriptionDaysRemaining = (
+  endDateStr?: string | null,
+  apiDaysRemaining?: number | null
+): number | null => {
+  if (typeof apiDaysRemaining === "number") {
+    return Math.max(0, apiDaysRemaining);
+  }
+  if (!endDateStr) return null;
+
+  try {
+    const endParsed = parseCalendarDate(endDateStr);
+    if (!endParsed) return null;
+
+    const now = new Date();
+    // Compare whole calendar days in UTC midnight to avoid intra-day time drift
+    const endMidnight = Date.UTC(endParsed.year, endParsed.month, endParsed.date);
+    const todayMidnight = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+
+    const diffDays = Math.round((endMidnight - todayMidnight) / (1000 * 60 * 60 * 24));
+    return Math.max(0, diffDays);
+  } catch {
+    return null;
+  }
+};

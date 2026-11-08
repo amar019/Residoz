@@ -221,7 +221,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="h-screen w-full flex flex-col lg:flex-row font-sans bg-[#FAF7F2] selection:bg-[#285F49]/20 selection:text-[#285F49] overflow-x-hidden overflow-y-auto lg:overflow-hidden">
+    <div className="h-screen w-full flex flex-col lg:flex-row font-sans bg-[#F5F1E8] selection:bg-[#28513D]/20 selection:text-[#28513D] overflow-x-hidden overflow-y-auto lg:overflow-hidden">
       {/* ============================================================== */}
       {/* LEFT SECTION (approx. 56% width on desktop)                     */}
       {/* Premium Property Showcase - Natural, Crisp & Breathable        */}
@@ -347,12 +347,12 @@ export default function LoginPage() {
       {/* Warm Off-White Canvas with Centered Premium White Login Card   */}
       {/* ============================================================== */}
       <section
-        className="w-full lg:w-[44%] xl:w-[43%] min-h-full flex-1 bg-[#FAF7F2] relative flex flex-col justify-center items-center p-6 sm:p-10 lg:p-8 xl:p-12 overflow-hidden"
+        className="w-full lg:w-[44%] xl:w-[43%] min-h-full flex-1 bg-[#F5F1E8] relative flex flex-col justify-center items-center p-6 sm:p-10 lg:p-8 xl:p-12 overflow-hidden"
         aria-label="Admin Sign In"
       >
         {/* Subtle Decorative Botanical Leaf Watermark in Bottom-Right Corner */}
         <svg
-          className="absolute -bottom-8 -right-8 w-48 h-48 sm:w-60 sm:h-60 text-[#285F49]/[0.07] pointer-events-none select-none"
+          className="absolute -bottom-8 -right-8 w-48 h-48 sm:w-60 sm:h-60 text-[#28513D]/[0.07] pointer-events-none select-none"
           viewBox="0 0 200 200"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
@@ -374,7 +374,7 @@ export default function LoginPage() {
         </svg>
 
         {/* Centered Premium White Login Card */}
-        <div className="w-full max-w-[420px] bg-white rounded-3xl p-7 sm:p-9 border border-[#EDE5DC] shadow-[0_12px_40px_-10px_rgba(0,0,0,0.06),0_4px_16px_rgba(0,0,0,0.02)] relative z-10 my-auto">
+        <div className="w-full max-w-[420px] bg-white rounded-3xl p-7 sm:p-9 border border-[#EDE8DA] shadow-[0_12px_40px_-10px_rgba(0,0,0,0.06),0_4px_16px_rgba(0,0,0,0.02)] relative z-10 my-auto">
           {/* Card Top Brand Logo */}
           <div className="flex items-center gap-3">
             <img
@@ -383,7 +383,7 @@ export default function LoginPage() {
               className="h-10 sm:h-11 w-auto object-contain"
             />
             <div className="flex flex-col">
-              <span className="text-2xl sm:text-[25px] font-black tracking-tight text-[#111827] leading-none">
+              <span className="text-2xl sm:text-[25px] font-black tracking-tight text-[#17251D] leading-none">
                 Residoz
               </span>
               <span className="text-[11px] font-medium tracking-wide text-slate-500 mt-1">
@@ -394,7 +394,7 @@ export default function LoginPage() {
 
           {/* Heading & Subtitle */}
           <div className="mt-5 mb-5">
-            <h2 className="text-2xl sm:text-[25px] font-black text-[#111827] tracking-tight leading-tight">
+            <h2 className="text-2xl sm:text-[25px] font-black text-[#17251D] tracking-tight leading-tight">
               Welcome back
             </h2>
             <p className="text-xs text-slate-500 mt-1 font-normal">
@@ -450,7 +450,7 @@ export default function LoginPage() {
                 </label>
                 <span
                   className={`text-[10px] font-medium transition-colors ${mobile.length === 10 && !clientErrors.mobile
-                      ? "text-[#285F49] font-bold"
+                      ? "text-[#28513D] font-bold"
                       : "text-slate-400"
                     }`}
                 >
@@ -463,12 +463,12 @@ export default function LoginPage() {
                 className={`flex items-center rounded-xl bg-white transition shadow-2xs border ${clientErrors.mobile
                     ? "border-rose-300 ring-2 ring-rose-500/15"
                     : mobile.length === 10 && !clientErrors.mobile
-                      ? "border-[#285F49] ring-2 ring-[#285F49]/15"
-                      : "border-[#E8E0D8] hover:border-slate-300 focus-within:border-[#285F49] focus-within:ring-2 focus-within:ring-[#285F49]/15"
+                      ? "border-[#28513D] ring-2 ring-[#28513D]/15"
+                      : "border-[#D9DED7] hover:border-slate-300 focus-within:border-[#28513D] focus-within:ring-2 focus-within:ring-[#28513D]/15"
                   }`}
               >
                 {/* Country Code Pill (+91) */}
-                <div className="flex items-center gap-1.5 px-3 py-2.5 bg-[#FAF7F2] border-r border-[#E8E0D8] text-xs font-bold text-slate-700 select-none shrink-0 rounded-l-xl">
+                <div className="flex items-center gap-1.5 px-3 py-2.5 bg-[#F5F1E8] border-r border-[#D9DED7] text-xs font-bold text-slate-700 select-none shrink-0 rounded-l-xl">
                   <Phone size={13} className="text-slate-500" />
                   <span>+91</span>
                   <ChevronDown size={11} className="text-slate-400" />
@@ -490,12 +490,12 @@ export default function LoginPage() {
                   disabled={isLoading}
                   aria-invalid={Boolean(clientErrors.mobile)}
                   aria-describedby={clientErrors.mobile ? "mobile-error" : undefined}
-                  className="w-full h-11 px-3 text-xs sm:text-sm font-medium tracking-wide text-[#111827] placeholder:text-slate-400 placeholder:tracking-normal placeholder:font-normal focus:outline-none bg-transparent rounded-r-xl disabled:bg-slate-50"
+                  className="w-full h-11 px-3 text-xs sm:text-sm font-medium tracking-wide text-[#17251D] placeholder:text-slate-400 placeholder:tracking-normal placeholder:font-normal focus:outline-none bg-transparent rounded-r-xl disabled:bg-slate-50"
                 />
 
                 {/* Valid checkmark indicator */}
                 {mobile.length === 10 && !clientErrors.mobile && (
-                  <div className="pr-3 text-[#285F49] pointer-events-none animate-in fade-in duration-150 shrink-0">
+                  <div className="pr-3 text-[#28513D] pointer-events-none animate-in fade-in duration-150 shrink-0">
                     <CheckCircle2 size={16} />
                   </div>
                 )}
@@ -524,7 +524,7 @@ export default function LoginPage() {
               <div
                 className={`relative flex items-center rounded-xl bg-white transition shadow-2xs border ${clientErrors.password
                     ? "border-rose-300 ring-2 ring-rose-500/15"
-                    : "border-[#E8E0D8] hover:border-slate-300 focus-within:border-[#285F49] focus-within:ring-2 focus-within:ring-[#285F49]/15"
+                    : "border-[#D9DED7] hover:border-slate-300 focus-within:border-[#28513D] focus-within:ring-2 focus-within:ring-[#28513D]/15"
                   }`}
               >
                 <div className="absolute left-3.5 text-slate-400 pointer-events-none flex items-center justify-center">
@@ -546,7 +546,7 @@ export default function LoginPage() {
                   disabled={isLoading}
                   aria-invalid={Boolean(clientErrors.password)}
                   aria-describedby={clientErrors.password ? "password-error" : undefined}
-                  className="w-full h-11 pl-10 pr-10 text-xs sm:text-sm text-[#111827] placeholder:text-slate-400 focus:outline-none bg-transparent rounded-xl disabled:bg-slate-50"
+                  className="w-full h-11 pl-10 pr-10 text-xs sm:text-sm text-[#17251D] placeholder:text-slate-400 focus:outline-none bg-transparent rounded-xl disabled:bg-slate-50"
                 />
                 <button
                   type="button"
@@ -574,7 +574,7 @@ export default function LoginPage() {
             <div className="flex items-center justify-between pt-0.5">
               <label
                 htmlFor="remember-password"
-                className="flex items-center gap-2 cursor-pointer select-none text-xs text-slate-600 hover:text-[#111827] transition"
+                className="flex items-center gap-2 cursor-pointer select-none text-xs text-slate-600 hover:text-[#17251D] transition"
               >
                 <input
                   type="checkbox"
@@ -582,7 +582,7 @@ export default function LoginPage() {
                   name="remember"
                   checked={rememberPassword}
                   onChange={(e) => setRememberPassword(e.target.checked)}
-                  className="w-4 h-4 rounded border-[#E8E0D8] text-[#285F49] focus:ring-[#285F49] cursor-pointer accent-[#285F49]"
+                  className="w-4 h-4 rounded border-[#D9DED7] text-[#28513D] focus:ring-[#28513D] cursor-pointer accent-[#28513D]"
                 />
                 <span className="font-medium text-slate-700">Remember password</span>
               </label>
@@ -590,7 +590,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowForgotModal(true)}
-                className="text-xs font-semibold text-[#285F49] hover:underline transition cursor-pointer"
+                className="text-xs font-semibold text-[#28513D] hover:underline transition cursor-pointer"
                 id="forgot-password-link"
               >
                 Forgot password?
@@ -602,7 +602,7 @@ export default function LoginPage() {
               type="submit"
               disabled={isLoading}
               id="login-submit-btn"
-              className="w-full h-11 bg-[#20513D] hover:bg-[#184030] active:bg-[#123125] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-[#20513D]/25 transition duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-2"
+              className="w-full h-11 bg-[#28513D] hover:bg-[#19382A] active:bg-[#19382A] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-[#28513D]/25 transition duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-2"
             >
               {isLoading ? (
                 <>
@@ -621,7 +621,7 @@ export default function LoginPage() {
           {/* OR Divider */}
           <div className="relative my-4 flex items-center justify-center">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[#EDE5DC]" />
+              <div className="w-full border-t border-[#EDE8DA]" />
             </div>
             <div className="relative bg-white px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 select-none">
               OR
@@ -630,7 +630,7 @@ export default function LoginPage() {
 
           {/* Security Guarantee Banner */}
           <div className="rounded-2xl bg-[#EEF7F2] border border-[#D5EADB] p-3 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-emerald-100/70 text-[#20513D] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-emerald-100/70 text-[#28513D] flex items-center justify-center shrink-0">
               <ShieldCheck size={18} strokeWidth={2.2} />
             </div>
             <div className="text-left">
@@ -653,13 +653,13 @@ export default function LoginPage() {
           aria-labelledby="forgot-modal-title"
           className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
         >
-          <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-[#E8E0D8] space-y-4 animate-in fade-in duration-150">
+          <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-[#D9DED7] space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#FAF7F2] text-[#285F49] border border-[#E8E0D8] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] flex items-center justify-center">
                   <KeyRound size={17} />
                 </div>
-                <h3 id="forgot-modal-title" className="text-base font-bold text-[#111827]">
+                <h3 id="forgot-modal-title" className="text-base font-bold text-[#17251D]">
                   Reset Password
                 </h3>
               </div>
@@ -678,13 +678,13 @@ export default function LoginPage() {
 
             {forgotSubmitted ? (
               <div className="text-center py-4 space-y-3">
-                <div className="w-12 h-12 rounded-full bg-[#FAF7F2] text-[#285F49] flex items-center justify-center mx-auto border border-[#E8E0D8]">
+                <div className="w-12 h-12 rounded-full bg-[#F5F1E8] text-[#28513D] flex items-center justify-center mx-auto border border-[#D9DED7]">
                   <CheckCircle2 size={26} />
                 </div>
-                <h4 className="text-sm font-bold text-[#111827]">OTP Code Sent</h4>
+                <h4 className="text-sm font-bold text-[#17251D]">OTP Code Sent</h4>
                 <p className="text-xs text-slate-500 leading-relaxed">
                   We have dispatched a verification code to{" "}
-                  <strong className="text-[#111827]">
+                  <strong className="text-[#17251D]">
                     {forgotMobile || mobile || "your mobile"}
                   </strong>
                   .
@@ -695,7 +695,7 @@ export default function LoginPage() {
                     setShowForgotModal(false);
                     setForgotSubmitted(false);
                   }}
-                  className="w-full h-10 bg-[#20513D] hover:bg-[#184030] text-white rounded-xl text-xs font-semibold transition cursor-pointer"
+                  className="w-full h-10 bg-[#28513D] hover:bg-[#19382A] text-white rounded-xl text-xs font-semibold transition cursor-pointer"
                 >
                   Return to Login
                 </button>
@@ -715,7 +715,7 @@ export default function LoginPage() {
                     value={forgotMobile || mobile}
                     onChange={(e) => setForgotMobile(e.target.value)}
                     placeholder="Enter your mobile number"
-                    className="w-full h-11 bg-white border border-[#E8E0D8] rounded-xl pl-10 pr-3 text-xs text-[#111827] placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15"
+                    className="w-full h-11 bg-white border border-[#D9DED7] rounded-xl pl-10 pr-3 text-xs text-[#17251D] placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15"
                   />
                 </div>
 
@@ -723,14 +723,14 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowForgotModal(false)}
-                    className="flex-1 h-10 bg-[#FAF7F2] hover:bg-[#EDE5DC] text-[#111827] border border-[#E8E0D8] rounded-xl text-xs font-medium transition cursor-pointer"
+                    className="flex-1 h-10 bg-[#F5F1E8] hover:bg-[#EDE8DA] text-[#17251D] border border-[#D9DED7] rounded-xl text-xs font-medium transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={() => setForgotSubmitted(true)}
-                    className="flex-1 h-10 bg-[#20513D] hover:bg-[#184030] text-white rounded-xl text-xs font-semibold transition cursor-pointer shadow-sm shadow-[#20513D]/20"
+                    className="flex-1 h-10 bg-[#28513D] hover:bg-[#19382A] text-white rounded-xl text-xs font-semibold transition cursor-pointer shadow-sm shadow-[#28513D]/20"
                   >
                     Send OTP
                   </button>

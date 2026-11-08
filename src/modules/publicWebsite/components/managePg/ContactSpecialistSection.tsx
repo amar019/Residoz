@@ -14,12 +14,12 @@ export const ContactSpecialistSection: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="scroll-mt-20 py-16 sm:py-20 bg-[#FAF5EE] border-b border-[#E8E0D8]">
+    <section id="contact" className="scroll-mt-20 py-16 sm:py-20 bg-[#F5F1E8] border-b border-[#D9DED7]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="text-center max-w-xl mx-auto mb-10 sm:mb-12">
-          <h2 className="text-3xl sm:text-4xl font-black text-[#111827] tracking-tight font-display">
+          <h2 className="text-3xl sm:text-4xl font-black text-[#17251D] tracking-tight font-display">
             Talk to Our Team
           </h2>
           <p className="mt-2 text-sm sm:text-base text-slate-600">
@@ -37,7 +37,7 @@ export const ContactSpecialistSection: React.FC = () => {
               href="https://wa.me/919876543210?text=Hi%20Residoz,%20I%20have%20questions%20about%20PG%20management%20software"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-[#E8E0D8] hover:border-[#285F49]/40 transition-colors group"
+              className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-[#D9DED7] hover:border-[#28513D]/40 transition-colors group"
             >
               <div className="w-12 h-12 rounded-xl bg-[#25D366] text-white flex items-center justify-center shrink-0">
                 <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
@@ -45,7 +45,7 @@ export const ContactSpecialistSection: React.FC = () => {
                 </svg>
               </div>
               <div>
-                <div className="text-sm font-bold text-[#111827]">WhatsApp</div>
+                <div className="text-sm font-bold text-[#17251D]">WhatsApp</div>
                 <div className="text-xs text-slate-500 mt-0.5">Chat with our team directly</div>
               </div>
             </a>
@@ -53,7 +53,7 @@ export const ContactSpecialistSection: React.FC = () => {
             {/* Phone */}
             <a
               href="tel:+919876543210"
-              className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-[#E8E0D8] hover:border-[#285F49]/40 transition-colors group"
+              className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-[#D9DED7] hover:border-[#28513D]/40 transition-colors group"
             >
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0284C7] to-[#0369A1] text-white flex items-center justify-center shrink-0">
                 <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24">
@@ -61,7 +61,7 @@ export const ContactSpecialistSection: React.FC = () => {
                 </svg>
               </div>
               <div>
-                <div className="text-sm font-bold text-[#111827]">+91 98765 43210</div>
+                <div className="text-sm font-bold text-[#17251D]">+91 98765 43210</div>
                 <div className="text-xs text-slate-500 mt-0.5">Mon – Sat, 9:00 AM – 8:00 PM</div>
               </div>
             </a>
@@ -69,7 +69,7 @@ export const ContactSpecialistSection: React.FC = () => {
             {/* Email */}
             <a
               href="mailto:support@residoz.com"
-              className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-[#E8E0D8] hover:border-[#285F49]/40 transition-colors group"
+              className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-[#D9DED7] hover:border-[#28513D]/40 transition-colors group"
             >
               <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
                 <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24">
@@ -80,17 +80,17 @@ export const ContactSpecialistSection: React.FC = () => {
                 </svg>
               </div>
               <div>
-                <div className="text-sm font-bold text-[#111827]">support@residoz.com</div>
+                <div className="text-sm font-bold text-[#17251D]">support@residoz.com</div>
                 <div className="text-xs text-slate-500 mt-0.5">Send us an email anytime</div>
               </div>
             </a>
           </div>
 
           {/* Right: Clean Callback Form */}
-          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#E8E0D8] shadow-sm">
+          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#D9DED7] shadow-sm">
             {!submitted ? (
               <form onSubmit={handleSubmit} className="space-y-4">
-                <h3 className="text-lg font-bold text-[#111827] font-display">
+                <h3 className="text-lg font-bold text-[#17251D] font-display">
                   Request a Callback
                 </h3>
 
@@ -104,7 +104,7 @@ export const ContactSpecialistSection: React.FC = () => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Enter your name"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] bg-[#FAF5EE]/40 text-sm text-[#111827] focus:bg-white focus:border-[#285F49] focus:outline-none transition-colors"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] bg-[#F5F1E8]/40 text-sm text-[#17251D] focus:bg-white focus:border-[#28513D] focus:outline-none transition-colors"
                   />
                 </div>
 
@@ -123,7 +123,7 @@ export const ContactSpecialistSection: React.FC = () => {
                       value={mobile}
                       onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))}
                       placeholder="10-digit number"
-                      className="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-[#E8E0D8] bg-[#FAF5EE]/40 text-sm text-[#111827] focus:bg-white focus:border-[#285F49] focus:outline-none transition-colors"
+                      className="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-[#D9DED7] bg-[#F5F1E8]/40 text-sm text-[#17251D] focus:bg-white focus:border-[#28513D] focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -137,23 +137,23 @@ export const ContactSpecialistSection: React.FC = () => {
                     value={pgName}
                     onChange={(e) => setPgName(e.target.value)}
                     placeholder="e.g. Balaji PG, Pune"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] bg-[#FAF5EE]/40 text-sm text-[#111827] focus:bg-white focus:border-[#285F49] focus:outline-none transition-colors"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] bg-[#F5F1E8]/40 text-sm text-[#17251D] focus:bg-white focus:border-[#28513D] focus:outline-none transition-colors"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full py-3 px-5 rounded-full text-xs sm:text-sm font-bold text-white bg-[#285F49] hover:bg-[#1F4B39] transition-colors cursor-pointer mt-2"
+                  className="w-full py-3 px-5 rounded-full text-xs sm:text-sm font-bold text-white bg-[#28513D] hover:bg-[#19382A] transition-colors cursor-pointer mt-2"
                 >
                   Request Callback
                 </button>
               </form>
             ) : (
               <div className="py-8 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-[#EAF3EE] text-[#285F49] flex items-center justify-center mx-auto">
+                <div className="w-12 h-12 rounded-full bg-[#EAF3EE] text-[#28513D] flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-7 h-7" />
                 </div>
-                <h4 className="text-lg font-bold text-[#111827]">
+                <h4 className="text-lg font-bold text-[#17251D]">
                   Thank you, {fullName}!
                 </h4>
                 <p className="text-xs text-slate-600 max-w-xs mx-auto">

@@ -92,9 +92,9 @@ export default function UserProfileSection() {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Top Header Card */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white border border-[#E8E0D8] rounded-3xl shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white border border-[#D9DED7] rounded-3xl shadow-2xs">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-[#285F49] flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-[#285F49]/20 overflow-hidden shrink-0">
+          <div className="w-16 h-16 rounded-2xl bg-[#28513D] flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-[#28513D]/20 overflow-hidden shrink-0">
             {profile?.profilePhoto ? (
               <img
                 src={profile.profilePhoto}
@@ -110,8 +110,8 @@ export default function UserProfileSection() {
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-xl font-black text-[#111827] tracking-tight leading-none">{fullName}</h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
+              <h2 className="text-xl font-black text-[#17251D] tracking-tight leading-none">{fullName}</h2>
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
                 {displayedUser?.role || "USER"}
               </span>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -119,7 +119,7 @@ export default function UserProfileSection() {
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
-              <Phone size={12} className="text-[#285F49]" />
+              <Phone size={12} className="text-[#28513D]" />
               <span>{displayedUser?.mobile || "Not specified"}</span>
               {tenant?.name && (
                 <>
@@ -135,15 +135,15 @@ export default function UserProfileSection() {
           <button
             onClick={handleRefresh}
             disabled={isLoading}
-            className="h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-[#111827] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+            className="h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-[#17251D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
             title="Refresh profile data"
           >
-            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#285F49]" : ""} />
+            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
           <button
             onClick={() => setIsEditModalOpen(true)}
-            className="h-10 px-4 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#285F49]/20 transition cursor-pointer"
+            className="h-10 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#28513D]/20 transition cursor-pointer"
           >
             <Edit3 size={15} /> Edit Profile
           </button>
@@ -152,8 +152,8 @@ export default function UserProfileSection() {
 
       {/* Messages */}
       {successMessage && (
-        <div className="p-4 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] text-xs flex items-center gap-2 shadow-2xs animate-in fade-in">
-          <CheckCircle size={16} className="flex-shrink-0 text-[#285F49]" />
+        <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] text-xs flex items-center gap-2 shadow-2xs animate-in fade-in">
+          <CheckCircle size={16} className="flex-shrink-0 text-[#28513D]" />
           <span>{successMessage}</span>
         </div>
       )}
@@ -168,23 +168,23 @@ export default function UserProfileSection() {
       {/* Grid: Profile Details + Assigned Tenant */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Personal Details (White Card) */}
-        <div className="md:col-span-2 p-6 bg-white border border-[#E8E0D8] rounded-3xl space-y-5 shadow-2xs">
-          <div className="flex items-center justify-between pb-3 border-b border-[#E8E0D8]">
-            <h3 className="text-base font-bold text-[#111827] flex items-center gap-2">
-              <User size={16} className="text-[#285F49]" />
+        <div className="md:col-span-2 p-6 bg-white border border-[#D9DED7] rounded-3xl space-y-5 shadow-2xs">
+          <div className="flex items-center justify-between pb-3 border-b border-[#D9DED7]">
+            <h3 className="text-base font-bold text-[#17251D] flex items-center gap-2">
+              <User size={16} className="text-[#28513D]" />
               Personal & Contact Information
             </h3>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8]">
+            <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7]">
               <span className="text-[10px] uppercase text-slate-400 font-bold block mb-1">
                 Full Name
               </span>
               <span className="font-semibold text-slate-900">{fullName}</span>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8]">
+            <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7]">
               <span className="text-[10px] uppercase text-slate-400 font-bold block mb-1">
                 Gender
               </span>
@@ -193,19 +193,19 @@ export default function UserProfileSection() {
               </span>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8]">
+            <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7]">
               <span className="text-[10px] uppercase text-slate-400 font-bold block mb-1">
                 Date of Birth
               </span>
               <span className="font-semibold text-slate-900 flex items-center gap-1.5">
-                <Calendar size={13} className="text-[#285F49]" />
+                <Calendar size={13} className="text-[#28513D]" />
                 {profile?.dateOfBirth
                   ? new Date(profile.dateOfBirth).toLocaleDateString()
                   : "Not specified"}
               </span>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8]">
+            <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7]">
               <span className="text-[10px] uppercase text-slate-400 font-bold block mb-1">
                 Mobile Number
               </span>
@@ -216,9 +216,9 @@ export default function UserProfileSection() {
           </div>
 
           {/* Address Information */}
-          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2">
+          <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2">
             <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-              <MapPin size={14} className="text-[#285F49]" />
+              <MapPin size={14} className="text-[#28513D]" />
               <span>Residential Address</span>
             </div>
             {profile?.address ? (
@@ -238,9 +238,9 @@ export default function UserProfileSection() {
           </div>
 
           {/* Emergency Contact */}
-          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2">
+          <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2">
             <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-              <HeartHandshake size={14} className="text-[#285F49]" />
+              <HeartHandshake size={14} className="text-[#28513D]" />
               <span>Emergency Contact</span>
             </div>
             {profile?.emergencyContact?.name ? (
@@ -267,50 +267,50 @@ export default function UserProfileSection() {
         </div>
 
         {/* Assigned Tenant / Organization Profile (White Card) */}
-        <div className="p-6 bg-white border border-[#E8E0D8] rounded-3xl space-y-5 shadow-2xs">
-          <div className="flex items-center justify-between pb-3 border-b border-[#E8E0D8]">
-            <h3 className="text-base font-bold text-[#111827] flex items-center gap-2">
-              <Building size={16} className="text-[#285F49]" />
+        <div className="p-6 bg-white border border-[#D9DED7] rounded-3xl space-y-5 shadow-2xs">
+          <div className="flex items-center justify-between pb-3 border-b border-[#D9DED7]">
+            <h3 className="text-base font-bold text-[#17251D] flex items-center gap-2">
+              <Building size={16} className="text-[#28513D]" />
               Assigned PG Organization
             </h3>
           </div>
 
           {tenant ? (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-3">
+              <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-white text-[#285F49] border border-[#E8E0D8]">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-white text-[#28513D] border border-[#D9DED7]">
                     {tenant.code || "PG001"}
                   </span>
                   <span className="text-[11px] text-emerald-700 font-semibold">
                     ● {tenant.status || "ACTIVE"}
                   </span>
                 </div>
-                <h4 className="text-base font-bold text-[#111827] leading-tight">
+                <h4 className="text-base font-bold text-[#17251D] leading-tight">
                   {tenant.name || "Assigned PG Organization"}
                 </h4>
                 {tenant.contactMobile && (
                   <p className="text-xs text-slate-600 flex items-center gap-1.5">
-                    <Phone size={12} className="text-[#285F49]" />
+                    <Phone size={12} className="text-[#28513D]" />
                     <span>{tenant.contactMobile}</span>
                   </p>
                 )}
               </div>
 
-              <div className="text-xs text-slate-500 space-y-1 leading-relaxed bg-[#FAF7F2] p-3 rounded-2xl border border-[#E8E0D8]">
+              <div className="text-xs text-slate-500 space-y-1 leading-relaxed bg-[#F5F1E8] p-3 rounded-2xl border border-[#D9DED7]">
                 <p className="font-medium text-slate-700">Account Access</p>
                 <p>Your profile is linked to this organization with authorized administrative access.</p>
               </div>
             </div>
           ) : (
-            <div className="p-6 text-center rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2">
+            <div className="p-6 text-center rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2">
               <Building size={28} className="mx-auto text-slate-400" />
               <p className="text-xs text-slate-600 font-medium">
                 No organization linked to this account
               </p>
               <button
                 onClick={() => dispatch(fetchMyTenantThunk())}
-                className="mt-2 text-xs text-[#285F49] hover:underline font-medium cursor-pointer"
+                className="mt-2 text-xs text-[#28513D] hover:underline font-medium cursor-pointer"
               >
                 Fetch tenant details
               </button>
@@ -326,14 +326,14 @@ export default function UserProfileSection() {
           aria-modal="true"
           className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4"
         >
-          <div className="w-full max-w-lg bg-white border border-[#E8E0D8] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 animate-in fade-in duration-150 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E8E0D8]">
+          <div className="w-full max-w-lg bg-white border border-[#D9DED7] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 animate-in fade-in duration-150 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#D9DED7]">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#F7EEE5] border border-[#E8E0D8] flex items-center justify-center text-[#285F49]">
+                <div className="w-9 h-9 rounded-xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-center text-[#28513D]">
                   <Edit3 size={18} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#111827]">Update Profile</h3>
+                  <h3 className="text-base font-bold text-[#17251D]">Update Profile</h3>
                   <p className="text-xs text-slate-500">Edit your personal and contact details</p>
                 </div>
               </div>
@@ -354,7 +354,7 @@ export default function UserProfileSection() {
                     required
                     value={formData.firstName || ""}
                     onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:bg-white"
                   />
                 </div>
                 <div className="space-y-1">
@@ -364,7 +364,7 @@ export default function UserProfileSection() {
                     required
                     value={formData.lastName || ""}
                     onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:bg-white"
                   />
                 </div>
               </div>
@@ -377,7 +377,7 @@ export default function UserProfileSection() {
                     onChange={(e) =>
                       setFormData({ ...formData, gender: e.target.value as any })
                     }
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
                   >
                     <option value="MALE">MALE</option>
                     <option value="FEMALE">FEMALE</option>
@@ -390,13 +390,13 @@ export default function UserProfileSection() {
                     type="date"
                     value={formData.dateOfBirth || ""}
                     onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
                   />
                 </div>
               </div>
 
               {/* Address Fields */}
-              <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2.5">
+              <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2.5">
                 <span className="text-[11px] font-bold text-slate-700 block">Address Details</span>
                 <input
                   type="text"
@@ -408,7 +408,7 @@ export default function UserProfileSection() {
                       address: { ...formData.address, street: e.target.value },
                     })
                   }
-                  className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49]"
+                  className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D]"
                 />
                 <div className="grid grid-cols-3 gap-2">
                   <input
@@ -421,7 +421,7 @@ export default function UserProfileSection() {
                         address: { ...formData.address, city: e.target.value },
                       })
                     }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49]"
+                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D]"
                   />
                   <input
                     type="text"
@@ -433,7 +433,7 @@ export default function UserProfileSection() {
                         address: { ...formData.address, state: e.target.value },
                       })
                     }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49]"
+                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D]"
                   />
                   <input
                     type="text"
@@ -445,13 +445,13 @@ export default function UserProfileSection() {
                         address: { ...formData.address, zipCode: e.target.value },
                       })
                     }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49]"
+                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D]"
                   />
                 </div>
               </div>
 
               {/* Emergency Contact */}
-              <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2.5">
+              <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2.5">
                 <span className="text-[11px] font-bold text-slate-700 block">Emergency Contact</span>
                 <div className="grid grid-cols-3 gap-2">
                   <input
@@ -464,7 +464,7 @@ export default function UserProfileSection() {
                         emergencyContact: { ...formData.emergencyContact, name: e.target.value },
                       })
                     }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49]"
+                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D]"
                   />
                   <input
                     type="tel"
@@ -476,7 +476,7 @@ export default function UserProfileSection() {
                         emergencyContact: { ...formData.emergencyContact, phone: e.target.value },
                       })
                     }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49]"
+                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D]"
                   />
                   <input
                     type="text"
@@ -491,7 +491,7 @@ export default function UserProfileSection() {
                         },
                       })
                     }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49]"
+                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D]"
                   />
                 </div>
               </div>
@@ -506,7 +506,7 @@ export default function UserProfileSection() {
                   placeholder="https://example.com/photo.jpg"
                   value={formData.profilePhoto || ""}
                   onChange={(e) => setFormData({ ...formData, profilePhoto: e.target.value })}
-                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:bg-white"
                 />
               </div>
 
@@ -514,14 +514,14 @@ export default function UserProfileSection() {
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
-                  className="flex-1 h-10 rounded-xl bg-[#FAF7F2] hover:bg-slate-200/60 text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
+                  className="flex-1 h-10 rounded-xl bg-[#F5F1E8] hover:bg-slate-200/60 text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#D9DED7]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isUpdating}
-                  className="flex-1 h-10 rounded-xl bg-[#285F49] hover:bg-[#1e4938] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition cursor-pointer flex items-center justify-center gap-1.5"
+                  className="flex-1 h-10 rounded-xl bg-[#28513D] hover:bg-[#19382A] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#28513D]/20 transition cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   {isUpdating ? "Saving..." : "Save Changes"}
                 </button>

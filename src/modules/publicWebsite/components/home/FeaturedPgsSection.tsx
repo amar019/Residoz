@@ -15,7 +15,7 @@ export const FeaturedPgsSection: React.FC = () => {
   const total = data?.data?.pagination?.total || 0;
 
   return (
-    <section className="py-16 bg-white border-b border-[#E8E0D8]">
+    <section className="py-16 bg-white border-b border-[#D9DED7]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
@@ -31,7 +31,7 @@ export const FeaturedPgsSection: React.FC = () => {
 
           <Link
             to="/explore"
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#285F49] hover:text-[#1F4B39] group self-start md:self-auto"
+            className="inline-flex items-center gap-2 text-sm font-bold text-[#28513D] hover:text-[#19382A] group self-start md:self-auto"
           >
             <span>View All Properties ({total})</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -67,13 +67,13 @@ export const FeaturedPgsSection: React.FC = () => {
             </p>
             <Link
               to="/explore"
-              className="mt-4 inline-flex items-center px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#285F49]"
+              className="mt-4 inline-flex items-center px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#28513D]"
             >
               Go to Explore
             </Link>
           </div>
         ) : pgs.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[#E8E0D8] p-12 text-center max-w-md mx-auto">
+          <div className="bg-white rounded-2xl border border-[#D9DED7] p-12 text-center max-w-md mx-auto">
             <Building2 className="w-12 h-12 text-gray-400 mx-auto mb-3" />
             <h3 className="text-base font-bold text-gray-900">No PGs listed yet</h3>
             <p className="text-xs text-gray-500 mt-1">

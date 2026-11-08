@@ -180,12 +180,12 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
       {successReceiptId ? (
         /* Post-Payment Success Screen with Prominent Download Options */
         <div className="p-6 sm:p-8 space-y-6 text-center animate-in fade-in zoom-in-95 duration-200">
-          <div className="w-16 h-16 rounded-3xl bg-[#FAF7F2] text-[#285F49] flex items-center justify-center mx-auto border border-[#E8E0D8] shadow-md shadow-[#285F49]/10">
+          <div className="w-16 h-16 rounded-3xl bg-[#F5F1E8] text-[#28513D] flex items-center justify-center mx-auto border border-[#D9DED7] shadow-md shadow-[#28513D]/10">
             <CheckCircle2 size={36} />
           </div>
 
           <div>
-            <h3 className="text-lg font-black text-[#111827] tracking-tight">
+            <h3 className="text-lg font-black text-[#17251D] tracking-tight">
               Payment Recorded Successfully!
             </h3>
             <p className="text-xs text-slate-500 mt-1">
@@ -194,16 +194,16 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
           </div>
 
           {/* Receipt Summary Card */}
-          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-left space-y-2 text-xs">
-            <div className="flex justify-between items-center pb-2 border-b border-[#E8E0D8]">
+          <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-left space-y-2 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b border-[#D9DED7]">
               <span className="text-slate-600 font-medium">Receipt Identifier:</span>
-              <span className="font-mono font-bold text-[#285F49] bg-white px-2 py-0.5 rounded border border-[#E8E0D8]">
+              <span className="font-mono font-bold text-[#28513D] bg-white px-2 py-0.5 rounded border border-[#D9DED7]">
                 #{successReceiptId}
               </span>
             </div>
             <div className="flex justify-between items-center">
               <span className="text-slate-600 font-medium">Amount Paid:</span>
-              <span className="font-extrabold text-[#111827] text-sm">
+              <span className="font-extrabold text-[#17251D] text-sm">
                 ₹{numAmount.toLocaleString()}
               </span>
             </div>
@@ -215,7 +215,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
               <span className="text-slate-600 font-medium">Payment Date:</span>
               <span className="font-semibold text-slate-800">{paymentDate}</span>
             </div>
-            <div className="flex justify-between items-center pt-2 border-t border-[#E8E0D8]">
+            <div className="flex justify-between items-center pt-2 border-t border-[#D9DED7]">
               <span className="text-slate-600 font-medium">Remaining Outstanding:</span>
               <span className="font-bold text-amber-700">
                 ₹{Math.max(0, outstanding - numAmount).toLocaleString()}
@@ -229,7 +229,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
               type="button"
               onClick={handleDownloadPdf}
               disabled={isDownloadingPdf}
-              className="w-full py-3 px-4 rounded-xl bg-[#285F49] hover:bg-[#1e4837] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-[#285F49]/20 transition cursor-pointer disabled:opacity-50"
+              className="w-full py-3 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-[#28513D]/20 transition cursor-pointer disabled:opacity-50"
             >
               {isDownloadingPdf ? (
                 <>
@@ -252,7 +252,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                     onClose();
                     onViewReceipt(successReceiptId, successReceiptObject);
                   }}
-                  className="flex-1 py-2.5 px-4 rounded-xl border border-[#285F49] text-[#285F49] hover:bg-[#285F49]/10 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="flex-1 py-2.5 px-4 rounded-xl border border-[#28513D] text-[#28513D] hover:bg-[#28513D]/10 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
                 >
                   <Eye size={15} />
                   <span>View On Screen</span>
@@ -279,10 +279,10 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
           )}
 
           {/* Balance Overview Card */}
-          <div className="p-4 bg-[#FAF7F2] border border-[#E8E0D8] rounded-2xl space-y-2 text-xs">
+          <div className="p-4 bg-[#F5F1E8] border border-[#D9DED7] rounded-2xl space-y-2 text-xs">
             <div className="flex justify-between items-center">
               <span className="text-slate-600 font-medium">Total Bill Amount:</span>
-              <span className="font-bold text-[#111827]">
+              <span className="font-bold text-[#17251D]">
                 ₹{bill.totalAmount.toLocaleString()}
               </span>
             </div>
@@ -292,7 +292,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                 ₹{(bill.paidAmount || 0).toLocaleString()}
               </span>
             </div>
-            <div className="pt-2 border-t border-[#E8E0D8] flex justify-between items-center">
+            <div className="pt-2 border-t border-[#D9DED7] flex justify-between items-center">
               <span className="font-bold text-slate-800">Outstanding Balance:</span>
               <span className="font-extrabold text-amber-700 text-sm">
                 ₹{outstanding.toLocaleString()}
@@ -310,7 +310,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setAmount(outstanding)}
-                  className="text-xs font-bold text-[#285F49] hover:underline cursor-pointer"
+                  className="text-xs font-bold text-[#28513D] hover:underline cursor-pointer"
                 >
                   Pay Full Balance (₹{outstanding.toLocaleString()})
                 </button>
@@ -333,7 +333,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                 required
                 className={`w-full pl-8 pr-3.5 py-2.5 rounded-xl border text-sm font-semibold transition outline-none ${isOverpaying
                     ? "border-rose-400 bg-rose-50/50 text-rose-700 focus:ring-2 focus:ring-rose-200"
-                    : "border-[#E8E0D8] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 text-slate-900 bg-white"
+                    : "border-[#D9DED7] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15 text-slate-900 bg-white"
                   }`}
               />
             </div>
@@ -353,7 +353,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
               required
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-semibold text-slate-800 bg-white"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-semibold text-slate-800 bg-white"
             >
               {PAYMENT_METHODS.map((pm) => (
                 <option key={pm.value} value={pm.value}>
@@ -374,7 +374,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                 value={referenceNumber}
                 onChange={(e) => setReferenceNumber(e.target.value)}
                 placeholder="e.g. UPI Ref / UTR / Cheque #"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-medium text-slate-800"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-slate-800"
               />
             </div>
             <div>
@@ -386,7 +386,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                   type="date"
                   value={paymentDate}
                   onChange={(e) => setPaymentDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-medium text-slate-800"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-slate-800"
                 />
               </div>
             </div>
@@ -402,14 +402,14 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Optional payment notes or payee details"
-              className="w-full px-3.5 py-2 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-medium"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium"
             />
           </div>
 
           {/* Audit & Receipt Notice */}
-          <div className="p-3 bg-[#FAF7F2] border border-[#E8E0D8] rounded-2xl text-[11px] text-slate-800 space-y-1">
-            <p className="font-bold flex items-center gap-1.5 text-[#285F49]">
-              <CheckCircle2 size={13} className="text-[#285F49] shrink-0" />
+          <div className="p-3 bg-[#F5F1E8] border border-[#D9DED7] rounded-2xl text-[11px] text-slate-800 space-y-1">
+            <p className="font-bold flex items-center gap-1.5 text-[#28513D]">
+              <CheckCircle2 size={13} className="text-[#28513D] shrink-0" />
               Automated Financial Audit & Receipt Generation
             </p>
             <p className="text-slate-600 leading-relaxed">
@@ -419,19 +419,19 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
           </div>
 
           {/* Modal Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E8E0D8]">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#D9DED7]">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-[#FAF7F2] text-xs font-semibold transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-[#D9DED7] text-slate-700 hover:bg-[#F5F1E8] text-xs font-semibold transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || isOverpaying || numAmount <= 0}
-              className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

@@ -78,7 +78,7 @@ export const SimilarPgsSection: React.FC<SimilarPgsSectionProps> = ({ currentPg 
     : "/explore";
 
   return (
-    <section className="pt-10 border-t border-[#E8E0D8] space-y-6">
+    <section className="pt-10 border-t border-[#D9DED7] space-y-6">
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
@@ -92,7 +92,7 @@ export const SimilarPgsSection: React.FC<SimilarPgsSectionProps> = ({ currentPg 
 
         <Link
           to={exploreUrl}
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#285F49] hover:text-[#1F4B39] transition-colors self-start sm:self-auto group"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#28513D] hover:text-[#19382A] transition-colors self-start sm:self-auto group"
         >
           <span>View All PGs {city ? `in ${city}` : ""}</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -105,7 +105,7 @@ export const SimilarPgsSection: React.FC<SimilarPgsSectionProps> = ({ currentPg 
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="bg-white rounded-2xl border border-[#E8E0D8] overflow-hidden flex flex-col justify-between animate-pulse shadow-xs"
+              className="bg-white rounded-2xl border border-[#D9DED7] overflow-hidden flex flex-col justify-between animate-pulse shadow-xs"
             >
               <div className="w-full h-48 bg-gray-200" />
               <div className="p-4 sm:p-5 space-y-4">
@@ -128,8 +128,8 @@ export const SimilarPgsSection: React.FC<SimilarPgsSectionProps> = ({ currentPg 
         </div>
       ) : isError || similarPgs.length === 0 ? (
         /* Empty State */
-        <div className="p-8 sm:p-10 rounded-3xl bg-white border border-[#E8E0D8] text-center max-w-lg mx-auto shadow-2xs space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#FAF5EE] text-[#285F49] flex items-center justify-center mx-auto shadow-2xs">
+        <div className="p-8 sm:p-10 rounded-3xl bg-white border border-[#D9DED7] text-center max-w-lg mx-auto shadow-2xs space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#F5F1E8] text-[#28513D] flex items-center justify-center mx-auto shadow-2xs">
             <Building2 className="w-6 h-6" />
           </div>
           <h3 className="text-base font-bold text-gray-900 font-display">
@@ -141,7 +141,7 @@ export const SimilarPgsSection: React.FC<SimilarPgsSectionProps> = ({ currentPg 
           <div className="pt-2">
             <Link
               to="/explore"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold transition-colors shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold transition-colors shadow-2xs"
             >
               <span>Explore All PGs</span>
               <ArrowRight className="w-3.5 h-3.5" />

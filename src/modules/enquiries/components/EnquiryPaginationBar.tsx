@@ -47,13 +47,13 @@ export const EnquiryPaginationBar: React.FC<EnquiryPaginationBarProps> = ({
   const pages = getPageNumbers();
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-white border border-[#E8E0D8] rounded-3xl shadow-xs">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-white border border-[#D9DED7] rounded-3xl shadow-xs">
       {/* Range and count label */}
       <div className="flex items-center gap-2 text-xs text-slate-600 order-2 sm:order-1">
         <span>
           Showing <strong className="text-slate-900 font-bold">{startRecord}</strong> to{" "}
           <strong className="text-slate-900 font-bold">{endRecord}</strong> of{" "}
-          <strong className="text-[#285F49] font-bold">{total.toLocaleString()}</strong> enquiries
+          <strong className="text-[#28513D] font-bold">{total.toLocaleString()}</strong> enquiries
         </span>
 
         {/* Page size dropdown */}
@@ -63,7 +63,7 @@ export const EnquiryPaginationBar: React.FC<EnquiryPaginationBarProps> = ({
             value={limit}
             onChange={(e) => onLimitChange(Number(e.target.value))}
             disabled={isLoading}
-            className="px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#285F49] cursor-pointer"
+            className="px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#28513D] cursor-pointer"
           >
             <option value={10}>10</option>
             <option value={20}>20</option>
@@ -79,7 +79,7 @@ export const EnquiryPaginationBar: React.FC<EnquiryPaginationBarProps> = ({
         <button
           onClick={() => onPageChange(1)}
           disabled={page <= 1 || isLoading}
-          className="p-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-[#F7EEE5] hover:text-[#285F49] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+          className="p-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
           title="First page"
         >
           <ChevronsLeft size={15} />
@@ -89,7 +89,7 @@ export const EnquiryPaginationBar: React.FC<EnquiryPaginationBarProps> = ({
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1 || isLoading}
-          className="p-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-[#F7EEE5] hover:text-[#285F49] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+          className="p-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
           title="Previous page"
         >
           <ChevronLeft size={15} />
@@ -114,8 +114,8 @@ export const EnquiryPaginationBar: React.FC<EnquiryPaginationBarProps> = ({
                 disabled={isLoading}
                 className={`min-w-[30px] h-7 px-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                   isCurrent
-                    ? "bg-[#285F49] text-white shadow-xs"
-                    : "text-slate-600 hover:bg-[#F7EEE5] hover:text-[#285F49]"
+                    ? "bg-[#28513D] text-white shadow-xs"
+                    : "text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D]"
                 }`}
               >
                 {p}
@@ -128,7 +128,7 @@ export const EnquiryPaginationBar: React.FC<EnquiryPaginationBarProps> = ({
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages || isLoading}
-          className="p-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-[#F7EEE5] hover:text-[#285F49] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+          className="p-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
           title="Next page"
         >
           <ChevronRight size={15} />
@@ -138,7 +138,7 @@ export const EnquiryPaginationBar: React.FC<EnquiryPaginationBarProps> = ({
         <button
           onClick={() => onPageChange(totalPages)}
           disabled={page >= totalPages || isLoading}
-          className="p-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-[#F7EEE5] hover:text-[#285F49] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+          className="p-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
           title="Last page"
         >
           <ChevronsRight size={15} />

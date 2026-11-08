@@ -200,7 +200,7 @@ export const EnquiryDetailPage: React.FC = () => {
     return (
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto min-h-screen">
         {/* Header Skeleton */}
-        <div className="space-y-3 pb-4 border-b border-[#E8E0D8]">
+        <div className="space-y-3 pb-4 border-b border-[#D9DED7]">
           <div className="h-6 w-36 bg-slate-100 rounded-xl animate-pulse" />
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-2">
@@ -237,13 +237,13 @@ export const EnquiryDetailPage: React.FC = () => {
       <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto min-h-screen">
         <button
           onClick={() => navigate("/enquiries")}
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-[#E8E0D8] transition cursor-pointer mb-6"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-[#D9DED7] transition cursor-pointer mb-6"
         >
           <ArrowLeft size={14} />
           <span>Back to Enquiries</span>
         </button>
 
-        <div className="bg-white rounded-3xl border border-[#E8E0D8] p-10 sm:p-14 text-center shadow-xs">
+        <div className="bg-white rounded-3xl border border-[#D9DED7] p-10 sm:p-14 text-center shadow-xs">
           <div className="w-14 h-14 rounded-3xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto mb-4">
             <AlertCircle size={28} />
           </div>
@@ -262,7 +262,7 @@ export const EnquiryDetailPage: React.FC = () => {
             </button>
             <button
               onClick={() => navigate("/enquiries")}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#285F49] hover:bg-[#1f4b39] text-white transition shadow-xs cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#28513D] hover:bg-[#19382A] text-white transition shadow-xs cursor-pointer"
             >
               Back to Enquiries
             </button>
@@ -288,12 +288,12 @@ export const EnquiryDetailPage: React.FC = () => {
       />
 
       {/* 1. COMPACT PAGE HEADER */}
-      <div className="space-y-3 pb-3 border-b border-[#E8E0D8]">
+      <div className="space-y-3 pb-3 border-b border-[#D9DED7]">
         {/* Back Link */}
         <div>
           <button
             onClick={() => navigate("/enquiries")}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:text-[#285F49] bg-white hover:bg-[#FAF7F2] border border-[#E8E0D8] transition shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:text-[#28513D] bg-white hover:bg-[#F5F1E8] border border-[#D9DED7] transition shadow-2xs cursor-pointer"
           >
             <ArrowLeft size={14} />
             <span>Back to Enquiries</span>
@@ -328,7 +328,7 @@ export const EnquiryDetailPage: React.FC = () => {
               <EnquiryStatusBadge status={enquiry.status} size="md" />
               <button
                 onClick={() => setIsStatusModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#285F49] bg-white hover:bg-[#FAF7F2] border border-[#E8E0D8] hover:border-[#285F49]/40 transition cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#28513D] bg-white hover:bg-[#F5F1E8] border border-[#D9DED7] hover:border-[#28513D]/40 transition cursor-pointer shadow-2xs"
                 title="Change status in separate modal"
               >
                 <RotateCcw size={12} />
@@ -341,12 +341,12 @@ export const EnquiryDetailPage: React.FC = () => {
             <button
               onClick={loadDetail}
               disabled={isDetailLoading}
-              className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-[#FAF7F2] border border-[#E8E0D8] bg-white transition cursor-pointer disabled:opacity-50"
+              className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-[#F5F1E8] border border-[#D9DED7] bg-white transition cursor-pointer disabled:opacity-50"
               title="Refresh enquiry details"
             >
               <RefreshCw
                 size={14}
-                className={isDetailLoading ? "animate-spin text-[#285F49]" : ""}
+                className={isDetailLoading ? "animate-spin text-[#28513D]" : ""}
               />
             </button>
           </div>
@@ -360,10 +360,10 @@ export const EnquiryDetailPage: React.FC = () => {
         {/* ======================================================== */}
         <div className="lg:col-span-2 space-y-6">
           {/* A. Issue Description */}
-          <div className="bg-white rounded-3xl border border-[#E8E0D8] p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-3xl border border-[#D9DED7] p-5 sm:p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <FileText size={16} className="text-[#285F49]" />
+                <FileText size={16} className="text-[#28513D]" />
                 <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
                   Issue Description
                 </h2>
@@ -390,10 +390,10 @@ export const EnquiryDetailPage: React.FC = () => {
           </div>
 
           {/* B. Attached Photos */}
-          <div className="bg-white rounded-3xl border border-[#E8E0D8] p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-3xl border border-[#D9DED7] p-5 sm:p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <ImageIcon size={16} className="text-[#285F49]" />
+                <ImageIcon size={16} className="text-[#28513D]" />
                 <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
                   Attached Photos ({attachedImages.length})
                 </h2>
@@ -411,7 +411,7 @@ export const EnquiryDetailPage: React.FC = () => {
                   <button
                     key={idx}
                     onClick={() => openLightbox(attachedImages, idx)}
-                    className="group relative aspect-4/3 rounded-2xl overflow-hidden border border-slate-200 hover:border-[#285F49] bg-slate-100 transition cursor-pointer shadow-2xs"
+                    className="group relative aspect-4/3 rounded-2xl overflow-hidden border border-slate-200 hover:border-[#28513D] bg-slate-100 transition cursor-pointer shadow-2xs"
                   >
                     <img
                       src={imgUrl}
@@ -442,10 +442,10 @@ export const EnquiryDetailPage: React.FC = () => {
           </div>
 
           {/* C. Response History */}
-          <div className="bg-white rounded-3xl border border-[#E8E0D8] p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-3xl border border-[#D9DED7] p-5 sm:p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <Clock size={16} className="text-[#285F49]" />
+                <Clock size={16} className="text-[#28513D]" />
                 <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
                   Response History ({responseHistory.length})
                 </h2>
@@ -457,7 +457,7 @@ export const EnquiryDetailPage: React.FC = () => {
                 {responseHistory.map((item, idx) => (
                   <div
                     key={item._id || idx}
-                    className="p-4 rounded-2xl bg-[#FAF7F2]/70 border border-[#E8E0D8] text-xs space-y-2 shadow-2xs"
+                    className="p-4 rounded-2xl bg-[#F5F1E8]/70 border border-[#D9DED7] text-xs space-y-2 shadow-2xs"
                   >
                     <div className="flex items-center justify-between text-[11px] text-slate-500">
                       <div className="flex items-center gap-1.5">
@@ -465,7 +465,7 @@ export const EnquiryDetailPage: React.FC = () => {
                           {item.adminName || item.responderName || "PG Admin Staff"}
                         </span>
                         {item.adminRole && (
-                          <span className="px-1.5 py-0.2 rounded bg-white text-[10px] font-semibold text-slate-600 border border-[#E8E0D8]">
+                          <span className="px-1.5 py-0.2 rounded bg-white text-[10px] font-semibold text-slate-600 border border-[#D9DED7]">
                             {item.adminRole}
                           </span>
                         )}
@@ -500,10 +500,10 @@ export const EnquiryDetailPage: React.FC = () => {
           </div>
 
           {/* D. Official Admin Response */}
-          <div className="bg-white rounded-3xl border border-[#E8E0D8] p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-3xl border border-[#D9DED7] p-5 sm:p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <Send size={16} className="text-[#285F49]" />
+                <Send size={16} className="text-[#28513D]" />
                 <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
                   Official Admin Response
                 </h2>
@@ -523,7 +523,7 @@ export const EnquiryDetailPage: React.FC = () => {
                   }}
                   rows={4}
                   placeholder="Type your official response to the resident regarding investigation, repairs, or updates..."
-                  className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] transition resize-none"
+                  className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] transition resize-none"
                 />
                 {responseFormError && (
                   <p className="text-xs text-rose-600 font-semibold mt-1">
@@ -536,7 +536,7 @@ export const EnquiryDetailPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmittingResponse || !responseMessage.trim()}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] text-white text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
                 >
                   {isSubmittingResponse ? (
                     <Loader2 size={14} className="animate-spin" />
@@ -555,20 +555,20 @@ export const EnquiryDetailPage: React.FC = () => {
         {/* ======================================================== */}
         <div className="space-y-5">
           {/* Card 1: Resident Profile */}
-          <div className="bg-white rounded-3xl border border-[#E8E0D8] p-5 shadow-xs space-y-3.5">
+          <div className="bg-white rounded-3xl border border-[#D9DED7] p-5 shadow-xs space-y-3.5">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
-                <User size={14} className="text-[#285F49]" />
+                <User size={14} className="text-[#28513D]" />
                 <span>Resident Profile</span>
               </div>
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#285F49] bg-[#FAF7F2] px-2 py-0.5 rounded-full border border-[#E8E0D8]">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#28513D] bg-[#F5F1E8] px-2 py-0.5 rounded-full border border-[#D9DED7]">
                 <ShieldCheck size={11} />
                 <span>Verified Resident</span>
               </span>
             </div>
 
             <div className="flex items-start gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center font-bold text-base shrink-0">
+              <div className="w-11 h-11 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] flex items-center justify-center font-bold text-base shrink-0">
                 {residentName.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0 flex-1">
@@ -580,7 +580,7 @@ export const EnquiryDetailPage: React.FC = () => {
                   <div className="flex items-center gap-2 mt-1">
                     <a
                       href={`tel:${residentMobile}`}
-                      className="inline-flex items-center gap-1 text-xs text-[#285F49] hover:underline font-mono font-medium"
+                      className="inline-flex items-center gap-1 text-xs text-[#28513D] hover:underline font-mono font-medium"
                     >
                       <Phone size={11} />
                       <span>{residentMobile}</span>
@@ -603,9 +603,9 @@ export const EnquiryDetailPage: React.FC = () => {
           </div>
 
           {/* Card 2: Property & Allocation */}
-          <div className="bg-white rounded-3xl border border-[#E8E0D8] p-5 shadow-xs space-y-3">
+          <div className="bg-white rounded-3xl border border-[#D9DED7] p-5 shadow-xs space-y-3">
             <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600 border-b border-slate-100 pb-2.5">
-              <Building2 size={14} className="text-[#285F49]" />
+              <Building2 size={14} className="text-[#28513D]" />
               <span>Property & Allocation</span>
             </div>
 
@@ -652,15 +652,15 @@ export const EnquiryDetailPage: React.FC = () => {
           </div>
 
           {/* Card 3: Enquiry Management Overview */}
-          <div className="bg-white rounded-3xl border border-[#E8E0D8] p-5 shadow-xs space-y-4">
+          <div className="bg-white rounded-3xl border border-[#D9DED7] p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
-                <RotateCcw size={14} className="text-[#285F49]" />
+                <RotateCcw size={14} className="text-[#28513D]" />
                 <span>Status & Overview</span>
               </div>
               <button
                 onClick={() => setIsStatusModalOpen(true)}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-bold text-[#285F49] bg-[#FAF7F2] hover:bg-[#F3EFEA] border border-[#E8E0D8] transition cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-bold text-[#28513D] bg-[#F5F1E8] hover:bg-[#F3EFEA] border border-[#D9DED7] transition cursor-pointer shadow-2xs"
               >
                 <RotateCcw size={11} />
                 <span>Change Status</span>

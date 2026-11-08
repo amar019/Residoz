@@ -19,7 +19,7 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
   // If there are no configured beds yet for this room
   if (beds.length === 0) {
     return (
-      <div className="w-full h-80 rounded-2xl bg-[#F5F2EB] border border-[#E8E0D8] flex flex-col items-center justify-center p-6 text-center text-slate-500">
+      <div className="w-full h-80 rounded-2xl bg-[#F5F2EB] border border-[#D9DED7] flex flex-col items-center justify-center p-6 text-center text-slate-500">
         <p className="text-xs font-semibold">No bed records found in this room.</p>
         <p className="text-[11px] text-slate-400 mt-1">
           Add beds in Rooms & Beds management or select another room.
@@ -88,7 +88,7 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
   const bedSlots = getBedLayout(beds.length);
 
   return (
-    <div className="relative w-full aspect-[4/5] max-h-[460px] bg-[#FAF8F5] rounded-2xl border border-[#E8E0D8] p-2 flex items-center justify-center select-none overflow-hidden shadow-inner">
+    <div className="relative w-full aspect-[4/5] max-h-[460px] bg-[#F5F1E8] rounded-2xl border border-[#D9DED7] p-2 flex items-center justify-center select-none overflow-hidden shadow-inner">
       <svg
         viewBox="0 0 400 480"
         className="w-full h-full max-h-[450px]"
@@ -119,7 +119,7 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
             <feDropShadow dx="0" dy="4" stdDeviation="4" floodOpacity="0.12" floodColor="#000000" />
           </filter>
           <filter id="selectedGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="0" stdDeviation="6" floodOpacity="0.5" floodColor="#285F49" />
+            <feDropShadow dx="0" dy="0" stdDeviation="6" floodOpacity="0.5" floodColor="#28513D" />
           </filter>
         </defs>
 
@@ -159,7 +159,7 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
         {/* Bottom Entrance Door with 90 degree swing arc */}
         <g id="door-bottom">
           {/* Wall gap for door */}
-          <rect x="155" y="455" width="80" height="12" fill="#FAF8F5" />
+          <rect x="155" y="455" width="80" height="12" fill="#F5F1E8" />
           {/* Door Frame Posts */}
           <rect x="150" y="452" width="6" height="15" fill="#3F3934" />
           <rect x="234" y="452" width="6" height="15" fill="#3F3934" />
@@ -236,7 +236,7 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
           let duvetFill = "#D1E7DD"; // soft sage green
           let duvetStroke = "#659A7C";
           let frameStroke = "#5A534A";
-          let ringStroke = "#285F49";
+          let ringStroke = "#28513D";
 
           if (isSelected) {
             if (isOccupied) {
@@ -245,10 +245,10 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
               frameStroke = "#BE123C";
               ringStroke = "#FB7185";
             } else {
-              duvetFill = "#285F49"; // official Residoz forest green for selected available bed
-              duvetStroke = "#1E4837";
-              frameStroke = "#1E4837";
-              ringStroke = "#285F49";
+              duvetFill = "#28513D"; // official Residoz forest green for selected available bed
+              duvetStroke = "#19382A";
+              frameStroke = "#19382A";
+              ringStroke = "#28513D";
             }
           } else if (isOccupied) {
             duvetFill = "#FFF1F2"; // ultra-faint soft rose
@@ -362,7 +362,7 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
                     isSelected
                       ? isOccupied
                         ? "#FFE4E6"
-                        : "#285F49"
+                        : "#28513D"
                       : isOccupied
                       ? "#FFF1F2"
                       : "#FFFFFF"
@@ -371,10 +371,10 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
                     isSelected
                       ? isOccupied
                         ? "#FB7185"
-                        : "#1E4837"
+                        : "#19382A"
                       : isOccupied
                       ? "#FECDD3"
-                      : "#285F49"
+                      : "#28513D"
                   }
                   strokeWidth="1.5"
                   filter="url(#bedShadow)"
@@ -389,7 +389,7 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
                         : "#FFFFFF"
                       : isOccupied
                       ? "#9F1239"
-                      : "#285F49"
+                      : "#28513D"
                   }
                   fontSize="10"
                   fontWeight="bold"
@@ -407,13 +407,13 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
                     cy="0"
                     r="14"
                     fill="#FFFFFF"
-                    stroke={isOccupied ? "#FB7185" : "#285F49"}
+                    stroke={isOccupied ? "#FB7185" : "#28513D"}
                     strokeWidth="1.5"
                   />
                   <path
                     d="M -5 -0.5 L -1.5 3.5 L 6 -4"
                     fill="none"
-                    stroke={isOccupied ? "#E11D48" : "#285F49"}
+                    stroke={isOccupied ? "#A64A42" : "#28513D"}
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -453,7 +453,7 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
                   <text
                     x="0"
                     y="4"
-                    fill="#1E4837"
+                    fill="#19382A"
                     fontSize="9"
                     fontWeight="bold"
                     textAnchor="middle"

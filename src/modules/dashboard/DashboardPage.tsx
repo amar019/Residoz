@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  LayoutGrid,
   Building2,
   BedDouble,
   Users,
@@ -27,6 +26,8 @@ import type { DashboardAnalyticsData } from "../../types/analytics.types";
 import { getDashboardAnalyticsAPI } from "./dashboardAPI";
 import { getPropertiesAPI } from "../properties/propertyAPI";
 import { extractApiErrorMessage } from "../../utils/apiErrorHandler";
+import { PageLoader } from "../../components/common/PageLoader";
+import { useTenantWorkspace } from "../../utils/useTenantWorkspace";
 
 /**
  * Format numeric currency to INR standard (e.g. ₹13,000)
@@ -76,6 +77,7 @@ const getCurrentMonthString = (): string => {
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const monthInputRef = useRef<HTMLInputElement>(null);
+  const { tenantName } = useTenantWorkspace();
 
   // Filter States
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonthString());
@@ -88,6 +90,32 @@ export const DashboardPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Active Selected Property (or null for "ALL")
+  const selectedProperty = useMemo(() => {
+    if (selectedPropertyId === "ALL") return null;
+    return properties.find((p) => p._id === selectedPropertyId) || null;
+  }, [selectedPropertyId, properties]);
+
+  // Dynamic Workspace / Tenant Display Name
+  const workspaceDisplayName = useMemo(() => {
+    if (tenantName) return tenantName;
+    if (properties.length === 1 && properties[0]?.name) {
+      return properties[0].name;
+    }
+    return "PG Workspace";
+  }, [tenantName, properties]);
+
+  // Contextual Subtitle
+  const contextSubtitle = useMemo(() => {
+    if (selectedProperty) {
+      return `Viewing operations for ${selectedProperty.name} • ${formatMonthDisplay(selectedMonth)}`;
+    }
+    if (properties.length > 1) {
+      return `Portfolio operations across all ${properties.length} properties • ${formatMonthDisplay(selectedMonth)}`;
+    }
+    return "Real-time PG operational capacity, rent realization, caution deposits & resident support.";
+  }, [selectedProperty, properties.length, selectedMonth]);
 
   // 1. Fetch available properties for filter dropdown
   useEffect(() => {
@@ -120,9 +148,9 @@ export const DashboardPage: React.FC = () => {
     try {
       const params = isInitialLoadDone
         ? {
-            propertyId: selectedPropertyId !== "ALL" ? selectedPropertyId : undefined,
-            month: selectedMonth.trim() || undefined,
-          }
+          propertyId: selectedPropertyId !== "ALL" ? selectedPropertyId : undefined,
+          month: selectedMonth.trim() || undefined,
+        }
         : undefined;
 
       const res = await getDashboardAnalyticsAPI(params);
@@ -325,26 +353,37 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="w-full space-y-4 sm:space-y-5 animate-in fade-in duration-200">
       {/* 1. Header & Control Bar - Compact, single row on desktop */}
-      <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE5DC] px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Title & Facility Context */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shrink-0 shadow-2xs">
-              <LayoutGrid size={20} />
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] flex items-center justify-center shrink-0 shadow-2xs">
+              <Building2 size={22} className="text-[#28513D]" />
             </div>
             <div className="min-w-0">
+              {/* Tenant / PG Workspace Identity Badge */}
+              <div className="flex items-center gap-2 flex-wrap mb-1">
+                <span className="text-xs sm:text-[13px] font-extrabold text-[#28513D] tracking-tight flex items-center gap-1.5 truncate">
+                  <span className="truncate max-w-[200px] sm:max-w-[320px]">{workspaceDisplayName}</span>
+                </span>
+
+                {selectedProperty && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#EAF4EF] text-[#28513D] border border-[#C5DCCE] shadow-2xs">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#28513D]" />
+                    {selectedProperty.name}
+                  </span>
+                )}
+              </div>
+
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-black text-[#111827] tracking-tight leading-none">
+                <h1 className="text-lg sm:text-xl font-black text-[#17251D] tracking-tight leading-none">
                   Dashboard Overview
                 </h1>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EAF4EF] text-[#285F49] border border-[#C5DCCE]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#285F49] animate-pulse" />
-                  {metrics.monthLabel}
-                </span>
               </div>
-              <p className="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5 truncate">
-                Real-time PG operational capacity, rent realization, caution deposits & resident support.
+              <p className="text-xs text-slate-500 mt-1 truncate">
+                {contextSubtitle}
               </p>
+
             </div>
           </div>
 
@@ -352,7 +391,7 @@ export const DashboardPage: React.FC = () => {
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
             {/* Property Selector */}
             <div className="relative min-w-[170px] sm:min-w-[190px] w-full sm:w-auto">
-              <div className="absolute inset-y-0 left-2.5 flex items-center pointer-events-none text-[#285F49]">
+              <div className="absolute inset-y-0 left-2.5 flex items-center pointer-events-none text-[#28513D]">
                 <Building2 size={14} />
               </div>
               <select
@@ -360,7 +399,7 @@ export const DashboardPage: React.FC = () => {
                 onChange={(e) => setSelectedPropertyId(e.target.value)}
                 disabled={isLoading}
                 aria-label="Filter by Property"
-                className="w-full h-9 pl-8 pr-7 rounded-xl bg-[#FAF7F2] hover:bg-white border border-[#EDE5DC] text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] cursor-pointer shadow-2xs transition"
+                className="w-full h-9 pl-8 pr-7 rounded-xl bg-[#F5F1E8] hover:bg-white border border-[#EDE8DA] text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] cursor-pointer shadow-2xs transition"
               >
                 <option value="ALL">All Properties ({properties.length || "All"})</option>
                 {properties.map((p) => (
@@ -372,12 +411,12 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             {/* Billing Month Navigator with Calendar Picker */}
-            <div className="relative flex items-center bg-[#FAF7F2] hover:bg-white border border-[#EDE5DC] rounded-xl h-9 px-1 shadow-2xs transition">
+            <div className="relative flex items-center bg-[#F5F1E8] hover:bg-white border border-[#EDE8DA] rounded-xl h-9 px-1 shadow-2xs transition">
               <button
                 type="button"
                 onClick={() => handleShiftMonth(-1)}
                 disabled={isLoading}
-                className="p-1 text-slate-500 hover:text-[#285F49] hover:bg-white rounded-lg transition cursor-pointer disabled:opacity-40"
+                className="p-1 text-slate-500 hover:text-[#28513D] hover:bg-white rounded-lg transition cursor-pointer disabled:opacity-40"
                 title="Previous Month"
               >
                 <ChevronLeft size={15} />
@@ -386,10 +425,10 @@ export const DashboardPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleOpenMonthPicker}
-                className="flex items-center gap-1.5 px-2 py-0.5 text-xs font-bold text-slate-800 cursor-pointer select-none hover:text-[#285F49] transition"
+                className="flex items-center gap-1.5 px-2 py-0.5 text-xs font-bold text-slate-800 cursor-pointer select-none hover:text-[#28513D] transition"
                 title="Click to select billing month"
               >
-                <Calendar size={13} className="text-[#285F49]" />
+                <Calendar size={13} className="text-[#28513D]" />
                 <span className="whitespace-nowrap">{formatMonthDisplay(selectedMonth)}</span>
               </button>
 
@@ -410,7 +449,7 @@ export const DashboardPage: React.FC = () => {
                 type="button"
                 onClick={() => handleShiftMonth(1)}
                 disabled={isLoading}
-                className="p-1 text-slate-500 hover:text-[#285F49] hover:bg-white rounded-lg transition cursor-pointer disabled:opacity-40"
+                className="p-1 text-slate-500 hover:text-[#28513D] hover:bg-white rounded-lg transition cursor-pointer disabled:opacity-40"
                 title="Next Month"
               >
                 <ChevronRight size={15} />
@@ -422,12 +461,12 @@ export const DashboardPage: React.FC = () => {
               type="button"
               onClick={() => fetchAnalytics(true)}
               disabled={isLoading || isRefreshing}
-              className="h-9 px-3 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 border border-[#EDE5DC] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs disabled:opacity-50 shrink-0"
+              className="h-9 px-3 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 border border-[#EDE8DA] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs disabled:opacity-50 shrink-0"
               title="Refresh Analytics"
             >
               <RefreshCw
                 size={13}
-                className={`text-[#285F49] ${isRefreshing ? "animate-spin" : ""}`}
+                className={`text-[#28513D] ${isRefreshing ? "animate-spin" : ""}`}
               />
               <span className="hidden sm:inline">Refresh</span>
             </button>
@@ -455,24 +494,10 @@ export const DashboardPage: React.FC = () => {
         </div>
       )}
 
-      {/* Loading Skeleton */}
-      {isLoading && !analyticsData ? (
-        <div className="space-y-4">
-          {/* Action Items Skeleton */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-            {[1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="h-20 rounded-xl bg-white border border-[#EDE5DC] p-3 animate-pulse"
-              />
-            ))}
-          </div>
-
-          {/* Grid Overview Skeletons */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5">
-            <div className="h-64 rounded-xl bg-white border border-[#EDE5DC] p-5 animate-pulse" />
-            <div className="h-64 rounded-xl bg-white border border-[#EDE5DC] p-5 animate-pulse" />
-          </div>
+      {/* Loading State: Clean, Minimal Centered Residoz Logo with Circular Indicator */}
+      {isLoading ? (
+        <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs flex items-center justify-center min-h-[460px] sm:min-h-[520px]">
+          <PageLoader minHeight="min-h-[460px] sm:min-h-[520px]" />
         </div>
       ) : (
         <>
@@ -480,7 +505,7 @@ export const DashboardPage: React.FC = () => {
           <div className="space-y-2">
             <div className="flex items-center justify-between px-0.5">
               <h2 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                <AlertCircle size={13} className="text-[#285F49]" />
+                <AlertCircle size={13} className="text-[#28513D]" />
                 <span>Operational Triage & Key Actions</span>
               </h2>
               <span className="text-[11px] text-slate-400 font-medium">Quick navigation</span>
@@ -490,10 +515,10 @@ export const DashboardPage: React.FC = () => {
               {/* Item 1: Vacant Beds */}
               <div
                 onClick={() => navigate("/bed-allocation")}
-                className="group relative px-3.5 py-2.5 sm:px-4 sm:py-3 bg-white hover:bg-[#FAF7F2]/60 rounded-xl sm:rounded-2xl border border-[#EDE5DC] hover:border-[#285F49]/40 transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer flex items-center justify-between select-none"
+                className="group relative px-3.5 py-2.5 sm:px-4 sm:py-3 bg-white hover:bg-[#F5F1E8]/60 rounded-xl sm:rounded-2xl border border-[#EDE8DA] hover:border-[#28513D]/40 transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer flex items-center justify-between select-none"
               >
                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EAF4EF] text-[#285F49] border border-[#C5DCCE]/60 flex items-center justify-center font-bold text-sm shrink-0 group-hover:scale-105 transition-transform">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EAF4EF] text-[#28513D] border border-[#C5DCCE]/60 flex items-center justify-center font-bold text-sm shrink-0 group-hover:scale-105 transition-transform">
                     <BedDouble size={18} />
                   </div>
                   <div className="min-w-0">
@@ -501,16 +526,16 @@ export const DashboardPage: React.FC = () => {
                       Vacant Beds
                     </span>
                     <div className="flex items-baseline gap-1.5 mt-0.5">
-                      <span className="text-lg sm:text-xl font-black text-[#111827]">
+                      <span className="text-lg sm:text-xl font-black text-[#17251D]">
                         {metrics.vacantBedsAction}
                       </span>
-                      <span className="text-[10.5px] font-bold text-[#285F49] truncate">
+                      <span className="text-[10.5px] font-bold text-[#28513D] truncate">
                         ready to assign
                       </span>
                     </div>
                   </div>
                 </div>
-                <div className="w-6 h-6 rounded-lg bg-[#FAF7F2] group-hover:bg-[#285F49] group-hover:text-white text-slate-400 flex items-center justify-center transition shrink-0 ml-2">
+                <div className="w-6 h-6 rounded-lg bg-[#F5F1E8] group-hover:bg-[#28513D] group-hover:text-white text-slate-400 flex items-center justify-center transition shrink-0 ml-2">
                   <ArrowRight size={12} />
                 </div>
               </div>
@@ -518,19 +543,17 @@ export const DashboardPage: React.FC = () => {
               {/* Item 2: Unallocated Residents */}
               <div
                 onClick={() => navigate("/residents?status=PENDING")}
-                className={`group relative px-3.5 py-2.5 sm:px-4 sm:py-3 bg-white hover:bg-[#FAF7F2]/60 rounded-xl sm:rounded-2xl border ${
-                  metrics.unallocatedResidentsAction > 0
-                    ? "border-amber-200 hover:border-amber-400/60"
-                    : "border-[#EDE5DC] hover:border-slate-300"
-                } transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer flex items-center justify-between select-none`}
+                className={`group relative px-3.5 py-2.5 sm:px-4 sm:py-3 bg-white hover:bg-[#F5F1E8]/60 rounded-xl sm:rounded-2xl border ${metrics.unallocatedResidentsAction > 0
+                  ? "border-amber-200 hover:border-amber-400/60"
+                  : "border-[#EDE8DA] hover:border-slate-300"
+                  } transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer flex items-center justify-between select-none`}
               >
                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   <div
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${
-                      metrics.unallocatedResidentsAction > 0
-                        ? "bg-amber-50 text-amber-700 border border-amber-200"
-                        : "bg-[#FAF7F2] text-slate-500 border border-[#EDE5DC]"
-                    } flex items-center justify-center font-bold text-sm shrink-0 group-hover:scale-105 transition-transform`}
+                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${metrics.unallocatedResidentsAction > 0
+                      ? "bg-amber-50 text-amber-700 border border-amber-200"
+                      : "bg-[#F5F1E8] text-slate-500 border border-[#EDE8DA]"
+                      } flex items-center justify-center font-bold text-sm shrink-0 group-hover:scale-105 transition-transform`}
                   >
                     <Users size={18} />
                   </div>
@@ -540,9 +563,8 @@ export const DashboardPage: React.FC = () => {
                     </span>
                     <div className="flex items-baseline gap-1.5 mt-0.5">
                       <span
-                        className={`text-lg sm:text-xl font-black ${
-                          metrics.unallocatedResidentsAction > 0 ? "text-amber-800" : "text-slate-800"
-                        }`}
+                        className={`text-lg sm:text-xl font-black ${metrics.unallocatedResidentsAction > 0 ? "text-amber-800" : "text-slate-800"
+                          }`}
                       >
                         {metrics.unallocatedResidentsAction}
                       </span>
@@ -553,11 +575,10 @@ export const DashboardPage: React.FC = () => {
                   </div>
                 </div>
                 <div
-                  className={`w-6 h-6 rounded-lg bg-[#FAF7F2] ${
-                    metrics.unallocatedResidentsAction > 0
-                      ? "group-hover:bg-amber-600"
-                      : "group-hover:bg-[#285F49]"
-                  } group-hover:text-white text-slate-400 flex items-center justify-center transition shrink-0 ml-2`}
+                  className={`w-6 h-6 rounded-lg bg-[#F5F1E8] ${metrics.unallocatedResidentsAction > 0
+                    ? "group-hover:bg-amber-600"
+                    : "group-hover:bg-[#28513D]"
+                    } group-hover:text-white text-slate-400 flex items-center justify-center transition shrink-0 ml-2`}
                 >
                   <ArrowRight size={12} />
                 </div>
@@ -566,19 +587,17 @@ export const DashboardPage: React.FC = () => {
               {/* Item 3: Overdue Rent Invoices */}
               <div
                 onClick={() => navigate("/rents?status=OVERDUE")}
-                className={`group relative px-3.5 py-2.5 sm:px-4 sm:py-3 bg-white hover:bg-[#FAF7F2]/60 rounded-xl sm:rounded-2xl border ${
-                  metrics.overdueRentInvoicesAction > 0
-                    ? "border-rose-200 hover:border-rose-400/60"
-                    : "border-[#EDE5DC] hover:border-emerald-300/60"
-                } transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer flex items-center justify-between select-none`}
+                className={`group relative px-3.5 py-2.5 sm:px-4 sm:py-3 bg-white hover:bg-[#F5F1E8]/60 rounded-xl sm:rounded-2xl border ${metrics.overdueRentInvoicesAction > 0
+                  ? "border-rose-200 hover:border-rose-400/60"
+                  : "border-[#EDE8DA] hover:border-emerald-300/60"
+                  } transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer flex items-center justify-between select-none`}
               >
                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   <div
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${
-                      metrics.overdueRentInvoicesAction > 0
-                        ? "bg-rose-50 text-rose-700 border border-rose-200"
-                        : "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
-                    } flex items-center justify-center font-bold text-sm shrink-0 group-hover:scale-105 transition-transform`}
+                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${metrics.overdueRentInvoicesAction > 0
+                      ? "bg-rose-50 text-rose-700 border border-rose-200"
+                      : "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                      } flex items-center justify-center font-bold text-sm shrink-0 group-hover:scale-105 transition-transform`}
                   >
                     {metrics.overdueRentInvoicesAction > 0 ? (
                       <AlertTriangle size={18} />
@@ -592,9 +611,8 @@ export const DashboardPage: React.FC = () => {
                     </span>
                     <div className="flex items-baseline gap-1.5 mt-0.5">
                       <span
-                        className={`text-lg sm:text-xl font-black ${
-                          metrics.overdueRentInvoicesAction > 0 ? "text-rose-700" : "text-emerald-700"
-                        }`}
+                        className={`text-lg sm:text-xl font-black ${metrics.overdueRentInvoicesAction > 0 ? "text-rose-700" : "text-emerald-700"
+                          }`}
                       >
                         {metrics.overdueRentInvoicesAction}
                       </span>
@@ -605,11 +623,10 @@ export const DashboardPage: React.FC = () => {
                   </div>
                 </div>
                 <div
-                  className={`w-6 h-6 rounded-lg bg-[#FAF7F2] ${
-                    metrics.overdueRentInvoicesAction > 0
-                      ? "group-hover:bg-rose-600"
-                      : "group-hover:bg-[#285F49]"
-                  } group-hover:text-white text-slate-400 flex items-center justify-center transition shrink-0 ml-2`}
+                  className={`w-6 h-6 rounded-lg bg-[#F5F1E8] ${metrics.overdueRentInvoicesAction > 0
+                    ? "group-hover:bg-rose-600"
+                    : "group-hover:bg-[#28513D]"
+                    } group-hover:text-white text-slate-400 flex items-center justify-center transition shrink-0 ml-2`}
                 >
                   <ArrowRight size={12} />
                 </div>
@@ -618,19 +635,17 @@ export const DashboardPage: React.FC = () => {
               {/* Item 4: Pending Complaints */}
               <div
                 onClick={() => navigate("/enquiries")}
-                className={`group relative px-3.5 py-2.5 sm:px-4 sm:py-3 bg-white hover:bg-[#FAF7F2]/60 rounded-xl sm:rounded-2xl border ${
-                  metrics.pendingComplaintsAction > 0
-                    ? "border-blue-200 hover:border-blue-400/60"
-                    : "border-[#EDE5DC] hover:border-emerald-300/60"
-                } transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer flex items-center justify-between select-none`}
+                className={`group relative px-3.5 py-2.5 sm:px-4 sm:py-3 bg-white hover:bg-[#F5F1E8]/60 rounded-xl sm:rounded-2xl border ${metrics.pendingComplaintsAction > 0
+                  ? "border-blue-200 hover:border-blue-400/60"
+                  : "border-[#EDE8DA] hover:border-emerald-300/60"
+                  } transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer flex items-center justify-between select-none`}
               >
                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   <div
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${
-                      metrics.pendingComplaintsAction > 0
-                        ? "bg-blue-50 text-blue-700 border border-blue-200"
-                        : "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
-                    } flex items-center justify-center font-bold text-sm shrink-0 group-hover:scale-105 transition-transform`}
+                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${metrics.pendingComplaintsAction > 0
+                      ? "bg-blue-50 text-blue-700 border border-blue-200"
+                      : "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                      } flex items-center justify-center font-bold text-sm shrink-0 group-hover:scale-105 transition-transform`}
                   >
                     {metrics.pendingComplaintsAction > 0 ? (
                       <MessageSquare size={18} />
@@ -644,9 +659,8 @@ export const DashboardPage: React.FC = () => {
                     </span>
                     <div className="flex items-baseline gap-1.5 mt-0.5">
                       <span
-                        className={`text-lg sm:text-xl font-black ${
-                          metrics.pendingComplaintsAction > 0 ? "text-blue-700" : "text-emerald-700"
-                        }`}
+                        className={`text-lg sm:text-xl font-black ${metrics.pendingComplaintsAction > 0 ? "text-blue-700" : "text-emerald-700"
+                          }`}
                       >
                         {metrics.pendingComplaintsAction}
                       </span>
@@ -657,11 +671,10 @@ export const DashboardPage: React.FC = () => {
                   </div>
                 </div>
                 <div
-                  className={`w-6 h-6 rounded-lg bg-[#FAF7F2] ${
-                    metrics.pendingComplaintsAction > 0
-                      ? "group-hover:bg-blue-600"
-                      : "group-hover:bg-[#285F49]"
-                  } group-hover:text-white text-slate-400 flex items-center justify-center transition shrink-0 ml-2`}
+                  className={`w-6 h-6 rounded-lg bg-[#F5F1E8] ${metrics.pendingComplaintsAction > 0
+                    ? "group-hover:bg-blue-600"
+                    : "group-hover:bg-[#28513D]"
+                    } group-hover:text-white text-slate-400 flex items-center justify-center transition shrink-0 ml-2`}
                 >
                   <ArrowRight size={12} />
                 </div>
@@ -672,22 +685,22 @@ export const DashboardPage: React.FC = () => {
           {/* 3. Core Panels (Balanced 2-Column Responsive Layout) */}
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5 items-stretch">
             {/* Section A: Property & Occupancy Overview */}
-            <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE5DC] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3.5 sm:space-y-4 flex flex-col justify-between">
+            <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3.5 sm:space-y-4 flex flex-col justify-between">
               <div className="space-y-3 sm:space-y-3.5">
-                <div className="flex items-center justify-between pb-2.5 border-b border-[#EDE5DC]">
+                <div className="flex items-center justify-between pb-2.5 border-b border-[#EDE8DA]">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] flex items-center justify-center font-bold text-xs shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] flex items-center justify-center font-bold text-xs shrink-0">
                       <BedDouble size={16} />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-[#111827] leading-tight">Property & Occupancy</h3>
+                      <h3 className="text-sm font-bold text-[#17251D] leading-tight">Property & Occupancy</h3>
                       <p className="text-[11px] text-slate-500 mt-0.5">Physical capacity & real-time bed allocation</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => navigate("/bed-allocation")}
-                    className="text-xs font-bold text-[#285F49] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-[#28513D] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <span>Floor Plan</span>
                     <ArrowUpRight size={13} />
@@ -696,52 +709,52 @@ export const DashboardPage: React.FC = () => {
 
                 {/* 4 Summary Stat Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-center">
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE5DC]">
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
                       Properties
                     </span>
-                    <span className="text-base sm:text-lg font-black text-[#111827] mt-0.5 block">
+                    <span className="text-base sm:text-lg font-black text-[#17251D] mt-0.5 block">
                       {metrics.totalProperties}
                     </span>
                   </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE5DC]">
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
                       Total Rooms
                     </span>
-                    <span className="text-base sm:text-lg font-black text-[#111827] mt-0.5 block">
+                    <span className="text-base sm:text-lg font-black text-[#17251D] mt-0.5 block">
                       {metrics.totalRooms}
                     </span>
                   </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE5DC]">
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
                       Total Beds
                     </span>
-                    <span className="text-base sm:text-lg font-black text-[#111827] mt-0.5 block">
+                    <span className="text-base sm:text-lg font-black text-[#17251D] mt-0.5 block">
                       {metrics.totalBeds}
                     </span>
                   </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE5DC]">
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
                       Residents
                     </span>
-                    <span className="text-base sm:text-lg font-black text-[#285F49] mt-0.5 block">
+                    <span className="text-base sm:text-lg font-black text-[#28513D] mt-0.5 block">
                       {metrics.totalResidents}
                     </span>
                   </div>
                 </div>
 
                 {/* Occupancy Rate Bar & Distribution */}
-                <div className="p-3 sm:p-3.5 rounded-xl bg-[#FAF7F2] border border-[#EDE5DC] space-y-2.5">
+                <div className="p-3 sm:p-3.5 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA] space-y-2.5">
                   <div className="flex items-center justify-between text-xs font-bold">
                     <span className="text-slate-700 flex items-center gap-1.5">
-                      <TrendingUp size={13} className="text-[#285F49]" />
+                      <TrendingUp size={13} className="text-[#28513D]" />
                       <span>Occupancy Rate</span>
                     </span>
                     <div className="flex items-center gap-2">
                       <span className="text-slate-500 font-semibold text-[11px]">
                         {metrics.occupiedBeds} of {metrics.totalBeds} beds occupied
                       </span>
-                      <span className="text-xs sm:text-sm font-black text-[#285F49] px-2 py-0.5 rounded-md bg-white border border-[#C5DCCE]">
+                      <span className="text-xs sm:text-sm font-black text-[#28513D] px-2 py-0.5 rounded-md bg-white border border-[#C5DCCE]">
                         {formatPercent(metrics.occupancyRate)}
                       </span>
                     </div>
@@ -755,7 +768,7 @@ export const DashboardPage: React.FC = () => {
                           style={{
                             width: `${(metrics.occupiedBeds / metrics.totalBeds) * 100}%`,
                           }}
-                          className="bg-[#285F49] transition-all duration-300"
+                          className="bg-[#28513D] transition-all duration-300"
                           title={`Occupied: ${metrics.occupiedBeds}`}
                         />
                         <div
@@ -792,7 +805,7 @@ export const DashboardPage: React.FC = () => {
                   {/* Status Breakdown Legend */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] pt-0.5">
                     <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                      <span className="w-2 h-2 rounded-full bg-[#285F49] shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-[#28513D] shrink-0" />
                       <span>Occupied: <b>{metrics.occupiedBeds}</b></span>
                     </div>
                     <div className="flex items-center gap-1.5 font-medium text-slate-700">
@@ -813,22 +826,22 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             {/* Section B: Rent & Collections Cashflow */}
-            <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE5DC] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3.5 sm:space-y-4 flex flex-col justify-between">
+            <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3.5 sm:space-y-4 flex flex-col justify-between">
               <div className="space-y-3 sm:space-y-3.5">
-                <div className="flex items-center justify-between pb-2.5 border-b border-[#EDE5DC]">
+                <div className="flex items-center justify-between pb-2.5 border-b border-[#EDE8DA]">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#EAF4EF] text-[#285F49] border border-[#C5DCCE] flex items-center justify-center font-bold text-xs shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-[#EAF4EF] text-[#28513D] border border-[#C5DCCE] flex items-center justify-center font-bold text-xs shrink-0">
                       <CreditCard size={16} />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-[#111827] leading-tight">Rent & Collections</h3>
+                      <h3 className="text-sm font-bold text-[#17251D] leading-tight">Rent & Collections</h3>
                       <p className="text-[11px] text-slate-500 mt-0.5">Billing realization & cashflow ledger</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => navigate("/rents")}
-                    className="text-xs font-bold text-[#285F49] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-[#28513D] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <span>Invoices</span>
                     <ArrowUpRight size={13} />
@@ -837,7 +850,7 @@ export const DashboardPage: React.FC = () => {
 
                 {/* Financial Summary 3 Columns */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE5DC]">
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
                       Expected Rent
                     </span>
@@ -864,17 +877,17 @@ export const DashboardPage: React.FC = () => {
                 </div>
 
                 {/* Collection Realization Progress */}
-                <div className="space-y-1.5 p-3 sm:p-3.5 rounded-xl bg-[#FAF7F2] border border-[#EDE5DC]">
+                <div className="space-y-1.5 p-3 sm:p-3.5 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
                   <div className="flex items-center justify-between text-xs font-bold">
                     <span className="text-slate-600">Collection Efficiency</span>
-                    <span className="text-[#285F49] font-black">{formatPercent(metrics.collectionRate)}</span>
+                    <span className="text-[#28513D] font-black">{formatPercent(metrics.collectionRate)}</span>
                   </div>
                   <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
                     <div
                       style={{
                         width: `${Math.min(100, Math.max(0, metrics.collectionRate))}%`,
                       }}
-                      className="h-full bg-[#285F49] transition-all duration-300"
+                      className="h-full bg-[#28513D] transition-all duration-300"
                     />
                   </div>
                 </div>
@@ -930,7 +943,7 @@ export const DashboardPage: React.FC = () => {
                       </button>
                     </div>
                   ) : (
-                    <div className="p-1.5 sm:p-2 rounded-lg bg-[#FAF7F2] border border-[#EDE5DC] text-[11px] text-slate-500 flex items-center gap-1.5">
+                    <div className="p-1.5 sm:p-2 rounded-lg bg-[#F5F1E8] border border-[#EDE8DA] text-[11px] text-slate-500 flex items-center gap-1.5">
                       <CheckCircle2 size={12} className="text-emerald-600 shrink-0" />
                       <span>Zero overdue rent accounts for this billing cycle.</span>
                     </div>
@@ -943,22 +956,22 @@ export const DashboardPage: React.FC = () => {
           {/* 4. Lower Dashboard Sections (Security Deposits & Service Desk - Balanced 2 Columns) */}
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5 items-stretch">
             {/* Section C: Security Deposits (Strictly Isolated Ledger) */}
-            <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE5DC] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3.5 sm:space-y-4 flex flex-col justify-between">
+            <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3.5 sm:space-y-4 flex flex-col justify-between">
               <div className="space-y-3 sm:space-y-3.5">
-                <div className="flex items-center justify-between pb-2.5 border-b border-[#EDE5DC]">
+                <div className="flex items-center justify-between pb-2.5 border-b border-[#EDE8DA]">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] flex items-center justify-center font-bold text-xs shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] flex items-center justify-center font-bold text-xs shrink-0">
                       <ShieldCheck size={16} />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-[#111827] leading-tight">Security Deposits</h3>
+                      <h3 className="text-sm font-bold text-[#17251D] leading-tight">Security Deposits</h3>
                       <p className="text-[11px] text-slate-500 mt-0.5">Caution deposit custody & refund ledger</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => navigate("/deposits")}
-                    className="text-xs font-bold text-[#285F49] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-[#28513D] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <span>Deposit Ledger</span>
                     <ArrowUpRight size={13} />
@@ -967,7 +980,7 @@ export const DashboardPage: React.FC = () => {
 
                 {/* 4 Financial Columns for Deposits */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-center">
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE5DC]">
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
                       Expected
                     </span>
@@ -1002,9 +1015,9 @@ export const DashboardPage: React.FC = () => {
                 </div>
 
                 {/* Pending Collection Notice */}
-                <div className="p-2.5 sm:p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE5DC] flex items-center justify-between text-xs">
+                <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA] flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
-                    <RotateCcw size={14} className="text-[#285F49] shrink-0" />
+                    <RotateCcw size={14} className="text-[#28513D] shrink-0" />
                     <span className="text-slate-700 font-medium">
                       Pending Collections: <b>{metrics.pendingDepositsCount} deposit record(s)</b>
                     </span>
@@ -1012,7 +1025,7 @@ export const DashboardPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate("/deposits?status=PENDING")}
-                    className="text-[#285F49] font-bold text-xs hover:underline cursor-pointer flex items-center gap-1 shrink-0 ml-2"
+                    className="text-[#28513D] font-bold text-xs hover:underline cursor-pointer flex items-center gap-1 shrink-0 ml-2"
                   >
                     <span>Reconcile</span>
                     <ArrowRight size={11} />
@@ -1022,22 +1035,22 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             {/* Section D: Complaints & Service Desk */}
-            <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE5DC] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3.5 sm:space-y-4 flex flex-col justify-between">
+            <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3.5 sm:space-y-4 flex flex-col justify-between">
               <div className="space-y-3 sm:space-y-3.5">
-                <div className="flex items-center justify-between pb-2.5 border-b border-[#EDE5DC]">
+                <div className="flex items-center justify-between pb-2.5 border-b border-[#EDE8DA]">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 border border-blue-200/60 flex items-center justify-center font-bold text-xs shrink-0">
                       <MessageSquare size={16} />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-[#111827] leading-tight">Resident Enquiries & Complaints</h3>
+                      <h3 className="text-sm font-bold text-[#17251D] leading-tight">Resident Enquiries & Complaints</h3>
                       <p className="text-[11px] text-slate-500 mt-0.5">Service desk tickets & maintenance requests</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => navigate("/enquiries")}
-                    className="text-xs font-bold text-[#285F49] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-[#28513D] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <span>Service Desk</span>
                     <ArrowUpRight size={13} />
@@ -1046,7 +1059,7 @@ export const DashboardPage: React.FC = () => {
 
                 {/* Status Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-center">
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE5DC]">
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
                     <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider block">
                       Open
                     </span>
@@ -1054,7 +1067,7 @@ export const DashboardPage: React.FC = () => {
                       {metrics.openComplaints}
                     </span>
                   </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE5DC]">
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
                     <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider block">
                       In Progress
                     </span>
@@ -1062,7 +1075,7 @@ export const DashboardPage: React.FC = () => {
                       {metrics.inProgressComplaints}
                     </span>
                   </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE5DC]">
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
                     <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider block">
                       Resolved
                     </span>
@@ -1071,23 +1084,20 @@ export const DashboardPage: React.FC = () => {
                     </span>
                   </div>
                   <div
-                    className={`p-2.5 sm:p-3 rounded-xl border ${
-                      metrics.urgentComplaints > 0
-                        ? "bg-rose-50 text-rose-800 border-rose-200"
-                        : "bg-[#FAF7F2] border-[#EDE5DC]"
-                    }`}
+                    className={`p-2.5 sm:p-3 rounded-xl border ${metrics.urgentComplaints > 0
+                      ? "bg-rose-50 text-rose-800 border-rose-200"
+                      : "bg-[#F5F1E8] border-[#EDE8DA]"
+                      }`}
                   >
                     <span
-                      className={`text-[10px] font-bold uppercase tracking-wider block ${
-                        metrics.urgentComplaints > 0 ? "text-rose-700" : "text-slate-500"
-                      }`}
+                      className={`text-[10px] font-bold uppercase tracking-wider block ${metrics.urgentComplaints > 0 ? "text-rose-700" : "text-slate-500"
+                        }`}
                     >
                       Urgent
                     </span>
                     <span
-                      className={`text-base sm:text-lg font-black mt-0.5 block ${
-                        metrics.urgentComplaints > 0 ? "text-rose-700" : "text-slate-800"
-                      }`}
+                      className={`text-base sm:text-lg font-black mt-0.5 block ${metrics.urgentComplaints > 0 ? "text-rose-700" : "text-slate-800"
+                        }`}
                     >
                       {metrics.urgentComplaints}
                     </span>
@@ -1095,7 +1105,7 @@ export const DashboardPage: React.FC = () => {
                 </div>
 
                 {/* Service Desk Context Banner */}
-                <div className="p-2.5 sm:p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE5DC] text-xs text-slate-600 flex items-center justify-between">
+                <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA] text-xs text-slate-600 flex items-center justify-between">
                   <span>
                     Total Logged: <b>{metrics.totalComplaints} ticket(s)</b>
                   </span>

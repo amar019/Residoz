@@ -228,10 +228,10 @@ export const SecurityDepositsPage: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-[#111827]">
+            <h1 className="text-2xl font-bold tracking-tight text-[#17251D]">
               Security Deposit Management
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#285F49]/10 text-[#285F49] border border-[#285F49]/20">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#28513D]/10 text-[#28513D] border border-[#28513D]/20">
               PG_ADMIN
             </span>
           </div>
@@ -244,9 +244,9 @@ export const SecurityDepositsPage: React.FC = () => {
           <button
             onClick={() => loadDeposits()}
             disabled={isLoading}
-            className="px-3.5 py-2 rounded-xl border border-[#E8E0D8] bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-2 transition shadow-2xs cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-2 rounded-xl border border-[#D9DED7] bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-2 transition shadow-2xs cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#285F49]" : ""} />
+            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
             <span>Refresh</span>
           </button>
         </div>
@@ -255,7 +255,7 @@ export const SecurityDepositsPage: React.FC = () => {
       {/* 2. Executive Financial KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Stipulated */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs space-y-2">
+        <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Total Deposits
@@ -265,7 +265,7 @@ export const SecurityDepositsPage: React.FC = () => {
             </div>
           </div>
           <div className="flex items-baseline justify-between">
-            <span className="text-xl font-black text-[#111827]">
+            <span className="text-xl font-black text-[#17251D]">
               ₹{(summary?.totalDepositAmount || 0).toLocaleString()}
             </span>
             <span className="text-xs font-semibold text-slate-500">
@@ -275,7 +275,7 @@ export const SecurityDepositsPage: React.FC = () => {
         </div>
 
         {/* Collected / Paid */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs space-y-2">
+        <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
               Deposits Collected
@@ -295,7 +295,7 @@ export const SecurityDepositsPage: React.FC = () => {
         </div>
 
         {/* Pending Collections */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs space-y-2">
+        <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
               Pending Collections
@@ -315,7 +315,7 @@ export const SecurityDepositsPage: React.FC = () => {
         </div>
 
         {/* Refunded & Settled */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs space-y-2">
+        <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-purple-700">
               Refunds Settled
@@ -336,9 +336,9 @@ export const SecurityDepositsPage: React.FC = () => {
       </div>
 
       {/* 3. Filters & Status Tabs Bar */}
-      <div className="bg-white rounded-2xl border border-[#E8E0D8] p-4 shadow-2xs space-y-4">
+      <div className="bg-white rounded-2xl border border-[#D9DED7] p-4 shadow-2xs space-y-4">
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar border-b border-[#E8E0D8]">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar border-b border-[#D9DED7]">
           {STATUS_TABS.map((tab) => {
             const isActive = statusFilter === tab.id;
             return (
@@ -347,8 +347,8 @@ export const SecurityDepositsPage: React.FC = () => {
                 onClick={() => handleFilterChange(selectedPropertyId, tab.id, searchQuery)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
                   isActive
-                    ? "bg-[#285F49] text-white shadow-xs"
-                    : "text-slate-600 hover:text-[#111827] hover:bg-[#FAF7F2]"
+                    ? "bg-[#28513D] text-white shadow-xs"
+                    : "text-slate-600 hover:text-[#17251D] hover:bg-[#F5F1E8]"
                 }`}
               >
                 {tab.label}
@@ -367,7 +367,7 @@ export const SecurityDepositsPage: React.FC = () => {
               value={searchQuery}
               onChange={(e) => handleFilterChange(selectedPropertyId, statusFilter, e.target.value)}
               placeholder="Search resident name, mobile, receipt # (DEP-...), or reference..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E8E0D8] bg-[#FAF7F2] text-xs font-medium text-[#111827] placeholder:text-slate-400 focus:bg-white focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 outline-none"
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#D9DED7] bg-[#F5F1E8] text-xs font-medium text-[#17251D] placeholder:text-slate-400 focus:bg-white focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15 outline-none"
             />
           </div>
 
@@ -376,7 +376,7 @@ export const SecurityDepositsPage: React.FC = () => {
             <select
               value={selectedPropertyId}
               onChange={(e) => handleFilterChange(e.target.value, statusFilter, searchQuery)}
-              className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs font-medium text-[#111827] focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/15 outline-none cursor-pointer"
+              className="w-full px-3 py-2 rounded-xl border border-[#D9DED7] bg-white text-xs font-medium text-[#17251D] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15 outline-none cursor-pointer"
             >
               <option value="">All Properties</option>
               {properties.map((p) => (
@@ -391,7 +391,7 @@ export const SecurityDepositsPage: React.FC = () => {
           <div className="md:col-span-2 flex items-center">
             <button
               onClick={() => handleFilterChange("", "ALL", "")}
-              className="w-full py-2 px-3 rounded-xl border border-[#E8E0D8] hover:bg-slate-50 text-xs font-bold text-slate-600 transition cursor-pointer"
+              className="w-full py-2 px-3 rounded-xl border border-[#D9DED7] hover:bg-slate-50 text-xs font-bold text-slate-600 transition cursor-pointer"
             >
               Reset Filters
             </button>
@@ -400,7 +400,7 @@ export const SecurityDepositsPage: React.FC = () => {
       </div>
 
       {/* 4. Deposits Table & Records */}
-      <div className="bg-white rounded-2xl border border-[#E8E0D8] shadow-2xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#D9DED7] shadow-2xs overflow-hidden">
         {errorMessage && (
           <div className="p-4 bg-rose-50 border-b border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
             <AlertTriangle size={16} />
@@ -410,16 +410,16 @@ export const SecurityDepositsPage: React.FC = () => {
 
         {isLoading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-400">
-            <RefreshCw size={28} className="animate-spin text-[#285F49]" />
+            <RefreshCw size={28} className="animate-spin text-[#28513D]" />
             <p className="text-xs font-medium">Loading security deposit records...</p>
           </div>
         ) : deposits.length === 0 ? (
           <div className="py-20 px-4 text-center space-y-3">
-            <div className="w-14 h-14 rounded-2xl bg-[#FAF7F2] text-[#285F49] flex items-center justify-center mx-auto border border-[#E8E0D8]">
+            <div className="w-14 h-14 rounded-2xl bg-[#F5F1E8] text-[#28513D] flex items-center justify-center mx-auto border border-[#D9DED7]">
               <ShieldCheck size={28} />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-[#111827]">No Security Deposit Records Found</h3>
+              <h3 className="text-sm font-bold text-[#17251D]">No Security Deposit Records Found</h3>
               <p className="text-xs text-slate-500 max-w-md mx-auto mt-1">
                 Deposit records are automatically initialized whenever a bed is allocated to a resident with a deposit amount.
               </p>
@@ -428,7 +428,7 @@ export const SecurityDepositsPage: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead className="bg-[#FAF7F2] border-b border-[#E8E0D8] text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              <thead className="bg-[#F5F1E8] border-b border-[#D9DED7] text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Resident</th>
                   <th className="py-3 px-4">Room & Bed</th>
@@ -440,7 +440,7 @@ export const SecurityDepositsPage: React.FC = () => {
                   <th className="py-3 px-4 text-center">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E8E0D8]">
+              <tbody className="divide-y divide-[#D9DED7]">
                 {deposits.map((item) => {
                   const residentName =
                     item.resident?.fullName ||
@@ -467,15 +467,15 @@ export const SecurityDepositsPage: React.FC = () => {
                   const canRefund = item.status === "PAID" || item.status === "PARTIALLY_PAID";
 
                   return (
-                    <tr key={item._id} className="hover:bg-[#FAF7F2]/60 transition">
+                    <tr key={item._id} className="hover:bg-[#F5F1E8]/60 transition">
                       {/* Resident Info */}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-full bg-[#FAF7F2] border border-[#E8E0D8] text-[#285F49] font-bold flex items-center justify-center shrink-0 text-xs">
+                          <div className="w-8 h-8 rounded-full bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] font-bold flex items-center justify-center shrink-0 text-xs">
                             {residentName.charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <p className="font-bold text-[#111827]">{residentName}</p>
+                            <p className="font-bold text-[#17251D]">{residentName}</p>
                             <p className="text-[11px] text-slate-400 font-mono">
                               {item.resident?.mobile || "—"}
                             </p>
@@ -493,7 +493,7 @@ export const SecurityDepositsPage: React.FC = () => {
                       </td>
 
                       {/* Stipulated Amount */}
-                      <td className="py-3 px-4 text-right font-bold text-[#111827]">
+                      <td className="py-3 px-4 text-right font-bold text-[#17251D]">
                         ₹{item.depositAmount.toLocaleString()}
                       </td>
 
@@ -533,7 +533,7 @@ export const SecurityDepositsPage: React.FC = () => {
                               setReceiptModalDeposit(item);
                               setIsReceiptModalOpen(true);
                             }}
-                            className="font-mono text-[11px] font-bold text-[#285F49] hover:underline flex items-center gap-1 cursor-pointer"
+                            className="font-mono text-[11px] font-bold text-[#28513D] hover:underline flex items-center gap-1 cursor-pointer"
                           >
                             <FileCheck2 size={13} />
                             <span>{item.receiptNumber}</span>
@@ -585,7 +585,7 @@ export const SecurityDepositsPage: React.FC = () => {
                               setIsDetailsModalOpen(true);
                             }}
                             title="View Full Record"
-                            className="p-1.5 rounded-lg border border-[#E8E0D8] text-slate-600 hover:bg-[#FAF7F2] transition cursor-pointer"
+                            className="p-1.5 rounded-lg border border-[#D9DED7] text-slate-600 hover:bg-[#F5F1E8] transition cursor-pointer"
                           >
                             <Eye size={14} />
                           </button>
@@ -598,7 +598,7 @@ export const SecurityDepositsPage: React.FC = () => {
                                 setIsReceiptModalOpen(true);
                               }}
                               title="Official Receipt"
-                              className="p-1.5 rounded-lg border border-[#285F49]/30 text-[#285F49] hover:bg-[#285F49]/10 transition cursor-pointer"
+                              className="p-1.5 rounded-lg border border-[#28513D]/30 text-[#28513D] hover:bg-[#28513D]/10 transition cursor-pointer"
                             >
                               <FileCheck2 size={14} />
                             </button>
@@ -615,7 +615,7 @@ export const SecurityDepositsPage: React.FC = () => {
 
         {/* Pagination Bar */}
         {pagination && pagination.totalPages > 1 && (
-          <div className="p-4 border-t border-[#E8E0D8] flex items-center justify-between text-xs text-slate-500">
+          <div className="p-4 border-t border-[#D9DED7] flex items-center justify-between text-xs text-slate-500">
             <span>
               Showing Page {pagination.page} of {pagination.totalPages} ({pagination.total} records)
             </span>
@@ -623,14 +623,14 @@ export const SecurityDepositsPage: React.FC = () => {
               <button
                 disabled={pagination.page <= 1}
                 onClick={() => setPage(pagination.page - 1)}
-                className="p-1.5 rounded-lg border border-[#E8E0D8] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="p-1.5 rounded-lg border border-[#D9DED7] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 <ChevronLeft size={16} />
               </button>
               <button
                 disabled={pagination.page >= pagination.totalPages}
                 onClick={() => setPage(pagination.page + 1)}
-                className="p-1.5 rounded-lg border border-[#E8E0D8] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="p-1.5 rounded-lg border border-[#D9DED7] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 <ChevronRight size={16} />
               </button>

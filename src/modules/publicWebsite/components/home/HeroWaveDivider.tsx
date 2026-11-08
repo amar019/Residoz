@@ -7,7 +7,7 @@ interface HeroWaveDividerProps {
 /**
  * HeroWaveDivider
  * Renders an organic, smooth scalloped SVG wave divider at the bottom of the hero section,
- * creating an elegant transition from the warm cream (#FAF5EE) hero into the clean white
+ * creating an elegant transition from the warm cream (#F5F1E8) hero into the clean white
  * (#FFFFFF) section below.
  */
 export const HeroWaveDivider: React.FC<HeroWaveDividerProps> = ({ className = "" }) => {

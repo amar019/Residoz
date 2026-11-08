@@ -158,21 +158,21 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] shadow-sm flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center shrink-0 border border-[#E8E0D8]">
+        <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#F5F1E8] text-[#28513D] flex items-center justify-center shrink-0 border border-[#D9DED7]">
             <Bell size={20} />
           </div>
           <div>
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
               Total Overdue Dues
             </p>
-            <p className="text-xl font-extrabold text-[#285F49] mt-0.5">
+            <p className="text-xl font-extrabold text-[#28513D] mt-0.5">
               ₹{totalOverdueBalance.toLocaleString()}
             </p>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] shadow-sm flex items-center gap-3">
+        <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] shadow-sm flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
             <Clock size={20} />
           </div>
@@ -180,7 +180,7 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
               Max Overdue Delay
             </p>
-            <p className="text-xl font-extrabold text-[#111827] mt-0.5">
+            <p className="text-xl font-extrabold text-[#17251D] mt-0.5">
               {maxOverdueDays} Days
             </p>
           </div>
@@ -188,7 +188,7 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
       </div>
 
       {/* Filter and Action Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-[#E8E0D8] shadow-sm">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-[#D9DED7] shadow-sm">
         <div className="relative w-full sm:w-80">
           <Search className="absolute left-3.5 top-3 text-slate-400" size={16} />
           <input
@@ -196,7 +196,7 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search overdue resident, room, phone..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#E8E0D8] text-xs focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#D9DED7] text-xs focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D]"
           />
         </div>
 
@@ -204,9 +204,9 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
           <button
             onClick={loadReminders}
             disabled={isLoading}
-            className="px-3.5 py-2 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-[#F7EEE5] hover:text-[#285F49] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+            className="px-3.5 py-2 rounded-xl border border-[#D9DED7] text-slate-700 hover:bg-[#F5F1E8] hover:text-[#28513D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
           >
-            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#285F49]" : ""} />
+            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
             Sync Overdue Statuses
           </button>
         </div>
@@ -221,16 +221,16 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
 
       {/* Reminders List */}
       {isLoading && reminders.length === 0 ? (
-        <div className="py-16 text-center text-slate-400 space-y-3 bg-white rounded-3xl border border-[#E8E0D8]">
-          <Loader2 size={32} className="animate-spin mx-auto text-[#285F49]" />
+        <div className="py-16 text-center text-slate-400 space-y-3 bg-white rounded-3xl border border-[#D9DED7]">
+          <Loader2 size={32} className="animate-spin mx-auto text-[#28513D]" />
           <p className="text-xs font-semibold">Scanning and calculating overdue rent records...</p>
         </div>
       ) : filteredReminders.length === 0 ? (
-        <div className="py-16 text-center bg-white rounded-3xl border border-[#E8E0D8] p-8 space-y-3">
+        <div className="py-16 text-center bg-white rounded-3xl border border-[#D9DED7] p-8 space-y-3">
           <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center">
             <Check size={26} />
           </div>
-          <h3 className="text-sm font-bold text-[#111827]">No Overdue Bills Found</h3>
+          <h3 className="text-sm font-bold text-[#17251D]">No Overdue Bills Found</h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
             All resident rent invoices for active periods are fully settled or within their allowed due payment window!
           </p>
@@ -258,13 +258,13 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
             return (
               <div
                 key={itemKey}
-                className="bg-white rounded-2xl border border-[#E8E0D8] shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between space-y-4"
+                className="bg-white rounded-2xl border border-[#D9DED7] shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between space-y-4"
               >
                 {/* Header */}
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-bold text-[#111827]">{residentName}</h4>
+                      <h4 className="text-sm font-bold text-[#17251D]">{residentName}</h4>
                       {getSeverityBadge(item.overdueDays || 0)}
                     </div>
                     <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 font-mono">
@@ -283,7 +283,7 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
                 </div>
 
                 {/* Details Pills */}
-                <div className="grid grid-cols-2 gap-2 text-xs bg-[#FAF7F2] p-3 rounded-xl border border-[#E8E0D8]">
+                <div className="grid grid-cols-2 gap-2 text-xs bg-[#F5F1E8] p-3 rounded-xl border border-[#D9DED7]">
                   <div>
                     <span className="text-slate-400 block text-[10px] uppercase font-bold">
                       Location
@@ -303,10 +303,10 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
                 </div>
 
                 {/* Card Action Buttons */}
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E8E0D8] text-xs">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#D9DED7] text-xs">
                   <button
                     onClick={() => handleCopyReminder(item)}
-                    className="px-3 py-1.5 rounded-lg border border-[#E8E0D8] hover:bg-[#F7EEE5] hover:border-[#E8E0D8] hover:text-[#285F49] font-semibold flex items-center gap-1.5 transition cursor-pointer text-slate-700"
+                    className="px-3 py-1.5 rounded-lg border border-[#D9DED7] hover:bg-[#F5F1E8] hover:border-[#D9DED7] hover:text-[#28513D] font-semibold flex items-center gap-1.5 transition cursor-pointer text-slate-700"
                   >
                     {copiedId === item._id ? (
                       <>
@@ -391,14 +391,14 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
                         <>
                           <button
                             onClick={() => onOpenDetails(resolvedBillId, pseudoBill)}
-                            className="px-3 py-1.5 rounded-lg bg-[#FAF7F2] hover:bg-[#F7EEE5] text-slate-800 hover:text-[#285F49] font-bold flex items-center gap-1 transition cursor-pointer border border-[#E8E0D8]"
+                            className="px-3 py-1.5 rounded-lg bg-[#F5F1E8] hover:bg-[#F5F1E8] text-slate-800 hover:text-[#28513D] font-bold flex items-center gap-1 transition cursor-pointer border border-[#D9DED7]"
                             title="Inspect Invoice"
                           >
                             <Eye size={13} /> View
                           </button>
                           <button
                             onClick={() => onOpenAdjust(pseudoBill)}
-                            className="px-3 py-1.5 rounded-lg bg-[#285F49] hover:bg-[#1e4837] text-white font-bold flex items-center gap-1 transition cursor-pointer shadow-sm shadow-[#285F49]/20"
+                            className="px-3 py-1.5 rounded-lg bg-[#28513D] hover:bg-[#19382A] text-white font-bold flex items-center gap-1 transition cursor-pointer shadow-sm shadow-[#28513D]/20"
                             title="Apply Late Fee or Adjustment"
                           >
                             <Sliders size={13} /> Adjust

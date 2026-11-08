@@ -29,10 +29,10 @@ export const ListingSubmittedPage: React.FC = () => {
   const pgName = state.pgName || "Your PG Property";
 
   return (
-    <div className="min-h-[85vh] bg-[#FAFAF8] py-12 sm:py-16 flex items-center justify-center px-4">
-      <div className="max-w-xl w-full bg-white rounded-3xl border border-[#E8E0D8] p-6 sm:p-10 shadow-sm text-center space-y-6">
+    <div className="min-h-[85vh] bg-[#FDFCF8] py-12 sm:py-16 flex items-center justify-center px-4">
+      <div className="max-w-xl w-full bg-white rounded-3xl border border-[#D9DED7] p-6 sm:p-10 shadow-sm text-center space-y-6">
         {/* Success Icon */}
-        <div className="w-16 h-16 rounded-full bg-[#E7EEE8] text-[#285F49] flex items-center justify-center mx-auto shadow-2xs">
+        <div className="w-16 h-16 rounded-full bg-[#E7EEE8] text-[#28513D] flex items-center justify-center mx-auto shadow-2xs">
           <CheckCircle2 className="w-9 h-9" />
         </div>
 
@@ -47,7 +47,7 @@ export const ListingSubmittedPage: React.FC = () => {
         </div>
 
         {/* Submitted Listing Summary Card */}
-        <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#EFE8DF] text-left space-y-3.5">
+        <div className="p-5 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF] text-left space-y-3.5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
@@ -63,10 +63,10 @@ export const ListingSubmittedPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#E8E0D8] text-xs">
+          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#D9DED7] text-xs">
             {state.city && (
               <div className="flex items-center gap-1.5 text-gray-600">
-                <MapPin className="w-3.5 h-3.5 text-[#285F49] shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-[#28513D] shrink-0" />
                 <span className="truncate">
                   {state.city}
                   {state.state ? `, ${state.state}` : ""}
@@ -75,13 +75,13 @@ export const ListingSubmittedPage: React.FC = () => {
             )}
             {state.ownerName && (
               <div className="flex items-center gap-1.5 text-gray-600">
-                <User className="w-3.5 h-3.5 text-[#285F49] shrink-0" />
+                <User className="w-3.5 h-3.5 text-[#28513D] shrink-0" />
                 <span className="truncate">{state.ownerName}</span>
               </div>
             )}
             {state.mobile && (
               <div className="flex items-center gap-1.5 text-gray-600 col-span-2">
-                <Phone className="w-3.5 h-3.5 text-[#285F49] shrink-0" />
+                <Phone className="w-3.5 h-3.5 text-[#28513D] shrink-0" />
                 <span>+91 {state.mobile}</span>
               </div>
             )}
@@ -89,9 +89,9 @@ export const ListingSubmittedPage: React.FC = () => {
         </div>
 
         {/* Timeline / What happens next */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] text-left space-y-3">
+        <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] text-left space-y-3">
           <span className="text-xs font-bold text-gray-800 uppercase tracking-wide flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-[#285F49]" />
+            <ShieldCheck className="w-4 h-4 text-[#28513D]" />
             <span>Next Steps</span>
           </span>
           <ul className="space-y-2 text-xs text-gray-600 leading-relaxed list-disc list-inside">
@@ -105,16 +105,16 @@ export const ListingSubmittedPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
           <Link
             to="/explore"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold transition-all shadow-xs"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold transition-all shadow-xs"
           >
             <Building2 className="w-4 h-4" />
             <span>Explore All PGs</span>
           </Link>
           <Link
             to="/list-your-pg"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#FAF5EE] hover:bg-[#FAF0E4] border border-[#E8E0D8] text-gray-800 text-xs font-bold transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F5F1E8] hover:bg-[#FAF0E4] border border-[#D9DED7] text-gray-800 text-xs font-bold transition-colors"
           >
-            <PlusCircle className="w-4 h-4 text-[#285F49]" />
+            <PlusCircle className="w-4 h-4 text-[#28513D]" />
             <span>Submit Another PG</span>
           </Link>
           <Link

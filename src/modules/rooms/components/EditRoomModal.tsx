@@ -146,12 +146,12 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
           )}
 
           {/* Building & Floor Assignment */}
-          <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-3">
+          <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {buildings.length > 0 && (
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
-                    <BuildingIcon size={12} className="text-[#285F49]" />
+                    <BuildingIcon size={12} className="text-[#28513D]" />
                     Building
                   </label>
                   <select
@@ -167,7 +167,7 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
                         setFloorId(bFloors[0]._id);
                       }
                     }}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49] font-medium"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/10 focus:border-[#28513D] font-medium"
                   >
                     {buildings.map((b) => (
                       <option key={b._id} value={b._id}>
@@ -181,13 +181,13 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
               {floors.length > 0 && (
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
-                    <Layers size={12} className="text-[#285F49]" />
+                    <Layers size={12} className="text-[#28513D]" />
                     Floor Level
                   </label>
                   <select
                     value={floorId}
                     onChange={(e) => setFloorId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49] font-medium"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/10 focus:border-[#28513D] font-medium"
                   >
                     {filteredFloors.map((f) => (
                       <option key={f._id} value={f._id}>
@@ -230,7 +230,7 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
                 value={roomNumber}
                 onChange={(e) => setRoomNumber(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49] font-bold"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/10 focus:border-[#28513D] font-bold"
               />
             </div>
 
@@ -239,7 +239,7 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
               <select
                 value={roomType}
                 onChange={(e) => setRoomType(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/10 focus:border-[#28513D]"
               >
                 {COMMON_ROOM_TYPES.map((t) => (
                   <option key={t.value} value={t.value}>
@@ -260,7 +260,7 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
                 value={sharingCount}
                 onChange={(e) => setSharingCount(parseInt(e.target.value, 10))}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/10 focus:border-[#28513D]"
               />
             </div>
           </div>
@@ -278,14 +278,14 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
                     onClick={() => toggleAmenity(amenity)}
                     className={`flex items-center gap-2 p-2 rounded-xl text-left text-xs transition border cursor-pointer ${
                       isSelected
-                        ? "bg-[#F7EEE5] border-[#285F49]/40 text-[#285F49] font-semibold"
-                        : "bg-[#FAF7F2] border-[#E8E0D8] text-slate-700 hover:bg-slate-100"
+                        ? "bg-[#F5F1E8] border-[#28513D]/40 text-[#28513D] font-semibold"
+                        : "bg-[#F5F1E8] border-[#D9DED7] text-slate-700 hover:bg-slate-100"
                     }`}
                   >
                     <div
                       className={`w-4 h-4 rounded-md flex items-center justify-center shrink-0 border ${
                         isSelected
-                          ? "bg-[#285F49] border-[#285F49] text-white"
+                          ? "bg-[#28513D] border-[#28513D] text-white"
                           : "border-slate-300 bg-white"
                       }`}
                     >
@@ -310,12 +310,12 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
                     addCustomAmenity();
                   }
                 }}
-                className="flex-1 px-3 py-2 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/10 focus:border-[#285F49]"
+                className="flex-1 px-3 py-2 rounded-xl border border-[#D9DED7] text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/10 focus:border-[#28513D]"
               />
               <button
                 type="button"
                 onClick={addCustomAmenity}
-                className="px-3 py-2 rounded-xl border border-[#E8E0D8] bg-[#FAF7F2] hover:bg-slate-100 text-xs font-semibold text-slate-700 transition cursor-pointer"
+                className="px-3 py-2 rounded-xl border border-[#D9DED7] bg-[#F5F1E8] hover:bg-slate-100 text-xs font-semibold text-slate-700 transition cursor-pointer"
               >
                 Add
               </button>
@@ -323,19 +323,19 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8E0D8]">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#D9DED7]">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-slate-700 hover:bg-[#FAF7F2] transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-[#D9DED7] text-xs font-semibold text-slate-700 hover:bg-[#F5F1E8] transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

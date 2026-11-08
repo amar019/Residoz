@@ -150,7 +150,7 @@ export const CreateFloorModal: React.FC<CreateFloorModalProps> = ({
             value={propertyId}
             onChange={(e) => handlePropertyChange(e.target.value)}
             required
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D]"
           >
             <option value="" disabled>
               -- Choose Property --
@@ -173,7 +173,7 @@ export const CreateFloorModal: React.FC<CreateFloorModalProps> = ({
             onChange={(e) => setBuildingId(e.target.value)}
             required
             disabled={filteredBuildings.length === 0}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] bg-white text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] disabled:bg-slate-50 disabled:text-slate-400"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] disabled:bg-slate-50 disabled:text-slate-400"
           >
             {filteredBuildings.length === 0 ? (
               <option value="">No buildings found for selected property</option>
@@ -198,7 +198,7 @@ export const CreateFloorModal: React.FC<CreateFloorModalProps> = ({
               value={floorNumber}
               onChange={(e) => handleFloorNumberChange(Number(e.target.value))}
               required
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] bg-white"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] bg-white"
             />
             <span className="text-[10px] text-slate-400">0 for Ground Floor, 1 for 1st Floor</span>
           </div>
@@ -213,25 +213,25 @@ export const CreateFloorModal: React.FC<CreateFloorModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] bg-white"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] bg-white"
             />
           </div>
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8E0D8]">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#D9DED7]">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-slate-700 hover:bg-[#FAF7F2] transition cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-[#D9DED7] text-xs font-semibold text-slate-700 hover:bg-[#F5F1E8] transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting || filteredBuildings.length === 0}
-            className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? (
               <>

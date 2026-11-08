@@ -188,10 +188,10 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
         {/* Header - Clean, seamless matching the reference design */}
         <div className="flex items-center justify-between px-6 pt-6 pb-2 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#285F49] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#28513D] flex items-center justify-center shrink-0">
               <Building2 size={18} />
             </div>
-            <h2 className="text-[17px] font-bold text-[#111827] tracking-tight">
+            <h2 className="text-[17px] font-bold text-[#17251D] tracking-tight">
               Record Deposit Payment
             </h2>
           </div>
@@ -215,12 +215,12 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
             </div>
 
             <div>
-              <h3 className="text-base font-bold text-[#111827]">
+              <h3 className="text-base font-bold text-[#17251D]">
                 Deposit Payment Recorded!
               </h3>
               <p className="text-xs text-slate-500 mt-1">
                 Receipt Number:{" "}
-                <span className="font-mono font-bold text-[#285F49]">
+                <span className="font-mono font-bold text-[#28513D]">
                   {generatedReceiptNumber}
                 </span>
               </p>
@@ -229,7 +229,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-left space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-slate-500">Resident:</span>
-                <span className="font-bold text-[#111827]">{residentName}</span>
+                <span className="font-bold text-[#17251D]">{residentName}</span>
               </div>
               {roomBedInfo && (
                 <div className="flex justify-between items-center">
@@ -271,7 +271,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
                     onClose();
                     onViewReceipt(generatedReceiptNumber);
                   }}
-                  className="py-2.5 px-4 rounded-xl border border-[#285F49] text-[#285F49] hover:bg-[#285F49]/10 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+                  className="py-2.5 px-4 rounded-xl border border-[#28513D] text-[#28513D] hover:bg-[#28513D]/10 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
                 >
                   <FileCheck2 size={14} />
                   <span>View Receipt</span>
@@ -280,7 +280,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="py-2.5 px-5 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] text-white font-bold text-xs shadow-sm transition cursor-pointer"
+                className="py-2.5 px-5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white font-bold text-xs shadow-sm transition cursor-pointer"
               >
                 Done
               </button>
@@ -309,7 +309,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
                 </div>
                 <div className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-800 flex items-center justify-between">
                   <div className="flex items-center gap-2 truncate">
-                    <User size={14} className="text-[#285F49] shrink-0" />
+                    <User size={14} className="text-[#28513D] shrink-0" />
                     <span className="font-bold text-slate-900 truncate">{residentName}</span>
                     {roomBedInfo && (
                       <span className="text-slate-500 font-normal truncate">
@@ -335,7 +335,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setAmount(pending)}
-                        className="text-[10px] font-bold text-[#285F49] hover:underline cursor-pointer"
+                        className="text-[10px] font-bold text-[#28513D] hover:underline cursor-pointer"
                       >
                         Full Pending
                       </button>
@@ -354,7 +354,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
                     className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition outline-none ${
                       isOverpaying
                         ? "border-rose-300 bg-rose-50/50 text-rose-700 focus:ring-2 focus:ring-rose-200"
-                        : "border-slate-200 bg-white text-slate-900 focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10"
+                        : "border-slate-200 bg-white text-slate-900 focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10"
                     }`}
                     required
                   />
@@ -380,7 +380,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value as DepositPaymentMethod)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-900 focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10 outline-none cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-900 focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10 outline-none cursor-pointer"
                     required
                   >
                     {PAYMENT_METHODS.map((m) => (
@@ -403,7 +403,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
                     value={paymentDate}
                     onChange={(e) => setPaymentDate(e.target.value)}
                     max={new Date().toISOString().split("T")[0]}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-900 focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10 outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-900 focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10 outline-none"
                     required
                   />
                 </div>
@@ -417,7 +417,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
                     value={referenceNumber}
                     onChange={(e) => setReferenceNumber(e.target.value)}
                     placeholder="e.g. UTR123456789"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10 outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10 outline-none"
                   />
                 </div>
               </div>
@@ -432,7 +432,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Settlement notes..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10 outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10 outline-none"
                 />
               </div>
             </div>
@@ -450,7 +450,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting || isOverpaying || numAmount <= 0}
-                className="px-6 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] text-white text-xs font-bold shadow-sm flex items-center gap-2 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-sm flex items-center gap-2 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>

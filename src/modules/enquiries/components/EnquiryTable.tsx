@@ -84,7 +84,7 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
   // 1. Loading Skeleton State
   if (isLoading) {
     return (
-      <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-xs overflow-hidden">
+      <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-xs overflow-hidden">
         <div className="divide-y divide-slate-100">
           {[...Array(6)].map((_, i) => (
             <div key={i} className="p-4 sm:p-5 flex items-center justify-between gap-4 animate-pulse">
@@ -110,8 +110,8 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
   // 2. Empty State
   if (enquiries.length === 0) {
     return (
-      <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-xs p-10 lg:p-16 text-center">
-        <div className="w-16 h-16 rounded-3xl bg-[#FAF7F2] border border-[#E8E0D8] mx-auto flex items-center justify-center text-[#285F49] mb-4 shadow-2xs">
+      <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-xs p-10 lg:p-16 text-center">
+        <div className="w-16 h-16 rounded-3xl bg-[#F5F1E8] border border-[#D9DED7] mx-auto flex items-center justify-center text-[#28513D] mb-4 shadow-2xs">
           <Inbox size={32} />
         </div>
         <h3 className="text-base font-bold text-slate-900 tracking-tight">
@@ -127,7 +127,7 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
           <div className="mt-5">
             <button
               onClick={onClearFilters}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#285F49] text-white hover:brightness-110 shadow-xs transition cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#28513D] text-white hover:brightness-110 shadow-xs transition cursor-pointer"
             >
               Clear Filters
             </button>
@@ -140,11 +140,11 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
   return (
     <div className="space-y-4">
       {/* Desktop / Tablet Table View (hidden on small mobile screens) */}
-      <div className="hidden md:block bg-white rounded-3xl border border-[#E8E0D8] shadow-xs overflow-hidden">
+      <div className="hidden md:block bg-white rounded-3xl border border-[#D9DED7] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#E8E0D8] bg-[#FAF7F2]/60 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-[#D9DED7] bg-[#F5F1E8]/60 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th className="py-3.5 px-4 lg:px-5">Resident</th>
                 <th className="py-3.5 px-4">Title & Description</th>
                 <th className="py-3.5 px-4">Category</th>
@@ -168,16 +168,16 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
                   <tr
                     key={enquiry._id}
                     onClick={() => onViewEnquiry(enquiry)}
-                    className="group hover:bg-[#FAF7F2]/50 transition-colors cursor-pointer"
+                    className="group hover:bg-[#F5F1E8]/50 transition-colors cursor-pointer"
                   >
                     {/* Resident */}
                     <td className="py-3.5 px-4 lg:px-5">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full bg-[#FAF7F2] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center font-bold text-xs shrink-0 group-hover:border-[#285F49]/40 transition">
+                        <div className="w-8 h-8 rounded-full bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] flex items-center justify-center font-bold text-xs shrink-0 group-hover:border-[#28513D]/40 transition">
                           {residentName !== "—" ? residentName.charAt(0).toUpperCase() : <User size={14} />}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-bold text-slate-900 group-hover:text-[#285F49] transition truncate">
+                          <p className="font-bold text-slate-900 group-hover:text-[#28513D] transition truncate">
                             {residentName}
                           </p>
                           {enquiry.mobileNumber && (
@@ -194,7 +194,7 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
                       <div className="flex items-start gap-1.5">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-slate-900 group-hover:text-[#285F49] transition truncate block">
+                            <span className="font-bold text-slate-900 group-hover:text-[#28513D] transition truncate block">
                               {enquiry.title || "Untitled Enquiry"}
                             </span>
                             {imgCount > 0 && (
@@ -208,7 +208,7 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
                             )}
                             {responseCount > 0 && (
                               <span
-                                className="inline-flex items-center gap-0.5 text-[10px] text-[#285F49] bg-[#F7EEE5] px-1.5 py-0.5 rounded-md font-semibold shrink-0"
+                                className="inline-flex items-center gap-0.5 text-[10px] text-[#28513D] bg-[#F5F1E8] px-1.5 py-0.5 rounded-md font-semibold shrink-0"
                                 title={`${responseCount} admin responses`}
                               >
                                 <MessageSquare size={10} />
@@ -231,7 +231,7 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
                     {/* Property */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-1.5 text-slate-700 truncate max-w-[150px]">
-                        <Building2 size={13} className="text-[#285F49] shrink-0" />
+                        <Building2 size={13} className="text-[#28513D] shrink-0" />
                         <span className="truncate font-medium">{propertyName}</span>
                       </div>
                     </td>
@@ -300,7 +300,7 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
                             e.stopPropagation();
                             onViewEnquiry(enquiry);
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold shadow-2xs transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] text-xs font-semibold shadow-2xs transition cursor-pointer"
                         >
                           <Eye size={13} />
                           <span>View</span>
@@ -326,7 +326,7 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
             <div
               key={enquiry._id}
               onClick={() => onViewEnquiry(enquiry)}
-              className="bg-white p-4 rounded-3xl border border-[#E8E0D8] shadow-xs space-y-3 cursor-pointer hover:border-[#285F49]/40 transition"
+              className="bg-white p-4 rounded-3xl border border-[#D9DED7] shadow-xs space-y-3 cursor-pointer hover:border-[#28513D]/40 transition"
             >
               {/* Header Badges */}
               <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -381,7 +381,7 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
               {/* Bottom Resident Info & View Action */}
               <div className="flex items-center justify-between pt-2 border-t border-slate-100">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-6 h-6 rounded-full bg-[#FAF7F2] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center font-bold text-[10px] shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] flex items-center justify-center font-bold text-[10px] shrink-0">
                     {residentName !== "—" ? residentName.charAt(0).toUpperCase() : <User size={11} />}
                   </div>
                   <span className="text-xs font-semibold text-slate-800 truncate">
@@ -395,7 +395,7 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
                       <ImageIcon size={11} /> {imgCount}
                     </span>
                   )}
-                  <span className="text-xs font-bold text-[#285F49] hover:underline">
+                  <span className="text-xs font-bold text-[#28513D] hover:underline">
                     Details →
                   </span>
                 </div>

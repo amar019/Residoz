@@ -83,7 +83,7 @@ const getStatusPill = (status?: string) => {
   const s = status.toUpperCase();
   switch (s) {
     case "OCCUPIED":
-      return "bg-[#F7EEE5] text-[#285F49] border-[#E8E0D8]";
+      return "bg-[#F5F1E8] text-[#28513D] border-[#D9DED7]";
     case "AVAILABLE":
       return "bg-emerald-50 text-emerald-700 border-emerald-200";
     case "RESERVED":
@@ -504,18 +504,18 @@ export const RoomBedHistoryPage: React.FC = () => {
   return (
     <div className="w-full space-y-6 animate-in fade-in duration-200">
       {/* 1. Dedicated Header Banner */}
-      <header className="p-5 sm:p-6 bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E8E0D8]">
+      <header className="p-5 sm:p-6 bg-white rounded-3xl border border-[#D9DED7] shadow-2xs space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#D9DED7]">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#285F49] flex items-center justify-center text-white shadow-lg shadow-[#285F49]/20 shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-[#28513D] flex items-center justify-center text-white shadow-lg shadow-[#28513D]/20 shrink-0">
               <History size={24} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-[#111827] tracking-tight leading-none">
+                <h1 className="text-xl sm:text-2xl font-black text-[#17251D] tracking-tight leading-none">
                   Room & Bed Activity History
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
                   {stats.total} Total Logs
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -540,7 +540,7 @@ export const RoomBedHistoryPage: React.FC = () => {
             {(selectedPropertyId || selectedRoomId || selectedBedId || actionFilter || searchQuery) && (
               <button
                 onClick={handleClearFilters}
-                className="h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold transition cursor-pointer shadow-2xs"
+                className="h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] text-xs font-semibold transition cursor-pointer shadow-2xs"
               >
                 Clear Filters
               </button>
@@ -548,9 +548,9 @@ export const RoomBedHistoryPage: React.FC = () => {
             <button
               onClick={handleRefresh}
               disabled={isLoading}
-              className="h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+              className="h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
             >
-              <RefreshCw size={14} className={isLoading ? "animate-spin text-[#285F49]" : ""} />
+              <RefreshCw size={14} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
               <span>Refresh</span>
             </button>
           </div>
@@ -568,7 +568,7 @@ export const RoomBedHistoryPage: React.FC = () => {
               placeholder="Search by resident name, mobile, room number, bed, action, or remarks..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-10 pl-9 pr-9 rounded-xl bg-[#FAF7F2] border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/20 transition"
+              className="w-full h-10 pl-9 pr-9 rounded-xl bg-[#F5F1E8] border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/20 transition"
             />
             {searchQuery && (
               <button
@@ -589,7 +589,7 @@ export const RoomBedHistoryPage: React.FC = () => {
               <select
                 value={selectedPropertyId}
                 onChange={(e) => setSelectedPropertyId(e.target.value)}
-                className="w-full h-9 px-3 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-800 focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/20 cursor-pointer"
+                className="w-full h-9 px-3 rounded-xl border border-[#D9DED7] bg-white text-xs text-slate-800 focus:outline-none focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/20 cursor-pointer"
               >
                 <option value="">All Properties</option>
                 {properties.map((p) => (
@@ -611,7 +611,7 @@ export const RoomBedHistoryPage: React.FC = () => {
                   setSelectedRoomId(e.target.value);
                   setSelectedBedId("");
                 }}
-                className="w-full h-9 px-3 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-800 focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/20 cursor-pointer"
+                className="w-full h-9 px-3 rounded-xl border border-[#D9DED7] bg-white text-xs text-slate-800 focus:outline-none focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/20 cursor-pointer"
               >
                 <option value="">All Rooms</option>
                 {rooms
@@ -636,7 +636,7 @@ export const RoomBedHistoryPage: React.FC = () => {
               <select
                 value={selectedBedId}
                 onChange={(e) => setSelectedBedId(e.target.value)}
-                className="w-full h-9 px-3 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-800 focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/20 cursor-pointer"
+                className="w-full h-9 px-3 rounded-xl border border-[#D9DED7] bg-white text-xs text-slate-800 focus:outline-none focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/20 cursor-pointer"
               >
                 <option value="">All Beds</option>
                 {beds
@@ -661,7 +661,7 @@ export const RoomBedHistoryPage: React.FC = () => {
               <select
                 value={actionFilter}
                 onChange={(e) => setActionFilter(e.target.value)}
-                className="w-full h-9 px-3 rounded-xl border border-[#E8E0D8] bg-white text-xs text-slate-800 focus:outline-none focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/20 cursor-pointer font-medium"
+                className="w-full h-9 px-3 rounded-xl border border-[#D9DED7] bg-white text-xs text-slate-800 focus:outline-none focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/20 cursor-pointer font-medium"
               >
                 {ACTION_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -691,14 +691,14 @@ export const RoomBedHistoryPage: React.FC = () => {
       )}
 
       {/* 4. History Logs Table */}
-      <div className="p-4 sm:p-5 lg:p-6 bg-white border border-[#E8E0D8] rounded-3xl space-y-4 shadow-2xs">
+      <div className="p-4 sm:p-5 lg:p-6 bg-white border border-[#D9DED7] rounded-3xl space-y-4 shadow-2xs">
         {isLoading ? (
           <div className="p-16 text-center text-slate-400 text-xs space-y-2">
-            <RefreshCw size={24} className="animate-spin text-[#285F49] mx-auto" />
+            <RefreshCw size={24} className="animate-spin text-[#28513D] mx-auto" />
             <p>Loading activity history...</p>
           </div>
         ) : filteredHistory.length === 0 ? (
-          <div className="p-16 text-center rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-3">
+          <div className="p-16 text-center rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-3">
             <History size={36} className="mx-auto text-slate-400" />
             <p className="text-sm font-semibold text-slate-800">No History Records Found</p>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -709,7 +709,7 @@ export const RoomBedHistoryPage: React.FC = () => {
             {(searchQuery || actionFilter || selectedPropertyId || selectedRoomId || selectedBedId) && (
               <button
                 onClick={handleClearFilters}
-                className="mt-2 px-4 py-2 rounded-xl bg-[#F7EEE5] hover:bg-[#F0D8C0] text-[#285F49] border border-[#E8E0D8] text-xs font-bold transition cursor-pointer"
+                className="mt-2 px-4 py-2 rounded-xl bg-[#F5F1E8] hover:bg-[#F0D8C0] text-[#28513D] border border-[#D9DED7] text-xs font-bold transition cursor-pointer"
               >
                 Reset All Filters
               </button>
@@ -718,7 +718,7 @@ export const RoomBedHistoryPage: React.FC = () => {
         ) : (
           <div className="overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             <table className="w-full text-left text-xs text-slate-700 table-auto">
-              <thead className="bg-[#FAF7F2] text-[10px] uppercase font-bold text-slate-500 border-b border-[#E8E0D8]">
+              <thead className="bg-[#F5F1E8] text-[10px] uppercase font-bold text-slate-500 border-b border-[#D9DED7]">
                 <tr>
                   <th className="py-3 px-3">Date & Time</th>
                   <th className="py-3 px-2.5 whitespace-nowrap">Activity</th>
@@ -729,18 +729,18 @@ export const RoomBedHistoryPage: React.FC = () => {
                   <th className="py-3 px-3 text-right whitespace-nowrap">Remarks</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E8E0D8]">
+              <tbody className="divide-y divide-[#D9DED7]">
                 {filteredHistory.map((item) => {
                   const details = resolveItemDetails(item);
                   const actionMeta = getActionDisplay(item.action);
                   const ActionIcon = actionMeta.icon;
 
                   return (
-                    <tr key={item._id} className="hover:bg-[#FAF7F2]/70 transition">
+                    <tr key={item._id} className="hover:bg-[#F5F1E8]/70 transition">
                       {/* 1. Date & Time */}
                       <td className="py-3.5 px-3 whitespace-nowrap">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-[#FAF7F2] border border-[#E8E0D8] text-slate-500 flex items-center justify-center shrink-0">
+                          <div className="w-7 h-7 rounded-lg bg-[#F5F1E8] border border-[#D9DED7] text-slate-500 flex items-center justify-center shrink-0">
                             <Clock size={12} />
                           </div>
                           <div>
@@ -767,7 +767,7 @@ export const RoomBedHistoryPage: React.FC = () => {
                       {/* 3. Location (Room & Bed) */}
                       <td className="py-3.5 px-2.5 whitespace-nowrap">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shrink-0">
+                          <div className="w-7 h-7 rounded-lg bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] flex items-center justify-center shrink-0">
                             {details.bedNumber ? <BedDouble size={13} /> : <DoorOpen size={13} />}
                           </div>
                           <div>
@@ -835,7 +835,7 @@ export const RoomBedHistoryPage: React.FC = () => {
                       <td className="py-3.5 px-2.5 whitespace-nowrap">
                         {details.residentName ? (
                           <div className="flex items-center gap-2">
-                            <div className="w-7 h-7 rounded-xl bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                            <div className="w-7 h-7 rounded-xl bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                               {details.residentName[0] || "R"}
                             </div>
                             <div>

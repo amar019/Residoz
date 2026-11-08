@@ -178,28 +178,28 @@ export const ResidentDashboardPage: React.FC = () => {
       {/* ============================================================== */}
       {/* 1. Header Banner & Actions (FlatX Style)                       */}
       {/* ============================================================== */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white rounded-3xl border border-[#D9DED7] shadow-2xs">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-[#285F49] flex items-center justify-center text-white shadow-lg shadow-[#285F49]/20 shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#28513D] flex items-center justify-center text-white shadow-lg shadow-[#28513D]/20 shrink-0">
             <BedDouble size={24} />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg sm:text-xl font-black text-[#111827] tracking-tight leading-none">
+              <h1 className="text-lg sm:text-xl font-black text-[#17251D] tracking-tight leading-none">
                 Resident Stay & Accommodation Hub
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
                 PG_USER
               </span>
               {tenant && (
                 <button
                   onClick={() => handleCopyTenantCode(tenant.code)}
                   title="Click to copy tenant code"
-                  className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#FAF7F2] hover:bg-[#F7EEE5] text-slate-700 border border-[#E8E0D8] flex items-center gap-1 transition cursor-pointer"
+                  className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#F5F1E8] hover:bg-[#F5F1E8] text-slate-700 border border-[#D9DED7] flex items-center gap-1 transition cursor-pointer"
                 >
                   <span>{tenant.code}</span>
                   {hasCopiedCode ? (
-                    <Check size={10} className="text-[#285F49]" />
+                    <Check size={10} className="text-[#28513D]" />
                   ) : (
                     <Copy size={10} className="text-slate-400" />
                   )}
@@ -219,16 +219,16 @@ export const ResidentDashboardPage: React.FC = () => {
           <button
             onClick={loadDashboard}
             disabled={isLoading}
-            className="h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-[#111827] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+            className="h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-[#17251D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
             title="Refresh Accommodation Details"
           >
-            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#285F49]" : ""} />
+            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
 
           <button
             onClick={() => navigate("/resident/bills")}
-            className="h-10 px-4 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#285F49]/20 transition cursor-pointer"
+            className="h-10 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#28513D]/20 transition cursor-pointer"
           >
             <Receipt size={16} />
             <span>My Rent & Invoices ({financialStats.totalBillsCount})</span>
@@ -250,11 +250,11 @@ export const ResidentDashboardPage: React.FC = () => {
       {/* ============================================================== */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* Card 1: Monthly Rent */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs space-y-1">
-          <span className="text-[10px] font-bold text-[#285F49] uppercase tracking-wider block">
+        <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs space-y-1">
+          <span className="text-[10px] font-bold text-[#28513D] uppercase tracking-wider block">
             Monthly Rent
           </span>
-          <span className="text-2xl font-black text-[#111827] mt-1 block">
+          <span className="text-2xl font-black text-[#17251D] mt-1 block">
             ₹{(financialTerms.rentAmount || 0).toLocaleString()}
           </span>
           <span className="text-[11px] text-slate-500 block">
@@ -263,11 +263,11 @@ export const ResidentDashboardPage: React.FC = () => {
         </div>
 
         {/* Card 2: Current Stay */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs space-y-1">
+        <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs space-y-1">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
             Assigned Bed
           </span>
-          <span className="text-2xl font-black text-[#111827] mt-1 block truncate">
+          <span className="text-2xl font-black text-[#17251D] mt-1 block truncate">
             {stay?.bedNumber ? `Bed ${stay.bedNumber}` : "Not Assigned"}
           </span>
           <span className="text-[11px] text-slate-500 block truncate">
@@ -278,11 +278,11 @@ export const ResidentDashboardPage: React.FC = () => {
         </div>
 
         {/* Card 3: Security Deposit */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs space-y-1">
+        <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs space-y-1">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
             Security Deposit
           </span>
-          <span className="text-2xl font-black text-[#111827] mt-1 block">
+          <span className="text-2xl font-black text-[#17251D] mt-1 block">
             ₹{(financialTerms.depositAmount || 0).toLocaleString()}
           </span>
           <span className="text-[11px] text-slate-500 block">
@@ -291,13 +291,13 @@ export const ResidentDashboardPage: React.FC = () => {
         </div>
 
         {/* Card 4: Total Outstanding Balance */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs space-y-1">
+        <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs space-y-1">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
             Balance Due
           </span>
           <span
             className={`text-2xl font-black mt-1 block ${
-              financialStats.totalDue > 0 ? "text-rose-600" : "text-[#111827]"
+              financialStats.totalDue > 0 ? "text-rose-600" : "text-[#17251D]"
             }`}
           >
             ₹{financialStats.totalDue.toLocaleString()}
@@ -318,8 +318,8 @@ export const ResidentDashboardPage: React.FC = () => {
       {/* 3. Main Accommodation & Financial Agreement Split Layout        */}
       {/* ============================================================== */}
       {isLoading && !dashboardData ? (
-        <div className="py-20 text-center text-slate-400 space-y-2 bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs">
-          <Loader2 size={32} className="animate-spin mx-auto text-[#285F49]" />
+        <div className="py-20 text-center text-slate-400 space-y-2 bg-white rounded-3xl border border-[#D9DED7] shadow-2xs">
+          <Loader2 size={32} className="animate-spin mx-auto text-[#28513D]" />
           <p className="text-xs font-semibold">Loading your accommodation records...</p>
         </div>
       ) : (
@@ -327,14 +327,14 @@ export const ResidentDashboardPage: React.FC = () => {
           {/* LEFT 2 COLUMNS: Room & Bed Details */}
           <div className="lg:col-span-2 space-y-6">
             {/* Active Bed Allocation Card */}
-            <div className="bg-white rounded-3xl p-6 border border-[#E8E0D8] shadow-2xs space-y-5">
-              <div className="flex items-center justify-between border-b border-[#E8E0D8] pb-4">
+            <div className="bg-white rounded-3xl p-6 border border-[#D9DED7] shadow-2xs space-y-5">
+              <div className="flex items-center justify-between border-b border-[#D9DED7] pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-2xl bg-[#F5F1E8] text-[#28513D] flex items-center justify-center">
                     <BedDouble size={20} />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-[#111827]">
+                    <h3 className="text-base font-bold text-[#17251D]">
                       My Allocated Bed & Accommodation
                     </h3>
                     <p className="text-xs text-slate-500">
@@ -344,11 +344,11 @@ export const ResidentDashboardPage: React.FC = () => {
                 </div>
 
                 {stay ? (
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] flex items-center gap-1.5">
-                    <CheckCircle2 size={13} className="text-[#285F49]" /> Active Allocation
+                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] flex items-center gap-1.5">
+                    <CheckCircle2 size={13} className="text-[#28513D]" /> Active Allocation
                   </span>
                 ) : (
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#FAF7F2] text-slate-600 border border-[#E8E0D8] flex items-center gap-1.5">
+                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#F5F1E8] text-slate-600 border border-[#D9DED7] flex items-center gap-1.5">
                     <Clock size={13} /> Awaiting Allocation
                   </span>
                 )}
@@ -358,12 +358,12 @@ export const ResidentDashboardPage: React.FC = () => {
                 <div className="space-y-5">
                   {/* Detailed Room & Bed Grid */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-0.5">
+                    <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-0.5">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                         Room Number
                       </span>
-                      <p className="text-xl font-black text-[#111827] flex items-center gap-1.5">
-                        <DoorOpen size={18} className="text-[#285F49]" />
+                      <p className="text-xl font-black text-[#17251D] flex items-center gap-1.5">
+                        <DoorOpen size={18} className="text-[#28513D]" />
                         {stay.room?.roomNumber || "—"}
                       </p>
                       <span className="text-xs text-slate-500 font-medium">
@@ -371,12 +371,12 @@ export const ResidentDashboardPage: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-0.5">
+                    <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-0.5">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                         Assigned Bed
                       </span>
-                      <p className="text-xl font-black text-[#111827] flex items-center gap-1.5">
-                        <BedDouble size={18} className="text-[#285F49]" />
+                      <p className="text-xl font-black text-[#17251D] flex items-center gap-1.5">
+                        <BedDouble size={18} className="text-[#28513D]" />
                         Bed {stay.bedNumber}
                       </p>
                       <span className="text-xs text-slate-500 font-medium">
@@ -384,12 +384,12 @@ export const ResidentDashboardPage: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-0.5 col-span-2 sm:col-span-1">
+                    <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-0.5 col-span-2 sm:col-span-1">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                         Building & Floor
                       </span>
-                      <p className="text-base font-bold text-[#111827] flex items-center gap-1.5 truncate">
-                        <Layers size={16} className="text-[#285F49] shrink-0" />
+                      <p className="text-base font-bold text-[#17251D] flex items-center gap-1.5 truncate">
+                        <Layers size={16} className="text-[#28513D] shrink-0" />
                         {stay.floor?.name || `Floor ${stay.floor?.floorNumber || 1}`}
                       </p>
                       <span className="text-xs text-slate-500 font-medium truncate">
@@ -400,14 +400,14 @@ export const ResidentDashboardPage: React.FC = () => {
 
                   {/* Property Details Card */}
                   {stay.property && (
-                    <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2 text-xs">
+                    <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2 text-xs">
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#111827] flex items-center gap-1.5 text-sm">
-                          <Building2 size={16} className="text-[#285F49]" />
+                        <span className="font-bold text-[#17251D] flex items-center gap-1.5 text-sm">
+                          <Building2 size={16} className="text-[#28513D]" />
                           {stay.property.name}
                         </span>
                         {stay.property.pgType && (
-                          <span className="px-2 py-0.5 rounded-full bg-white text-[#285F49] font-bold text-[10px] border border-[#E8E0D8]">
+                          <span className="px-2 py-0.5 rounded-full bg-white text-[#28513D] font-bold text-[10px] border border-[#D9DED7]">
                             {stay.property.pgType}
                           </span>
                         )}
@@ -427,22 +427,22 @@ export const ResidentDashboardPage: React.FC = () => {
                       )}
 
                       {stay.property.contact && (
-                        <div className="flex flex-wrap items-center gap-4 pt-1 border-t border-[#E8E0D8] text-slate-700">
+                        <div className="flex flex-wrap items-center gap-4 pt-1 border-t border-[#D9DED7] text-slate-700">
                           {stay.property.contact.phone && (
                             <a
                               href={`tel:${stay.property.contact.phone}`}
-                              className="flex items-center gap-1 font-mono hover:text-[#285F49] transition"
+                              className="flex items-center gap-1 font-mono hover:text-[#28513D] transition"
                             >
-                              <Phone size={12} className="text-[#285F49]" />
+                              <Phone size={12} className="text-[#28513D]" />
                               {stay.property.contact.phone}
                             </a>
                           )}
                           {stay.property.contact.email && (
                             <a
                               href={`mailto:${stay.property.contact.email}`}
-                              className="flex items-center gap-1 hover:text-[#285F49] transition"
+                              className="flex items-center gap-1 hover:text-[#28513D] transition"
                             >
-                              <Mail size={12} className="text-[#285F49]" />
+                              <Mail size={12} className="text-[#28513D]" />
                               {stay.property.contact.email}
                             </a>
                           )}
@@ -461,9 +461,9 @@ export const ResidentDashboardPage: React.FC = () => {
                         {stay.room.amenities.map((item, idx) => (
                           <span
                             key={idx}
-                            className="px-3 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#E8E0D8] text-slate-700 text-xs font-semibold flex items-center gap-1.5"
+                            className="px-3 py-1.5 rounded-xl bg-[#F5F1E8] border border-[#D9DED7] text-slate-700 text-xs font-semibold flex items-center gap-1.5"
                           >
-                            <CheckCircle2 size={13} className="text-[#285F49]" />
+                            <CheckCircle2 size={13} className="text-[#28513D]" />
                             {item}
                           </span>
                         ))}
@@ -472,14 +472,30 @@ export const ResidentDashboardPage: React.FC = () => {
                   )}
                 </div>
               ) : (
-                <div className="p-8 text-center bg-[#FAF7F2] rounded-2xl border border-dashed border-[#E8E0D8] space-y-2">
-                  <BedDouble size={36} className="mx-auto text-slate-400" />
-                  <h4 className="text-sm font-bold text-slate-800">
-                    No Bed Assigned Currently
-                  </h4>
-                  <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                    Your resident account is linked to <strong>{tenant?.name || "your PG"}</strong>. Once your manager allocates a bed from the PG admin console, your accommodation terms will appear here automatically.
-                  </p>
+                <div className="p-8 text-center bg-[#F5F1E8] rounded-3xl border border-dashed border-[#D9DED7] space-y-4">
+                  <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
+                    <BedDouble size={30} />
+                  </div>
+                  <div className="space-y-1">
+                    <h4 className="text-base font-bold text-slate-800">
+                      Unallocated / Join New PG
+                    </h4>
+                    <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
+                      You are currently unallocated or have officially vacated your previous bed. When you move into a new partner PG, ask your new manager for their Property Code to link your profile.
+                    </p>
+                  </div>
+
+                  <div className="max-w-xs mx-auto pt-2">
+                    <button
+                      type="button"
+                      onClick={() => navigate("/lookup")}
+                      className="w-full py-2.5 px-4 rounded-xl bg-[#28513D] hover:brightness-110 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-[#28513D]/20 transition-all"
+                    >
+                      <Building2 size={15} />
+                      <span>Look Up Partner PG Property</span>
+                      <ArrowRight size={14} />
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -488,13 +504,13 @@ export const ResidentDashboardPage: React.FC = () => {
           {/* RIGHT 1 COLUMN: Financial Terms & Resident Account Profile */}
           <div className="space-y-6">
             {/* Financial Lease Agreement Card */}
-            <div className="bg-white rounded-3xl p-6 border border-[#E8E0D8] shadow-2xs space-y-4">
-              <div className="flex items-center gap-3 border-b border-[#E8E0D8] pb-3.5">
-                <div className="w-10 h-10 rounded-2xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center">
+            <div className="bg-white rounded-3xl p-6 border border-[#D9DED7] shadow-2xs space-y-4">
+              <div className="flex items-center gap-3 border-b border-[#D9DED7] pb-3.5">
+                <div className="w-10 h-10 rounded-2xl bg-[#F5F1E8] text-[#28513D] flex items-center justify-center">
                   <CreditCard size={20} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#111827]">
+                  <h4 className="text-sm font-bold text-[#17251D]">
                     Financial Agreement Terms
                   </h4>
                   <p className="text-[11px] text-slate-500">
@@ -504,39 +520,39 @@ export const ResidentDashboardPage: React.FC = () => {
               </div>
 
               <div className="space-y-2.5 text-xs">
-                <div className="p-3 bg-[#FAF7F2] rounded-2xl border border-[#E8E0D8] flex items-center justify-between">
+                <div className="p-3 bg-[#F5F1E8] rounded-2xl border border-[#D9DED7] flex items-center justify-between">
                   <span className="text-slate-500 font-medium">Monthly Rent:</span>
-                  <span className="font-black text-[#111827] text-sm">
+                  <span className="font-black text-[#17251D] text-sm">
                     ₹{(financialTerms.rentAmount || 0).toLocaleString()}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#FAF7F2] rounded-2xl border border-[#E8E0D8] flex items-center justify-between">
+                <div className="p-3 bg-[#F5F1E8] rounded-2xl border border-[#D9DED7] flex items-center justify-between">
                   <span className="text-slate-500 font-medium">Maintenance Fee:</span>
-                  <span className="font-black text-[#111827] text-sm">
+                  <span className="font-black text-[#17251D] text-sm">
                     ₹{(financialTerms.maintenanceAmount || 0).toLocaleString()}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#FAF7F2] rounded-2xl border border-[#E8E0D8] flex items-center justify-between">
+                <div className="p-3 bg-[#F5F1E8] rounded-2xl border border-[#D9DED7] flex items-center justify-between">
                   <span className="text-slate-500 font-medium">Security Deposit:</span>
-                  <span className="font-black text-[#111827] text-sm">
+                  <span className="font-black text-[#17251D] text-sm">
                     ₹{(financialTerms.depositAmount || 0).toLocaleString()}
                   </span>
                 </div>
 
-                <div className="p-3 bg-[#F7EEE5]/70 rounded-2xl border border-[#E8E0D8] flex items-center justify-between">
-                  <span className="text-[#285F49] font-semibold">Monthly Due Date:</span>
-                  <span className="font-black text-[#111827] flex items-center gap-1 text-sm">
-                    <Calendar size={13} className="text-[#285F49]" />
+                <div className="p-3 bg-[#F5F1E8]/70 rounded-2xl border border-[#D9DED7] flex items-center justify-between">
+                  <span className="text-[#28513D] font-semibold">Monthly Due Date:</span>
+                  <span className="font-black text-[#17251D] flex items-center gap-1 text-sm">
+                    <Calendar size={13} className="text-[#28513D]" />
                     Day {financialTerms.dueDayOfMonth || 5}
                   </span>
                 </div>
               </div>
 
-              <div className="p-3 bg-[#F7EEE5]/50 rounded-2xl border border-[#E8E0D8] text-[11px] text-slate-800 space-y-1">
-                <p className="font-semibold text-[#285F49] flex items-center gap-1">
-                  <ShieldCheck size={13} className="text-[#285F49]" />
+              <div className="p-3 bg-[#F5F1E8]/50 rounded-2xl border border-[#D9DED7] text-[11px] text-slate-800 space-y-1">
+                <p className="font-semibold text-[#28513D] flex items-center gap-1">
+                  <ShieldCheck size={13} className="text-[#28513D]" />
                   Automated Billing Protection
                 </p>
                 <p className="leading-relaxed text-slate-600">
@@ -546,13 +562,13 @@ export const ResidentDashboardPage: React.FC = () => {
             </div>
 
             {/* Resident Profile Card */}
-            <div className="bg-white rounded-3xl p-6 border border-[#E8E0D8] shadow-2xs space-y-4">
+            <div className="bg-white rounded-3xl p-6 border border-[#D9DED7] shadow-2xs space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#285F49] text-white flex items-center justify-center font-extrabold text-lg shadow-sm shadow-[#285F49]/20">
+                <div className="w-12 h-12 rounded-2xl bg-[#28513D] text-white flex items-center justify-center font-extrabold text-lg shadow-sm shadow-[#28513D]/20">
                   {fullName.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-sm font-bold text-[#111827] truncate">
+                  <h4 className="text-sm font-bold text-[#17251D] truncate">
                     {fullName}
                   </h4>
                   <p className="text-xs text-slate-500 font-mono truncate">
@@ -561,10 +577,10 @@ export const ResidentDashboardPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-3 bg-[#FAF7F2] rounded-2xl border border-[#E8E0D8] text-xs space-y-2 text-slate-600">
+              <div className="p-3 bg-[#F5F1E8] rounded-2xl border border-[#D9DED7] text-xs space-y-2 text-slate-600">
                 <div className="flex justify-between items-center">
                   <span className="text-slate-400">User Role:</span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
                     PG_USER
                   </span>
                 </div>
@@ -579,7 +595,7 @@ export const ResidentDashboardPage: React.FC = () => {
                     <span className="text-slate-400">Tenant Code:</span>
                     <button
                       onClick={() => handleCopyTenantCode(tenant.code)}
-                      className="font-mono font-bold text-slate-900 hover:text-[#285F49] flex items-center gap-1 cursor-pointer transition"
+                      className="font-mono font-bold text-slate-900 hover:text-[#28513D] flex items-center gap-1 cursor-pointer transition"
                     >
                       <span>{tenant.code}</span>
                       <Copy size={11} className="text-slate-400" />
@@ -595,15 +611,15 @@ export const ResidentDashboardPage: React.FC = () => {
       {/* ============================================================== */}
       {/* 4. Tenant Rent Records Table (FlatX Style)                      */}
       {/* ============================================================== */}
-      <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs overflow-hidden">
+      <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs overflow-hidden">
         {/* Table Header Toolbar */}
-        <div className="p-5 border-b border-[#E8E0D8] flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="p-5 border-b border-[#D9DED7] flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-[#F5F1E8] text-[#28513D] flex items-center justify-center">
               <Receipt size={20} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#111827]">
+              <h3 className="text-base font-bold text-[#17251D]">
                 Recent Rent Invoices & Statements
               </h3>
               <p className="text-xs text-slate-500">
@@ -613,7 +629,7 @@ export const ResidentDashboardPage: React.FC = () => {
           </div>
 
           {/* Status Filter Pills */}
-          <div className="flex items-center gap-1 bg-[#FAF7F2] p-1 rounded-xl border border-[#E8E0D8] text-xs">
+          <div className="flex items-center gap-1 bg-[#F5F1E8] p-1 rounded-xl border border-[#D9DED7] text-xs">
             {(["ALL", "PENDING", "PARTIALLY_PAID", "PAID", "OVERDUE"] as const).map(
               (status) => {
                 const isSelected = statusFilter === status;
@@ -624,8 +640,8 @@ export const ResidentDashboardPage: React.FC = () => {
                     onClick={() => setStatusFilter(status as RentBillStatus | "ALL")}
                     className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                       isSelected
-                        ? "bg-[#285F49] text-white shadow-xs font-bold"
-                        : "text-slate-600 hover:text-[#111827]"
+                        ? "bg-[#28513D] text-white shadow-xs font-bold"
+                        : "text-slate-600 hover:text-[#17251D]"
                     }`}
                   >
                     {status}
@@ -639,7 +655,7 @@ export const ResidentDashboardPage: React.FC = () => {
         {/* Invoices Table Body */}
         {isLoading && bills.length === 0 ? (
           <div className="py-16 text-center text-slate-400 space-y-2">
-            <Loader2 size={28} className="animate-spin mx-auto text-[#285F49]" />
+            <Loader2 size={28} className="animate-spin mx-auto text-[#28513D]" />
             <p className="text-xs font-semibold">Loading rent records...</p>
           </div>
         ) : filteredBills.length === 0 ? (
@@ -653,7 +669,7 @@ export const ResidentDashboardPage: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-700">
-              <thead className="bg-[#FAF7F2] text-[10px] uppercase font-bold text-slate-500 border-b border-[#E8E0D8]">
+              <thead className="bg-[#F5F1E8] text-[10px] uppercase font-bold text-slate-500 border-b border-[#D9DED7]">
                 <tr>
                   <th className="py-3 px-4">Bill # / Period</th>
                   <th className="py-3 px-4">Due Date</th>
@@ -675,14 +691,14 @@ export const ResidentDashboardPage: React.FC = () => {
                   const receiptIdentifier = bill.billNumber || bill._id;
 
                   return (
-                    <tr key={bill._id} className="hover:bg-[#FAF7F2]/50 transition">
+                    <tr key={bill._id} className="hover:bg-[#F5F1E8]/50 transition">
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center font-bold">
+                          <div className="w-8 h-8 rounded-xl bg-[#F5F1E8] text-[#28513D] flex items-center justify-center font-bold">
                             <Receipt size={15} />
                           </div>
                           <div>
-                            <span className="font-semibold text-[#111827] block font-mono">
+                            <span className="font-semibold text-[#17251D] block font-mono">
                               #{bill.billNumber || bill._id.slice(-6)}
                             </span>
                             <span className="text-[11px] text-slate-400 flex items-center gap-1">
@@ -696,7 +712,7 @@ export const ResidentDashboardPage: React.FC = () => {
                         {bill.dueDate ? new Date(bill.dueDate).toLocaleDateString() : "—"}
                       </td>
 
-                      <td className="py-3.5 px-4 text-right font-bold text-[#111827]">
+                      <td className="py-3.5 px-4 text-right font-bold text-[#17251D]">
                         ₹{bill.totalAmount.toLocaleString()}
                       </td>
 
@@ -742,7 +758,7 @@ export const ResidentDashboardPage: React.FC = () => {
                               setSelectedBillIdForDetails(bill._id);
                               setIsDetailsModalOpen(true);
                             }}
-                            className="px-3 py-1.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold flex items-center gap-1 transition cursor-pointer shadow-2xs"
+                            className="px-3 py-1.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-semibold flex items-center gap-1 transition cursor-pointer shadow-2xs"
                           >
                             <Eye size={12} /> View Bill
                           </button>
@@ -754,7 +770,7 @@ export const ResidentDashboardPage: React.FC = () => {
                                   setSelectedReceiptId(receiptIdentifier);
                                   setIsReceiptModalOpen(true);
                                 }}
-                                className="px-3 py-1.5 rounded-xl bg-[#F7EEE5] hover:bg-[#F0D8C0] border border-[#E8E0D8] text-[#285F49] text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+                                className="px-3 py-1.5 rounded-xl bg-[#F5F1E8] hover:bg-[#F0D8C0] border border-[#D9DED7] text-[#28513D] text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
                               >
                                 <FileCheck2 size={12} /> Receipt
                               </button>
@@ -762,11 +778,11 @@ export const ResidentDashboardPage: React.FC = () => {
                               <button
                                 onClick={() => handleDownloadReceipt(receiptIdentifier)}
                                 disabled={downloadingId === receiptIdentifier}
-                                className="p-1.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 transition cursor-pointer disabled:opacity-50 shadow-2xs"
+                                className="p-1.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 transition cursor-pointer disabled:opacity-50 shadow-2xs"
                                 title="Download A4 PDF receipt"
                               >
                                 {downloadingId === receiptIdentifier ? (
-                                  <Loader2 size={13} className="animate-spin text-[#285F49]" />
+                                  <Loader2 size={13} className="animate-spin text-[#28513D]" />
                                 ) : (
                                   <Download size={13} />
                                 )}

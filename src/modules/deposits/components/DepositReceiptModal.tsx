@@ -108,17 +108,17 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
       role="dialog"
     >
       <div
-        className="relative w-full max-w-2xl bg-white rounded-[24px] shadow-2xl shadow-slate-900/20 border border-[#E8E0D8] overflow-hidden flex flex-col max-h-[calc(100dvh-32px)] animate-in fade-in zoom-in-95 duration-200"
+        className="relative w-full max-w-2xl bg-white rounded-[24px] shadow-2xl shadow-slate-900/20 border border-[#D9DED7] overflow-hidden flex flex-col max-h-[calc(100dvh-32px)] animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}
-        <div className="flex items-center justify-between p-5 border-b border-[#E8E0D8] bg-[#FAF7F2]">
+        <div className="flex items-center justify-between p-5 border-b border-[#D9DED7] bg-[#F5F1E8]">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center border border-emerald-200">
               <FileCheck2 size={18} />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-[#111827]">Security Deposit Receipt</h3>
+              <h3 className="text-sm font-bold text-[#17251D]">Security Deposit Receipt</h3>
               <p className="text-[11px] text-slate-500 font-mono">{receiptNumber}</p>
             </div>
           </div>
@@ -126,7 +126,7 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="px-3 py-1.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
+              className="px-3 py-1.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
             >
               <Printer size={14} />
               <span>Print</span>
@@ -143,13 +143,13 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
         {/* Printable Receipt Body */}
         <div ref={printableRef} className="p-8 space-y-6 max-h-[75vh] overflow-y-auto custom-scrollbar">
           {/* Top Brand & Title */}
-          <div className="flex justify-between items-start pb-6 border-b border-[#E8E0D8]">
+          <div className="flex justify-between items-start pb-6 border-b border-[#D9DED7]">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FAF7F2] to-white border border-[#E8E0D8] p-1.5 flex items-center justify-center shadow-2xs">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#F5F1E8] to-white border border-[#D9DED7] p-1.5 flex items-center justify-center shadow-2xs">
                 <img src={logoTransparent} alt="Residoz" className="w-full h-full object-contain" />
               </div>
               <div>
-                <h1 className="text-lg font-black text-[#111827] tracking-tight">Residoz</h1>
+                <h1 className="text-lg font-black text-[#17251D] tracking-tight">Residoz</h1>
                 <p className="text-[11px] font-medium text-slate-500">Official Deposit Acknowledgment</p>
               </div>
             </div>
@@ -164,10 +164,10 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
           </div>
 
           {/* Details Grid: Resident & Property */}
-          <div className="grid grid-cols-2 gap-6 p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-xs">
+          <div className="grid grid-cols-2 gap-6 p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-xs">
             <div className="space-y-1">
               <p className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Resident Details</p>
-              <p className="text-sm font-bold text-[#111827]">{residentName}</p>
+              <p className="text-sm font-bold text-[#17251D]">{residentName}</p>
               {deposit.resident?.mobile && (
                 <p className="text-slate-600 font-medium">Phone: {deposit.resident.mobile}</p>
               )}
@@ -178,7 +178,7 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
 
             <div className="space-y-1">
               <p className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Property & Room</p>
-              <p className="text-sm font-bold text-[#111827]">{propertyName} {propertyCode ? `(${propertyCode})` : ""}</p>
+              <p className="text-sm font-bold text-[#17251D]">{propertyName} {propertyCode ? `(${propertyCode})` : ""}</p>
               <p className="text-slate-600 font-medium">
                 {roomNum ? `Room: ${roomNum}` : ""} {bedNum ? ` • Bed: ${bedNum}` : ""}
               </p>
@@ -186,9 +186,9 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
           </div>
 
           {/* Financial Summary Table */}
-          <div className="border border-[#E8E0D8] rounded-2xl overflow-hidden">
+          <div className="border border-[#D9DED7] rounded-2xl overflow-hidden">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-[#E8E0D8] text-[11px] font-bold text-slate-600 uppercase">
+              <thead className="bg-slate-50 border-b border-[#D9DED7] text-[11px] font-bold text-slate-600 uppercase">
                 <tr>
                   <th className="py-2.5 px-4">Description</th>
                   <th className="py-2.5 px-4">Payment Method</th>
@@ -196,9 +196,9 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
                   <th className="py-2.5 px-4 text-right">Amount (INR)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E8E0D8]">
+              <tbody className="divide-y divide-[#D9DED7]">
                 <tr>
-                  <td className="py-3 px-4 font-semibold text-[#111827]">
+                  <td className="py-3 px-4 font-semibold text-[#17251D]">
                     Security Deposit Collection
                     {deposit.notes && (
                       <span className="block text-[11px] text-slate-400 font-normal mt-0.5">
@@ -250,10 +250,10 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
                   </tr>
                 )}
               </tbody>
-              <tfoot className="bg-[#FAF7F2] border-t border-[#E8E0D8] text-xs font-bold">
+              <tfoot className="bg-[#F5F1E8] border-t border-[#D9DED7] text-xs font-bold">
                 <tr>
                   <td colSpan={3} className="py-3 px-4 text-slate-600">Total Security Deposit Stipulated:</td>
-                  <td className="py-3 px-4 text-right text-[#111827]">
+                  <td className="py-3 px-4 text-right text-[#17251D]">
                     ₹{deposit.depositAmount.toLocaleString()}
                   </td>
                 </tr>
@@ -276,7 +276,7 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
           </div>
 
           {/* Policy & Digital Signature footer */}
-          <div className="pt-4 border-t border-[#E8E0D8] flex justify-between items-end text-[11px] text-slate-400">
+          <div className="pt-4 border-t border-[#D9DED7] flex justify-between items-end text-[11px] text-slate-400">
             <div className="max-w-xs space-y-1">
               <p className="font-semibold text-slate-600">Residoz Guarantee & Refund Policy</p>
               <p>Security deposits are held in escrow for move-out damage reconciliation and returned upon checkout clearance.</p>
@@ -291,10 +291,10 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 bg-[#FAF7F2] border-t border-[#E8E0D8] flex justify-end">
+        <div className="p-4 bg-[#F5F1E8] border-t border-[#D9DED7] flex justify-end">
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-[#285F49] text-white text-xs font-bold hover:bg-[#1e4837] transition cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-[#28513D] text-white text-xs font-bold hover:bg-[#19382A] transition cursor-pointer"
           >
             Close
           </button>

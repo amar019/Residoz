@@ -22,7 +22,6 @@ import { getPropertyCode } from "../../properties/propertyUtils";
 import {
   getAvailableBedsAPI,
   getBedsAPI,
-  getBedByIdAPI,
   allocateBedAPI,
   getBedCheckoutSummaryAPI,
 } from "../../beds/bedsAPI";
@@ -30,7 +29,6 @@ import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import {
   showToastInfo,
-  showErrorAlert,
 } from "../../../lib/sweetalert";
 import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";
 import { DepositRefundModal } from "../../deposits/components/DepositRefundModal";
@@ -42,6 +40,7 @@ import { PhysicalRoomCanvas } from "../components/PhysicalRoomCanvas";
 import { BedSelectionList } from "../components/BedSelectionList";
 import { SelectedBedSummaryPanel } from "../components/SelectedBedSummaryPanel";
 import { AssignResidentModal } from "../components/AssignResidentModal";
+import { PageLoader } from "../../../components/common/PageLoader";
 
 const getOrdinalSuffix = (day: number) => {
   if (day >= 11 && day <= 13) return `${day}th`;
@@ -802,22 +801,6 @@ export const BedAllocationPage: React.FC = () => {
       return;
     }
 
-    // Revalidate bed availability before final assignment to prevent race conditions
-    try {
-      const bedCheck = await getBedByIdAPI(selectedBedId);
-      if (!bedCheck.success || bedCheck.data.status !== "AVAILABLE") {
-        showErrorAlert(
-          "Bed No Longer Available",
-          "This bed was just allocated or is currently marked under maintenance. Please select another available bed.",
-        );
-        loadAllocationData();
-        setIsAssignModalOpen(false);
-        return;
-      }
-    } catch {
-      // Continue if revalidation query fails due to local sandbox or network glitch
-    }
-
     const residentName = selectedUser?.profile?.firstName
       ? `${selectedUser.profile.firstName} ${selectedUser.profile.lastName || ""}`.trim()
       : selectedUser?.mobile || "Selected Resident";
@@ -884,18 +867,18 @@ export const BedAllocationPage: React.FC = () => {
           showCancelButton: true,
           confirmButtonText: "Record Payment →",
           cancelButtonText: "Done",
-          confirmButtonColor: "#285F49",
+          confirmButtonColor: "#28513D",
           cancelButtonColor: "#64748b",
           reverseButtons: true,
-          iconColor: "#285F49",
+          iconColor: "#28513D",
           customClass: {
-            popup: "rounded-3xl border border-[#E8E0D8] font-sans p-6 bg-white",
-            title: "text-lg font-bold text-[#111827]",
+            popup: "rounded-3xl border border-[#D9DED7] font-sans p-6 bg-white",
+            title: "text-lg font-bold text-[#17251D]",
             htmlContainer: "text-xs text-slate-600",
             confirmButton:
-              "px-5 py-2.5 rounded-xl font-bold text-xs bg-[#285F49] hover:bg-[#1e4837] text-white shadow-md shadow-[#285F49]/20 transition cursor-pointer",
+              "px-5 py-2.5 rounded-xl font-bold text-xs bg-[#28513D] hover:bg-[#19382A] text-white shadow-md shadow-[#28513D]/20 transition cursor-pointer",
             cancelButton:
-              "px-4 py-2.5 rounded-xl font-semibold text-xs border border-[#E8E0D8] text-slate-700 bg-white hover:bg-slate-50 transition cursor-pointer",
+              "px-4 py-2.5 rounded-xl font-semibold text-xs border border-[#D9DED7] text-slate-700 bg-white hover:bg-slate-50 transition cursor-pointer",
           },
         });
 
@@ -1001,9 +984,9 @@ export const BedAllocationPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. Header (Matches Reference Image Branding) */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E8E0D8]">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#D9DED7]">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-[#111827] tracking-tight leading-none">
+          <h1 className="text-xl sm:text-2xl font-black text-[#17251D] tracking-tight leading-none">
             Assign Resident to Bed
           </h1>
           <p className="text-xs text-slate-500 mt-1.5">
@@ -1020,24 +1003,24 @@ export const BedAllocationPage: React.FC = () => {
               loadAllocationData();
             }}
             disabled={isLoading}
-            className="h-10 px-3.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#F7EEE5] text-slate-700 hover:text-[#285F49] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+            className="h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
             title="Refresh Registry Data"
           >
-            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#285F49]" : ""} />
+            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
             <span>Refresh</span>
           </button>
         </div>
       </header>
 
       {/* 2. Navigation Tabs */}
-      <div className="flex items-center p-1 bg-[#F7EEE5] rounded-2xl w-fit border border-[#E8E0D8]">
+      <div className="flex items-center p-1 bg-[#F5F1E8] rounded-2xl w-fit border border-[#D9DED7]">
         <button
           type="button"
           onClick={() => setActiveTab("allocate")}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             activeTab === "allocate"
-              ? "bg-[#285F49] text-white shadow-sm"
-              : "text-slate-600 hover:text-[#285F49]"
+              ? "bg-[#28513D] text-white shadow-sm"
+              : "text-slate-600 hover:text-[#28513D]"
           }`}
         >
           <UserCheck size={15} />
@@ -1048,8 +1031,8 @@ export const BedAllocationPage: React.FC = () => {
           onClick={() => setActiveTab("occupied")}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             activeTab === "occupied"
-              ? "bg-[#285F49] text-white shadow-sm"
-              : "text-slate-600 hover:text-[#285F49]"
+              ? "bg-[#28513D] text-white shadow-sm"
+              : "text-slate-600 hover:text-[#28513D]"
           }`}
         >
           <UserMinus size={15} />
@@ -1057,8 +1040,12 @@ export const BedAllocationPage: React.FC = () => {
         </button>
       </div>
 
-      {/* 3. Main Content based on Active Tab */}
-      {activeTab === "allocate" ? (
+      {/* 3. Main Content based on Active Tab or Loading */}
+      {isLoading ? (
+        <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs flex items-center justify-center min-h-[460px]">
+          <PageLoader minHeight="min-h-[460px]" />
+        </div>
+      ) : activeTab === "allocate" ? (
         <div className="space-y-6 animate-in fade-in duration-150">
           {/* Top Location Breadcrumb */}
           <LocationBreadcrumb
@@ -1101,11 +1088,11 @@ export const BedAllocationPage: React.FC = () => {
               {/* Split Interactive Bed Selection & Summary View */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Left: Dedicated Room Layout Panel (8 cols) */}
-                <div className="lg:col-span-8 bg-white rounded-3xl border border-[#E8E0D8] p-5 shadow-2xs space-y-4">
+                <div className="lg:col-span-8 bg-white rounded-3xl border border-[#D9DED7] p-5 shadow-2xs space-y-4">
                   {/* Panel Top Header Bar */}
-                  <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8] flex-wrap gap-2">
+                  <div className="flex items-center justify-between pb-3.5 border-b border-[#D9DED7] flex-wrap gap-2">
                     <div>
-                      <h3 className="text-base font-bold text-[#111827] leading-none">
+                      <h3 className="text-base font-bold text-[#17251D] leading-none">
                         {selectedRoom ? `Room ${selectedRoom.roomNumber}` : "Room Selection"}
                       </h3>
                       <p className="text-xs text-slate-500 mt-1">
@@ -1116,8 +1103,8 @@ export const BedAllocationPage: React.FC = () => {
 
                     <div className="flex items-center gap-3 text-xs text-slate-500">
                       {/* Floor indicator */}
-                      <span className="flex items-center gap-1 font-semibold text-slate-700 bg-[#FAF7F2] px-2.5 py-1 rounded-xl border border-[#E8E0D8]">
-                        <Layers size={13} className="text-[#285F49]" />
+                      <span className="flex items-center gap-1 font-semibold text-slate-700 bg-[#F5F1E8] px-2.5 py-1 rounded-xl border border-[#D9DED7]">
+                        <Layers size={13} className="text-[#28513D]" />
                         <span>{selectedBedDetails?.floorName || "Floor 1"}</span>
                       </span>
 
@@ -1229,7 +1216,7 @@ export const BedAllocationPage: React.FC = () => {
         /* Tab 2: Active Allocations & Releases Table */
         <div className="space-y-4 animate-in fade-in duration-150">
           {/* Search bar */}
-          <div className="p-4 bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs flex items-center justify-between gap-4">
+          <div className="p-4 bg-white rounded-3xl border border-[#D9DED7] shadow-2xs flex items-center justify-between gap-4">
             <div className="relative flex-1 max-w-md">
               <Search
                 size={15}
@@ -1240,7 +1227,7 @@ export const BedAllocationPage: React.FC = () => {
                 placeholder="Search by bed, room, floor, building, property, or resident..."
                 value={occupiedSearchQuery}
                 onChange={(e) => setOccupiedSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#E8E0D8] text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49]"
+                className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#D9DED7] text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D]"
               />
             </div>
 
@@ -1250,8 +1237,8 @@ export const BedAllocationPage: React.FC = () => {
           </div>
 
           {filteredOccupiedBeds.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center mx-auto border border-[#E8E0D8]">
+            <div className="p-12 text-center bg-white rounded-3xl border border-[#D9DED7] shadow-2xs space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-[#F5F1E8] text-[#28513D] flex items-center justify-center mx-auto border border-[#D9DED7]">
                 <BedDouble size={24} />
               </div>
               <h3 className="text-sm font-bold text-slate-800">No Occupied Beds Found</h3>
@@ -1260,10 +1247,10 @@ export const BedAllocationPage: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs overflow-hidden">
+            <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-[#FAF7F2] border-b border-[#E8E0D8] text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <thead className="bg-[#F5F1E8] border-b border-[#D9DED7] text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     <tr>
                       <th className="px-5 py-3.5">Bed, Room & Location</th>
                       <th className="px-5 py-3.5">Assigned Resident</th>
@@ -1272,20 +1259,20 @@ export const BedAllocationPage: React.FC = () => {
                       <th className="px-5 py-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8E0D8]">
+                  <tbody className="divide-y divide-[#D9DED7]">
                     {filteredOccupiedBeds.map((bed) => {
                       const details = getBedDetails(bed);
                       const occupant = getOccupantDetails(bed);
 
                       return (
-                        <tr key={bed._id} className="hover:bg-[#FAF7F2]/70 transition">
+                        <tr key={bed._id} className="hover:bg-[#F5F1E8]/70 transition">
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-2.5">
-                              <div className="w-8 h-8 rounded-xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center font-bold text-xs border border-[#E8E0D8] shrink-0">
+                              <div className="w-8 h-8 rounded-xl bg-[#F5F1E8] text-[#28513D] flex items-center justify-center font-bold text-xs border border-[#D9DED7] shrink-0">
                                 <BedDouble size={16} />
                               </div>
                               <div>
-                                <span className="font-bold text-[#111827] block">
+                                <span className="font-bold text-[#17251D] block">
                                   {bed.bedNumber} • {details?.roomNumber ? `Room ${details.roomNumber}` : "Room"}
                                 </span>
                                 <span className="text-[11px] text-slate-500">
@@ -1299,11 +1286,11 @@ export const BedAllocationPage: React.FC = () => {
 
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-2.5">
-                              <div className="w-8 h-8 rounded-xl bg-[#F7EEE5] text-[#285F49] flex items-center justify-center font-bold text-xs border border-[#E8E0D8] shrink-0">
+                              <div className="w-8 h-8 rounded-xl bg-[#F5F1E8] text-[#28513D] flex items-center justify-center font-bold text-xs border border-[#D9DED7] shrink-0">
                                 {occupant.name[0] || "U"}
                               </div>
                               <div>
-                                <span className="font-bold text-[#111827] block">{occupant.name}</span>
+                                <span className="font-bold text-[#17251D] block">{occupant.name}</span>
                                 {occupant.mobile ? (
                                   <span className="text-[11px] text-slate-500 font-mono">
                                     {occupant.mobile}
@@ -1316,7 +1303,7 @@ export const BedAllocationPage: React.FC = () => {
                           </td>
 
                           <td className="px-5 py-4">
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
                               {bed.status}
                             </span>
                           </td>

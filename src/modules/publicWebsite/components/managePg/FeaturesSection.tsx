@@ -14,7 +14,7 @@ export const FeaturesSection: React.FC = () => {
   const platformPillars = [
     {
       badge: "Android App",
-      badgeStyle: "bg-emerald-50 text-[#285F49] border-emerald-200/80",
+      badgeStyle: "bg-emerald-50 text-[#28513D] border-emerald-200/80",
       icon: Smartphone,
       title: "Residoz Mobile App",
       storeNotice: "Available on Google Play Store",
@@ -32,7 +32,7 @@ export const FeaturesSection: React.FC = () => {
     },
     {
       badge: "Desktop & Laptop",
-      badgeStyle: "bg-[#EAF3EE] text-[#285F49] border-[#285F49]/20",
+      badgeStyle: "bg-[#EAF3EE] text-[#28513D] border-[#28513D]/20",
       icon: Monitor,
       title: "Powerful Web Dashboard",
       storeNotice: "Cloud-Based • Instant Access",
@@ -71,7 +71,7 @@ export const FeaturesSection: React.FC = () => {
   return (
     <section
       id="features"
-      className="scroll-mt-20 pt-20 sm:pt-24 lg:pt-28 pb-16 sm:pb-20 lg:pb-24 bg-[#FAF5EE] border-b border-[#E8E0D8] relative overflow-hidden"
+      className="scroll-mt-20 pt-20 sm:pt-24 lg:pt-28 pb-16 sm:pb-20 lg:pb-24 bg-[#F5F1E8] border-b border-[#D9DED7] relative overflow-hidden"
     >
       {/* Top Wave: Seamless organic transition from White to Warm Cream */}
       <div className="absolute top-0 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none -mt-px z-10">
@@ -100,7 +100,7 @@ export const FeaturesSection: React.FC = () => {
             cy="0%"
             rx="700"
             ry="260"
-            stroke="#285F49"
+            stroke="#28513D"
             strokeOpacity="0.06"
             strokeWidth="1.2"
             fill="none"
@@ -112,7 +112,7 @@ export const FeaturesSection: React.FC = () => {
 
         {/* ================= 1. SECTION HEADER ================= */}
         <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-16">
-          <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-[#111827] tracking-tight font-display leading-[1.15]">
+          <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-[#17251D] tracking-tight font-display leading-[1.15]">
             Web Dashboard, Mobile App & Free Property Listings.
           </h2>
         </div>
@@ -125,8 +125,8 @@ export const FeaturesSection: React.FC = () => {
               <div
                 key={idx}
                 className={`rounded-[28px] sm:rounded-[32px] p-7 sm:p-8 lg:p-9 flex flex-col justify-between transition-all duration-300 group ${p.isPrimary
-                  ? "bg-white border-2 border-[#285F49] shadow-xl shadow-[#285F49]/8 relative md:-translate-y-1 hover:shadow-2xl hover:-translate-y-2"
-                  : "bg-white border border-[#E8E0D8] shadow-xs hover:shadow-xl hover:border-[#285F49]/40 hover:-translate-y-1.5"
+                  ? "bg-white border-2 border-[#28513D] shadow-xl shadow-[#28513D]/8 relative md:-translate-y-1 hover:shadow-2xl hover:-translate-y-2"
+                  : "bg-white border border-[#D9DED7] shadow-xs hover:shadow-xl hover:border-[#28513D]/40 hover:-translate-y-1.5"
                   }`}
               >
 
@@ -135,8 +135,8 @@ export const FeaturesSection: React.FC = () => {
                   <div className="flex items-center justify-between gap-3 mb-6">
                     <div
                       className={`w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 transition-colors duration-300 ${p.isPrimary
-                        ? "bg-[#285F49] text-white shadow-sm"
-                        : "bg-[#EAF3EE] text-[#285F49] group-hover:bg-[#285F49] group-hover:text-white"
+                        ? "bg-[#28513D] text-white shadow-sm"
+                        : "bg-[#EAF3EE] text-[#28513D] group-hover:bg-[#28513D] group-hover:text-white"
                         }`}
                     >
                       <Icon className="w-6 h-6 stroke-[2.2]" />
@@ -149,11 +149,11 @@ export const FeaturesSection: React.FC = () => {
                   </div>
 
                   {/* Title & Store Notice */}
-                  <h3 className="text-xl sm:text-2xl font-bold text-[#111827] font-display">
+                  <h3 className="text-xl sm:text-2xl font-bold text-[#17251D] font-display">
                     {p.title}
                   </h3>
-                  <div className="inline-flex items-center gap-1.5 mt-1.5 text-xs font-semibold text-[#285F49]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#285F49]" />
+                  <div className="inline-flex items-center gap-1.5 mt-1.5 text-xs font-semibold text-[#28513D]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#28513D]" />
                     <span>{p.storeNotice}</span>
                   </div>
 
@@ -163,7 +163,7 @@ export const FeaturesSection: React.FC = () => {
                   </p>
 
                   {/* Platform Device/Interface Mockup Showcase */}
-                  <div className="mt-5 w-full h-[180px] sm:h-[195px] rounded-2xl overflow-hidden bg-[#FAF5EE] border border-[#E8E0D8] shadow-xs group-hover:shadow-md transition-all duration-300">
+                  <div className="mt-5 w-full h-[180px] sm:h-[195px] rounded-2xl overflow-hidden bg-[#F5F1E8] border border-[#D9DED7] shadow-xs group-hover:shadow-md transition-all duration-300">
                     <img
                       src={p.image}
                       alt={p.imageAlt}
@@ -177,9 +177,9 @@ export const FeaturesSection: React.FC = () => {
                 </div>
 
                 {/* Bottom Action Footer */}
-                <div className="mt-8 pt-5 border-t border-[#E8E0D8] flex items-center justify-between">
+                <div className="mt-8 pt-5 border-t border-[#D9DED7] flex items-center justify-between">
                   {p.title.includes("Mobile App") ? (
-                    <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-[#FAF5EE] hover:bg-white border border-[#E8E0D8] text-[#111827] text-xs font-bold shadow-2xs transition-all cursor-default">
+                    <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-[#F5F1E8] hover:bg-white border border-[#D9DED7] text-[#17251D] text-xs font-bold shadow-2xs transition-all cursor-default">
                       <svg className="w-4 h-4 shrink-0" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M32.5 17.5C28.5 21.6 26.2 28.1 26.2 36.7v438.6c0 8.6 2.3 15.1 6.3 19.2l1.1 1.1 245.7-245.7v-5.8L33.6 16.4l-1.1 1.1z" fill="#00D3FF" />
                         <path d="M360.7 348.6l-81.4-81.4v-5.8l81.4-81.4 1.8 1 96.4 54.8c27.5 15.6 27.5 41.2 0 56.9l-96.4 54.8-1.8 1.1z" fill="#FFC800" />
@@ -191,7 +191,7 @@ export const FeaturesSection: React.FC = () => {
                   ) : p.title.includes("Web Dashboard") ? (
                     <Link
                       to="/login"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#285F49] hover:bg-[#1F4B39] shadow-2xs hover:shadow-xs transition-all group/btn"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#28513D] hover:bg-[#19382A] shadow-2xs hover:shadow-xs transition-all group/btn"
                     >
                       <span>Access Web Dashboard</span>
                       <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-1" />
@@ -199,7 +199,7 @@ export const FeaturesSection: React.FC = () => {
                   ) : (
                     <Link
                       to="/list-your-pg"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#285F49] hover:text-[#1F4B39] group/link py-1"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#28513D] hover:text-[#19382A] group/link py-1"
                     >
                       <span>List Property Free</span>
                       <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/link:translate-x-1" />

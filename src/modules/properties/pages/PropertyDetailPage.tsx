@@ -280,7 +280,7 @@ export const PropertyDetailPage: React.FC = () => {
     return (
       <div className="max-w-7xl mx-auto space-y-6 animate-pulse">
         {/* Header Skeleton */}
-        <div className="p-6 bg-white rounded-3xl border border-[#E8E0D8] flex items-center justify-between">
+        <div className="p-6 bg-white rounded-3xl border border-[#D9DED7] flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-slate-100" />
             <div className="space-y-2">
@@ -294,7 +294,7 @@ export const PropertyDetailPage: React.FC = () => {
         {/* KPI Ribbons Skeleton */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="p-4 rounded-2xl bg-white border border-[#E8E0D8] space-y-2">
+            <div key={i} className="p-4 rounded-2xl bg-white border border-[#D9DED7] space-y-2">
               <div className="h-3 bg-slate-100 rounded w-16" />
               <div className="h-6 bg-slate-100 rounded w-12" />
             </div>
@@ -324,7 +324,7 @@ export const PropertyDetailPage: React.FC = () => {
           <AlertCircle size={32} />
         </div>
         <div className="space-y-1.5">
-          <h2 className="text-lg font-bold text-[#111827]">Property Not Found</h2>
+          <h2 className="text-lg font-bold text-[#17251D]">Property Not Found</h2>
           <p className="text-xs text-rose-700 max-w-md mx-auto">
             {errorMessage || "The requested property could not be loaded from the backend."}
           </p>
@@ -332,14 +332,14 @@ export const PropertyDetailPage: React.FC = () => {
         <div className="flex items-center justify-center gap-3 pt-2">
           <button
             onClick={() => navigate("/properties")}
-            className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-[#FAF7F2] text-xs font-semibold flex items-center gap-2 transition cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-[#D9DED7] text-slate-700 hover:bg-[#F5F1E8] text-xs font-semibold flex items-center gap-2 transition cursor-pointer"
           >
             <ArrowLeft size={15} />
             <span>Back to Properties</span>
           </button>
           <button
             onClick={() => loadPropertyData(false)}
-            className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-2 transition cursor-pointer"
           >
             <RefreshCw size={15} />
             <span>Try Again</span>
@@ -354,24 +354,24 @@ export const PropertyDetailPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       {/* 1. Header Banner & Action Bar */}
-      <header className="p-5 sm:p-6 bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <header className="p-5 sm:p-6 bg-white rounded-3xl border border-[#D9DED7] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Left: Back button & Title Info */}
         <div className="flex items-center gap-3.5 min-w-0">
           <button
             onClick={() => navigate("/properties")}
-            className="w-10 h-10 rounded-2xl border border-[#E8E0D8] bg-[#FAF7F2] hover:bg-[#F7EEE5] text-[#285F49] flex items-center justify-center transition cursor-pointer shrink-0 shadow-2xs"
+            className="w-10 h-10 rounded-2xl border border-[#D9DED7] bg-[#F5F1E8] hover:bg-[#F5F1E8] text-[#28513D] flex items-center justify-center transition cursor-pointer shrink-0 shadow-2xs"
             title="Back to Property Directory"
           >
             <ArrowLeft size={18} />
           </button>
 
-          <div className="w-12 h-12 rounded-2xl bg-[#285F49] flex items-center justify-center text-white shadow-md shadow-[#285F49]/20 shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#28513D] flex items-center justify-center text-white shadow-md shadow-[#28513D]/20 shrink-0">
             <Building2 size={24} />
           </div>
 
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg sm:text-xl font-black text-[#111827] tracking-tight leading-none truncate">
+              <h1 className="text-lg sm:text-xl font-black text-[#17251D] tracking-tight leading-none truncate">
                 {property.name}
               </h1>
               <span
@@ -391,14 +391,14 @@ export const PropertyDetailPage: React.FC = () => {
                 disabled={isStatusChanging}
                 className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border inline-flex items-center gap-1.5 cursor-pointer transition ${
                   isActive
-                    ? "bg-[#EEF4F1] text-[#285F49] border-[#C5DCCE] hover:bg-[#E2EDE8]"
+                    ? "bg-[#EEF4F1] text-[#28513D] border-[#C5DCCE] hover:bg-[#E2EDE8]"
                     : "bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200"
                 }`}
                 title="Click to toggle status"
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
-                    isActive ? "bg-[#285F49]" : "bg-slate-400"
+                    isActive ? "bg-[#28513D]" : "bg-slate-400"
                   }`}
                 />
                 <span>{property.status}</span>
@@ -409,13 +409,13 @@ export const PropertyDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleCopyPropertyCode(propertyCode)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#FAF7F2] hover:bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] transition cursor-pointer shadow-2xs"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#F5F1E8] hover:bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] transition cursor-pointer shadow-2xs"
                   title="Click to copy Property Code"
                 >
                   <span className="text-slate-400 font-sans font-normal">Code:</span>
                   <span>{propertyCode}</span>
                   {hasCopiedCode ? (
-                    <Check size={11} className="text-[#285F49]" />
+                    <Check size={11} className="text-[#28513D]" />
                   ) : (
                     <Copy size={11} className="text-slate-400" />
                   )}
@@ -424,7 +424,7 @@ export const PropertyDetailPage: React.FC = () => {
             </div>
 
             <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 truncate">
-              <MapPin size={13} className="text-[#285F49] shrink-0" />
+              <MapPin size={13} className="text-[#28513D] shrink-0" />
               <span className="truncate">
                 {formattedAddress || "No physical address specified"}
               </span>
@@ -441,7 +441,7 @@ export const PropertyDetailPage: React.FC = () => {
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="h-10 px-3 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+            className="h-10 px-3 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
             title="Refresh details from backend"
           >
             <RefreshCw size={14} className={isRefreshing ? "animate-spin" : ""} />
@@ -450,7 +450,7 @@ export const PropertyDetailPage: React.FC = () => {
 
           <button
             onClick={() => setIsDashboardModalOpen(true)}
-            className="h-10 px-3.5 rounded-xl bg-[#F7EEE5] hover:bg-[#EFE2D4] text-[#285F49] border border-[#E8E0D8] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+            className="h-10 px-3.5 rounded-xl bg-[#F5F1E8] hover:bg-[#EFE2D4] text-[#28513D] border border-[#D9DED7] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
             title="View Live Analytics & Dues"
           >
             <BarChart3 size={15} />
@@ -459,7 +459,7 @@ export const PropertyDetailPage: React.FC = () => {
 
           <button
             onClick={() => navigate(`/properties/${property._id}/edit`)}
-            className="h-10 px-4 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#285F49]/20 transition cursor-pointer"
+            className="h-10 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#28513D]/20 transition cursor-pointer"
           >
             <Edit size={15} />
             <span>Edit Property</span>
@@ -470,47 +470,47 @@ export const PropertyDetailPage: React.FC = () => {
       {/* 2. Top Metric Statistics Ribbon */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {/* Buildings */}
-        <div className="p-3.5 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs">
+        <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
             Buildings
           </span>
-          <span className="text-xl font-black text-[#111827] mt-1 block">
+          <span className="text-xl font-black text-[#17251D] mt-1 block">
             {property.totalBuildings ?? buildings.length}
           </span>
         </div>
 
         {/* Floors */}
-        <div className="p-3.5 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs">
+        <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
             Floors
           </span>
-          <span className="text-xl font-black text-[#111827] mt-1 block">
+          <span className="text-xl font-black text-[#17251D] mt-1 block">
             {property.totalFloors ?? floors.length}
           </span>
         </div>
 
         {/* Rooms */}
-        <div className="p-3.5 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs">
+        <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
             Rooms
           </span>
-          <span className="text-xl font-black text-[#111827] mt-1 block">
+          <span className="text-xl font-black text-[#17251D] mt-1 block">
             {property.totalRooms ?? rooms.length}
           </span>
         </div>
 
         {/* Total Beds */}
-        <div className="p-3.5 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs">
-          <span className="text-[10px] font-bold text-[#285F49] uppercase tracking-wider block">
+        <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs">
+          <span className="text-[10px] font-bold text-[#28513D] uppercase tracking-wider block">
             Total Beds
           </span>
-          <span className="text-xl font-black text-[#285F49] mt-1 block">
+          <span className="text-xl font-black text-[#28513D] mt-1 block">
             {totalBeds}
           </span>
         </div>
 
         {/* Occupied Beds */}
-        <div className="p-3.5 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs">
+        <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs">
           <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider block">
             Occupied Beds
           </span>
@@ -520,7 +520,7 @@ export const PropertyDetailPage: React.FC = () => {
         </div>
 
         {/* Available Beds */}
-        <div className="p-3.5 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs">
+        <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs">
           <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider block">
             Available Beds
           </span>
@@ -535,11 +535,11 @@ export const PropertyDetailPage: React.FC = () => {
         {/* Left Column (Photos, Amenities, Rules, Buildings List) */}
         <div className="lg:col-span-2 space-y-6">
           {/* Photo Gallery Card */}
-          <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs p-5 sm:p-6 space-y-4">
+          <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <ImageIcon size={18} className="text-[#285F49]" />
-                <h2 className="text-sm font-bold text-[#111827] uppercase tracking-wider">
+                <ImageIcon size={18} className="text-[#28513D]" />
+                <h2 className="text-sm font-bold text-[#17251D] uppercase tracking-wider">
                   Photo Showcase
                 </h2>
               </div>
@@ -591,7 +591,7 @@ export const PropertyDetailPage: React.FC = () => {
                         onClick={() => setActivePhotoIdx(idx)}
                         className={`relative w-24 h-16 rounded-xl overflow-hidden shrink-0 border-2 transition cursor-pointer ${
                           activePhotoIdx === idx
-                            ? "border-[#285F49] scale-105 shadow-sm"
+                            ? "border-[#28513D] scale-105 shadow-sm"
                             : "border-transparent opacity-60 hover:opacity-100"
                         }`}
                       >
@@ -606,14 +606,14 @@ export const PropertyDetailPage: React.FC = () => {
                 )}
               </div>
             ) : (
-              <div className="h-56 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex flex-col items-center justify-center text-slate-400 space-y-2">
-                <ImageIcon size={40} className="text-[#285F49]/40" />
+              <div className="h-56 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex flex-col items-center justify-center text-slate-400 space-y-2">
+                <ImageIcon size={40} className="text-[#28513D]/40" />
                 <span className="text-xs font-medium text-slate-500">
                   No photos uploaded for this property yet.
                 </span>
                 <button
                   onClick={() => navigate(`/properties/${property._id}/edit`)}
-                  className="px-3.5 py-1.5 rounded-xl bg-white border border-[#E8E0D8] text-xs font-bold text-[#285F49] hover:bg-[#F7EEE5] transition cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl bg-white border border-[#D9DED7] text-xs font-bold text-[#28513D] hover:bg-[#F5F1E8] transition cursor-pointer"
                 >
                   Upload Photos
                 </button>
@@ -624,10 +624,10 @@ export const PropertyDetailPage: React.FC = () => {
           {/* Amenities & Rules Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Provided Amenities */}
-            <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs p-5 sm:p-6 space-y-3.5">
+            <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs p-5 sm:p-6 space-y-3.5">
               <div className="flex items-center gap-2">
-                <CheckCircle size={18} className="text-[#285F49]" />
-                <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider">
+                <CheckCircle size={18} className="text-[#28513D]" />
+                <h3 className="text-xs font-bold text-[#17251D] uppercase tracking-wider">
                   Provided Amenities
                 </h3>
               </div>
@@ -637,7 +637,7 @@ export const PropertyDetailPage: React.FC = () => {
                   {cleanAmenities.map((amenity, idx) => (
                     <span
                       key={idx}
-                      className="px-3 py-1 rounded-xl text-xs font-medium bg-[#FAF7F2] text-[#111827] border border-[#E8E0D8] shadow-2xs"
+                      className="px-3 py-1 rounded-xl text-xs font-medium bg-[#F5F1E8] text-[#17251D] border border-[#D9DED7] shadow-2xs"
                     >
                       {amenity}
                     </span>
@@ -649,10 +649,10 @@ export const PropertyDetailPage: React.FC = () => {
             </div>
 
             {/* Hostel Rules */}
-            <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs p-5 sm:p-6 space-y-3.5">
+            <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs p-5 sm:p-6 space-y-3.5">
               <div className="flex items-center gap-2">
-                <ShieldAlert size={18} className="text-[#285F49]" />
-                <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider">
+                <ShieldAlert size={18} className="text-[#28513D]" />
+                <h3 className="text-xs font-bold text-[#17251D] uppercase tracking-wider">
                   Hostel & PG Rules
                 </h3>
               </div>
@@ -661,7 +661,7 @@ export const PropertyDetailPage: React.FC = () => {
                 <ul className="space-y-2 text-xs text-slate-700">
                   {cleanRules.map((rule, idx) => (
                     <li key={idx} className="flex items-start gap-2.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#285F49] mt-1.5 shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#28513D] mt-1.5 shrink-0" />
                       <span className="leading-relaxed">{rule}</span>
                     </li>
                   ))}
@@ -673,17 +673,17 @@ export const PropertyDetailPage: React.FC = () => {
           </div>
 
           {/* Buildings & Facility Breakdown Directory */}
-          <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs p-5 sm:p-6 space-y-4">
+          <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Layers size={18} className="text-[#285F49]" />
-                <h3 className="text-sm font-bold text-[#111827] uppercase tracking-wider">
+                <Layers size={18} className="text-[#28513D]" />
+                <h3 className="text-sm font-bold text-[#17251D] uppercase tracking-wider">
                   Buildings & Infrastructure ({buildings.length})
                 </h3>
               </div>
               <Link
                 to={`/buildings-floors?propertyId=${property._id}`}
-                className="text-xs font-bold text-[#285F49] hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-[#28513D] hover:underline flex items-center gap-1"
               >
                 <span>Manage Buildings</span>
                 <ExternalLink size={13} />
@@ -695,14 +695,14 @@ export const PropertyDetailPage: React.FC = () => {
                 {buildings.map((bld) => (
                   <div
                     key={bld._id}
-                    className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2 hover:border-[#285F49]/40 transition"
+                    className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2 hover:border-[#28513D]/40 transition"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <Building2 size={16} className="text-[#285F49] shrink-0" />
-                        <span className="font-bold text-xs text-[#111827]">{bld.name}</span>
+                        <Building2 size={16} className="text-[#28513D] shrink-0" />
+                        <span className="font-bold text-xs text-[#17251D]">{bld.name}</span>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EEF4F1] text-[#285F49] border border-[#C5DCCE]">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EEF4F1] text-[#28513D] border border-[#C5DCCE]">
                         {bld.status}
                       </span>
                     </div>
@@ -713,7 +713,7 @@ export const PropertyDetailPage: React.FC = () => {
                       </p>
                     )}
 
-                    <div className="pt-1 flex items-center justify-between text-[11px] text-slate-600 border-t border-[#E8E0D8]">
+                    <div className="pt-1 flex items-center justify-between text-[11px] text-slate-600 border-t border-[#D9DED7]">
                       <span>
                         Floors: <b>{bld.totalFloors ?? bld.floorsCount ?? "—"}</b>
                       </span>
@@ -725,12 +725,12 @@ export const PropertyDetailPage: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div className="p-8 text-center bg-[#FAF7F2] rounded-2xl border border-dashed border-[#E8E0D8] space-y-2">
+              <div className="p-8 text-center bg-[#F5F1E8] rounded-2xl border border-dashed border-[#D9DED7] space-y-2">
                 <Building2 size={28} className="mx-auto text-slate-400" />
                 <p className="text-xs text-slate-500">No buildings added to this property yet.</p>
                 <Link
                   to={`/buildings-floors?propertyId=${property._id}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#285F49] text-white text-xs font-bold hover:bg-[#1F4B39] transition"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#28513D] text-white text-xs font-bold hover:bg-[#19382A] transition"
                 >
                   <span>Add First Building</span>
                 </Link>
@@ -742,24 +742,24 @@ export const PropertyDetailPage: React.FC = () => {
         {/* Right Column (Occupancy Card, Address, Contact, Metadata) */}
         <div className="space-y-6">
           {/* Occupancy Distribution Card */}
-          <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs p-5 sm:p-6 space-y-4">
+          <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <TrendingUp size={18} className="text-[#285F49]" />
-                <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider">
+                <TrendingUp size={18} className="text-[#28513D]" />
+                <h3 className="text-xs font-bold text-[#17251D] uppercase tracking-wider">
                   Bed Occupancy Status
                 </h3>
               </div>
-              <span className="text-xs font-mono font-bold text-[#285F49] bg-[#F0D8C0]/50 border border-[#E8E0D8] px-2 py-0.5 rounded-lg">
+              <span className="text-xs font-mono font-bold text-[#28513D] bg-[#F0D8C0]/50 border border-[#D9DED7] px-2 py-0.5 rounded-lg">
                 {occupancyRate}% Full
               </span>
             </div>
 
             {/* Visual Multi-Segment Progress Bar */}
-            <div className="h-3 w-full bg-[#E8E0D8] rounded-full overflow-hidden flex">
+            <div className="h-3 w-full bg-[#D9DED7] rounded-full overflow-hidden flex">
               <div
                 style={{ width: `${occupancyRate}%` }}
-                className="bg-[#285F49] transition-all duration-500"
+                className="bg-[#28513D] transition-all duration-500"
                 title={`Occupied: ${occupiedBeds} beds`}
               />
               <div
@@ -770,42 +770,42 @@ export const PropertyDetailPage: React.FC = () => {
             </div>
 
             <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between p-2 rounded-xl bg-[#FAF7F2]">
+              <div className="flex items-center justify-between p-2 rounded-xl bg-[#F5F1E8]">
                 <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#285F49]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#28513D]" />
                   <span className="text-slate-600">Occupied Beds</span>
                 </div>
-                <span className="font-bold text-[#111827]">{occupiedBeds}</span>
+                <span className="font-bold text-[#17251D]">{occupiedBeds}</span>
               </div>
 
-              <div className="flex items-center justify-between p-2 rounded-xl bg-[#FAF7F2]">
+              <div className="flex items-center justify-between p-2 rounded-xl bg-[#F5F1E8]">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#F0D8C0]" />
                   <span className="text-slate-600">Available Beds</span>
                 </div>
-                <span className="font-bold text-[#285F49]">{availableBeds}</span>
+                <span className="font-bold text-[#28513D]">{availableBeds}</span>
               </div>
 
-              <div className="flex items-center justify-between p-2 rounded-xl bg-[#FAF7F2]">
+              <div className="flex items-center justify-between p-2 rounded-xl bg-[#F5F1E8]">
                 <div className="flex items-center gap-2">
                   <BedDouble size={14} className="text-slate-400" />
                   <span className="text-slate-600">Total Capacity</span>
                 </div>
-                <span className="font-bold text-[#111827]">{totalBeds} Beds</span>
+                <span className="font-bold text-[#17251D]">{totalBeds} Beds</span>
               </div>
             </div>
 
             <div className="pt-2 flex items-center gap-2">
               <Link
                 to={`/rooms-beds?propertyId=${property._id}`}
-                className="flex-1 py-2 px-3 rounded-xl bg-[#FAF7F2] hover:bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] text-xs font-bold flex items-center justify-center gap-1.5 transition text-center"
+                className="flex-1 py-2 px-3 rounded-xl bg-[#F5F1E8] hover:bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] text-xs font-bold flex items-center justify-center gap-1.5 transition text-center"
               >
                 <DoorOpen size={14} />
                 <span>Manage Rooms</span>
               </Link>
               <button
                 onClick={() => setIsDashboardModalOpen(true)}
-                className="flex-1 py-2 px-3 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer"
+                className="flex-1 py-2 px-3 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer"
               >
                 <BarChart3 size={14} />
                 <span>Analytics</span>
@@ -815,11 +815,11 @@ export const PropertyDetailPage: React.FC = () => {
 
           {/* Resident Onboarding & Property Code Card */}
           {propertyCode && (
-            <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs p-5 sm:p-6 space-y-4">
+            <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Sparkles size={18} className="text-[#285F49]" />
-                  <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider">
+                  <Sparkles size={18} className="text-[#28513D]" />
+                  <h3 className="text-xs font-bold text-[#17251D] uppercase tracking-wider">
                     Resident Registration Code
                   </h3>
                 </div>
@@ -828,18 +828,18 @@ export const PropertyDetailPage: React.FC = () => {
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-[#FAF7F2] to-[#F7EEE5]/60 border border-[#E8E0D8] text-center space-y-2">
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-[#F5F1E8] to-[#F5F1E8]/60 border border-[#D9DED7] text-center space-y-2">
                 <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
                   Property Code
                 </span>
                 <div className="flex items-center justify-center gap-2">
-                  <span className="font-mono text-2xl font-black text-[#285F49] tracking-widest bg-white px-4 py-1.5 rounded-xl border border-[#E8E0D8] shadow-2xs select-all">
+                  <span className="font-mono text-2xl font-black text-[#28513D] tracking-widest bg-white px-4 py-1.5 rounded-xl border border-[#D9DED7] shadow-2xs select-all">
                     {propertyCode}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopyPropertyCode(propertyCode)}
-                    className="p-2.5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white transition cursor-pointer shadow-2xs"
+                    className="p-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white transition cursor-pointer shadow-2xs"
                     title="Copy Property Code"
                   >
                     {hasCopiedCode ? <Check size={16} /> : <Copy size={16} />}
@@ -863,7 +863,7 @@ export const PropertyDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleCopyInviteMessage(property.name, propertyCode)}
-                  className="w-full h-10 px-3.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="w-full h-10 px-3.5 rounded-xl bg-[#F5F1E8] hover:bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
                 >
                   {hasCopiedInvite ? <Check size={14} /> : <Copy size={14} />}
                   <span>{hasCopiedInvite ? "Invite Copied!" : "Copy Full Invite Message"}</span>
@@ -873,16 +873,16 @@ export const PropertyDetailPage: React.FC = () => {
           )}
 
           {/* Physical Address Card */}
-          <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs p-5 sm:p-6 space-y-3">
+          <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs p-5 sm:p-6 space-y-3">
             <div className="flex items-center gap-2">
-              <MapPin size={18} className="text-[#285F49]" />
-              <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider">
+              <MapPin size={18} className="text-[#28513D]" />
+              <h3 className="text-xs font-bold text-[#17251D] uppercase tracking-wider">
                 Location & Address
               </h3>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-1.5 text-xs text-slate-700">
-              <p className="font-semibold text-[#111827]">
+            <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-1.5 text-xs text-slate-700">
+              <p className="font-semibold text-[#17251D]">
                 {property.address?.street || "No street address provided"}
               </p>
               <p className="text-slate-600">
@@ -894,8 +894,8 @@ export const PropertyDetailPage: React.FC = () => {
           </div>
 
           {/* Contact Directory Card */}
-          <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs p-5 sm:p-6 space-y-3">
-            <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider">
+          <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs p-5 sm:p-6 space-y-3">
+            <h3 className="text-xs font-bold text-[#17251D] uppercase tracking-wider">
               Hostel Contact Information
             </h3>
 
@@ -903,14 +903,14 @@ export const PropertyDetailPage: React.FC = () => {
               {property.contact?.phone ? (
                 <a
                   href={`tel:${property.contact.phone}`}
-                  className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-slate-700 hover:text-[#285F49] hover:border-[#285F49]/40 transition"
+                  className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-slate-700 hover:text-[#28513D] hover:border-[#28513D]/40 transition"
                   title={`Call ${property.contact.phone}`}
                 >
-                  <Phone size={15} className="text-[#285F49] shrink-0" />
+                  <Phone size={15} className="text-[#28513D] shrink-0" />
                   <span className="font-semibold">{property.contact.phone}</span>
                 </a>
               ) : (
-                <div className="p-3 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-slate-400 italic">
+                <div className="p-3 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-slate-400 italic">
                   No phone contact provided
                 </div>
               )}
@@ -918,14 +918,14 @@ export const PropertyDetailPage: React.FC = () => {
               {property.contact?.email ? (
                 <a
                   href={`mailto:${property.contact.email}`}
-                  className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-slate-700 hover:text-[#285F49] hover:border-[#285F49]/40 transition truncate"
+                  className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-slate-700 hover:text-[#28513D] hover:border-[#28513D]/40 transition truncate"
                   title={`Email ${property.contact.email}`}
                 >
-                  <Mail size={15} className="text-[#285F49] shrink-0" />
+                  <Mail size={15} className="text-[#28513D] shrink-0" />
                   <span className="font-semibold truncate">{property.contact.email}</span>
                 </a>
               ) : (
-                <div className="p-3 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-slate-400 italic">
+                <div className="p-3 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-slate-400 italic">
                   No email address provided
                 </div>
               )}
@@ -933,12 +933,12 @@ export const PropertyDetailPage: React.FC = () => {
           </div>
 
           {/* Property System Metadata */}
-          <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs p-5 sm:p-6 space-y-3 text-xs text-slate-600">
-            <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider">
+          <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs p-5 sm:p-6 space-y-3 text-xs text-slate-600">
+            <h3 className="text-xs font-bold text-[#17251D] uppercase tracking-wider">
               System Metadata
             </h3>
 
-            <div className="space-y-2 pt-1 border-t border-[#E8E0D8]">
+            <div className="space-y-2 pt-1 border-t border-[#D9DED7]">
               <div className="flex justify-between py-1">
                 <span className="text-slate-400">Created On</span>
                 <span className="font-semibold text-slate-800">
@@ -967,7 +967,7 @@ export const PropertyDetailPage: React.FC = () => {
 
               <div className="flex justify-between py-1 border-t border-slate-100">
                 <span className="text-slate-400">Tenant Context</span>
-                <span className="font-semibold text-[#285F49]">Isolated PG_ADMIN</span>
+                <span className="font-semibold text-[#28513D]">Isolated PG_ADMIN</span>
               </div>
             </div>
           </div>

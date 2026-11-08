@@ -665,11 +665,11 @@ export default function ResidentDirectoryPage() {
   return (
     <div className="w-full space-y-5 animate-in fade-in duration-200">
       {/* 1. Header Banner */}
-      <div className="p-5 sm:p-6 bg-white rounded-2xl sm:rounded-3xl border border-[#E8E0D8] shadow-2xs">
+      <div className="p-5 sm:p-6 bg-white rounded-2xl sm:rounded-3xl border border-[#D9DED7] shadow-2xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Title & Description */}
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-[#285F49] flex items-center justify-center text-white shadow-md shadow-[#285F49]/20 shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-[#28513D] flex items-center justify-center text-white shadow-md shadow-[#28513D]/20 shrink-0">
               <Users size={22} />
             </div>
             <div className="min-w-0">
@@ -688,10 +688,10 @@ export default function ResidentDirectoryPage() {
               <button
                 type="button"
                 onClick={() => navigate("/deposits")}
-                className="h-9 px-3 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+                className="h-9 px-3 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
                 title="Open Security Deposits Registry"
               >
-                <ShieldCheck size={14} className="text-[#285F49]" />
+                <ShieldCheck size={14} className="text-[#28513D]" />
                 <span>Security Deposits</span>
                 <ArrowUpRight size={12} className="text-slate-400" />
               </button>
@@ -699,10 +699,10 @@ export default function ResidentDirectoryPage() {
               <button
                 type="button"
                 onClick={() => navigate("/bed-allocation?tab=occupied")}
-                className="h-9 px-3 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+                className="h-9 px-3 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
                 title="Open Bed Allocation Registry"
               >
-                <BedDouble size={14} className="text-[#285F49]" />
+                <BedDouble size={14} className="text-[#28513D]" />
                 <span>Occupied Beds ({occupiedBeds.length})</span>
                 <ArrowUpRight size={12} className="text-slate-400" />
               </button>
@@ -711,10 +711,10 @@ export default function ResidentDirectoryPage() {
                 type="button"
                 onClick={handleRefresh}
                 disabled={isLoading}
-                className="h-9 px-2.5 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-slate-900 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+                className="h-9 px-2.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-slate-900 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
                 title="Refresh residents"
               >
-                <RefreshCw size={13} className={isLoading ? "animate-spin text-[#285F49]" : ""} />
+                <RefreshCw size={13} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
                 <span className="hidden sm:inline">Refresh</span>
               </button>
             </div>
@@ -722,7 +722,7 @@ export default function ResidentDirectoryPage() {
             <button
               type="button"
               onClick={openOnboardModal}
-              className="h-9 px-3.5 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-[#285F49]/20 transition cursor-pointer shrink-0"
+              className="h-9 px-3.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-[#28513D]/20 transition cursor-pointer shrink-0"
             >
               <UserPlus size={14} />
               <span>Onboard Resident</span>
@@ -734,7 +734,7 @@ export default function ResidentDirectoryPage() {
       {/* 2. Compact Summary Information Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         {/* Card 1: Total Residents */}
-        <div className="bg-white rounded-2xl border border-[#E8E0D8] p-4 shadow-2xs flex items-center justify-between">
+        <div className="bg-white rounded-2xl border border-[#D9DED7] p-4 shadow-2xs flex items-center justify-between">
           <div className="space-y-0.5 min-w-0">
             <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
               Total Residents
@@ -746,19 +746,19 @@ export default function ResidentDirectoryPage() {
               <span className="text-[11px] text-slate-400 font-medium">registered</span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center justify-center text-slate-600 shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-center text-slate-600 shrink-0">
             <Users size={18} />
           </div>
         </div>
 
         {/* Card 2: Occupied Beds */}
-        <div className="bg-white rounded-2xl border border-[#E8E0D8] p-4 shadow-2xs flex items-center justify-between">
+        <div className="bg-white rounded-2xl border border-[#D9DED7] p-4 shadow-2xs flex items-center justify-between">
           <div className="space-y-0.5 min-w-0">
             <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
               Occupied Beds
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-[#285F49] tracking-tight">
+              <span className="text-2xl font-bold text-[#28513D] tracking-tight">
                 {totalAllocated}
               </span>
               <span className="text-[11px] text-slate-400 font-medium">
@@ -766,13 +766,13 @@ export default function ResidentDirectoryPage() {
               </span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#F7EEE5] border border-[#E8E0D8] flex items-center justify-center text-[#285F49] shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-center text-[#28513D] shrink-0">
             <BedDouble size={18} />
           </div>
         </div>
 
         {/* Card 3: Active Residents */}
-        <div className="bg-white rounded-2xl border border-[#E8E0D8] p-4 shadow-2xs flex items-center justify-between">
+        <div className="bg-white rounded-2xl border border-[#D9DED7] p-4 shadow-2xs flex items-center justify-between">
           <div className="space-y-0.5 min-w-0">
             <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
               Active Residents
@@ -793,7 +793,7 @@ export default function ResidentDirectoryPage() {
       </div>
 
       {/* 3. Search and Status Filters Toolbar */}
-      <div className="bg-white rounded-2xl border border-[#E8E0D8] p-3 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-white rounded-2xl border border-[#D9DED7] p-3 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Search Input - Expansive and practical */}
         <div className="relative flex-1 min-w-[240px]">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -802,7 +802,7 @@ export default function ResidentDirectoryPage() {
             placeholder="Search by resident name, mobile, room, or bed..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-9.5 pl-9 pr-8 rounded-xl bg-[#FAF7F2]/60 hover:bg-[#FAF7F2] border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#285F49] focus:ring-1 focus:ring-[#285F49]/20 transition"
+            className="w-full h-9.5 pl-9 pr-8 rounded-xl bg-[#F5F1E8]/60 hover:bg-[#F5F1E8] border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#28513D] focus:ring-1 focus:ring-[#28513D]/20 transition"
           />
           {searchQuery && (
             <button
@@ -818,8 +818,8 @@ export default function ResidentDirectoryPage() {
 
         {/* Property Filter Dropdown */}
         {properties.length > 0 && (
-          <div className="flex items-center gap-1.5 bg-[#FAF7F2] px-3 py-1.5 rounded-xl border border-[#E8E0D8] text-xs shrink-0">
-            <Building2 size={13} className="text-[#285F49] shrink-0" />
+          <div className="flex items-center gap-1.5 bg-[#F5F1E8] px-3 py-1.5 rounded-xl border border-[#D9DED7] text-xs shrink-0">
+            <Building2 size={13} className="text-[#28513D] shrink-0" />
             <select
               value={selectedPropertyFilter}
               onChange={(e) => setSelectedPropertyFilter(e.target.value)}
@@ -837,14 +837,14 @@ export default function ResidentDirectoryPage() {
         )}
 
         {/* Status Filter Segmented Controls */}
-        <div className="flex items-center gap-1 bg-[#FAF7F2] p-1 rounded-xl border border-[#E8E0D8] text-xs overflow-x-auto self-start md:self-auto shrink-0">
+        <div className="flex items-center gap-1 bg-[#F5F1E8] p-1 rounded-xl border border-[#D9DED7] text-xs overflow-x-auto self-start md:self-auto shrink-0">
           {(["ALL", "ACTIVE", "INACTIVE", "SUSPENDED", "PENDING"] as const).map((status) => (
             <button
               type="button"
               key={status}
               onClick={() => dispatch(setStatusFilter(status))}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${statusFilter === status
-                  ? "bg-[#285F49] text-white shadow-xs font-bold"
+                  ? "bg-[#28513D] text-white shadow-xs font-bold"
                   : "text-slate-600 hover:text-slate-900 hover:bg-white"
                 }`}
             >
@@ -856,8 +856,8 @@ export default function ResidentDirectoryPage() {
 
       {/* Operational Messages */}
       {successMessage && (
-        <div className="p-3.5 rounded-2xl bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] text-xs flex items-center gap-2 shadow-2xs animate-in fade-in">
-          <CheckCircle size={15} className="shrink-0 text-[#285F49]" />
+        <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] text-xs flex items-center gap-2 shadow-2xs animate-in fade-in">
+          <CheckCircle size={15} className="shrink-0 text-[#28513D]" />
           <span className="font-medium">{successMessage}</span>
         </div>
       )}
@@ -870,10 +870,10 @@ export default function ResidentDirectoryPage() {
       )}
 
       {/* 4. Residents Directory Table */}
-      <div className="bg-white border border-[#E8E0D8] rounded-2xl sm:rounded-3xl shadow-2xs overflow-hidden">
+      <div className="bg-white border border-[#D9DED7] rounded-2xl sm:rounded-3xl shadow-2xs overflow-hidden">
         {isLoading && residents.length === 0 ? (
           <div className="p-16 text-center text-slate-400 text-xs space-y-2">
-            <RefreshCw size={24} className="animate-spin mx-auto text-[#285F49]" />
+            <RefreshCw size={24} className="animate-spin mx-auto text-[#28513D]" />
             <p>Loading residents directory...</p>
           </div>
         ) : filteredResidents.length === 0 ? (
@@ -888,7 +888,7 @@ export default function ResidentDirectoryPage() {
             <button
               type="button"
               onClick={openOnboardModal}
-              className="mt-2 px-4 py-2 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-[#285F49]/20 transition cursor-pointer"
+              className="mt-2 px-4 py-2 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-[#28513D]/20 transition cursor-pointer"
             >
               <UserPlus size={14} />
               <span>Onboard Resident</span>
@@ -897,7 +897,7 @@ export default function ResidentDirectoryPage() {
         ) : (
           <div className="overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             <table className="w-full text-left text-xs text-slate-700 table-auto">
-              <thead className="bg-[#FAF7F2] text-[10.5px] uppercase font-bold text-slate-500 border-b border-[#E8E0D8]">
+              <thead className="bg-[#F5F1E8] text-[10.5px] uppercase font-bold text-slate-500 border-b border-[#D9DED7]">
                 <tr>
                   <th className="py-3 px-4">Resident</th>
                   <th className="py-3 px-3">Room & Bed</th>
@@ -908,7 +908,7 @@ export default function ResidentDirectoryPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E8E0D8]/60">
+              <tbody className="divide-y divide-[#D9DED7]/60">
                 {filteredResidents.filter(Boolean).map((resident, idx) => {
                   const residentId =
                     resident._id || (resident as any).id || (resident as any).userId || "";
@@ -934,12 +934,12 @@ export default function ResidentDirectoryPage() {
                   return (
                     <tr
                       key={residentId || `resident-${idx}`}
-                      className="hover:bg-[#FAF7F2]/60 transition"
+                      className="hover:bg-[#F5F1E8]/60 transition"
                     >
                       {/* 1. Resident: Avatar, Name, Gender & Property */}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-xl bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                          <div className="w-8 h-8 rounded-xl bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                             {avatarLetter}
                           </div>
                           <div className="min-w-0">
@@ -973,7 +973,7 @@ export default function ResidentDirectoryPage() {
                                 {alloc.roomNumber || "Room"}
                               </span>
                               {alloc.bedNumber && (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] text-[10.5px] font-bold">
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] text-[10.5px] font-bold">
                                   <BedDouble size={10} />
                                   {alloc.bedNumber}
                                 </span>
@@ -1084,7 +1084,7 @@ export default function ResidentDirectoryPage() {
                             <button
                               type="button"
                               onClick={() => navigate(`/bed-allocation?userId=${residentId}`)}
-                              className="h-7 px-2.5 rounded-lg bg-[#285F49] hover:bg-[#1e4938] text-white text-[11px] font-bold inline-flex items-center gap-1 shadow-2xs transition cursor-pointer"
+                              className="h-7 px-2.5 rounded-lg bg-[#28513D] hover:bg-[#19382A] text-white text-[11px] font-bold inline-flex items-center gap-1 shadow-2xs transition cursor-pointer"
                               title="Assign a bed to this resident"
                             >
                               <BedDouble size={12} />
@@ -1096,7 +1096,7 @@ export default function ResidentDirectoryPage() {
                           <button
                             type="button"
                             onClick={() => openResidentDetails(resident)}
-                            className="p-1.5 rounded-lg border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-slate-900 transition cursor-pointer shadow-2xs"
+                            className="p-1.5 rounded-lg border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-slate-900 transition cursor-pointer shadow-2xs"
                             title="View Resident Details"
                             aria-label="View Resident Details"
                           >
@@ -1115,9 +1115,9 @@ export default function ResidentDirectoryPage() {
                                   activeMenuResidentId === residentId ? null : residentId
                                 )
                               }
-                              className={`p-1.5 rounded-lg border border-[#E8E0D8] transition cursor-pointer shadow-2xs ${activeMenuResidentId === residentId
-                                  ? "bg-[#FAF7F2] text-slate-900 border-[#285F49]/40"
-                                  : "bg-white hover:bg-[#FAF7F2] text-slate-600 hover:text-slate-900"
+                              className={`p-1.5 rounded-lg border border-[#D9DED7] transition cursor-pointer shadow-2xs ${activeMenuResidentId === residentId
+                                  ? "bg-[#F5F1E8] text-slate-900 border-[#28513D]/40"
+                                  : "bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-slate-900"
                                 }`}
                               title="More options"
                               aria-label="More options"
@@ -1127,16 +1127,16 @@ export default function ResidentDirectoryPage() {
 
                             {/* Dropdown Menu */}
                             {activeMenuResidentId === residentId && (
-                              <div className="absolute right-0 top-full mt-1 w-44 rounded-xl bg-white border border-[#E8E0D8] shadow-lg shadow-slate-900/10 py-1 z-30 animate-in fade-in zoom-in-95 duration-100 text-left">
+                              <div className="absolute right-0 top-full mt-1 w-44 rounded-xl bg-white border border-[#D9DED7] shadow-lg shadow-slate-900/10 py-1 z-30 animate-in fade-in zoom-in-95 duration-100 text-left">
                                 <button
                                   type="button"
                                   onClick={() => {
                                     setActiveMenuResidentId(null);
                                     openResidentDetails(resident);
                                   }}
-                                  className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-[#FAF7F2] hover:text-slate-900 flex items-center gap-2 transition cursor-pointer"
+                                  className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-[#F5F1E8] hover:text-slate-900 flex items-center gap-2 transition cursor-pointer"
                                 >
-                                  <Info size={13} className="text-[#285F49]" />
+                                  <Info size={13} className="text-[#28513D]" />
                                   <span>View Details</span>
                                 </button>
                                 <button
@@ -1145,7 +1145,7 @@ export default function ResidentDirectoryPage() {
                                     setActiveMenuResidentId(null);
                                     openEditResidentModal(resident);
                                   }}
-                                  className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-[#FAF7F2] hover:text-slate-900 flex items-center gap-2 transition cursor-pointer"
+                                  className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-[#F5F1E8] hover:text-slate-900 flex items-center gap-2 transition cursor-pointer"
                                 >
                                   <Edit size={13} className="text-slate-500" />
                                   <span>Edit Profile</span>
@@ -1161,9 +1161,9 @@ export default function ResidentDirectoryPage() {
                                         )}`
                                       );
                                     }}
-                                    className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-[#FAF7F2] hover:text-[#285F49] flex items-center gap-2 transition cursor-pointer"
+                                    className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-[#F5F1E8] hover:text-[#28513D] flex items-center gap-2 transition cursor-pointer"
                                   >
-                                    <BedDouble size={13} className="text-[#285F49]" />
+                                    <BedDouble size={13} className="text-[#28513D]" />
                                     <span>View Allocation</span>
                                   </button>
                                 ) : (
@@ -1173,9 +1173,9 @@ export default function ResidentDirectoryPage() {
                                       setActiveMenuResidentId(null);
                                       navigate(`/bed-allocation?userId=${residentId}`);
                                     }}
-                                    className="w-full px-3 py-2 text-xs font-semibold text-[#285F49] hover:bg-[#F7EEE5] flex items-center gap-2 transition cursor-pointer"
+                                    className="w-full px-3 py-2 text-xs font-semibold text-[#28513D] hover:bg-[#F5F1E8] flex items-center gap-2 transition cursor-pointer"
                                   >
-                                    <BedDouble size={13} className="text-[#285F49]" />
+                                    <BedDouble size={13} className="text-[#28513D]" />
                                     <span>Assign Bed</span>
                                   </button>
                                 )}
@@ -1191,7 +1191,7 @@ export default function ResidentDirectoryPage() {
                                         "noopener,noreferrer"
                                       );
                                     }}
-                                    className="w-full px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 flex items-center gap-2 transition cursor-pointer border-t border-[#E8E0D8]/60 mt-0.5 pt-1.5"
+                                    className="w-full px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 flex items-center gap-2 transition cursor-pointer border-t border-[#D9DED7]/60 mt-0.5 pt-1.5"
                                   >
                                     <MessageCircle size={13} className="text-emerald-600" />
                                     <span>Chat on WhatsApp</span>
@@ -1233,7 +1233,7 @@ export default function ResidentDirectoryPage() {
                 onChange={(e) =>
                   setOnboardFormData({ ...onboardFormData, firstName: e.target.value })
                 }
-                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:bg-white"
               />
             </div>
             <div className="space-y-1">
@@ -1246,7 +1246,7 @@ export default function ResidentDirectoryPage() {
                 onChange={(e) =>
                   setOnboardFormData({ ...onboardFormData, lastName: e.target.value })
                 }
-                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:bg-white"
               />
             </div>
           </div>
@@ -1267,7 +1267,7 @@ export default function ResidentDirectoryPage() {
               </span>
             </div>
             <div className="relative flex items-center">
-              <div className="absolute left-0 inset-y-0 flex items-center pl-3 pointer-events-none text-slate-500 font-semibold text-xs border-r border-[#E8E0D8] pr-2.5">
+              <div className="absolute left-0 inset-y-0 flex items-center pl-3 pointer-events-none text-slate-500 font-semibold text-xs border-r border-[#D9DED7] pr-2.5">
                 <span>+91</span>
               </div>
               <input
@@ -1291,7 +1291,7 @@ export default function ResidentDirectoryPage() {
                 }}
                 className={`w-full h-10 pl-16 pr-3 rounded-xl bg-slate-50/80 border text-xs text-slate-900 placeholder:text-slate-400 font-mono focus:outline-none focus:bg-white transition ${onboardFormErrors.mobile
                     ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
-                    : "border-[#E8E0D8] focus:border-[#285F49]"
+                    : "border-[#D9DED7] focus:border-[#28513D]"
                   }`}
               />
             </div>
@@ -1308,7 +1308,7 @@ export default function ResidentDirectoryPage() {
           </div>
 
           {/* Backend Auto-generated Credentials Notice */}
-          <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] flex items-center gap-3">
+          <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
               <Sparkles size={16} />
             </div>
@@ -1329,7 +1329,7 @@ export default function ResidentDirectoryPage() {
                 onChange={(e) =>
                   setOnboardFormData({ ...onboardFormData, gender: e.target.value as any })
                 }
-                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
               >
                 <option value="MALE">MALE</option>
                 <option value="FEMALE">FEMALE</option>
@@ -1347,7 +1347,7 @@ export default function ResidentDirectoryPage() {
                 onChange={(e) =>
                   setOnboardFormData({ ...onboardFormData, dateOfBirth: e.target.value })
                 }
-                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
               />
             </div>
           </div>
@@ -1365,7 +1365,7 @@ export default function ResidentDirectoryPage() {
                 onChange={(e) =>
                   setOnboardFormData({ ...onboardFormData, joiningDate: e.target.value })
                 }
-                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
               />
             </div>
             <div className="space-y-1">
@@ -1378,7 +1378,7 @@ export default function ResidentDirectoryPage() {
                 onChange={(e) =>
                   setOnboardFormData({ ...onboardFormData, propertyCode: e.target.value })
                 }
-                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
               >
                 <option value="">None (Link to tenant)</option>
                 {properties.map((prop) => {
@@ -1411,14 +1411,14 @@ export default function ResidentDirectoryPage() {
             <button
               type="button"
               onClick={closeOnboardModal}
-              className="flex-1 h-10 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
+              className="flex-1 h-10 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#D9DED7]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 h-10 rounded-xl bg-[#285F49] hover:bg-[#1e4837] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition cursor-pointer"
+              className="flex-1 h-10 rounded-xl bg-[#28513D] hover:bg-[#19382A] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#28513D]/20 transition cursor-pointer"
             >
               {isSubmitting ? "Onboarding..." : "Onboard Resident"}
             </button>
@@ -1439,7 +1439,7 @@ export default function ResidentDirectoryPage() {
           <div className="p-5 sm:p-6 space-y-4">
 
             {/* Credential summary card */}
-            <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-3">
+            <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-500 font-medium">Resident</span>
                 <span className="font-bold text-slate-800">{createdCredentials.name}</span>
@@ -1450,7 +1450,7 @@ export default function ResidentDirectoryPage() {
               </div>
 
               {/* Password row */}
-              <div className="pt-2 border-t border-[#E8E0D8]/80 space-y-1.5">
+              <div className="pt-2 border-t border-[#D9DED7]/80 space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold text-slate-600">Generated Password</span>
                   <div className="flex items-center gap-1">
@@ -1467,7 +1467,7 @@ export default function ResidentDirectoryPage() {
                       onClick={handleCopyCreatedPassword}
                       className={`px-2 py-0.5 rounded text-[11px] font-bold flex items-center gap-1 transition cursor-pointer ${isCopiedCreds
                           ? "bg-emerald-100 text-emerald-800"
-                          : "bg-white text-[#285F49] border border-[#E8E0D8] hover:bg-[#F7EEE5]"
+                          : "bg-white text-[#28513D] border border-[#D9DED7] hover:bg-[#F5F1E8]"
                         }`}
                     >
                       {isCopiedCreds ? (
@@ -1485,7 +1485,7 @@ export default function ResidentDirectoryPage() {
                   </div>
                 </div>
 
-                <div className="px-3 py-2 rounded-xl bg-white border border-[#E8E0D8] font-mono text-sm font-bold text-slate-900 tracking-wider flex items-center justify-between select-all">
+                <div className="px-3 py-2 rounded-xl bg-white border border-[#D9DED7] font-mono text-sm font-bold text-slate-900 tracking-wider flex items-center justify-between select-all">
                   <span>{showCreatedPassword ? createdCredentials.plainPassword : "••••••••••••"}</span>
                 </div>
               </div>
@@ -1517,14 +1517,14 @@ export default function ResidentDirectoryPage() {
                 <button
                   type="button"
                   onClick={() => setCreatedCredentials(null)}
-                  className="flex-1 h-10 rounded-xl bg-[#FAF7F2] hover:bg-slate-200/60 text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
+                  className="flex-1 h-10 rounded-xl bg-[#F5F1E8] hover:bg-slate-200/60 text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#D9DED7]"
                 >
                   Done
                 </button>
                 <button
                   type="button"
                   onClick={handleAssignBedFromCredentials}
-                  className="flex-1 h-10 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white text-xs font-bold shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5"
+                  className="flex-1 h-10 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <BedDouble size={14} />
                   <span>Assign Bed Now</span>
@@ -1557,7 +1557,7 @@ export default function ResidentDirectoryPage() {
                   onChange={(e) =>
                     setEditUserFormData({ ...editUserFormData, firstName: e.target.value })
                   }
-                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:bg-white"
                 />
               </div>
               <div className="space-y-1">
@@ -1569,7 +1569,7 @@ export default function ResidentDirectoryPage() {
                   onChange={(e) =>
                     setEditUserFormData({ ...editUserFormData, lastName: e.target.value })
                   }
-                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:bg-white"
                 />
               </div>
             </div>
@@ -1582,7 +1582,7 @@ export default function ResidentDirectoryPage() {
                   onChange={(e) =>
                     setEditUserFormData({ ...editUserFormData, gender: e.target.value as any })
                   }
-                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
                 >
                   <option value="MALE">MALE</option>
                   <option value="FEMALE">FEMALE</option>
@@ -1597,7 +1597,7 @@ export default function ResidentDirectoryPage() {
                   onChange={(e) =>
                     setEditUserFormData({ ...editUserFormData, dateOfBirth: e.target.value })
                   }
-                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
                 />
               </div>
             </div>
@@ -1611,12 +1611,12 @@ export default function ResidentDirectoryPage() {
                 onChange={(e) =>
                   setEditUserFormData({ ...editUserFormData, joiningDate: e.target.value })
                 }
-                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#E8E0D8] text-xs text-slate-900 focus:outline-none focus:border-[#285F49] focus:bg-white"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
               />
             </div>
 
             {/* Emergency Contact */}
-            <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2.5">
+            <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2.5">
               <span className="text-[11px] font-bold text-slate-700 block">Emergency Contact</span>
               <div className="grid grid-cols-3 gap-2">
                 <input
@@ -1632,7 +1632,7 @@ export default function ResidentDirectoryPage() {
                       },
                     })
                   }
-                  className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49]"
+                  className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D]"
                 />
                 <input
                   type="tel"
@@ -1647,7 +1647,7 @@ export default function ResidentDirectoryPage() {
                       },
                     })
                   }
-                  className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49]"
+                  className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D]"
                 />
                 <input
                   type="text"
@@ -1662,7 +1662,7 @@ export default function ResidentDirectoryPage() {
                       },
                     })
                   }
-                  className="w-full h-9 px-3 rounded-xl bg-white border border-[#E8E0D8] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#285F49]"
+                  className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D]"
                 />
               </div>
             </div>
@@ -1671,14 +1671,14 @@ export default function ResidentDirectoryPage() {
               <button
                 type="button"
                 onClick={() => setIsEditUserModalOpen(false)}
-                className="flex-1 h-10 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
+                className="flex-1 h-10 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#D9DED7]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 h-10 rounded-xl bg-[#285F49] hover:bg-[#1e4837] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#285F49]/20 transition cursor-pointer"
+                className="flex-1 h-10 rounded-xl bg-[#28513D] hover:bg-[#19382A] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#28513D]/20 transition cursor-pointer"
               >
                 {isSubmitting ? "Saving..." : "Save Resident Changes"}
               </button>
@@ -1707,9 +1707,9 @@ export default function ResidentDirectoryPage() {
                 const residentId = viewingResident._id || (viewingResident as any).id || "";
                 const alloc = getResidentAllocation(viewingResident, residentBedMap);
                 return (
-                  <div className="p-4 rounded-2xl bg-[#F7EEE5]/70 border border-[#E8E0D8] space-y-3">
+                  <div className="p-4 rounded-2xl bg-[#F5F1E8]/70 border border-[#D9DED7] space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase text-[#285F49] tracking-wider">
+                      <span className="text-[10px] font-bold uppercase text-[#28513D] tracking-wider">
                         Assigned Accommodation
                       </span>
                       {alloc.isAllocated ? (
@@ -1727,7 +1727,7 @@ export default function ResidentDirectoryPage() {
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-9 h-9 rounded-xl bg-white border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shrink-0 shadow-2xs">
+                            <div className="w-9 h-9 rounded-xl bg-white border border-[#D9DED7] text-[#28513D] flex items-center justify-center shrink-0 shadow-2xs">
                               <BedDouble size={18} />
                             </div>
                             <div>
@@ -1754,14 +1754,14 @@ export default function ResidentDirectoryPage() {
                                 )}`
                               );
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-white border border-[#E8E0D8] text-[#285F49] text-[10px] font-bold inline-flex items-center gap-1 shadow-2xs hover:bg-[#FAF7F2] transition cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-white border border-[#D9DED7] text-[#28513D] text-[10px] font-bold inline-flex items-center gap-1 shadow-2xs hover:bg-[#F5F1E8] transition cursor-pointer"
                           >
                             View Bed <ArrowUpRight size={11} />
                           </button>
                         </div>
 
                         {/* Financial Terms Breakdown */}
-                        <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-white/80 border border-[#E8E0D8] text-[11px]">
+                        <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-white/80 border border-[#D9DED7] text-[11px]">
                           <div>
                             <span className="text-slate-400 block text-[10px]">Monthly Rent</span>
                             <span className="font-bold text-emerald-700 text-xs">
@@ -1803,7 +1803,7 @@ export default function ResidentDirectoryPage() {
                             setIsViewDetailsModalOpen(false);
                             navigate(`/bed-allocation?userId=${residentId}`);
                           }}
-                          className="px-3 py-1 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white text-[11px] font-bold inline-flex items-center gap-1 shadow-2xs transition cursor-pointer"
+                          className="px-3 py-1 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-[11px] font-bold inline-flex items-center gap-1 shadow-2xs transition cursor-pointer"
                         >
                           <BedDouble size={12} /> Allocate Bed
                         </button>
@@ -1893,7 +1893,7 @@ export default function ResidentDirectoryPage() {
               <button
                 type="button"
                 onClick={() => setIsViewDetailsModalOpen(false)}
-                className="w-full h-10 rounded-xl bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#E8E0D8]"
+                className="w-full h-10 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#D9DED7]"
               >
                 Close
               </button>

@@ -84,9 +84,9 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   const formattedAddress = formatPropertyAddress(property.address);
 
   return (
-    <div className="group bg-white rounded-3xl border border-[#E8E0D8] shadow-2xs hover:shadow-lg hover:border-[#285F49]/40 transition-all duration-300 flex flex-col h-full overflow-hidden">
+    <div className="group bg-white rounded-3xl border border-[#D9DED7] shadow-2xs hover:shadow-lg hover:border-[#28513D]/40 transition-all duration-300 flex flex-col h-full overflow-hidden">
       {/* Property Cover Image & Overlays */}
-      <div className="relative h-48 w-full bg-[#FAF7F2] overflow-hidden shrink-0">
+      <div className="relative h-48 w-full bg-[#F5F1E8] overflow-hidden shrink-0">
         {coverPhoto ? (
           <img
             src={coverPhoto}
@@ -98,8 +98,8 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             }}
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#FAF7F2] to-[#F7EEE5] text-[#285F49]/60">
-            <Building2 size={36} className="text-[#285F49] mb-1" />
+          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#F5F1E8] to-[#F5F1E8] text-[#28513D]/60">
+            <Building2 size={36} className="text-[#28513D] mb-1" />
             <span className="text-xs font-medium text-slate-500">No photos uploaded</span>
           </div>
         )}
@@ -108,7 +108,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
           <span
             className={`px-2.5 py-1 rounded-full text-[11px] font-bold border backdrop-blur-md shadow-2xs flex items-center gap-1.5 ${
-              pgTypeColorMap[property.pgType] || "bg-white/90 text-slate-700 border-[#E8E0D8]"
+              pgTypeColorMap[property.pgType] || "bg-white/90 text-slate-700 border-[#D9DED7]"
             }`}
           >
             {pgTypeLabelMap[property.pgType] || property.pgType}
@@ -117,7 +117,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           <span
             className={`px-2.5 py-1 rounded-full text-[11px] font-bold border backdrop-blur-md shadow-2xs flex items-center gap-1.5 ${
               isActive
-                ? "bg-[#285F49] text-white border-[#285F49]"
+                ? "bg-[#28513D] text-white border-[#28513D]"
                 : "bg-slate-800/85 text-slate-200 border-slate-700"
             }`}
           >
@@ -148,7 +148,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           <div className="flex items-start justify-between gap-2 min-w-0">
             <h3
               onClick={() => onViewDetails(property)}
-              className="font-bold text-base text-[#111827] line-clamp-1 group-hover:text-[#285F49] transition-colors cursor-pointer truncate leading-tight"
+              className="font-bold text-base text-[#17251D] line-clamp-1 group-hover:text-[#28513D] transition-colors cursor-pointer truncate leading-tight"
               title={property.name}
             >
               {property.name}
@@ -164,14 +164,14 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[#FAF7F2] hover:bg-[#F7EEE5] border border-[#E8E0D8] text-[#285F49] font-mono font-bold text-xs transition cursor-pointer group/code"
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[#F5F1E8] hover:bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] font-mono font-bold text-xs transition cursor-pointer group/code"
                 title="Click to copy property code for residents"
               >
                 <span>{propertyCode}</span>
                 {hasCopiedCode ? (
-                  <Check size={11} className="text-[#285F49]" />
+                  <Check size={11} className="text-[#28513D]" />
                 ) : (
-                  <Copy size={11} className="text-slate-400 group-hover/code:text-[#285F49]" />
+                  <Copy size={11} className="text-slate-400 group-hover/code:text-[#28513D]" />
                 )}
               </button>
               <a
@@ -189,7 +189,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 
           {/* Physical Address */}
           <div className="flex items-start gap-1.5 text-xs text-slate-500 min-w-0">
-            <MapPin size={14} className="text-[#285F49] shrink-0 mt-0.5" />
+            <MapPin size={14} className="text-[#28513D] shrink-0 mt-0.5" />
             <span
               className="line-clamp-2 leading-relaxed break-words"
               title={formattedAddress || "No address provided"}
@@ -205,10 +205,10 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                 <a
                   href={`tel:${property.contact.phone}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 hover:text-[#285F49] transition-colors bg-[#FAF7F2] px-2.5 py-1 rounded-lg border border-[#E8E0D8] shrink-0"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 hover:text-[#28513D] transition-colors bg-[#F5F1E8] px-2.5 py-1 rounded-lg border border-[#D9DED7] shrink-0"
                   title={`Call ${property.contact.phone}`}
                 >
-                  <Phone size={12} className="text-[#285F49] shrink-0" />
+                  <Phone size={12} className="text-[#28513D] shrink-0" />
                   <span>{property.contact.phone}</span>
                 </a>
               )}
@@ -216,7 +216,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                 <a
                   href={`mailto:${property.contact.email}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 hover:text-[#285F49] transition-colors bg-[#FAF7F2] px-2.5 py-1 rounded-lg border border-[#E8E0D8] max-w-[200px] truncate"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 hover:text-[#28513D] transition-colors bg-[#F5F1E8] px-2.5 py-1 rounded-lg border border-[#D9DED7] max-w-[200px] truncate"
                   title={property.contact.email}
                 >
                   <Mail size={12} className="text-slate-400 shrink-0" />
@@ -227,31 +227,31 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           )}
 
           {/* Real Facility Capacity Breakdown (Buildings, Floors, Rooms, Beds) */}
-          <div className="grid grid-cols-4 gap-1.5 p-2 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-center">
+          <div className="grid grid-cols-4 gap-1.5 p-2 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-center">
             <div className="p-1">
               <span className="text-[10px] text-slate-500 font-medium block">Buildings</span>
-              <span className="text-xs font-bold text-[#111827]">
+              <span className="text-xs font-bold text-[#17251D]">
                 {property.totalBuildings ?? property.buildingsCount ?? 0}
               </span>
             </div>
-            <div className="p-1 border-l border-[#E8E0D8]">
+            <div className="p-1 border-l border-[#D9DED7]">
               <span className="text-[10px] text-slate-500 font-medium block">Floors</span>
-              <span className="text-xs font-bold text-[#111827]">
+              <span className="text-xs font-bold text-[#17251D]">
                 {property.totalFloors ?? property.floorsCount ?? 0}
               </span>
             </div>
-            <div className="p-1 border-l border-[#E8E0D8]">
+            <div className="p-1 border-l border-[#D9DED7]">
               <span className="text-[10px] text-slate-500 font-medium block">Rooms</span>
-              <span className="text-xs font-bold text-[#111827]">
+              <span className="text-xs font-bold text-[#17251D]">
                 {property.totalRooms ?? property.roomsCount ?? 0}
               </span>
             </div>
             <div
-              className="p-1 border-l border-[#E8E0D8]"
+              className="p-1 border-l border-[#D9DED7]"
               title={`${property.occupiedBeds ?? 0} Occupied • ${property.availableBeds ?? 0} Available`}
             >
-              <span className="text-[10px] text-[#285F49] font-medium block">Beds</span>
-              <span className="text-xs font-bold text-[#285F49]">
+              <span className="text-[10px] text-[#28513D] font-medium block">Beds</span>
+              <span className="text-xs font-bold text-[#28513D]">
                 {property.totalBeds ?? property.bedsCount ?? 0}
               </span>
             </div>
@@ -263,7 +263,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
               {displayedAmenities.map((amenity, idx) => (
                 <span
                   key={`${amenity}-${idx}`}
-                  className="px-2 py-0.5 text-[10px] font-semibold bg-[#F0D8C0]/40 text-[#285F49] border border-[#E8E0D8] rounded-md truncate max-w-[140px]"
+                  className="px-2 py-0.5 text-[10px] font-semibold bg-[#F0D8C0]/40 text-[#28513D] border border-[#D9DED7] rounded-md truncate max-w-[140px]"
                   title={amenity}
                 >
                   {amenity}
@@ -277,7 +277,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                     e.stopPropagation();
                     setIsExpandedAmenities(!isExpandedAmenities);
                   }}
-                  className="px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 hover:text-[#285F49] bg-[#FAF7F2] hover:bg-[#F7EEE5] rounded-md border border-[#E8E0D8] transition-colors cursor-pointer"
+                  className="px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 hover:text-[#28513D] bg-[#F5F1E8] hover:bg-[#F5F1E8] rounded-md border border-[#D9DED7] transition-colors cursor-pointer"
                   title={
                     isExpandedAmenities
                       ? "Collapse amenities"
@@ -292,21 +292,21 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         </div>
 
         {/* Action Buttons Toolbar - Pinned consistently at bottom */}
-        <div className="mt-auto pt-3.5 border-t border-[#E8E0D8] flex items-center justify-between gap-1.5 sm:gap-2">
+        <div className="mt-auto pt-3.5 border-t border-[#D9DED7] flex items-center justify-between gap-1.5 sm:gap-2">
           {/* View Dashboard / Analytics */}
           <button
             onClick={() => onViewDashboard(property)}
-            className="flex-1 min-w-[85px] h-9 rounded-xl bg-[#F7EEE5] hover:bg-[#EFE2D4] text-[#285F49] border border-[#E8E0D8] font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs"
+            className="flex-1 min-w-[85px] h-9 rounded-xl bg-[#F5F1E8] hover:bg-[#EFE2D4] text-[#28513D] border border-[#D9DED7] font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs"
             title="View Property Analytics & Metrics"
           >
-            <BarChart3 size={14} className="shrink-0 text-[#285F49]" />
+            <BarChart3 size={14} className="shrink-0 text-[#28513D]" />
             <span>Dashboard</span>
           </button>
 
           {/* View Details */}
           <button
             onClick={() => onViewDetails(property)}
-            className="w-9 h-9 shrink-0 rounded-xl border border-[#E8E0D8] hover:bg-[#FAF7F2] text-slate-600 hover:text-[#111827] flex items-center justify-center transition cursor-pointer"
+            className="w-9 h-9 shrink-0 rounded-xl border border-[#D9DED7] hover:bg-[#F5F1E8] text-slate-600 hover:text-[#17251D] flex items-center justify-center transition cursor-pointer"
             title="View Full Details & Photos"
             aria-label="View Full Details"
           >
@@ -316,7 +316,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           {/* Edit */}
           <button
             onClick={() => onEdit(property)}
-            className="w-9 h-9 shrink-0 rounded-xl border border-[#E8E0D8] hover:bg-[#FAF7F2] text-slate-600 hover:text-[#111827] flex items-center justify-center transition cursor-pointer"
+            className="w-9 h-9 shrink-0 rounded-xl border border-[#D9DED7] hover:bg-[#F5F1E8] text-slate-600 hover:text-[#17251D] flex items-center justify-center transition cursor-pointer"
             title="Edit Property & Photos"
             aria-label="Edit Property"
           >
@@ -329,7 +329,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             disabled={isStatusChanging}
             className={`w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition cursor-pointer ${
               isActive
-                ? "border-[#C5DCCE] text-[#285F49] bg-[#EEF4F1] hover:bg-[#E2EDE8]"
+                ? "border-[#C5DCCE] text-[#28513D] bg-[#EEF4F1] hover:bg-[#E2EDE8]"
                 : "border-slate-300 text-slate-400 hover:text-slate-700 hover:bg-slate-100"
             }`}
             title={isActive ? "Set to INACTIVE" : "Set to ACTIVE"}

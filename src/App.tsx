@@ -17,6 +17,11 @@ import ResidentDirectoryPage from './modules/residents/pages/ResidentDirectoryPa
 import EnquiryManagementPage from './modules/enquiries/pages/EnquiryManagementPage'
 import EnquiryDetailPage from './modules/enquiries/pages/EnquiryDetailPage'
 import SettingsPage from './modules/settings/pages/SettingsPage'
+import PgSubscriptionPage from './modules/subscription/pages/PgSubscriptionPage'
+import SuperAdminPaymentsPage from './modules/subscription/pages/SuperAdminPaymentsPage'
+import SuperAdminTenantSubscriptionsPage from './modules/subscription/pages/SuperAdminTenantSubscriptionsPage'
+import SuperAdminPlansPage from './modules/subscription/pages/SuperAdminPlansPage'
+import SuspensionNoticeScreen from './modules/resident/pages/SuspensionNoticeScreen'
 import Layout from './components/Layout/Layout'
 import { PublicLayout } from './modules/publicWebsite/components/layout/PublicLayout'
 import HomePage from './modules/publicWebsite/pages/HomePage'
@@ -126,6 +131,9 @@ function App() {
         <Route path="/enquiries" element={<EnquiryManagementPage />} />
         <Route path="/enquiries/:enquiryId" element={<EnquiryDetailPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/subscription" element={<PgSubscriptionPage />} />
+        <Route path="/subscription/plans" element={<PgSubscriptionPage defaultTab="plans" />} />
+        <Route path="/subscription/history" element={<PgSubscriptionPage defaultTab="history" />} />
       </Route>
 
       {/* Platform Owner / Super Admin Console under single persistent Layout */}
@@ -138,7 +146,14 @@ function App() {
       >
         <Route path="/admin" element={<SuperAdminPage />} />
         <Route path="/admin/listings" element={<FreeListingsPage />} />
+        <Route path="/admin/subscriptions" element={<SuperAdminPaymentsPage />} />
+        <Route path="/admin/subscriptions/pending" element={<Navigate to="/admin/subscriptions" replace />} />
+        <Route path="/admin/subscriptions/tenants" element={<SuperAdminTenantSubscriptionsPage />} />
+        <Route path="/admin/subscriptions/plans" element={<SuperAdminPlansPage />} />
       </Route>
+
+      {/* Suspended Resident Notice Screen */}
+      <Route path="/suspended" element={<SuspensionNoticeScreen />} />
 
       <Route
         path="*"

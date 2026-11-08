@@ -4,35 +4,63 @@
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
 
-  /* FlatX Brand Colors */
-  --color-primary-green: #285F49;
-  --color-primary-green-hover: #1F4B39;
-  --color-primary-green-active: #17372A;
-  --color-primary-green-light: #347A5E;
+  /* Residoz Design System v1.0 — Botanical Palette */
+  --color-primary: #28513D;
+  --color-primary-pressed: #19382A;
+  --color-primary-container: #DCE6DE;
+  --color-on-primary: #FDFCF8;
 
-  --color-warm-cream: #F7EEE5;
-  --color-warm-cream-light: #FBF6F0;
-  --color-warm-cream-dark: #EDE0D2;
+  --color-bg-canvas: #F5F1E8;
+  --color-bg-mist: #E8EEE7;
+  --color-surface: #FBF9F3;
+  --color-surface-2: #DCE6DE;
+  --color-border-line: #D9DED7;
+  --color-border-light: #F0F2EE;
 
-  --color-soft-peach: #F0D8C0;
-  --color-soft-peach-light: #FAF2EB;
-  --color-soft-peach-dark: #E4C3A3;
+  --color-text-ink: #17251D;
+  --color-text-secondary: #647168;
+  --color-text-stone: #8B928C;
+  --color-disabled-ink: #AAB3AC;
 
-  --color-warm-border: #E8E0D8;
-  --color-warm-border-light: #F2ECE5;
+  --color-secondary-sage: #8EA697;
+  --color-accent-brass: #B08A52;
+  --color-accent-dark: #846431;
 
-  --color-primary-text: #111827;
+  --color-success-sage: #47745A;
+  --color-warning-ochre: #B38442;
+  --color-warn-bg: #FDF3E2;
+  --color-danger-terra: #A64A42;
+  --color-danger-bg: #F3E3DE;
+
+  /* Backward Compatibility Aliases aligned to Design System v1.0 */
+  --color-primary-green: #28513D;
+  --color-primary-green-hover: #19382A;
+  --color-primary-green-active: #19382A;
+  --color-primary-green-light: #47745A;
+
+  --color-warm-cream: #F5F1E8;
+  --color-warm-cream-light: #FBF9F3;
+  --color-warm-cream-dark: #EDE8DA;
+
+  --color-soft-peach: #DCE6DE;
+  --color-soft-peach-light: #E8EEE7;
+  --color-soft-peach-dark: #C5D3C7;
+
+  --color-warm-border: #D9DED7;
+  --color-warm-border-light: #F0F2EE;
+
+  --color-primary-text: #17251D;
 }
 
 :root {
-  --primary-green: #285F49;
-  --primary-green-hover: #1F4B39;
-  --primary-green-active: #17372A;
-  --warm-cream: #F7EEE5;
-  --primary-text: #111827;
-  --white-surface: #FFFFFF;
-  --soft-peach: #F0D8C0;
-  --warm-border: #E8E0D8;
+  --primary-green: #28513D;
+  --primary-green-hover: #19382A;
+  --primary-green-active: #19382A;
+  --warm-cream: #F5F1E8;
+  --primary-text: #17251D;
+  --white-surface: #FBF9F3;
+  --soft-peach: #DCE6DE;
+  --warm-border: #D9DED7;
 }
 
 html, body, #root {
@@ -41,7 +69,7 @@ html, body, #root {
   padding: 0;
   overflow: hidden;
   font-family: var(--font-sans);
-  color: #111827;
+  color: #17251D;
   background-color: #FFFFFF;
 }
 
@@ -54,11 +82,11 @@ html, body, #root {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #E8E0D8;
+  background: #D9DED7;
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #D9CEC3;
+  background: #C2C8C0;
 }
 
 /* Hide scrollbar utility */
@@ -72,26 +100,65 @@ html, body, #root {
   scrollbar-width: none !important; /* Firefox */
 }
 
-/* Smooth page transitions between navigations */
+/* Smooth, lightweight page transitions between navigations */
 @keyframes pageEnter {
   0% {
-    opacity: 0;
-    transform: translateY(6px);
+    opacity: 0.6;
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
 .animate-page-enter {
-  animation: pageEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: opacity, transform;
+  animation: pageEnter 0.14s ease-out forwards;
+}
+
+/* Premium Residoz Minimal Loader Animations */
+@keyframes residozSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes residozLogoPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.92;
+  }
+}
+
+@keyframes residozGlowPulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.65;
+  }
+}
+
+.animate-residoz-spin {
+  animation: residozSpin 1.4s linear infinite;
+}
+
+.animate-residoz-logo-pulse {
+  animation: residozLogoPulse 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-residoz-glow-pulse {
+  animation: residozGlowPulse 2.8s ease-in-out infinite;
 }
 
 /* Ensure SweetAlert modals & toasts always appear above all fixed z-9999 dialog backdrops */
 .swal2-container {
   z-index: 100000 !important;
 }
-
-

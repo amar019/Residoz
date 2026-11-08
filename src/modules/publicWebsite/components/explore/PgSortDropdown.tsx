@@ -38,8 +38,8 @@ export const PgSortDropdown: React.FC<PgSortDropdownProps> = ({
   };
 
   return (
-    <div className="flex items-center gap-2 bg-white px-3.5 py-2 sm:py-2.5 rounded-2xl border border-[#E8E0D8] text-xs font-semibold text-gray-700 shadow-xs hover:border-gray-300 transition-colors shrink-0">
-      <div className="w-6 h-6 rounded-lg bg-[#FAF5EE] flex items-center justify-center text-[#285F49] shrink-0">
+    <div className="flex items-center gap-2 bg-white px-3.5 py-2 sm:py-2.5 rounded-2xl border border-[#D9DED7] text-xs font-semibold text-gray-700 shadow-xs hover:border-gray-300 transition-colors shrink-0">
+      <div className="w-6 h-6 rounded-lg bg-[#F5F1E8] flex items-center justify-center text-[#28513D] shrink-0">
         <ArrowDownUp className="w-3.5 h-3.5" />
       </div>
       <span className="text-gray-400 font-medium hidden sm:inline">Sort by:</span>

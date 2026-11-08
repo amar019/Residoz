@@ -108,7 +108,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
   return (
     <div
       ref={containerRef}
-      className="bg-[#FAF7F2] border border-[#E8E0D8] rounded-2xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-2xs"
+      className="bg-[#F5F1E8] border border-[#D9DED7] rounded-2xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-2xs"
     >
       {/* Breadcrumb path items */}
       <div className="flex items-center flex-wrap gap-1.5 text-xs">
@@ -121,12 +121,12 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
             }
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl font-bold transition cursor-pointer select-none ${
               openDropdown === "property"
-                ? "bg-[#285F49] text-white shadow-xs"
-                : "text-slate-800 hover:bg-[#F7EEE5] hover:text-[#285F49]"
+                ? "bg-[#28513D] text-white shadow-xs"
+                : "text-slate-800 hover:bg-[#F5F1E8] hover:text-[#28513D]"
             }`}
             title="Switch Property"
           >
-            <PropertyIcon size={14} className={openDropdown === "property" ? "text-white" : "text-[#285F49]"} />
+            <PropertyIcon size={14} className={openDropdown === "property" ? "text-white" : "text-[#28513D]"} />
             <span className="truncate max-w-[140px]">
               {selectedProperty ? selectedProperty.name : "Select Property"}
             </span>
@@ -134,7 +134,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
           </button>
 
           {openDropdown === "property" && (
-            <div className="absolute left-0 top-full mt-1.5 w-60 max-h-60 overflow-y-auto bg-white border border-[#E8E0D8] rounded-2xl shadow-lg z-50 py-1.5 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute left-0 top-full mt-1.5 w-60 max-h-60 overflow-y-auto bg-white border border-[#D9DED7] rounded-2xl shadow-lg z-50 py-1.5 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Switch Property
               </div>
@@ -154,19 +154,19 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition cursor-pointer ${
                         isSelected
-                          ? "bg-[#F7EEE5] text-[#285F49] font-bold"
-                          : "text-slate-700 hover:bg-[#FAF7F2]"
+                          ? "bg-[#F5F1E8] text-[#28513D] font-bold"
+                          : "text-slate-700 hover:bg-[#F5F1E8]"
                       }`}
                     >
                       <div className="flex items-center gap-1.5 truncate min-w-0">
                         <span className="truncate">{p.name}</span>
                         {code && (
-                          <span className="font-mono text-[9px] px-1 py-0.2 rounded bg-white text-[#285F49] border border-[#E8E0D8] shrink-0 font-bold">
+                          <span className="font-mono text-[9px] px-1 py-0.2 rounded bg-white text-[#28513D] border border-[#D9DED7] shrink-0 font-bold">
                             {code}
                           </span>
                         )}
                       </div>
-                      {isSelected && <Check size={13} className="text-[#285F49] shrink-0" />}
+                      {isSelected && <Check size={13} className="text-[#28513D] shrink-0" />}
                     </button>
                   );
                 })
@@ -186,12 +186,12 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
             }
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl font-bold transition cursor-pointer select-none ${
               openDropdown === "building"
-                ? "bg-[#285F49] text-white shadow-xs"
-                : "text-slate-800 hover:bg-[#F7EEE5] hover:text-[#285F49]"
+                ? "bg-[#28513D] text-white shadow-xs"
+                : "text-slate-800 hover:bg-[#F5F1E8] hover:text-[#28513D]"
             }`}
             title="Switch Building"
           >
-            <Building2 size={14} className={openDropdown === "building" ? "text-white" : "text-[#285F49]"} />
+            <Building2 size={14} className={openDropdown === "building" ? "text-white" : "text-[#28513D]"} />
             <span className="truncate max-w-[130px]">
               {selectedBuilding ? selectedBuilding.name : "Select Building"}
             </span>
@@ -199,7 +199,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
           </button>
 
           {openDropdown === "building" && (
-            <div className="absolute left-0 top-full mt-1.5 w-52 max-h-60 overflow-y-auto bg-white border border-[#E8E0D8] rounded-2xl shadow-lg z-50 py-1.5 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute left-0 top-full mt-1.5 w-52 max-h-60 overflow-y-auto bg-white border border-[#D9DED7] rounded-2xl shadow-lg z-50 py-1.5 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Switch Building
               </div>
@@ -218,12 +218,12 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition cursor-pointer ${
                         isSelected
-                          ? "bg-[#F7EEE5] text-[#285F49] font-bold"
-                          : "text-slate-700 hover:bg-[#FAF7F2]"
+                          ? "bg-[#F5F1E8] text-[#28513D] font-bold"
+                          : "text-slate-700 hover:bg-[#F5F1E8]"
                       }`}
                     >
                       <span className="truncate">{b.name}</span>
-                      {isSelected && <Check size={13} className="text-[#285F49] shrink-0" />}
+                      {isSelected && <Check size={13} className="text-[#28513D] shrink-0" />}
                     </button>
                   );
                 })
@@ -243,12 +243,12 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
             }
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl font-bold transition cursor-pointer select-none ${
               openDropdown === "floor"
-                ? "bg-[#285F49] text-white shadow-xs"
-                : "text-slate-800 hover:bg-[#F7EEE5] hover:text-[#285F49]"
+                ? "bg-[#28513D] text-white shadow-xs"
+                : "text-slate-800 hover:bg-[#F5F1E8] hover:text-[#28513D]"
             }`}
             title="Switch Floor"
           >
-            <Layers size={14} className={openDropdown === "floor" ? "text-white" : "text-[#285F49]"} />
+            <Layers size={14} className={openDropdown === "floor" ? "text-white" : "text-[#28513D]"} />
             <span className="truncate max-w-[120px]">
               {selectedFloor
                 ? selectedFloor.name || `Floor ${selectedFloor.floorNumber}`
@@ -258,7 +258,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
           </button>
 
           {openDropdown === "floor" && (
-            <div className="absolute left-0 top-full mt-1.5 w-52 max-h-60 overflow-y-auto bg-white border border-[#E8E0D8] rounded-2xl shadow-lg z-50 py-1.5 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute left-0 top-full mt-1.5 w-52 max-h-60 overflow-y-auto bg-white border border-[#D9DED7] rounded-2xl shadow-lg z-50 py-1.5 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Switch Floor
               </div>
@@ -278,12 +278,12 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition cursor-pointer ${
                         isSelected
-                          ? "bg-[#F7EEE5] text-[#285F49] font-bold"
-                          : "text-slate-700 hover:bg-[#FAF7F2]"
+                          ? "bg-[#F5F1E8] text-[#28513D] font-bold"
+                          : "text-slate-700 hover:bg-[#F5F1E8]"
                       }`}
                     >
                       <span className="truncate">{label}</span>
-                      {isSelected && <Check size={13} className="text-[#285F49] shrink-0" />}
+                      {isSelected && <Check size={13} className="text-[#28513D] shrink-0" />}
                     </button>
                   );
                 })
@@ -303,12 +303,12 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
             }
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl font-bold transition cursor-pointer select-none ${
               openDropdown === "room"
-                ? "bg-[#285F49] text-white shadow-xs"
-                : "text-slate-800 hover:bg-[#F7EEE5] hover:text-[#285F49]"
+                ? "bg-[#28513D] text-white shadow-xs"
+                : "text-slate-800 hover:bg-[#F5F1E8] hover:text-[#28513D]"
             }`}
             title="Switch Room"
           >
-            <DoorOpen size={14} className={openDropdown === "room" ? "text-white" : "text-[#285F49]"} />
+            <DoorOpen size={14} className={openDropdown === "room" ? "text-white" : "text-[#28513D]"} />
             <span className="truncate max-w-[120px]">
               {selectedRoom ? `Room ${selectedRoom.roomNumber}` : "Select Room"}
             </span>
@@ -316,7 +316,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
           </button>
 
           {openDropdown === "room" && (
-            <div className="absolute left-0 top-full mt-1.5 w-56 max-h-60 overflow-y-auto bg-white border border-[#E8E0D8] rounded-2xl shadow-lg z-50 py-1.5 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute left-0 top-full mt-1.5 w-56 max-h-60 overflow-y-auto bg-white border border-[#D9DED7] rounded-2xl shadow-lg z-50 py-1.5 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Switch Room
               </div>
@@ -335,14 +335,14 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition cursor-pointer ${
                         isSelected
-                          ? "bg-[#F7EEE5] text-[#285F49] font-bold"
-                          : "text-slate-700 hover:bg-[#FAF7F2]"
+                          ? "bg-[#F5F1E8] text-[#28513D] font-bold"
+                          : "text-slate-700 hover:bg-[#F5F1E8]"
                       }`}
                     >
                       <span className="truncate">
                         Room {r.roomNumber} ({r.roomType || "Standard"})
                       </span>
-                      {isSelected && <Check size={13} className="text-[#285F49] shrink-0" />}
+                      {isSelected && <Check size={13} className="text-[#28513D] shrink-0" />}
                     </button>
                   );
                 })

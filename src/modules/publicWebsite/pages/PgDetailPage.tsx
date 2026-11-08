@@ -123,7 +123,7 @@ export const PgDetailPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#FAFAF8] py-8">
+      <div className="min-h-screen bg-[#FDFCF8] py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-pulse space-y-6">
           <div className="h-5 bg-gray-200 rounded-md w-64" />
           <div className="space-y-2">
@@ -150,8 +150,8 @@ export const PgDetailPage: React.FC = () => {
 
   if (isError || !pg) {
     return (
-      <div className="min-h-[75vh] flex items-center justify-center bg-[#FAFAF8] px-4">
-        <div className="bg-white p-8 sm:p-10 rounded-3xl border border-[#E8E0D8] text-center max-w-md shadow-xs space-y-4">
+      <div className="min-h-[75vh] flex items-center justify-center bg-[#FDFCF8] px-4">
+        <div className="bg-white p-8 sm:p-10 rounded-3xl border border-[#D9DED7] text-center max-w-md shadow-xs space-y-4">
           <div className="w-14 h-14 rounded-full bg-rose-50 flex items-center justify-center mx-auto text-rose-600">
             <AlertCircle className="w-8 h-8" />
           </div>
@@ -166,7 +166,7 @@ export const PgDetailPage: React.FC = () => {
           </div>
           <Link
             to="/explore"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold transition-colors shadow-xs"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold transition-colors shadow-xs"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to PG Directory</span>
@@ -271,17 +271,17 @@ export const PgDetailPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] py-6 sm:py-8">
+    <div className="min-h-screen bg-[#FDFCF8] py-6 sm:py-8">
       <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* 1. TOP BREADCRUMB & HEADER ACTIONS */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <nav className="flex items-center gap-1.5 text-xs text-gray-500 font-medium">
-            <Link to="/" className="hover:text-[#285F49] flex items-center gap-1 transition-colors">
+            <Link to="/" className="hover:text-[#28513D] flex items-center gap-1 transition-colors">
               <Home className="w-3.5 h-3.5" />
               <span>Home</span>
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
-            <Link to="/explore" className="hover:text-[#285F49] transition-colors">
+            <Link to="/explore" className="hover:text-[#28513D] transition-colors">
               Explore PGs
             </Link>
             {pg.address?.city && (
@@ -289,7 +289,7 @@ export const PgDetailPage: React.FC = () => {
                 <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
                 <Link
                   to={`/explore?city=${encodeURIComponent(pg.address.city)}`}
-                  className="hover:text-[#285F49] transition-colors"
+                  className="hover:text-[#28513D] transition-colors"
                 >
                   {pg.address.city}
                 </Link>
@@ -306,7 +306,7 @@ export const PgDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={handleShare}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E8E0D8] text-xs font-semibold text-gray-700 hover:bg-[#FAF8F5] shadow-2xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D9DED7] text-xs font-semibold text-gray-700 hover:bg-[#F5F1E8] shadow-2xs transition-colors"
             >
               {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5 text-gray-500" />}
               <span>{copiedLink ? "Link Copied" : "Share"}</span>
@@ -315,7 +315,7 @@ export const PgDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={handleCopyAddress}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E8E0D8] text-xs font-semibold text-gray-700 hover:bg-[#FAF8F5] shadow-2xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D9DED7] text-xs font-semibold text-gray-700 hover:bg-[#F5F1E8] shadow-2xs transition-colors"
             >
               {copiedAddress ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-gray-500" />}
               <span>{copiedAddress ? "Address Copied" : "Copy Address"}</span>
@@ -325,7 +325,7 @@ export const PgDetailPage: React.FC = () => {
               type="button"
               onClick={() => setIsFavorite(!isFavorite)}
               aria-label="Save to Wishlist"
-              className="p-2 rounded-xl bg-white border border-[#E8E0D8] text-gray-700 hover:bg-[#FAF8F5] shadow-2xs transition-colors"
+              className="p-2 rounded-xl bg-white border border-[#D9DED7] text-gray-700 hover:bg-[#F5F1E8] shadow-2xs transition-colors"
             >
               <Heart
                 className={`w-4 h-4 transition-colors ${isFavorite ? "fill-rose-500 text-rose-500" : "text-gray-600 hover:text-rose-500"
@@ -342,7 +342,7 @@ export const PgDetailPage: React.FC = () => {
           </h1>
 
           <div className="flex items-center gap-1.5 text-xs sm:text-sm text-gray-600 font-medium">
-            <MapPin className="w-4 h-4 text-[#285F49] shrink-0" />
+            <MapPin className="w-4 h-4 text-[#28513D] shrink-0" />
             <span>{locationString}</span>
           </div>
         </div>
@@ -350,11 +350,11 @@ export const PgDetailPage: React.FC = () => {
         {/* 3. HERO SECTION: LEFT (IMPORTANT INFO CARD) + RIGHT (IMAGE GALLERY SECTION) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* LEFT: CARD WITH ONLY IMPORTANT INFORMATION (~50% width: lg:col-span-6) */}
-          <div className="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-7 border border-[#E8E0D8] shadow-xs space-y-5 flex flex-col justify-between">
+          <div className="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-7 border border-[#D9DED7] shadow-xs space-y-5 flex flex-col justify-between">
             {/* Badges Header */}
             <div className="flex flex-wrap items-center gap-2">
               {pg.pgType && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#FAF5EE] text-gray-800 border border-[#E8E0D8]">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#F5F1E8] text-gray-800 border border-[#D9DED7]">
                   {genderInfo.icon}
                   <span>{genderInfo.label}</span>
                 </span>
@@ -364,7 +364,7 @@ export const PgDetailPage: React.FC = () => {
                 <span
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-2xs ${
                     isAvailable
-                      ? "bg-[#E7EEE8] text-[#285F49] border-[#285F49]/20"
+                      ? "bg-[#E7EEE8] text-[#28513D] border-[#28513D]/20"
                       : "bg-gray-100 text-gray-600 border-gray-200"
                   }`}
                 >
@@ -381,8 +381,8 @@ export const PgDetailPage: React.FC = () => {
               )}
 
               {isCommunity && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#FAF5EE] text-gray-700 border border-[#E8E0D8]">
-                  <Building2 className="w-3.5 h-3.5 text-[#285F49]" />
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#F5F1E8] text-gray-700 border border-[#D9DED7]">
+                  <Building2 className="w-3.5 h-3.5 text-[#28513D]" />
                   <span>Community Listing</span>
                 </span>
               )}
@@ -396,7 +396,7 @@ export const PgDetailPage: React.FC = () => {
             </div>
 
             {/* Monthly Rent & Security Deposit Box */}
-            <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EFE8DF] space-y-2">
+            <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF] space-y-2">
               <span className="text-[10px] uppercase font-bold tracking-wider text-gray-400 block">
                 Monthly Rent
               </span>
@@ -418,7 +418,7 @@ export const PgDetailPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex items-center justify-between text-xs text-gray-600 pt-2 border-t border-[#E8E0D8]">
+              <div className="flex items-center justify-between text-xs text-gray-600 pt-2 border-t border-[#D9DED7]">
                 <span>Security Deposit</span>
                 <span className="font-bold text-gray-800">
                   {typeof depositAmount === "number" && depositAmount > 0
@@ -430,12 +430,12 @@ export const PgDetailPage: React.FC = () => {
 
             {/* Core Important Information Highlights (2x2 Grid) */}
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="p-3 rounded-xl bg-white border border-[#E8E0D8] shadow-2xs">
+              <div className="p-3 rounded-xl bg-white border border-[#D9DED7] shadow-2xs">
                 <span className="text-[10px] font-bold uppercase text-gray-400 block">Accommodation</span>
                 <span className="text-xs font-bold text-gray-800 truncate block mt-0.5">{genderInfo.label}</span>
               </div>
 
-              <div className="p-3 rounded-xl bg-white border border-[#E8E0D8] shadow-2xs">
+              <div className="p-3 rounded-xl bg-white border border-[#D9DED7] shadow-2xs">
                 <span className="text-[10px] font-bold uppercase text-gray-400 block">Beds Available</span>
                 <span className="text-xs font-bold text-gray-800 truncate block mt-0.5">
                   {typeof availableBeds === "number"
@@ -444,14 +444,14 @@ export const PgDetailPage: React.FC = () => {
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl bg-white border border-[#E8E0D8] shadow-2xs">
+              <div className="p-3 rounded-xl bg-white border border-[#D9DED7] shadow-2xs">
                 <span className="text-[10px] font-bold uppercase text-gray-400 block">Total Rooms</span>
                 <span className="text-xs font-bold text-gray-800 truncate block mt-0.5">
                   {typeof pg.roomOptions?.totalRooms === "number" ? `${pg.roomOptions.totalRooms} Rooms` : "Multi-Room PG"}
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl bg-white border border-[#E8E0D8] shadow-2xs">
+              <div className="p-3 rounded-xl bg-white border border-[#D9DED7] shadow-2xs">
                 <span className="text-[10px] font-bold uppercase text-gray-400 block">House Timings</span>
                 <span className="text-xs font-bold text-gray-800 truncate block mt-0.5">
                   {pg.checkInTime ? `In ${pg.checkInTime}` : "Flexible Timings"}
@@ -460,15 +460,15 @@ export const PgDetailPage: React.FC = () => {
             </div>
 
             {/* Location with Copy Address Action */}
-            <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#FAF8F5] border border-[#EFE8DF]">
+            <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF]">
               <div className="flex items-center gap-2 min-w-0">
-                <MapPin className="w-4 h-4 text-[#285F49] shrink-0" />
+                <MapPin className="w-4 h-4 text-[#28513D] shrink-0" />
                 <span className="text-xs text-gray-700 truncate font-medium">{locationString}</span>
               </div>
               <button
                 type="button"
                 onClick={handleCopyAddress}
-                className="px-2.5 py-1 rounded-lg bg-white border border-[#E8E0D8] text-[11px] font-bold text-gray-700 hover:bg-gray-50 shrink-0 transition-colors shadow-2xs cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-white border border-[#D9DED7] text-[11px] font-bold text-gray-700 hover:bg-gray-50 shrink-0 transition-colors shadow-2xs cursor-pointer"
               >
                 {copiedAddress ? "Copied" : "Copy"}
               </button>
@@ -479,7 +479,7 @@ export const PgDetailPage: React.FC = () => {
               {phone ? (
                 <a
                   href={`tel:${phone}`}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold shadow-xs transition-all hover:shadow-md active:scale-98"
+                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-xs transition-all hover:shadow-md active:scale-98"
                 >
                   <Phone className="w-4 h-4" />
                   <span>Call Host ({phone})</span>
@@ -488,7 +488,7 @@ export const PgDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleCopyAddress}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold shadow-xs transition-all"
+                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-xs transition-all"
                 >
                   <Phone className="w-4 h-4" />
                   <span>Contact Host</span>
@@ -498,7 +498,7 @@ export const PgDetailPage: React.FC = () => {
               {email && (
                 <a
                   href={`mailto:${email}?subject=Enquiry regarding ${encodeURIComponent(pg.name)}`}
-                  className="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-[#FAF5EE] hover:bg-[#F2ECE5] text-[#285F49] border border-[#E8E0D8] text-xs font-bold transition-all shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-[#F5F1E8] hover:bg-[#F0F2EE] text-[#28513D] border border-[#D9DED7] text-xs font-bold transition-all shrink-0"
                 >
                   <Mail className="w-4 h-4" />
                   <span className="hidden sm:inline">Enquiry</span>
@@ -511,8 +511,8 @@ export const PgDetailPage: React.FC = () => {
           <div className="lg:col-span-6 space-y-3">
             {photoCount === 0 ? (
               /* Graceful Missing Images State */
-              <div className="w-full h-72 sm:h-96 lg:h-[430px] rounded-3xl bg-[#FAF5EE] border border-[#E8E0D8] flex flex-col items-center justify-center p-6 text-center">
-                <div className="w-16 h-16 rounded-2xl bg-white border border-[#E8E0D8] flex items-center justify-center text-[#285F49] shadow-2xs mb-3">
+              <div className="w-full h-72 sm:h-96 lg:h-[430px] rounded-3xl bg-[#F5F1E8] border border-[#D9DED7] flex flex-col items-center justify-center p-6 text-center">
+                <div className="w-16 h-16 rounded-2xl bg-white border border-[#D9DED7] flex items-center justify-center text-[#28513D] shadow-2xs mb-3">
                   <Building2 className="w-8 h-8" />
                 </div>
                 <h3 className="text-base font-bold text-gray-800 font-display">No Photographs Uploaded</h3>
@@ -523,7 +523,7 @@ export const PgDetailPage: React.FC = () => {
             ) : (
               <>
                 {/* Main Sliding Viewport */}
-                <div className="relative h-72 sm:h-[380px] lg:h-[420px] w-full rounded-3xl overflow-hidden bg-gray-950 border border-[#E8E0D8] shadow-xs select-none group">
+                <div className="relative h-72 sm:h-[380px] lg:h-[420px] w-full rounded-3xl overflow-hidden bg-gray-950 border border-[#D9DED7] shadow-xs select-none group">
                   {/* Sliding Track */}
                   <div
                     className="flex h-full w-full transition-transform duration-500 ease-out"
@@ -556,7 +556,7 @@ export const PgDetailPage: React.FC = () => {
                       onClick={() => setLightboxOpen(true)}
                       className="px-3 py-1.5 rounded-full text-xs font-bold bg-white/95 hover:bg-white text-gray-900 shadow-md backdrop-blur-xs flex items-center gap-1.5 transition-all hover:scale-102 cursor-pointer"
                     >
-                      <Camera className="w-3.5 h-3.5 text-[#285F49]" />
+                      <Camera className="w-3.5 h-3.5 text-[#28513D]" />
                       <span className="hidden sm:inline">Fullscreen</span>
                     </button>
                   </div>
@@ -614,7 +614,7 @@ export const PgDetailPage: React.FC = () => {
                         aria-label={`View photo ${idx + 1}`}
                         className={`relative h-14 w-20 sm:h-16 sm:w-24 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
                           activePhotoIdx === idx
-                            ? "border-[#285F49] ring-2 ring-[#285F49]/30 scale-102 shadow-sm opacity-100"
+                            ? "border-[#28513D] ring-2 ring-[#28513D]/30 scale-102 shadow-sm opacity-100"
                             : "border-transparent opacity-60 hover:opacity-100"
                         }`}
                       >
@@ -638,7 +638,7 @@ export const PgDetailPage: React.FC = () => {
           <div className="lg:col-span-8 space-y-8">
             {/* Description */}
             {pg.description && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8] shadow-xs space-y-3">
+              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7] shadow-xs space-y-3">
                 <h2 className="text-lg sm:text-xl font-bold text-gray-900 font-display">
                   About this Property
                 </h2>
@@ -649,7 +649,7 @@ export const PgDetailPage: React.FC = () => {
             )}
 
             {/* Room & Sharing Options */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8] shadow-xs space-y-5">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7] shadow-xs space-y-5">
               <div>
                 <h2 className="text-lg sm:text-xl font-bold text-gray-900 font-display">
                   Room & Sharing Options
@@ -664,14 +664,14 @@ export const PgDetailPage: React.FC = () => {
                   {roomTypesList.map((roomType, idx) => (
                       <div
                         key={idx}
-                        className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EFE8DF] space-y-3 flex flex-col justify-between"
+                        className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF] space-y-3 flex flex-col justify-between"
                       >
                         <div>
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-bold text-gray-900 uppercase tracking-wide">
                               {roomType}
                             </span>
-                            <Bed className="w-4 h-4 text-[#285F49]" />
+                            <Bed className="w-4 h-4 text-[#28513D]" />
                           </div>
                           <span className="inline-block mt-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                             Available for Occupancy
@@ -681,9 +681,9 @@ export const PgDetailPage: React.FC = () => {
                           </p>
                         </div>
 
-                        <div className="pt-2.5 border-t border-[#E8E0D8]">
+                        <div className="pt-2.5 border-t border-[#D9DED7]">
                           <span className="text-[10px] uppercase font-bold text-gray-400 block">Starting Rent</span>
-                          <span className="text-base font-extrabold text-[#285F49] font-display">
+                          <span className="text-base font-extrabold text-[#28513D] font-display">
                             {typeof startingRent === "number"
                               ? `₹${startingRent.toLocaleString("en-IN")}`
                               : "On request"}
@@ -695,14 +695,14 @@ export const PgDetailPage: React.FC = () => {
                   )}
                 </div>
               ) : (
-                <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EFE8DF] text-xs text-gray-600 leading-relaxed">
+                <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF] text-xs text-gray-600 leading-relaxed">
                   Room options and sharing configurations are available upon enquiry. Contact the property host directly to check current vacancies for single, double or multiple sharing rooms.
                 </div>
               )}
             </div>
 
             {/* Amenities & Facilities (Collapsible Accordion Section) */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8] shadow-xs transition-all duration-200">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7] shadow-xs transition-all duration-200">
               <button
                 type="button"
                 onClick={() => setAmenitiesExpanded(!amenitiesExpanded)}
@@ -711,7 +711,7 @@ export const PgDetailPage: React.FC = () => {
                 className="w-full flex items-center justify-between text-left group focus:outline-hidden cursor-pointer"
               >
                 <div className="space-y-1 pr-4">
-                  <h2 className="text-lg sm:text-xl font-bold text-gray-900 font-display group-hover:text-[#285F49] transition-colors">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900 font-display group-hover:text-[#28513D] transition-colors">
                     Amenities & Facilities
                   </h2>
                   <p className="text-xs sm:text-sm text-gray-500">
@@ -722,8 +722,8 @@ export const PgDetailPage: React.FC = () => {
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all ${
                     amenitiesExpanded
-                      ? "bg-[#E7EEE8] text-[#285F49]"
-                      : "bg-[#FAF8F5] text-gray-500 border border-[#EFE8DF] group-hover:border-[#285F49]/40 group-hover:text-[#285F49]"
+                      ? "bg-[#E7EEE8] text-[#28513D]"
+                      : "bg-[#F5F1E8] text-gray-500 border border-[#EFE8DF] group-hover:border-[#28513D]/40 group-hover:text-[#28513D]"
                   }`}
                 >
                   {amenitiesExpanded ? (
@@ -738,7 +738,7 @@ export const PgDetailPage: React.FC = () => {
                 id="amenities-content"
                 className={`grid transition-all duration-300 ease-in-out ${
                   amenitiesExpanded
-                    ? "grid-rows-[1fr] opacity-100 pt-5 border-t border-[#F2ECE5] mt-5"
+                    ? "grid-rows-[1fr] opacity-100 pt-5 border-t border-[#F0F2EE] mt-5"
                     : "grid-rows-[0fr] opacity-0"
                 }`}
               >
@@ -750,9 +750,9 @@ export const PgDetailPage: React.FC = () => {
                         return (
                           <div
                             key={idx}
-                            className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#EFE8DF] transition-colors hover:bg-white"
+                            className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF] transition-colors hover:bg-white"
                           >
-                            <div className="w-8 h-8 rounded-xl bg-white border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shrink-0 shadow-2xs">
+                            <div className="w-8 h-8 rounded-xl bg-white border border-[#D9DED7] text-[#28513D] flex items-center justify-center shrink-0 shadow-2xs">
                               {info.icon}
                             </div>
                             <span className="text-xs font-bold text-gray-800">{info.label}</span>
@@ -768,7 +768,7 @@ export const PgDetailPage: React.FC = () => {
             </div>
 
             {/* House Rules & Policies (Collapsible Accordion Section) */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8] shadow-xs transition-all duration-200">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7] shadow-xs transition-all duration-200">
               <button
                 type="button"
                 onClick={() => setRulesExpanded(!rulesExpanded)}
@@ -777,7 +777,7 @@ export const PgDetailPage: React.FC = () => {
                 className="w-full flex items-center justify-between text-left group focus:outline-hidden cursor-pointer"
               >
                 <div className="space-y-1 pr-4">
-                  <h2 className="text-lg sm:text-xl font-bold text-gray-900 font-display group-hover:text-[#285F49] transition-colors">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900 font-display group-hover:text-[#28513D] transition-colors">
                     House Rules & Policies
                   </h2>
                   <p className="text-xs sm:text-sm text-gray-500">
@@ -788,8 +788,8 @@ export const PgDetailPage: React.FC = () => {
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all ${
                     rulesExpanded
-                      ? "bg-[#E7EEE8] text-[#285F49]"
-                      : "bg-[#FAF8F5] text-gray-500 border border-[#EFE8DF] group-hover:border-[#285F49]/40 group-hover:text-[#285F49]"
+                      ? "bg-[#E7EEE8] text-[#28513D]"
+                      : "bg-[#F5F1E8] text-gray-500 border border-[#EFE8DF] group-hover:border-[#28513D]/40 group-hover:text-[#28513D]"
                   }`}
                 >
                   {rulesExpanded ? (
@@ -804,15 +804,15 @@ export const PgDetailPage: React.FC = () => {
                 id="rules-content"
                 className={`grid transition-all duration-300 ease-in-out ${
                   rulesExpanded
-                    ? "grid-rows-[1fr] opacity-100 pt-5 border-t border-[#F2ECE5] mt-5"
+                    ? "grid-rows-[1fr] opacity-100 pt-5 border-t border-[#F0F2EE] mt-5"
                     : "grid-rows-[0fr] opacity-0"
                 }`}
               >
                 <div className="overflow-hidden space-y-5 pt-1">
                   {/* Check-in / Check-out timing cards (only show if data present) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EFE8DF] flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-white border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shrink-0">
+                    <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF] flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-xl bg-white border border-[#D9DED7] text-[#28513D] flex items-center justify-center shrink-0">
                         <Clock className="w-4 h-4" />
                       </div>
                       <div>
@@ -823,8 +823,8 @@ export const PgDetailPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EFE8DF] flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-white border border-[#E8E0D8] text-[#285F49] flex items-center justify-center shrink-0">
+                    <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF] flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-xl bg-white border border-[#D9DED7] text-[#28513D] flex items-center justify-center shrink-0">
                         <Clock className="w-4 h-4" />
                       </div>
                       <div>
@@ -842,8 +842,8 @@ export const PgDetailPage: React.FC = () => {
                       <span className="text-xs font-bold uppercase tracking-wider text-gray-700">Property Guidelines:</span>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-700">
                         {pg.rules.map((rule, idx) => (
-                          <div key={idx} className="flex items-start gap-2 p-2.5 rounded-xl bg-white border border-[#E8E0D8]/70">
-                            <CheckCircle className="w-3.5 h-3.5 text-[#285F49] shrink-0 mt-0.5" />
+                          <div key={idx} className="flex items-start gap-2 p-2.5 rounded-xl bg-white border border-[#D9DED7]/70">
+                            <CheckCircle className="w-3.5 h-3.5 text-[#28513D] shrink-0 mt-0.5" />
                             <span>{rule}</span>
                           </div>
                         ))}
@@ -860,9 +860,9 @@ export const PgDetailPage: React.FC = () => {
 
           {/* RIGHT COLUMN: ~32% (lg:col-span-4) - STICKY ENQUIRY / CONTACT PANEL (HIGHEST PRIORITY) */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="sticky top-24 bg-white rounded-3xl p-6 sm:p-7 border border-[#E8E0D8] shadow-md space-y-5">
+            <div className="sticky top-24 bg-white rounded-3xl p-6 sm:p-7 border border-[#D9DED7] shadow-md space-y-5">
               {/* 1. Monthly Rent (Prominent) */}
-              <div className="pb-4 border-b border-[#E8E0D8]">
+              <div className="pb-4 border-b border-[#D9DED7]">
                 <span className="text-[11px] uppercase font-bold tracking-wider text-gray-400 block">
                   Monthly Rent
                 </span>
@@ -885,7 +885,7 @@ export const PgDetailPage: React.FC = () => {
                 </div>
 
                 {/* 2. Security Deposit (Secondary) */}
-                <div className="flex items-center justify-between text-xs text-gray-600 mt-3 pt-3 border-t border-[#F2ECE5]">
+                <div className="flex items-center justify-between text-xs text-gray-600 mt-3 pt-3 border-t border-[#F0F2EE]">
                   <span>Security Deposit</span>
                   <span className="font-bold text-gray-800">
                     {typeof depositAmount === "number" && depositAmount > 0
@@ -905,7 +905,7 @@ export const PgDetailPage: React.FC = () => {
               {typeof availableBeds === "number" && (
                 <div
                   className={`p-3.5 rounded-2xl flex items-center gap-3 border ${isAvailable
-                    ? "bg-[#E7EEE8] border-[#285F49]/20 text-[#285F49]"
+                    ? "bg-[#E7EEE8] border-[#28513D]/20 text-[#28513D]"
                     : "bg-rose-50 border-rose-200 text-rose-700"
                     }`}
                 >
@@ -926,8 +926,8 @@ export const PgDetailPage: React.FC = () => {
                 <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
                   Property Host
                 </span>
-                <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#FAF8F5] border border-[#EFE8DF]">
-                  <div className="w-10 h-10 rounded-xl bg-[#E7EEE8] text-[#285F49] font-bold text-sm flex items-center justify-center shrink-0 font-display">
+                <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF]">
+                  <div className="w-10 h-10 rounded-xl bg-[#E7EEE8] text-[#28513D] font-bold text-sm flex items-center justify-center shrink-0 font-display">
                     {(hostName || "R").charAt(0).toUpperCase()}
                   </div>
                   <div className="flex flex-col truncate">
@@ -949,7 +949,7 @@ export const PgDetailPage: React.FC = () => {
                 {phone ? (
                   <a
                     href={`tel:${phone}`}
-                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold shadow-xs transition-all hover:shadow-md active:scale-98"
+                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-xs transition-all hover:shadow-md active:scale-98"
                   >
                     <Phone className="w-4 h-4" />
                     <span>Contact PG Owner ({phone})</span>
@@ -958,7 +958,7 @@ export const PgDetailPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleCopyAddress}
-                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold shadow-xs transition-all"
+                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-xs transition-all"
                   >
                     <Phone className="w-4 h-4" />
                     <span>Contact Host for Visit</span>
@@ -969,7 +969,7 @@ export const PgDetailPage: React.FC = () => {
                 {email ? (
                   <a
                     href={`mailto:${email}?subject=Enquiry regarding ${encodeURIComponent(pg.name)}`}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#FAF5EE] hover:bg-[#F2ECE5] text-[#285F49] border border-[#E8E0D8] text-xs font-bold transition-all"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#F5F1E8] hover:bg-[#F0F2EE] text-[#28513D] border border-[#D9DED7] text-xs font-bold transition-all"
                   >
                     <Mail className="w-4 h-4" />
                     <span>Send Enquiry</span>
@@ -980,7 +980,7 @@ export const PgDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleCopyAddress}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white hover:bg-gray-50 text-gray-700 border border-[#E8E0D8] text-xs font-semibold transition-all"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white hover:bg-gray-50 text-gray-700 border border-[#D9DED7] text-xs font-semibold transition-all"
                 >
                   {copiedAddress ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-gray-500" />}
                   <span>{copiedAddress ? "Address Copied!" : "Copy Property Address"}</span>
@@ -988,13 +988,13 @@ export const PgDetailPage: React.FC = () => {
               </div>
 
               {/* Trust badges */}
-              <div className="pt-4 border-t border-[#E8E0D8] space-y-2 text-[11px] text-gray-500">
+              <div className="pt-4 border-t border-[#D9DED7] space-y-2 text-[11px] text-gray-500">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>Zero brokerage fee on Residoz. Direct deal with host.</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#285F49] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#28513D] shrink-0" />
                   <span>Direct agreement with PG management.</span>
                 </div>
               </div>
@@ -1007,7 +1007,7 @@ export const PgDetailPage: React.FC = () => {
       </div>
 
       {/* 6. MOBILE STICKY BOTTOM ACTION BAR */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8E0D8] px-4 py-3 shadow-lg flex items-center justify-between">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#D9DED7] px-4 py-3 shadow-lg flex items-center justify-between">
         <div>
           <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">Starting Rent</span>
           <div className="flex items-baseline gap-1">
@@ -1022,7 +1022,7 @@ export const PgDetailPage: React.FC = () => {
           {phone ? (
             <a
               href={`tel:${phone}`}
-              className="px-5 py-2.5 rounded-xl bg-[#285F49] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs"
+              className="px-5 py-2.5 rounded-xl bg-[#28513D] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs"
             >
               <Phone className="w-3.5 h-3.5" />
               <span>Contact Owner</span>
@@ -1031,7 +1031,7 @@ export const PgDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={handleCopyAddress}
-              className="px-4 py-2.5 rounded-xl bg-[#285F49] text-white text-xs font-bold"
+              className="px-4 py-2.5 rounded-xl bg-[#28513D] text-white text-xs font-bold"
             >
               Copy Address
             </button>
@@ -1093,7 +1093,7 @@ export const PgDetailPage: React.FC = () => {
                   type="button"
                   onClick={() => setActivePhotoIdx(idx)}
                   className={`relative w-14 h-11 rounded-lg overflow-hidden shrink-0 border-2 transition-all ${activePhotoIdx === idx
-                    ? "border-white ring-2 ring-[#285F49] scale-105"
+                    ? "border-white ring-2 ring-[#28513D] scale-105"
                     : "border-transparent opacity-50 hover:opacity-100"
                     }`}
                 >

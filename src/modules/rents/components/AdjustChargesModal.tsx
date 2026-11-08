@@ -111,9 +111,9 @@ export const AdjustChargesModal: React.FC<AdjustChargesModalProps> = ({
     >
       <form onSubmit={handleSubmit} className="p-6 space-y-4">
         {/* Target Bill Info */}
-        <div className="p-3 bg-[#FAF7F2] border border-[#E8E0D8] rounded-2xl flex items-center justify-between text-xs">
+        <div className="p-3 bg-[#F5F1E8] border border-[#D9DED7] rounded-2xl flex items-center justify-between text-xs">
           <div>
-            <p className="font-bold text-[#111827]">{residentName}</p>
+            <p className="font-bold text-[#17251D]">{residentName}</p>
             <p className="text-slate-500">
               Period: {bill.monthPeriod} • Base Rent: ₹{bill.baseRent.toLocaleString()}
             </p>
@@ -150,7 +150,7 @@ export const AdjustChargesModal: React.FC<AdjustChargesModalProps> = ({
                 setAdditionalCharges(val === "" ? "" : Number(val));
               }}
               placeholder="0"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-semibold text-slate-800 bg-white"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-semibold text-slate-800 bg-white"
             />
           </div>
           <div>
@@ -162,7 +162,7 @@ export const AdjustChargesModal: React.FC<AdjustChargesModalProps> = ({
               value={additionalChargesReason}
               onChange={(e) => setAdditionalChargesReason(e.target.value)}
               placeholder="e.g. AC Repair, Guest Stay"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-medium text-slate-800 bg-white"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-slate-800 bg-white"
             />
           </div>
         </div>
@@ -182,7 +182,7 @@ export const AdjustChargesModal: React.FC<AdjustChargesModalProps> = ({
                 setDiscountAmount(val === "" ? "" : Number(val));
               }}
               placeholder="0"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-semibold text-slate-800 bg-white"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-semibold text-slate-800 bg-white"
             />
           </div>
           <div>
@@ -194,7 +194,7 @@ export const AdjustChargesModal: React.FC<AdjustChargesModalProps> = ({
               value={discountReason}
               onChange={(e) => setDiscountReason(e.target.value)}
               placeholder="e.g. Early Sign-up, Referral"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-medium text-slate-800 bg-white"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-slate-800 bg-white"
             />
           </div>
         </div>
@@ -213,7 +213,7 @@ export const AdjustChargesModal: React.FC<AdjustChargesModalProps> = ({
               setLateFee(val === "" ? "" : Number(val));
             }}
             placeholder="0"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-semibold text-slate-800 bg-white"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-semibold text-slate-800 bg-white"
           />
         </div>
 
@@ -227,13 +227,13 @@ export const AdjustChargesModal: React.FC<AdjustChargesModalProps> = ({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Document why adjustments were applied"
-            className="w-full px-3.5 py-2 rounded-xl border border-[#E8E0D8] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] text-xs font-medium text-slate-800 bg-white"
+            className="w-full px-3.5 py-2 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-slate-800 bg-white"
           />
         </div>
 
         {/* Real-time Recalculated Summary Banner */}
-        <div className="p-3.5 bg-[#FAF7F2] border border-[#E8E0D8] rounded-2xl text-xs space-y-2">
-          <span className="font-bold text-[#111827] block">Recalculated Bill Preview</span>
+        <div className="p-3.5 bg-[#F5F1E8] border border-[#D9DED7] rounded-2xl text-xs space-y-2">
+          <span className="font-bold text-[#17251D] block">Recalculated Bill Preview</span>
           <div className="grid grid-cols-2 gap-2 text-[11px]">
             <div>
               <span className="text-slate-600 font-medium">Subtotal (Rent+Maint):</span>
@@ -243,13 +243,13 @@ export const AdjustChargesModal: React.FC<AdjustChargesModalProps> = ({
             </div>
             <div>
               <span className="text-slate-600 font-medium">New Total:</span>
-              <span className="font-bold text-[#111827] ml-1">
+              <span className="font-bold text-[#17251D] ml-1">
                 ₹{projectedTotal.toLocaleString()}
               </span>
             </div>
-            <div className="pt-2 border-t border-[#E8E0D8] col-span-2">
-              <span className="text-[#285F49] font-semibold">New Balance Due:</span>
-              <span className="font-extrabold text-[#285F49] ml-1">
+            <div className="pt-2 border-t border-[#D9DED7] col-span-2">
+              <span className="text-[#28513D] font-semibold">New Balance Due:</span>
+              <span className="font-extrabold text-[#28513D] ml-1">
                 ₹{projectedBalance.toLocaleString()}
               </span>
             </div>
@@ -257,19 +257,19 @@ export const AdjustChargesModal: React.FC<AdjustChargesModalProps> = ({
         </div>
 
         {/* Actions */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E8E0D8]">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#D9DED7]">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl border border-[#E8E0D8] text-slate-600 hover:bg-[#FAF7F2] text-xs font-semibold transition cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-[#D9DED7] text-slate-600 hover:bg-[#F5F1E8] text-xs font-semibold transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-5 py-2 rounded-xl bg-[#285F49] hover:bg-[#1e4837] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+            className="px-5 py-2 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? (
               <>

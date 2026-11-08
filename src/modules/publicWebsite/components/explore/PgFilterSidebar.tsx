@@ -129,14 +129,14 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
   const filterContent = (
     <div className="space-y-6">
       {/* Header with Title and Clear All */}
-      <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
+      <div className="flex items-center justify-between pb-3.5 border-b border-[#D9DED7]">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="w-4 h-4 text-[#285F49]" />
+          <SlidersHorizontal className="w-4 h-4 text-[#28513D]" />
           <h2 className="font-bold text-gray-900 text-sm tracking-tight font-display">
             Filters
           </h2>
           {activeFiltersCount > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#285F49] text-white">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#28513D] text-white">
               {activeFiltersCount}
             </span>
           )}
@@ -156,14 +156,14 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
       {/* 1. LOCATION SECTION */}
       <div className="space-y-2">
         <label className="text-[11px] font-bold text-gray-600 uppercase tracking-wider flex items-center gap-1.5">
-          <MapPin className="w-3.5 h-3.5 text-[#285F49]" />
+          <MapPin className="w-3.5 h-3.5 text-[#28513D]" />
           <span>Location</span>
         </label>
         <div className="relative">
           <select
             value={filters.city || ""}
             onChange={(e) => handleCityChange(e.target.value)}
-            className="w-full text-xs font-medium pl-3 pr-8 py-2.5 bg-white border border-[#E8E0D8] rounded-xl focus:border-[#285F49] focus:ring-2 focus:ring-[#285F49]/10 focus:outline-hidden text-gray-800 appearance-none cursor-pointer transition-colors shadow-2xs"
+            className="w-full text-xs font-medium pl-3 pr-8 py-2.5 bg-white border border-[#D9DED7] rounded-xl focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10 focus:outline-hidden text-gray-800 appearance-none cursor-pointer transition-colors shadow-2xs"
           >
             <option value="">All Cities</option>
             {cities.map((c) => (
@@ -179,7 +179,7 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
       {/* 2. PG TYPE SECTION */}
       <div className="space-y-2">
         <label className="text-[11px] font-bold text-gray-600 uppercase tracking-wider flex items-center gap-1.5">
-          <Building2 className="w-3.5 h-3.5 text-[#285F49]" />
+          <Building2 className="w-3.5 h-3.5 text-[#28513D]" />
           <span>PG Type</span>
         </label>
         <div className="grid grid-cols-2 gap-1.5">
@@ -192,8 +192,8 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
                 onClick={() => handlePgTypeChange(type.value)}
                 className={`px-2.5 py-2 rounded-xl text-xs font-bold transition-all border text-center ${
                   isSelected
-                    ? "bg-[#285F49] text-white border-[#285F49] shadow-2xs"
-                    : "bg-white text-gray-700 border-[#E8E0D8] hover:border-gray-400 hover:bg-[#FAF8F5]"
+                    ? "bg-[#28513D] text-white border-[#28513D] shadow-2xs"
+                    : "bg-white text-gray-700 border-[#D9DED7] hover:border-gray-400 hover:bg-[#F5F1E8]"
                 }`}
               >
                 {type.label}
@@ -206,7 +206,7 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
       {/* 3. MONTHLY BUDGET SECTION */}
       <div className="space-y-2.5">
         <label className="text-[11px] font-bold text-gray-600 uppercase tracking-wider flex items-center gap-1.5">
-          <IndianRupee className="w-3.5 h-3.5 text-[#285F49]" />
+          <IndianRupee className="w-3.5 h-3.5 text-[#28513D]" />
           <span>Monthly Budget</span>
         </label>
 
@@ -223,7 +223,7 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
                   onFilterChange({ ...filters, minRent: e.target.value || undefined })
                 }
                 placeholder="3,000"
-                className="w-full text-xs font-medium pl-6 pr-2 py-2 bg-white border border-[#E8E0D8] rounded-xl focus:border-[#285F49] focus:outline-hidden text-gray-800 shadow-2xs"
+                className="w-full text-xs font-medium pl-6 pr-2 py-2 bg-white border border-[#D9DED7] rounded-xl focus:border-[#28513D] focus:outline-hidden text-gray-800 shadow-2xs"
               />
             </div>
           </div>
@@ -238,7 +238,7 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
                   onFilterChange({ ...filters, maxRent: e.target.value || undefined })
                 }
                 placeholder="25,000"
-                className="w-full text-xs font-medium pl-6 pr-2 py-2 bg-white border border-[#E8E0D8] rounded-xl focus:border-[#285F49] focus:outline-hidden text-gray-800 shadow-2xs"
+                className="w-full text-xs font-medium pl-6 pr-2 py-2 bg-white border border-[#D9DED7] rounded-xl focus:border-[#28513D] focus:outline-hidden text-gray-800 shadow-2xs"
               />
             </div>
           </div>
@@ -256,8 +256,8 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
                 onClick={() => handlePricePreset(preset.min, preset.max)}
                 className={`text-[11px] px-2 py-1.5 rounded-lg font-semibold border transition-all text-center ${
                   isMatch
-                    ? "bg-[#285F49] text-white border-[#285F49] shadow-2xs"
-                    : "bg-[#FAF8F5] text-gray-700 border-[#E8E0D8] hover:border-gray-400 hover:bg-white"
+                    ? "bg-[#28513D] text-white border-[#28513D] shadow-2xs"
+                    : "bg-[#F5F1E8] text-gray-700 border-[#D9DED7] hover:border-gray-400 hover:bg-white"
                 }`}
               >
                 {preset.label}
@@ -270,7 +270,7 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
       {/* 4. AMENITIES SECTION */}
       <div className="space-y-2">
         <label className="text-[11px] font-bold text-gray-600 uppercase tracking-wider flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-[#285F49]" />
+          <Sparkles className="w-3.5 h-3.5 text-[#28513D]" />
           <span>Amenities</span>
         </label>
         <div className="flex flex-wrap gap-1.5">
@@ -283,8 +283,8 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
                 onClick={() => toggleAmenity(amenity)}
                 className={`text-xs px-2.5 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1 border ${
                   isSelected
-                    ? "bg-[#285F49] text-white border-[#285F49] shadow-2xs font-semibold"
-                    : "bg-white text-gray-700 border-[#E8E0D8] hover:border-gray-400 hover:bg-[#FAF8F5]"
+                    ? "bg-[#28513D] text-white border-[#28513D] shadow-2xs font-semibold"
+                    : "bg-white text-gray-700 border-[#D9DED7] hover:border-gray-400 hover:bg-[#F5F1E8]"
                 }`}
               >
                 {isSelected && <Check className="w-3 h-3 text-emerald-200" />}
@@ -314,7 +314,7 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
     <>
       {/* Desktop Sticky Panel: 220-240px wide */}
       <div className="hidden lg:block w-[240px] shrink-0">
-        <div className="sticky top-24 bg-white rounded-2xl border border-[#E8E0D8] p-4 sm:p-5 shadow-xs">
+        <div className="sticky top-24 bg-white rounded-2xl border border-[#D9DED7] p-4 sm:p-5 shadow-xs">
           {filterContent}
         </div>
       </div>
@@ -328,9 +328,9 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
           />
           <div className="relative ml-auto w-full max-w-xs bg-white h-full shadow-2xl p-5 overflow-y-auto flex flex-col justify-between z-10 custom-scrollbar">
             <div>
-              <div className="flex items-center justify-between pb-3 border-b border-[#E8E0D8] mb-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#D9DED7] mb-4">
                 <div className="flex items-center gap-2">
-                  <SlidersHorizontal className="w-4 h-4 text-[#285F49]" />
+                  <SlidersHorizontal className="w-4 h-4 text-[#28513D]" />
                   <span className="font-bold text-base text-gray-900 font-display">
                     Filter Properties
                   </span>
@@ -349,11 +349,11 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
             </div>
 
             {/* Mobile Footer Apply Button */}
-            <div className="pt-4 border-t border-[#E8E0D8] mt-6 sticky bottom-0 bg-white">
+            <div className="pt-4 border-t border-[#D9DED7] mt-6 sticky bottom-0 bg-white">
               <button
                 type="button"
                 onClick={onMobileClose}
-                className="w-full py-3 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white font-bold text-sm shadow-xs transition-colors text-center"
+                className="w-full py-3 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white font-bold text-sm shadow-xs transition-colors text-center"
               >
                 {totalResultsCount !== undefined
                   ? `Show ${totalResultsCount} Properties`

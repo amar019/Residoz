@@ -41,14 +41,14 @@ export const BedSelectionList: React.FC<BedSelectionListProps> = ({
           <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
             Beds in this room
           </h3>
-          <span className="text-[11px] font-bold text-[#285F49]">
+          <span className="text-[11px] font-bold text-[#28513D]">
             {beds.filter((b) => b.status === "AVAILABLE").length} available of {beds.length}
           </span>
         </div>
 
         {/* List of Beds */}
         {beds.length === 0 ? (
-          <div className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] text-center text-xs text-slate-500">
+          <div className="p-5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-center text-xs text-slate-500">
             No beds configured in this room.
           </div>
         ) : (
@@ -68,7 +68,7 @@ export const BedSelectionList: React.FC<BedSelectionListProps> = ({
                     isSelected
                       ? isOccupied
                         ? "bg-rose-50/80 border-2 border-rose-300 shadow-xs ring-2 ring-rose-200/50"
-                        : "bg-[#EAF4EF]/70 border-2 border-[#285F49] shadow-xs ring-2 ring-[#285F49]/15"
+                        : "bg-[#EAF4EF]/70 border-2 border-[#28513D] shadow-xs ring-2 ring-[#28513D]/15"
                       : isAvailable
                       ? "bg-white border border-emerald-300/80 hover:bg-emerald-50/40 hover:border-emerald-500 shadow-2xs"
                       : isOccupied
@@ -83,9 +83,9 @@ export const BedSelectionList: React.FC<BedSelectionListProps> = ({
                         isSelected
                           ? isOccupied
                             ? "bg-rose-100 text-rose-700 border border-rose-200"
-                            : "bg-[#285F49] text-white"
+                            : "bg-[#28513D] text-white"
                           : isAvailable
-                          ? "bg-[#EAF4EF] text-[#285F49]"
+                          ? "bg-[#EAF4EF] text-[#28513D]"
                           : isOccupied
                           ? "bg-rose-50 text-rose-600 border border-rose-100"
                           : "bg-slate-100 text-slate-500"
@@ -97,7 +97,7 @@ export const BedSelectionList: React.FC<BedSelectionListProps> = ({
                     {/* Bed details */}
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-[#111827] text-sm">
+                        <span className="font-bold text-[#17251D] text-sm">
                           {bed.bedNumber}
                         </span>
                         {/* Status pill badge */}
@@ -106,7 +106,7 @@ export const BedSelectionList: React.FC<BedSelectionListProps> = ({
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 shadow-2xs ${
                               isOccupied
                                 ? "bg-rose-100 text-rose-700 border border-rose-200"
-                                : "bg-[#285F49] text-white"
+                                : "bg-[#28513D] text-white"
                             }`}
                           >
                             <Check size={10} strokeWidth={3} />
@@ -146,14 +146,14 @@ export const BedSelectionList: React.FC<BedSelectionListProps> = ({
                   {isSelected && (
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 shadow-xs ${
-                        isOccupied ? "bg-rose-200 text-rose-800" : "bg-[#285F49] text-white"
+                        isOccupied ? "bg-rose-200 text-rose-800" : "bg-[#28513D] text-white"
                       }`}
                     >
                       <Check size={14} strokeWidth={3} />
                     </div>
                   )}
                   {isAvailable && !isSelected && (
-                    <span className="text-[10px] font-bold text-[#285F49] bg-[#EAF4EF] px-2 py-1 rounded-lg border border-[#D5E5DC] shrink-0">
+                    <span className="text-[10px] font-bold text-[#28513D] bg-[#EAF4EF] px-2 py-1 rounded-lg border border-[#D5E5DC] shrink-0">
                       Select
                     </span>
                   )}
@@ -165,14 +165,14 @@ export const BedSelectionList: React.FC<BedSelectionListProps> = ({
       </div>
 
       {/* Status Legend at Bottom (exact match to reference image) */}
-      <div className="pt-3 border-t border-[#E8E0D8]">
+      <div className="pt-3 border-t border-[#D9DED7]">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-600">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
             <span className="truncate">Available <span className="text-slate-400 text-[10px]">(Click)</span></span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#285F49] shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#28513D] shrink-0" />
             <span className="truncate">Selected <span className="text-slate-400 text-[10px]">(Choice)</span></span>
           </div>
           <div className="flex items-center gap-1.5">

@@ -267,7 +267,7 @@ export const FreeListingsTable: React.FC = () => {
   return (
     <div className="space-y-4 font-sans text-xs">
       {/* 1. STATUS TABS */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8E0D8] pb-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D9DED7] pb-1">
         <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 custom-scrollbar">
           {STATUS_TABS.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -283,8 +283,8 @@ export const FreeListingsTable: React.FC = () => {
                 }}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   isActive
-                    ? "bg-[#285F49] text-white shadow-xs"
-                    : "text-slate-600 hover:text-[#111827] hover:bg-[#FAF7F2]"
+                    ? "bg-[#28513D] text-white shadow-xs"
+                    : "text-slate-600 hover:text-[#17251D] hover:bg-[#F5F1E8]"
                 }`}
               >
                 <span>{tab.label}</span>
@@ -310,18 +310,18 @@ export const FreeListingsTable: React.FC = () => {
           onClick={handleRefresh}
           disabled={isFetching}
           title="Refresh listings cache"
-          className="p-2 rounded-xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 hover:text-[#285F49] transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          className="p-2 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           <RefreshCw
             size={14}
-            className={`text-[#285F49] ${isFetching ? "animate-spin" : ""}`}
+            className={`text-[#28513D] ${isFetching ? "animate-spin" : ""}`}
           />
           <span className="font-bold text-[11px] hidden sm:inline">Refresh</span>
         </button>
       </div>
 
       {/* 2. SEARCH & FILTER TOOLBAR */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-[#E8E0D8] shadow-2xs">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-[#D9DED7] shadow-2xs">
         {/* Search Input */}
         <div className="relative flex-1">
           <Search
@@ -336,7 +336,7 @@ export const FreeListingsTable: React.FC = () => {
               setPage(1);
             }}
             placeholder="Search by PG name, owner, or mobile..."
-            className="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs text-[#111827] placeholder:text-slate-400 bg-slate-50/60 focus:bg-white transition-all"
+            className="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs text-[#17251D] placeholder:text-slate-400 bg-slate-50/60 focus:bg-white transition-all"
           />
           {searchQuery && (
             <button
@@ -358,7 +358,7 @@ export const FreeListingsTable: React.FC = () => {
                 setSelectedCity(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2 pr-8 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] text-xs font-medium text-slate-700 bg-slate-50/60 cursor-pointer appearance-none"
+              className="px-3 py-2 pr-8 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] text-xs font-medium text-slate-700 bg-slate-50/60 cursor-pointer appearance-none"
             >
               <option value="">All Cities</option>
               {cityOptions.map((c) => (
@@ -391,7 +391,7 @@ export const FreeListingsTable: React.FC = () => {
       </div>
 
       {/* 3. LISTINGS TABLE CONTAINER */}
-      <div className="bg-white rounded-3xl border border-[#E8E0D8] shadow-[0_4px_24px_rgba(40,95,73,0.06)] overflow-hidden">
+      <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-[0_4px_24px_rgba(40,95,73,0.06)] overflow-hidden">
         {isLoading ? (
           /* Loading Skeleton */
           <div className="p-8 space-y-4">
@@ -412,7 +412,7 @@ export const FreeListingsTable: React.FC = () => {
               <XCircle size={24} />
             </div>
             <div className="space-y-1">
-              <h4 className="text-sm font-bold text-[#111827]">
+              <h4 className="text-sm font-bold text-[#17251D]">
                 Failed to load free listings
               </h4>
               <p className="text-xs text-slate-500 max-w-md mx-auto">
@@ -422,7 +422,7 @@ export const FreeListingsTable: React.FC = () => {
             <button
               type="button"
               onClick={handleRefresh}
-              className="px-4 py-2 rounded-xl bg-[#285F49] text-white font-bold text-xs shadow-md shadow-[#285F49]/20 hover:bg-[#1e4938] transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#28513D] text-white font-bold text-xs shadow-md shadow-[#28513D]/20 hover:bg-[#19382A] transition-all cursor-pointer"
             >
               Try Again
             </button>
@@ -430,11 +430,11 @@ export const FreeListingsTable: React.FC = () => {
         ) : filteredListings.length === 0 ? (
           /* Empty State */
           <div className="p-16 text-center space-y-3">
-            <div className="w-14 h-14 rounded-3xl bg-[#FAF7F2] text-[#285F49] flex items-center justify-center mx-auto border border-[#E8E0D8]">
+            <div className="w-14 h-14 rounded-3xl bg-[#F5F1E8] text-[#28513D] flex items-center justify-center mx-auto border border-[#D9DED7]">
               <Building2 size={28} />
             </div>
             <div className="space-y-1">
-              <h4 className="text-sm font-bold text-[#111827]">
+              <h4 className="text-sm font-bold text-[#17251D]">
                 No PG Listings Found
               </h4>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -462,8 +462,8 @@ export const FreeListingsTable: React.FC = () => {
           <div className="overflow-x-auto custom-scrollbar">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E8E0D8] bg-[#FAF7F2]/80 text-[11px] font-bold text-slate-600 uppercase tracking-wider select-none">
-                  <th className="py-3.5 px-4 font-bold text-[#285F49]">PG Name</th>
+                <tr className="border-b border-[#D9DED7] bg-[#F5F1E8]/80 text-[11px] font-bold text-slate-600 uppercase tracking-wider select-none">
+                  <th className="py-3.5 px-4 font-bold text-[#28513D]">PG Name</th>
                   <th className="py-3.5 px-3">Owner</th>
                   <th className="py-3.5 px-3">Mobile Number</th>
                   <th className="py-3.5 px-3">City / Location</th>
@@ -475,7 +475,7 @@ export const FreeListingsTable: React.FC = () => {
                   <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E8E0D8]/60 text-xs">
+              <tbody className="divide-y divide-[#D9DED7]/60 text-xs">
                 {filteredListings.map((listing) => {
                   const id = listing._id || listing.id || "";
                   const title = listing.pgName || listing.name || "Untitled PG";
@@ -527,14 +527,14 @@ export const FreeListingsTable: React.FC = () => {
                     <tr
                       key={id}
                       onClick={() => handleOpenDetails(listing)}
-                      className={`hover:bg-[#FAF7F2]/50 transition-colors cursor-pointer group ${
+                      className={`hover:bg-[#F5F1E8]/50 transition-colors cursor-pointer group ${
                         match ? "bg-amber-50/20" : ""
                       }`}
                     >
                       {/* PG Name */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#FAF7F2] border border-[#E8E0D8] shrink-0 flex items-center justify-center">
+                          <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#F5F1E8] border border-[#D9DED7] shrink-0 flex items-center justify-center">
                             {thumb ? (
                               <img
                                 src={thumb}
@@ -544,12 +544,12 @@ export const FreeListingsTable: React.FC = () => {
                             ) : (
                               <Building2
                                 size={18}
-                                className="text-[#285F49]/70"
+                                className="text-[#28513D]/70"
                               />
                             )}
                           </div>
                           <div className="min-w-0">
-                            <span className="font-bold text-[#111827] group-hover:text-[#285F49] transition-colors truncate block max-w-[180px]">
+                            <span className="font-bold text-[#17251D] group-hover:text-[#28513D] transition-colors truncate block max-w-[180px]">
                               {title}
                             </span>
                             {listing.roomSharingOptions && listing.roomSharingOptions.length > 0 && (
@@ -584,7 +584,7 @@ export const FreeListingsTable: React.FC = () => {
                               className="text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity"
                             >
                               {copiedMobile === mobile ? (
-                                <Check size={11} className="text-[#285F49]" />
+                                <Check size={11} className="text-[#28513D]" />
                               ) : (
                                 <Copy size={11} />
                               )}
@@ -617,7 +617,7 @@ export const FreeListingsTable: React.FC = () => {
                       <td className="py-3.5 px-3 font-mono">
                         {rent ? (
                           <div>
-                            <span className="font-bold text-[#285F49]">
+                            <span className="font-bold text-[#28513D]">
                               ₹{rent.toLocaleString()}
                             </span>
                             <span className="text-[10px] text-slate-400">/mo</span>
@@ -673,7 +673,7 @@ export const FreeListingsTable: React.FC = () => {
                             type="button"
                             onClick={() => handleOpenDetails(listing)}
                             title="View Full Details"
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#285F49] hover:bg-[#F7EEE5] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#28513D] hover:bg-[#F5F1E8] transition-colors cursor-pointer"
                           >
                             <Eye size={14} />
                           </button>
@@ -745,7 +745,7 @@ export const FreeListingsTable: React.FC = () => {
 
         {/* 4. PAGINATION FOOTER */}
         {!isLoading && !error && filteredListings.length > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t border-[#E8E0D8] bg-[#FAF7F2]/40 text-xs text-slate-600">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t border-[#D9DED7] bg-[#F5F1E8]/40 text-xs text-slate-600">
             <div className="flex items-center gap-2">
               <span>Rows per page:</span>
               <select
@@ -754,7 +754,7 @@ export const FreeListingsTable: React.FC = () => {
                   setLimit(Number(e.target.value));
                   setPage(1);
                 }}
-                className="px-2 py-1 rounded-lg border border-[#E8E0D8] bg-white font-medium text-xs cursor-pointer focus:outline-none"
+                className="px-2 py-1 rounded-lg border border-[#D9DED7] bg-white font-medium text-xs cursor-pointer focus:outline-none"
               >
                 <option value={10}>10</option>
                 <option value={20}>20</option>
@@ -771,7 +771,7 @@ export const FreeListingsTable: React.FC = () => {
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="p-1.5 rounded-lg border border-[#E8E0D8] bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="p-1.5 rounded-lg border border-[#D9DED7] bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 <ChevronLeft size={15} />
               </button>
@@ -784,7 +784,7 @@ export const FreeListingsTable: React.FC = () => {
                 type="button"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="p-1.5 rounded-lg border border-[#E8E0D8] bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="p-1.5 rounded-lg border border-[#D9DED7] bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 <ChevronRight size={15} />
               </button>

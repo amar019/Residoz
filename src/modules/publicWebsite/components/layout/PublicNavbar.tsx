@@ -32,7 +32,7 @@ export const PublicNavbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E8E0D8] shadow-2xs transition-all duration-200">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#D9DED7] shadow-2xs transition-all duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Left: Brand & Logo */}
@@ -42,8 +42,8 @@ export const PublicNavbar: React.FC = () => {
           >
 
             <div className="flex flex-col justify-center">
-              <span className="text-4xl font-black tracking-tight text-[#111827] font-display flex items-baseline leading-none">
-                Resido<span className="text-[#285F49]">z</span>
+              <span className="text-4xl font-black tracking-tight text-[#17251D] font-display flex items-baseline leading-none">
+                Resido<span className="text-[#28513D]">z</span>
               </span>
               <span className="text-[11px] font-semibold text-[#64748B] tracking-wide mt-1">
                 Verified PG & Co-Living
@@ -52,7 +52,7 @@ export const PublicNavbar: React.FC = () => {
           </Link>
 
           {/* Center: Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 bg-[#FAF5EE] px-3 py-1.5 rounded-full border border-[#E8E0D8] shadow-2xs">
+          <nav className="hidden md:flex items-center gap-1 bg-[#F5F1E8] px-3 py-1.5 rounded-full border border-[#D9DED7] shadow-2xs">
             {navLinks.map((link) => {
               const active = isActive(link.path);
               return (
@@ -60,11 +60,11 @@ export const PublicNavbar: React.FC = () => {
                   key={link.path + link.label}
                   to={link.path}
                   className={`px-4 py-2 rounded-full text-xs font-bold transition-all duration-150 flex items-center gap-1.5 ${active
-                    ? "bg-[#285F49] text-white shadow-2xs"
-                    : "text-[#111827] hover:text-[#285F49] hover:bg-white"
+                    ? "bg-[#28513D] text-white shadow-2xs"
+                    : "text-[#17251D] hover:text-[#28513D] hover:bg-white"
                     }`}
                 >
-                  {link.isSpecial && <PlusCircle className="w-3.5 h-3.5 text-[#285F49] group-hover:text-white" />}
+                  {link.isSpecial && <PlusCircle className="w-3.5 h-3.5 text-[#28513D] group-hover:text-white" />}
                   <span>{link.label}</span>
                 </Link>
               );
@@ -76,7 +76,7 @@ export const PublicNavbar: React.FC = () => {
             {isAuthenticated && (
               <Link
                 to={dashboardRoute}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#285F49] hover:bg-[#1F4B39] shadow-2xs hover:shadow-xs transition-all"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#28513D] hover:bg-[#19382A] shadow-2xs hover:shadow-xs transition-all"
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
                 <span>Dashboard</span>
@@ -87,7 +87,7 @@ export const PublicNavbar: React.FC = () => {
               href="https://play.google.com/store/apps/details?id=com.residoz.app"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-[#111827] hover:text-[#285F49] bg-[#FAF5EE] hover:bg-white border border-[#E8E0D8] hover:border-[#285F49]/40 shadow-2xs hover:shadow-xs transition-all duration-150"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-[#17251D] hover:text-[#28513D] bg-[#F5F1E8] hover:bg-white border border-[#D9DED7] hover:border-[#28513D]/40 shadow-2xs hover:shadow-xs transition-all duration-150"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M32.5 17.5C28.5 21.6 26.2 28.1 26.2 36.7v438.6c0 8.6 2.3 15.1 6.3 19.2l1.1 1.1 245.7-245.7v-5.8L33.6 16.4l-1.1 1.1z" fill="#00D3FF" />
@@ -104,7 +104,7 @@ export const PublicNavbar: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl text-[#111827] hover:bg-[#FAF5EE] transition-colors"
+              className="p-2 rounded-xl text-[#17251D] hover:bg-[#F5F1E8] transition-colors"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? (
@@ -119,7 +119,7 @@ export const PublicNavbar: React.FC = () => {
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-[#E8E0D8] bg-white px-4 pt-3 pb-6 space-y-3 shadow-lg animate-page-enter">
+        <div className="md:hidden border-b border-[#D9DED7] bg-white px-4 pt-3 pb-6 space-y-3 shadow-lg animate-page-enter">
           <div className="flex flex-col space-y-1">
             {navLinks.map((link) => {
               const active = isActive(link.path);
@@ -129,8 +129,8 @@ export const PublicNavbar: React.FC = () => {
                   to={link.path}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors ${active
-                    ? "bg-[#285F49] text-white"
-                    : "text-[#111827] hover:bg-[#FAF5EE]"
+                    ? "bg-[#28513D] text-white"
+                    : "text-[#17251D] hover:bg-[#F5F1E8]"
                     }`}
                 >
                   {link.label}
@@ -139,9 +139,9 @@ export const PublicNavbar: React.FC = () => {
             })}
           </div>
 
-          <div className="pt-3 border-t border-[#E8E0D8] flex flex-col gap-2">
-            <div className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#E7EEE8] text-[#285F49] text-xs font-bold border border-[#285F49]/15">
-              <ShieldCheck className="w-4 h-4 text-[#285F49]" />
+          <div className="pt-3 border-t border-[#D9DED7] flex flex-col gap-2">
+            <div className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#E7EEE8] text-[#28513D] text-xs font-bold border border-[#28513D]/15">
+              <ShieldCheck className="w-4 h-4 text-[#28513D]" />
               <span>Safe & Verified PG Accommodations</span>
             </div>
 
@@ -149,7 +149,7 @@ export const PublicNavbar: React.FC = () => {
               <Link
                 to={dashboardRoute}
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#285F49]"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#28513D]"
               >
                 <LayoutDashboard className="w-4 h-4" />
                 Go to Dashboard
@@ -161,7 +161,7 @@ export const PublicNavbar: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-bold text-[#111827] bg-[#FAF5EE] border border-[#E8E0D8] hover:bg-white transition-colors"
+              className="flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-bold text-[#17251D] bg-[#F5F1E8] border border-[#D9DED7] hover:bg-white transition-colors"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M32.5 17.5C28.5 21.6 26.2 28.1 26.2 36.7v438.6c0 8.6 2.3 15.1 6.3 19.2l1.1 1.1 245.7-245.7v-5.8L33.6 16.4l-1.1 1.1z" fill="#00D3FF" />

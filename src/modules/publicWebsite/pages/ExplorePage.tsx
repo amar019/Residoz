@@ -214,7 +214,7 @@ export const ExplorePage: React.FC = () => {
     (searchParam ? 1 : 0);
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] py-6 sm:py-8">
+    <div className="min-h-screen bg-[#FDFCF8] py-6 sm:py-8">
       <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* 1. BREADCRUMB & HEADER SECTION */}
         <div className="space-y-3">
@@ -222,7 +222,7 @@ export const ExplorePage: React.FC = () => {
           <nav className="flex items-center gap-1.5 text-xs text-gray-500">
             <Link
               to="/"
-              className="hover:text-[#285F49] flex items-center gap-1 transition-colors font-medium"
+              className="hover:text-[#28513D] flex items-center gap-1 transition-colors font-medium"
             >
               <Home className="w-3.5 h-3.5" />
               <span>Home</span>
@@ -244,7 +244,7 @@ export const ExplorePage: React.FC = () => {
 
             {/* Dynamic Results Count Pill */}
             {!isLoading && (
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs self-start md:self-auto">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs self-start md:self-auto">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="text-xs sm:text-sm font-bold text-gray-800">
                   {total} {total === 1 ? "Property Available" : "Properties Available"}
@@ -269,12 +269,12 @@ export const ExplorePage: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-[#E8E0D8] text-xs font-bold text-gray-700 shadow-xs hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+              className="lg:hidden flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-[#D9DED7] text-xs font-bold text-gray-700 shadow-xs hover:bg-[#F5F1E8] transition-colors cursor-pointer"
             >
-              <SlidersHorizontal className="w-4 h-4 text-[#285F49]" />
+              <SlidersHorizontal className="w-4 h-4 text-[#28513D]" />
               <span>Filters</span>
               {activeFiltersCount > 0 && (
-                <span className="w-5 h-5 rounded-full bg-[#285F49] text-white text-[11px] font-bold flex items-center justify-center">
+                <span className="w-5 h-5 rounded-full bg-[#28513D] text-white text-[11px] font-bold flex items-center justify-center">
                   {activeFiltersCount}
                 </span>
               )}
@@ -291,13 +291,13 @@ export const ExplorePage: React.FC = () => {
 
         {/* 3. ACTIVE FILTERS TAGS BAR */}
         {activeFiltersCount > 0 && (
-          <div className="flex items-center gap-2 flex-wrap bg-[#FAF8F5] p-3 rounded-2xl border border-[#EFE8DF]">
+          <div className="flex items-center gap-2 flex-wrap bg-[#F5F1E8] p-3 rounded-2xl border border-[#EFE8DF]">
             <span className="text-xs font-bold text-gray-500 uppercase tracking-wider mr-1">
               Active Filters:
             </span>
 
             {searchParam && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#E8E0D8] text-xs font-semibold text-gray-800 shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#D9DED7] text-xs font-semibold text-gray-800 shadow-2xs">
                 <span>"{searchParam}"</span>
                 <button
                   type="button"
@@ -311,7 +311,7 @@ export const ExplorePage: React.FC = () => {
             )}
 
             {filters.city && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#E8E0D8] text-xs font-semibold text-gray-800 shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#D9DED7] text-xs font-semibold text-gray-800 shadow-2xs">
                 <span>City: {filters.city}</span>
                 <button
                   type="button"
@@ -325,7 +325,7 @@ export const ExplorePage: React.FC = () => {
             )}
 
             {filters.pgType && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#E8E0D8] text-xs font-semibold text-gray-800 shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#D9DED7] text-xs font-semibold text-gray-800 shadow-2xs">
                 <span>
                   Type:{" "}
                   {filters.pgType === "BOYS"
@@ -346,7 +346,7 @@ export const ExplorePage: React.FC = () => {
             )}
 
             {(filters.minRent || filters.maxRent) && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#E8E0D8] text-xs font-semibold text-gray-800 shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#D9DED7] text-xs font-semibold text-gray-800 shadow-2xs">
                 <span>
                   Budget:{" "}
                   {filters.minRent && filters.maxRent
@@ -369,7 +369,7 @@ export const ExplorePage: React.FC = () => {
             {filters.amenities?.map((amenity) => (
               <span
                 key={amenity}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#E8E0D8] text-xs font-semibold text-gray-800 shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#D9DED7] text-xs font-semibold text-gray-800 shadow-2xs"
               >
                 <span>{amenity}</span>
                 <button
@@ -386,7 +386,7 @@ export const ExplorePage: React.FC = () => {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-[#285F49] hover:underline cursor-pointer"
+              className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-[#28513D] hover:underline cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Clear All</span>
@@ -414,7 +414,7 @@ export const ExplorePage: React.FC = () => {
                 {[1, 2, 3, 4, 5, 6].map((i) => (
                   <div
                     key={i}
-                    className="bg-white rounded-2xl border border-[#E8E0D8] overflow-hidden animate-pulse space-y-4 p-4"
+                    className="bg-white rounded-2xl border border-[#D9DED7] overflow-hidden animate-pulse space-y-4 p-4"
                   >
                     <div className="h-48 bg-gray-200 rounded-xl w-full" />
                     <div className="space-y-2">
@@ -428,7 +428,7 @@ export const ExplorePage: React.FC = () => {
               </div>
             ) : isError ? (
               /* Error State */
-              <div className="bg-white rounded-3xl border border-[#E8E0D8] p-10 sm:p-12 text-center max-w-lg mx-auto shadow-xs space-y-4">
+              <div className="bg-white rounded-3xl border border-[#D9DED7] p-10 sm:p-12 text-center max-w-lg mx-auto shadow-xs space-y-4">
                 <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center mx-auto text-rose-600">
                   <AlertCircle className="w-7 h-7" />
                 </div>
@@ -444,7 +444,7 @@ export const ExplorePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>Reset Filters & Retry</span>
@@ -452,8 +452,8 @@ export const ExplorePage: React.FC = () => {
               </div>
             ) : pgs.length === 0 ? (
               /* Empty State */
-              <div className="bg-white rounded-3xl border border-[#E8E0D8] p-12 text-center max-w-md mx-auto shadow-xs space-y-4">
-                <div className="w-14 h-14 rounded-2xl bg-[#FAF5EE] border border-[#E8E0D8] flex items-center justify-center mx-auto text-[#285F49]">
+              <div className="bg-white rounded-3xl border border-[#D9DED7] p-12 text-center max-w-md mx-auto shadow-xs space-y-4">
+                <div className="w-14 h-14 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-center mx-auto text-[#28513D]">
                   <Building2 className="w-7 h-7" />
                 </div>
                 <div>
@@ -467,7 +467,7 @@ export const ExplorePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>Clear All Filters</span>

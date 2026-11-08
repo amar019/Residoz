@@ -7,6 +7,8 @@ import pgAdminReducer from "../modules/pgAdmin/pgAdminSlice";
 import superAdminReducer from "../modules/superAdmin/superAdminSlice";
 import propertyReducer from "../modules/properties/propertySlice";
 import enquiryReducer from "../modules/enquiries/enquirySlice";
+import subscriptionReducer from "../modules/subscription/subscriptionSlice";
+import superAdminSubscriptionReducer from "../modules/subscription/superAdminSubscriptionSlice";
 import { residozApi, setStoreDispatch } from "./services/residozApi";
 import { publicPgApi } from "../modules/publicWebsite/api/publicPgApi";
 
@@ -18,6 +20,8 @@ export const store = configureStore({
         superAdmin: superAdminReducer,
         property: propertyReducer,
         enquiry: enquiryReducer,
+        subscription: subscriptionReducer,
+        superAdminSubscription: superAdminSubscriptionReducer,
         [residozApi.reducerPath]: residozApi.reducer,
         [publicPgApi.reducerPath]: publicPgApi.reducer,
     },

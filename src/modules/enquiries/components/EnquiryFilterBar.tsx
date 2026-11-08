@@ -99,7 +99,7 @@ export const EnquiryFilterBar: React.FC<EnquiryFilterBarProps> = ({
   ];
 
   return (
-    <div className="bg-white p-4 lg:p-5 rounded-3xl border border-[#E8E0D8] shadow-xs space-y-3.5">
+    <div className="bg-white p-4 lg:p-5 rounded-3xl border border-[#D9DED7] shadow-xs space-y-3.5">
       {/* Top Search & Filter Summary */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Keyword Search Input */}
@@ -113,7 +113,7 @@ export const EnquiryFilterBar: React.FC<EnquiryFilterBarProps> = ({
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
             placeholder="Search by title, description, resident, room or bed..."
-            className="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] transition"
+            className="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] transition"
           />
           {localSearch && (
             <button
@@ -149,14 +149,14 @@ export const EnquiryFilterBar: React.FC<EnquiryFilterBarProps> = ({
         {/* Property Filter */}
         <div className="relative">
           <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 mb-1">
-            <Building2 size={12} className="text-[#285F49]" />
+            <Building2 size={12} className="text-[#28513D]" />
             <span>Property</span>
           </div>
           <select
             value={selectedPropertyId}
             onChange={(e) => onPropertyChange(e.target.value)}
             disabled={isPropertiesLoading}
-            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] transition cursor-pointer truncate"
+            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] transition cursor-pointer truncate"
           >
             <option value="ALL">All Properties</option>
             {properties.map((p) => (
@@ -170,13 +170,13 @@ export const EnquiryFilterBar: React.FC<EnquiryFilterBarProps> = ({
         {/* Status Filter */}
         <div className="relative">
           <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 mb-1">
-            <Activity size={12} className="text-[#285F49]" />
+            <Activity size={12} className="text-[#28513D]" />
             <span>Status</span>
           </div>
           <select
             value={selectedStatus}
             onChange={(e) => onStatusChange(e.target.value as EnquiryStatus | "ALL")}
-            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] transition cursor-pointer"
+            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] transition cursor-pointer"
           >
             {statuses.map((s) => (
               <option key={s.value} value={s.value}>
@@ -189,13 +189,13 @@ export const EnquiryFilterBar: React.FC<EnquiryFilterBarProps> = ({
         {/* Category Filter */}
         <div className="relative">
           <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 mb-1">
-            <Tag size={12} className="text-[#285F49]" />
+            <Tag size={12} className="text-[#28513D]" />
             <span>Category</span>
           </div>
           <select
             value={selectedCategory}
             onChange={(e) => onCategoryChange(e.target.value)}
-            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] transition cursor-pointer"
+            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] transition cursor-pointer"
           >
             {categories.map((c) => (
               <option key={c.value} value={c.value}>
@@ -208,13 +208,13 @@ export const EnquiryFilterBar: React.FC<EnquiryFilterBarProps> = ({
         {/* Priority Filter */}
         <div className="relative">
           <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 mb-1">
-            <AlertTriangle size={12} className="text-[#285F49]" />
+            <AlertTriangle size={12} className="text-[#28513D]" />
             <span>Priority</span>
           </div>
           <select
             value={selectedPriority}
             onChange={(e) => onPriorityChange(e.target.value as EnquiryPriority | "ALL")}
-            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#285F49]/20 focus:border-[#285F49] transition cursor-pointer"
+            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] transition cursor-pointer"
           >
             {priorities.map((pr) => (
               <option key={pr.value} value={pr.value}>

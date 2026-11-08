@@ -165,7 +165,7 @@ export const EnquiryCard: React.FC<EnquiryCardProps> = ({
   return (
     <div
       onClick={() => onViewDetails(enquiry)}
-      className={`group bg-white rounded-3xl border border-[#E8E0D8] hover:border-[#285F49]/40 p-5 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between cursor-pointer relative overflow-hidden ${
+      className={`group bg-white rounded-3xl border border-[#D9DED7] hover:border-[#28513D]/40 p-5 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between cursor-pointer relative overflow-hidden ${
         isUrgent ? "border-l-4 border-l-rose-500" : ""
       }`}
     >
@@ -183,7 +183,7 @@ export const EnquiryCard: React.FC<EnquiryCardProps> = ({
             </div>
 
             <h3
-              className="text-sm font-bold text-slate-900 group-hover:text-[#285F49] transition-colors line-clamp-1 tracking-tight"
+              className="text-sm font-bold text-slate-900 group-hover:text-[#28513D] transition-colors line-clamp-1 tracking-tight"
               title={enquiry.title}
             >
               {enquiry.title || "Untitled Enquiry"}
@@ -203,11 +203,11 @@ export const EnquiryCard: React.FC<EnquiryCardProps> = ({
         {/* ======================================================== */}
         {/* 2. RESIDENT AND LOCATION DETAILS                        */}
         {/* ======================================================== */}
-        <div className="space-y-1.5 py-2.5 px-3 rounded-2xl bg-[#FAF7F2]/80 border border-[#E8E0D8]/60 mb-3.5 text-xs">
+        <div className="space-y-1.5 py-2.5 px-3 rounded-2xl bg-[#F5F1E8]/80 border border-[#D9DED7]/60 mb-3.5 text-xs">
           {/* Resident row */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
-              <div className="w-5 h-5 rounded-full bg-white border border-[#E8E0D8] text-[#285F49] flex items-center justify-center font-bold text-[10px] shrink-0">
+              <div className="w-5 h-5 rounded-full bg-white border border-[#D9DED7] text-[#28513D] flex items-center justify-center font-bold text-[10px] shrink-0">
                 {residentName !== "Resident" ? residentName.charAt(0).toUpperCase() : <User size={10} />}
               </div>
               <span className="font-bold text-slate-800 truncate">
@@ -223,9 +223,9 @@ export const EnquiryCard: React.FC<EnquiryCardProps> = ({
           </div>
 
           {/* Location row: Room & Building */}
-          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-600 pt-1 border-t border-[#E8E0D8]/40">
+          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-600 pt-1 border-t border-[#D9DED7]/40">
             <div className="flex items-center gap-1 min-w-0 font-medium">
-              <DoorOpen size={12} className="text-[#285F49] shrink-0" />
+              <DoorOpen size={12} className="text-[#28513D] shrink-0" />
               <span className="truncate">{locationInfo}</span>
             </div>
 
@@ -295,7 +295,7 @@ export const EnquiryCard: React.FC<EnquiryCardProps> = ({
               e.stopPropagation();
               onViewDetails(enquiry);
             }}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#285F49] hover:bg-[#1E4837] active:bg-[#163629] text-white text-xs font-bold shadow-2xs hover:shadow-xs active:scale-[0.98] transition whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] active:bg-[#19382A] text-white text-xs font-bold shadow-2xs hover:shadow-xs active:scale-[0.98] transition whitespace-nowrap cursor-pointer"
           >
             <span>View Details</span>
             <ArrowRight size={13} />

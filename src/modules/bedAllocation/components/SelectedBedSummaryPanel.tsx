@@ -96,17 +96,17 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
     (selectedBed as any)?.allocatedAt;
 
   return (
-    <div className="bg-[#FAF7F2] rounded-3xl border border-[#E8E0D8] p-5 shadow-xs flex flex-col justify-between space-y-5 h-full">
+    <div className="bg-[#F5F1E8] rounded-3xl border border-[#D9DED7] p-5 shadow-xs flex flex-col justify-between space-y-5 h-full">
       {/* Top Header */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between pb-3.5 border-b border-[#E8E0D8]">
+        <div className="flex items-center justify-between pb-3.5 border-b border-[#D9DED7]">
           <div className="flex items-center gap-3">
             <div
               className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-sm shadow-2xs transition-colors shrink-0 ${
                 !selectedBed
-                  ? "bg-white text-slate-400 border border-[#E8E0D8]"
+                  ? "bg-white text-slate-400 border border-[#D9DED7]"
                   : isAvailable
-                  ? "bg-[#285F49] text-white"
+                  ? "bg-[#28513D] text-white"
                   : isOccupied
                   ? "bg-rose-100 text-rose-700 border border-rose-200"
                   : "bg-slate-200 text-slate-600"
@@ -115,7 +115,7 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
               <BedDouble size={22} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#111827] tracking-tight leading-none">
+              <h3 className="text-base font-bold text-[#17251D] tracking-tight leading-none">
                 {selectedBed ? `Bed ${selectedBed.bedNumber}` : "Bed Details"}
               </h3>
               {selectedBed && bedDetails ? (
@@ -149,14 +149,14 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
         {selectedBed && bedDetails ? (
           <div className="space-y-3.5 animate-in fade-in duration-200">
             {/* 1. Hierarchy Location List */}
-            <div className="space-y-2 bg-white p-3.5 rounded-2xl border border-[#E8E0D8]">
+            <div className="space-y-2 bg-white p-3.5 rounded-2xl border border-[#D9DED7]">
               {/* Property & Building */}
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-500 flex items-center gap-1.5 font-medium">
-                  <PropertyIcon size={13} className="text-[#285F49]" />
+                  <PropertyIcon size={13} className="text-[#28513D]" />
                   <span>Property</span>
                 </span>
-                <span className="font-bold text-[#111827] truncate max-w-[160px]">
+                <span className="font-bold text-[#17251D] truncate max-w-[160px]">
                   {bedDetails.propertyName}
                 </span>
               </div>
@@ -164,21 +164,21 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
               {/* Building & Floor */}
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-500 flex items-center gap-1.5 font-medium">
-                  <Layers size={13} className="text-[#285F49]" />
+                  <Layers size={13} className="text-[#28513D]" />
                   <span>Floor & Building</span>
                 </span>
-                <span className="font-bold text-[#111827] truncate max-w-[160px]">
+                <span className="font-bold text-[#17251D] truncate max-w-[160px]">
                   {bedDetails.floorName} • {bedDetails.buildingName}
                 </span>
               </div>
 
               {/* Room & Bed */}
-              <div className="flex items-center justify-between text-xs pt-1 border-t border-[#FAF7F2]">
+              <div className="flex items-center justify-between text-xs pt-1 border-t border-[#F5F1E8]">
                 <span className="text-slate-500 flex items-center gap-1.5 font-medium">
-                  <DoorOpen size={13} className="text-[#285F49]" />
+                  <DoorOpen size={13} className="text-[#28513D]" />
                   <span>Room & Bed</span>
                 </span>
-                <span className="font-black text-[#285F49] text-xs truncate max-w-[160px]">
+                <span className="font-black text-[#28513D] text-xs truncate max-w-[160px]">
                   Room {bedDetails.roomNumber} • Bed {selectedBed.bedNumber}
                 </span>
               </div>
@@ -188,7 +188,7 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
             {isOccupied && (
               <div className="space-y-3">
                 {/* Assigned Resident Dossier */}
-                <div className="p-3.5 rounded-2xl bg-white border border-[#E8E0D8] space-y-2.5">
+                <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
                       Assigned Resident
@@ -203,7 +203,7 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
                             )}`
                           )
                         }
-                        className="text-[10.5px] text-[#285F49] hover:underline font-bold inline-flex items-center gap-0.5 cursor-pointer"
+                        className="text-[10.5px] text-[#28513D] hover:underline font-bold inline-flex items-center gap-0.5 cursor-pointer"
                         title="View in Resident Directory"
                       >
                         <span>Resident Profile</span>
@@ -213,7 +213,7 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
                   </div>
 
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                    <div className="w-9 h-9 rounded-xl bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                       {occupantDetails?.name?.[0] || "R"}
                     </div>
                     <div className="min-w-0">
@@ -230,7 +230,7 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
                 </div>
 
                 {/* Financial Terms Details */}
-                <div className="p-3.5 rounded-2xl bg-white border border-[#E8E0D8] space-y-2">
+                <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] space-y-2">
                   <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">
                     Agreement Financial Terms
                   </span>
@@ -286,7 +286,7 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
             {isAvailable && (
               <div className="space-y-3">
                 {/* Baseline Terms Card */}
-                <div className="p-3.5 bg-white rounded-2xl border border-[#E8E0D8] space-y-2">
+                <div className="p-3.5 bg-white rounded-2xl border border-[#D9DED7] space-y-2">
                   <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">
                     Room Baseline Terms
                   </span>
@@ -336,8 +336,8 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
         ) : (
           /* Empty State */
           <div className="p-8 bg-white rounded-2xl border border-dashed border-[#D6CEBF] text-center space-y-3 my-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#FAF7F2] text-slate-400 flex items-center justify-center mx-auto border border-[#E8E0D8]">
-              <MousePointerClick size={22} className="text-[#285F49]" />
+            <div className="w-12 h-12 rounded-2xl bg-[#F5F1E8] text-slate-400 flex items-center justify-center mx-auto border border-[#D9DED7]">
+              <MousePointerClick size={22} className="text-[#28513D]" />
             </div>
             <div>
               <p className="text-xs font-bold text-slate-700">Select a bed to view or manage</p>
@@ -364,7 +364,7 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
           <button
             type="button"
             onClick={onProceedToResident}
-            className="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-[#285F49] hover:bg-[#1e4837] active:bg-[#153427] text-white shadow-md shadow-[#285F49]/25 flex items-center justify-center gap-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99]"
+            className="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-[#28513D] hover:bg-[#19382A] active:bg-[#19382A] text-white shadow-md shadow-[#28513D]/25 flex items-center justify-center gap-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99]"
           >
             <UserCheck size={15} />
             <span>Assign Bed to Resident</span>

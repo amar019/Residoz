@@ -18,10 +18,19 @@ export interface ProfileState {
   successMessage: string | null;
 }
 
+const getStoredTenant = (): TenantDetails | null => {
+  try {
+    const item = localStorage.getItem("residoz_tenant");
+    return item ? (JSON.parse(item) as TenantDetails) : null;
+  } catch {
+    return null;
+  }
+};
+
 const initialState: ProfileState = {
   currentUser: null,
   profile: null,
-  tenant: null,
+  tenant: getStoredTenant(),
   isLoading: false,
   isUpdating: false,
   error: null,
@@ -95,6 +104,11 @@ const profileSlice = createSlice({
         state.profile = action.payload.profile;
         if (action.payload.tenant) {
           state.tenant = action.payload.tenant;
+          try {
+            localStorage.setItem("residoz_tenant", JSON.stringify(action.payload.tenant));
+          } catch {
+            // Ignore storage errors
+          }
         }
       })
       .addCase(fetchCurrentUserThunk.rejected, (state, action) => {
@@ -123,6 +137,11 @@ const profileSlice = createSlice({
     builder
       .addCase(fetchMyTenantThunk.fulfilled, (state, action) => {
         state.tenant = action.payload;
+        try {
+          localStorage.setItem("residoz_tenant", JSON.stringify(action.payload));
+        } catch {
+          // Ignore storage errors
+        }
       });
   },
 });

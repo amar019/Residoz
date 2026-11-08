@@ -20,7 +20,7 @@ export const PgPagination: React.FC<PgPaginationProps> = ({
   const endItem = Math.min(page * limit, total);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-[#E8E0D8]">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-[#D9DED7]">
       <div className="text-xs text-gray-500 font-medium">
         Showing <span className="font-bold text-gray-800">{startItem}</span> -{" "}
         <span className="font-bold text-gray-800">{endItem}</span> of{" "}
@@ -32,7 +32,7 @@ export const PgPagination: React.FC<PgPaginationProps> = ({
           type="button"
           onClick={() => onPageChange(page - 1)}
           disabled={!pagination.hasPrevPage}
-          className="p-2 rounded-xl border border-[#E8E0D8] bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
+          className="p-2 rounded-xl border border-[#D9DED7] bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
           aria-label="Previous Page"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -55,8 +55,8 @@ export const PgPagination: React.FC<PgPaginationProps> = ({
                   onClick={() => onPageChange(p)}
                   className={`w-9 h-9 rounded-xl text-xs font-bold transition-all shadow-2xs ${
                     p === page
-                      ? "bg-[#285F49] text-white border border-[#285F49]"
-                      : "bg-white text-gray-700 border border-[#E8E0D8] hover:bg-gray-50"
+                      ? "bg-[#28513D] text-white border border-[#28513D]"
+                      : "bg-white text-gray-700 border border-[#D9DED7] hover:bg-gray-50"
                   }`}
                 >
                   {p}
@@ -69,7 +69,7 @@ export const PgPagination: React.FC<PgPaginationProps> = ({
           type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={!pagination.hasNextPage}
-          className="p-2 rounded-xl border border-[#E8E0D8] bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
+          className="p-2 rounded-xl border border-[#D9DED7] bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
           aria-label="Next Page"
         >
           <ChevronRight className="w-4 h-4" />

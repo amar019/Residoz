@@ -59,11 +59,11 @@ export const createTenantThunk = createAsyncThunk<
 // 5.2 GET /api/admin/tenants
 export const fetchTenantsThunk = createAsyncThunk<
   TenantDetails[],
-  string | undefined,
+  string | undefined | void,
   { rejectValue: string }
 >("superAdmin/fetchTenants", async (status, { rejectWithValue }) => {
   try {
-    const res = await getTenantsAPI(status);
+    const res = await getTenantsAPI(status || undefined);
     return res.data;
   } catch (err: unknown) {
     return rejectWithValue(extractApiErrorMessage(err, "Failed to load platform tenants"));

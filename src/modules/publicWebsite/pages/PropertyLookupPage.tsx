@@ -55,11 +55,11 @@ export const PropertyLookupPage: React.FC = () => {
     errData?.message?.toLowerCase().includes("inactive");
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] py-12">
+    <div className="min-h-screen bg-[#FDFCF8] py-12">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header */}
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#285F49]/10 text-[#285F49] border border-[#285F49]/20">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#28513D]/10 text-[#28513D] border border-[#28513D]/20">
             <ShieldCheck className="w-4 h-4" />
             <span>Public Verification Service</span>
           </div>
@@ -72,7 +72,7 @@ export const PropertyLookupPage: React.FC = () => {
         </div>
 
         {/* Input Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E0D8] shadow-md space-y-4">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7] shadow-md space-y-4">
           <form onSubmit={handleSubmit} className="space-y-4">
             <label className="text-xs font-bold uppercase tracking-wider text-gray-700 block">
               Enter Property Code
@@ -85,14 +85,14 @@ export const PropertyLookupPage: React.FC = () => {
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   placeholder="e.g. GREE7F2"
                   maxLength={16}
-                  className="w-full px-4 py-3.5 rounded-2xl bg-gray-50 border border-[#E8E0D8] text-base font-black tracking-widest text-gray-900 placeholder:font-normal placeholder:tracking-normal placeholder-gray-400 focus:bg-white focus:border-[#285F49] focus:outline-hidden transition-all uppercase"
+                  className="w-full px-4 py-3.5 rounded-2xl bg-gray-50 border border-[#D9DED7] text-base font-black tracking-widest text-gray-900 placeholder:font-normal placeholder:tracking-normal placeholder-gray-400 focus:bg-white focus:border-[#28513D] focus:outline-hidden transition-all uppercase"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isLoading || !code.trim()}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#285F49] hover:bg-[#1F4B39] disabled:opacity-50 text-white text-sm font-bold shadow-xs hover:shadow transition-all active:scale-95"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#28513D] hover:bg-[#19382A] disabled:opacity-50 text-white text-sm font-bold shadow-xs hover:shadow transition-all active:scale-95"
               >
                 <Search className="w-4 h-4" />
                 <span>{isLoading ? "Verifying..." : "Verify Code"}</span>
@@ -108,7 +108,7 @@ export const PropertyLookupPage: React.FC = () => {
 
         {/* Results Area */}
         {isLoading && (
-          <div className="bg-white rounded-3xl p-8 border border-[#E8E0D8] text-center animate-pulse space-y-3">
+          <div className="bg-white rounded-3xl p-8 border border-[#D9DED7] text-center animate-pulse space-y-3">
             <div className="w-12 h-12 bg-gray-200 rounded-full mx-auto" />
             <div className="h-5 bg-gray-200 rounded-md w-48 mx-auto" />
             <div className="h-4 bg-gray-200 rounded-md w-64 mx-auto" />
@@ -135,7 +135,7 @@ export const PropertyLookupPage: React.FC = () => {
                 {property.name}
               </h2>
               <div className="flex items-center gap-3 text-xs text-gray-600 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
+                <span className="px-2.5 py-0.5 rounded-full font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
                   {property.pgType === "BOYS"
                     ? "Boys PG"
                     : property.pgType === "GIRLS"
@@ -143,20 +143,20 @@ export const PropertyLookupPage: React.FC = () => {
                     : "Co-Living"}
                 </span>
                 <span className="flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#285F49]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#28513D]" />
                   {property.address?.city}, {property.address?.state}
                 </span>
               </div>
             </div>
 
             {/* Tenant Org Box */}
-            <div className="p-4 rounded-2xl bg-[#FAFAF8] border border-[#E8E0D8] space-y-2">
+            <div className="p-4 rounded-2xl bg-[#FDFCF8] border border-[#D9DED7] space-y-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
                 Operating Organization
               </span>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <Building className="w-5 h-5 text-[#285F49]" />
+                  <Building className="w-5 h-5 text-[#28513D]" />
                   <span className="text-sm font-bold text-gray-900">
                     {property.tenant?.name || "Verified Organization"}
                   </span>
@@ -171,7 +171,7 @@ export const PropertyLookupPage: React.FC = () => {
             <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
               <Link
                 to={`/pg/${property.propertyId}`}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-[#285F49] hover:bg-[#1F4B39] text-white text-xs font-bold transition-all shadow-xs"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold transition-all shadow-xs"
               >
                 <span>View Full Listing & Vacancies</span>
                 <ArrowRight className="w-4 h-4" />
@@ -183,7 +183,7 @@ export const PropertyLookupPage: React.FC = () => {
                   setCode("");
                   setSearchParams({});
                 }}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-2xl bg-white border border-[#E8E0D8] hover:bg-gray-50 text-xs font-semibold text-gray-700 transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-2xl bg-white border border-[#D9DED7] hover:bg-gray-50 text-xs font-semibold text-gray-700 transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Verify Another Code</span>
@@ -230,9 +230,9 @@ export const PropertyLookupPage: React.FC = () => {
 
         {/* Default Informational Banner when no search active */}
         {!isSuccess && !isError && !isLoading && (
-          <div className="bg-white rounded-3xl p-6 border border-[#E8E0D8] space-y-3">
+          <div className="bg-white rounded-3xl p-6 border border-[#D9DED7] space-y-3">
             <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#285F49]" />
+              <Sparkles className="w-4 h-4 text-[#28513D]" />
               <span>How does Property Verification work?</span>
             </h3>
             <p className="text-xs text-gray-600 leading-relaxed">

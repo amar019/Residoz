@@ -14,9 +14,9 @@ export const QuickCodeLookupCta: React.FC = () => {
   };
 
   return (
-    <section className="py-12 bg-[#F7EEE5] border-y border-[#E8E0D8]">
+    <section className="py-12 bg-[#F5F1E8] border-y border-[#D9DED7]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#17372A] text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div className="bg-[#19382A] text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
           {/* Decorative glow */}
           <div className="absolute -top-16 -right-16 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
 

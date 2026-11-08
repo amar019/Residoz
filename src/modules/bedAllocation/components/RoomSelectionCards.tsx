@@ -50,11 +50,11 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
     <div className="space-y-3">
       {/* Step Header */}
       <div className="flex items-center gap-3">
-        <div className="w-7 h-7 rounded-full bg-[#285F49] text-white flex items-center justify-center font-black text-xs shadow-xs shrink-0">
+        <div className="w-7 h-7 rounded-full bg-[#28513D] text-white flex items-center justify-center font-black text-xs shadow-xs shrink-0">
           1
         </div>
         <div>
-          <h2 className="text-sm font-bold text-[#111827] tracking-tight">Select Room</h2>
+          <h2 className="text-sm font-bold text-[#17251D] tracking-tight">Select Room</h2>
           <p className="text-xs text-slate-500">
             Choose a room from the list or use the floor layout below.
           </p>
@@ -67,12 +67,12 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="h-24 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] animate-pulse"
+              className="h-24 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] animate-pulse"
             />
           ))}
         </div>
       ) : rooms.length === 0 ? (
-        <div className="p-6 bg-white rounded-2xl border border-[#E8E0D8] text-center text-xs text-slate-500">
+        <div className="p-6 bg-white rounded-2xl border border-[#D9DED7] text-center text-xs text-slate-500">
           <AlertCircle size={20} className="mx-auto mb-1 text-slate-400" />
           <span>No rooms found for this floor. Please select another floor or building.</span>
         </div>
@@ -112,15 +112,15 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
                 onClick={() => onSelectRoom(room._id)}
                 className={`group relative text-left p-4 rounded-2xl transition-all cursor-pointer flex items-start gap-3.5 select-none ${
                   isSelected
-                    ? "bg-white border-2 border-[#285F49] shadow-xs ring-2 ring-[#285F49]/15"
+                    ? "bg-white border-2 border-[#28513D] shadow-xs ring-2 ring-[#28513D]/15"
                     : isFullyOccupied
-                    ? "bg-[#FAF7F2]/60 border border-[#E8E0D8] hover:border-slate-300 opacity-80"
-                    : "bg-white border border-[#E8E0D8] hover:border-[#285F49]/50 hover:bg-[#FAF7F2]/40 hover:shadow-2xs"
+                    ? "bg-[#F5F1E8]/60 border border-[#D9DED7] hover:border-slate-300 opacity-80"
+                    : "bg-white border border-[#D9DED7] hover:border-[#28513D]/50 hover:bg-[#F5F1E8]/40 hover:shadow-2xs"
                 }`}
               >
                 {/* Checkmark icon for selected card */}
                 {isSelected && (
-                  <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-[#285F49] text-white flex items-center justify-center shadow-xs">
+                  <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-[#28513D] text-white flex items-center justify-center shadow-xs">
                     <Check size={12} strokeWidth={3} />
                   </div>
                 )}
@@ -129,10 +129,10 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
                 <div
                   className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                     isSelected
-                      ? "bg-[#EAF4EF] text-[#285F49]"
+                      ? "bg-[#EAF4EF] text-[#28513D]"
                       : isFullyOccupied
                       ? "bg-slate-100 text-slate-400"
-                      : "bg-[#F7EEE5] text-[#285F49] group-hover:bg-[#EAF4EF]"
+                      : "bg-[#F5F1E8] text-[#28513D] group-hover:bg-[#EAF4EF]"
                   }`}
                 >
                   <BedDouble size={20} />
@@ -140,7 +140,7 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
 
                 {/* Content */}
                 <div className="min-w-0 flex-1 pr-4">
-                  <div className="font-bold text-[#111827] text-sm leading-tight truncate">
+                  <div className="font-bold text-[#17251D] text-sm leading-tight truncate">
                     Room {room.roomNumber}
                   </div>
                   <div className="text-[11px] text-slate-500 font-medium truncate mt-0.5">
@@ -165,7 +165,7 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
                       className={
                         isFullyOccupied
                           ? "text-rose-600 font-bold"
-                          : "text-[#285F49] font-bold"
+                          : "text-[#28513D] font-bold"
                       }
                     >
                       {isFullyOccupied

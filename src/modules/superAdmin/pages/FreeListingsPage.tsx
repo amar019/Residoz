@@ -53,23 +53,23 @@ export default function FreeListingsPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       {/* 1. HERO / BANNER HEADER */}
-      <div className="relative overflow-hidden bg-white rounded-3xl border border-[#E8E0D8] shadow-[0_4px_24px_rgba(40,95,73,0.06)] p-6 sm:p-7 space-y-6">
+      <div className="relative overflow-hidden bg-white rounded-3xl border border-[#D9DED7] shadow-[0_4px_24px_rgba(40,95,73,0.06)] p-6 sm:p-7 space-y-6">
         {/* Soft Decorative Ambient Background */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-[#285F49]/10 via-[#F0D8C0]/20 to-transparent rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-        <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-[#285F49]/5 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-[#28513D]/10 via-[#F0D8C0]/20 to-transparent rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+        <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-[#28513D]/5 rounded-full blur-2xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
-            <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-[#285F49] to-[#1e4938] flex items-center justify-center text-white shadow-lg shadow-[#285F49]/25 shrink-0">
+            <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-[#28513D] to-[#19382A] flex items-center justify-center text-white shadow-lg shadow-[#28513D]/25 shrink-0">
               <ClipboardList size={26} />
             </div>
 
             <div className="space-y-1">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-[#111827] tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-black text-[#17251D] tracking-tight">
                   Free PG Listings
                 </h1>
-                <span className="px-3 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8] shadow-2xs shrink-0">
+                <span className="px-3 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] shadow-2xs shrink-0">
                   PUBLIC DIRECTORY
                 </span>
               </div>
@@ -83,16 +83,16 @@ export default function FreeListingsPage() {
         {/* 2. STATS OVERVIEW CARDS */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-2">
           {/* Card 1: Total Submissions */}
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-[#FAF7F2] via-white to-white border border-[#E8E0D8] shadow-2xs hover:shadow-md hover:border-[#285F49]/40 transition-all">
+          <div className="p-4 rounded-2xl bg-gradient-to-br from-[#F5F1E8] via-white to-white border border-[#D9DED7] shadow-2xs hover:shadow-md hover:border-[#28513D]/40 transition-all">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">
                 Total Listings
               </span>
-              <div className="w-7 h-7 rounded-lg bg-[#285F49]/10 text-[#285F49] flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-[#28513D]/10 text-[#28513D] flex items-center justify-center">
                 <Building2 size={15} />
               </div>
             </div>
-            <div className="text-2xl font-black text-[#111827] mt-2 font-mono">
+            <div className="text-2xl font-black text-[#17251D] mt-2 font-mono">
               {metrics.total}
             </div>
             <div className="text-[11px] text-slate-400 mt-0.5">

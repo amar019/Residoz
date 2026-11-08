@@ -30,7 +30,7 @@ export const EnquirySummaryCards: React.FC<EnquirySummaryCardsProps> = ({
       icon: Inbox,
       color: "text-slate-900",
       accentBg: "bg-slate-100 text-slate-700",
-      activeRing: "ring-2 ring-[#285F49] bg-[#FAF7F2]",
+      activeRing: "ring-2 ring-[#28513D] bg-[#F5F1E8]",
     },
     {
       id: "OPEN" as const,
@@ -87,7 +87,7 @@ export const EnquirySummaryCards: React.FC<EnquirySummaryCardsProps> = ({
             <button
               key={card.id}
               onClick={() => handleCardClick(card.id)}
-              className={`group text-left p-3.5 sm:p-4 rounded-3xl border border-[#E8E0D8] bg-white transition-all duration-200 cursor-pointer shadow-xs hover:shadow-sm hover:-translate-y-0.5 relative overflow-hidden ${
+              className={`group text-left p-3.5 sm:p-4 rounded-3xl border border-[#D9DED7] bg-white transition-all duration-200 cursor-pointer shadow-xs hover:shadow-sm hover:-translate-y-0.5 relative overflow-hidden ${
                 isSelected ? card.activeRing : "hover:border-slate-300"
               }`}
             >
@@ -122,7 +122,7 @@ export const EnquirySummaryCards: React.FC<EnquirySummaryCardsProps> = ({
               </p>
 
               {isSelected && (
-                <span className="absolute bottom-0 inset-x-0 h-1 bg-[#285F49]" />
+                <span className="absolute bottom-0 inset-x-0 h-1 bg-[#28513D]" />
               )}
             </button>
           );

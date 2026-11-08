@@ -104,7 +104,7 @@ export const EditFloorModal: React.FC<EditFloorModalProps> = ({
               value={floorNumber}
               onChange={(e) => setFloorNumber(parseInt(e.target.value, 10))}
               required
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] bg-white"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] bg-white"
             />
           </div>
 
@@ -117,7 +117,7 @@ export const EditFloorModal: React.FC<EditFloorModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D8] text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#285F49]/15 focus:border-[#285F49] bg-white"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] bg-white"
             />
           </div>
         </div>
@@ -131,8 +131,8 @@ export const EditFloorModal: React.FC<EditFloorModalProps> = ({
               onClick={() => setStatus("ACTIVE")}
               className={`flex-1 py-2 text-xs font-bold rounded-xl border transition cursor-pointer ${
                 status === "ACTIVE"
-                  ? "bg-[#285F49] text-white border-[#285F49] shadow-xs"
-                  : "bg-[#FAF7F2] text-slate-600 border-[#E8E0D8] hover:bg-slate-100"
+                  ? "bg-[#28513D] text-white border-[#28513D] shadow-xs"
+                  : "bg-[#F5F1E8] text-slate-600 border-[#D9DED7] hover:bg-slate-100"
               }`}
             >
               ACTIVE
@@ -143,7 +143,7 @@ export const EditFloorModal: React.FC<EditFloorModalProps> = ({
               className={`flex-1 py-2 text-xs font-bold rounded-xl border transition cursor-pointer ${
                 status === "INACTIVE"
                   ? "bg-rose-600 text-white border-rose-600 shadow-xs"
-                  : "bg-[#FAF7F2] text-slate-600 border-[#E8E0D8] hover:bg-slate-100"
+                  : "bg-[#F5F1E8] text-slate-600 border-[#D9DED7] hover:bg-slate-100"
               }`}
             >
               INACTIVE
@@ -152,19 +152,19 @@ export const EditFloorModal: React.FC<EditFloorModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8E0D8]">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#D9DED7]">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-4 py-2.5 rounded-xl border border-[#E8E0D8] text-xs font-semibold text-slate-700 hover:bg-[#FAF7F2] transition cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-[#D9DED7] text-xs font-semibold text-slate-700 hover:bg-[#F5F1E8] transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-5 py-2.5 rounded-xl bg-[#285F49] hover:bg-[#1f4b39] text-white text-xs font-bold shadow-md shadow-[#285F49]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? (
               <>

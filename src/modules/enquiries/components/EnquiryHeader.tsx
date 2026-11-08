@@ -36,7 +36,7 @@ export const EnquiryHeader: React.FC<EnquiryHeaderProps> = ({
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
             Enquiry Management
           </h1>
-          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F7EEE5] text-[#285F49] border border-[#E8E0D8]">
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
             {totalCount.toLocaleString()} total
           </span>
         </div>
@@ -50,8 +50,8 @@ export const EnquiryHeader: React.FC<EnquiryHeaderProps> = ({
         {/* Property Selector */}
         {properties.length > 0 && (
           <div className="relative">
-            <div className="flex items-center bg-white border border-[#E8E0D8] rounded-2xl px-3 py-1.5 shadow-2xs hover:border-slate-300 transition">
-              <Building2 size={13} className="text-[#285F49] mr-2 shrink-0" />
+            <div className="flex items-center bg-white border border-[#D9DED7] rounded-2xl px-3 py-1.5 shadow-2xs hover:border-slate-300 transition">
+              <Building2 size={13} className="text-[#28513D] mr-2 shrink-0" />
               <select
                 value={selectedPropertyId}
                 onChange={(e) => onPropertyChange(e.target.value)}
@@ -75,7 +75,7 @@ export const EnquiryHeader: React.FC<EnquiryHeaderProps> = ({
             onClick={() => onViewModeChange("cards")}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               viewMode === "cards"
-                ? "bg-[#285F49] text-white shadow-2xs"
+                ? "bg-[#28513D] text-white shadow-2xs"
                 : "text-slate-600 hover:text-slate-900"
             }`}
             title="Individual Cards View"
@@ -87,7 +87,7 @@ export const EnquiryHeader: React.FC<EnquiryHeaderProps> = ({
             onClick={() => onViewModeChange("list")}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               viewMode === "list"
-                ? "bg-[#285F49] text-white shadow-2xs"
+                ? "bg-[#28513D] text-white shadow-2xs"
                 : "text-slate-600 hover:text-slate-900"
             }`}
             title="Conventional Table / List View"
@@ -101,12 +101,12 @@ export const EnquiryHeader: React.FC<EnquiryHeaderProps> = ({
         <button
           onClick={onRefresh}
           disabled={isLoading}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 text-xs font-bold shadow-2xs transition cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-bold shadow-2xs transition cursor-pointer disabled:opacity-50"
           title="Refresh enquiries"
         >
           <RefreshCw
             size={13}
-            className={isLoading ? "animate-spin text-[#285F49]" : "text-slate-500"}
+            className={isLoading ? "animate-spin text-[#28513D]" : "text-slate-500"}
           />
           <span className="hidden sm:inline">Refresh</span>
         </button>

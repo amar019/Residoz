@@ -90,6 +90,7 @@ export const logoutThunk = createAsyncThunk<
             localStorage.removeItem("residoz_refresh_token");
             localStorage.removeItem("residoz_user");
             localStorage.removeItem("residoz_profile");
+            localStorage.removeItem("residoz_tenant");
         }
     },
 );
@@ -115,6 +116,7 @@ export const logoutAllThunk = createAsyncThunk<
             localStorage.removeItem("residoz_refresh_token");
             localStorage.removeItem("residoz_user");
             localStorage.removeItem("residoz_profile");
+            localStorage.removeItem("residoz_tenant");
         }
     },
 );

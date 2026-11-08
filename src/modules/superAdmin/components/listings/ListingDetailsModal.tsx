@@ -142,13 +142,13 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
         onClose={onClose}
         maxWidth="max-w-4xl"
         title={
-          <div className="flex items-center gap-3 text-[#111827]">
-            <div className="w-9 h-9 rounded-2xl bg-[#285F49]/10 text-[#285F49] flex items-center justify-center border border-[#285F49]/20 shrink-0">
+          <div className="flex items-center gap-3 text-[#17251D]">
+            <div className="w-9 h-9 rounded-2xl bg-[#28513D]/10 text-[#28513D] flex items-center justify-center border border-[#28513D]/20 shrink-0">
               <Building2 size={20} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-[#111827] truncate">
+                <h3 className="text-base font-bold text-[#17251D] truncate">
                   {listingTitle}
                 </h3>
                 {listing && <ListingStatusBadge status={listing.status} size="sm" />}
@@ -163,7 +163,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
       >
         {isLoading ? (
           <div className="p-12 text-center text-slate-500 flex flex-col items-center gap-3">
-            <div className="w-8 h-8 border-3 border-[#285F49]/30 border-t-[#285F49] rounded-full animate-spin" />
+            <div className="w-8 h-8 border-3 border-[#28513D]/30 border-t-[#28513D] rounded-full animate-spin" />
             <span className="text-xs font-semibold">Loading listing details...</span>
           </div>
         ) : !listing ? (
@@ -256,7 +256,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
-                  <ImageIcon size={13} className="text-[#285F49]" />
+                  <ImageIcon size={13} className="text-[#28513D]" />
                   <span>Photo Gallery ({photos.length})</span>
                 </span>
                 {photos.length > 0 && (
@@ -266,7 +266,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
                       setActivePhotoIdx(0);
                       setIsLightboxOpen(true);
                     }}
-                    className="text-[11px] font-bold text-[#285F49] hover:underline cursor-pointer flex items-center gap-1"
+                    className="text-[11px] font-bold text-[#28513D] hover:underline cursor-pointer flex items-center gap-1"
                   >
                     <span>Full View</span>
                     <ExternalLink size={11} />
@@ -284,7 +284,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
                   {/* Main Preview */}
                   <div
                     onClick={() => setIsLightboxOpen(true)}
-                    className="relative w-full h-56 sm:h-72 rounded-2xl overflow-hidden border border-[#E8E0D8] bg-slate-900 cursor-pointer group shadow-2xs"
+                    className="relative w-full h-56 sm:h-72 rounded-2xl overflow-hidden border border-[#D9DED7] bg-slate-900 cursor-pointer group shadow-2xs"
                   >
                     <img
                       src={photos[activePhotoIdx]}
@@ -312,7 +312,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
                           onClick={() => setActivePhotoIdx(idx)}
                           className={`relative w-16 h-14 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
                             activePhotoIdx === idx
-                              ? "border-[#285F49] ring-2 ring-[#285F49]/20"
+                              ? "border-[#28513D] ring-2 ring-[#28513D]/20"
                               : "border-slate-200 hover:border-slate-400 opacity-70 hover:opacity-100"
                           }`}
                         >
@@ -332,8 +332,8 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
             {/* 5. TWO COLUMN OVERVIEW: OWNER & PROPERTY DETAILS */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Owner / Contact Details Card */}
-              <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-3">
-                <span className="text-[11px] font-bold text-[#285F49] uppercase tracking-wide flex items-center gap-1.5">
+              <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-3">
+                <span className="text-[11px] font-bold text-[#28513D] uppercase tracking-wide flex items-center gap-1.5">
                   <User size={13} />
                   <span>Owner & Contact Details</span>
                 </span>
@@ -341,7 +341,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
                 <div className="space-y-2.5 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500 font-medium">Contact Person:</span>
-                    <span className="font-bold text-[#111827]">{listingOwner}</span>
+                    <span className="font-bold text-[#17251D]">{listingOwner}</span>
                   </div>
 
                   <div className="flex items-center justify-between">
@@ -349,7 +349,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
                     <div className="flex items-center gap-1.5">
                       <a
                         href={`tel:${listingMobile}`}
-                        className="font-bold text-[#285F49] hover:underline font-mono"
+                        className="font-bold text-[#28513D] hover:underline font-mono"
                       >
                         {listingMobile || "—"}
                       </a>
@@ -361,7 +361,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
                           className="text-slate-400 hover:text-slate-700 cursor-pointer p-0.5"
                         >
                           {copiedText === "mobile" ? (
-                            <Check size={12} className="text-[#285F49]" />
+                            <Check size={12} className="text-[#28513D]" />
                           ) : (
                             <Copy size={12} />
                           )}
@@ -375,14 +375,14 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
                       <span className="text-slate-500 font-medium">Email:</span>
                       <a
                         href={`mailto:${listingEmail}`}
-                        className="text-[#285F49] hover:underline truncate max-w-[180px]"
+                        className="text-[#28513D] hover:underline truncate max-w-[180px]"
                       >
                         {listingEmail}
                       </a>
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between pt-1 border-t border-[#E8E0D8]">
+                  <div className="flex items-center justify-between pt-1 border-t border-[#D9DED7]">
                     <span className="text-slate-500 font-medium">Submission Date:</span>
                     <span className="text-slate-700 font-semibold">
                       {listing.submissionDate || listing.createdAt
@@ -402,8 +402,8 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
               </div>
 
               {/* Location & Address Card */}
-              <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-3">
-                <span className="text-[11px] font-bold text-[#285F49] uppercase tracking-wide flex items-center gap-1.5">
+              <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-3">
+                <span className="text-[11px] font-bold text-[#28513D] uppercase tracking-wide flex items-center gap-1.5">
                   <MapPin size={13} />
                   <span>Address & Location</span>
                 </span>
@@ -411,7 +411,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
                 <div className="space-y-2 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500 font-medium">City:</span>
-                    <span className="font-bold text-[#111827]">{listingCity}</span>
+                    <span className="font-bold text-[#17251D]">{listingCity}</span>
                   </div>
 
                   <div className="flex items-start justify-between gap-3">
@@ -428,7 +428,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between pt-1 border-t border-[#E8E0D8]">
+                  <div className="flex items-center justify-between pt-1 border-t border-[#D9DED7]">
                     <span className="text-slate-500 font-medium">State / Pin:</span>
                     <span className="text-slate-700 font-mono">
                       {listingState} {listingZip ? `- ${listingZip}` : ""}
@@ -447,7 +447,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
                 {rentVal && (
                   <div className="text-right">
                     <span className="text-slate-500 text-[11px]">Starting from </span>
-                    <span className="font-bold text-sm text-[#285F49] font-mono">
+                    <span className="font-bold text-sm text-[#28513D] font-mono">
                       ₹{rentVal.toLocaleString()}/mo
                     </span>
                   </div>
@@ -463,13 +463,13 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
                   {roomOptions.map((opt, idx) => (
                     <div
                       key={idx}
-                      className="p-3 rounded-2xl bg-white border border-[#E8E0D8] shadow-2xs space-y-1 hover:border-[#285F49]/40 transition-all"
+                      className="p-3 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs space-y-1 hover:border-[#28513D]/40 transition-all"
                     >
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#FAF7F2] text-slate-700 border border-[#E8E0D8] block text-center uppercase tracking-wide">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#F5F1E8] text-slate-700 border border-[#D9DED7] block text-center uppercase tracking-wide">
                         {opt.sharingType} Sharing
                       </span>
                       <div className="text-center pt-1 font-mono">
-                        <div className="text-sm font-black text-[#285F49]">
+                        <div className="text-sm font-black text-[#28513D]">
                           ₹{(Number(opt.rent) || 0).toLocaleString()}
                         </div>
                         <div className="text-[10px] text-slate-400">per month</div>
@@ -489,7 +489,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
             {amenities.length > 0 && (
               <div className="space-y-2">
                 <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
-                  <Sparkles size={13} className="text-[#285F49]" />
+                  <Sparkles size={13} className="text-[#28513D]" />
                   <span>Amenities & Facilities ({amenities.length})</span>
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -498,7 +498,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
                       key={idx}
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium"
                     >
-                      <CheckCircle2 size={12} className="text-[#285F49]" />
+                      <CheckCircle2 size={12} className="text-[#28513D]" />
                       <span>{item}</span>
                     </span>
                   ))}
@@ -537,7 +537,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-slate-50 font-bold text-xs transition-all cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-[#D9DED7] text-slate-700 hover:bg-slate-50 font-bold text-xs transition-all cursor-pointer"
               >
                 Close Details
               </button>
@@ -571,7 +571,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
                     type="button"
                     onClick={handleApprove}
                     disabled={isApproving}
-                    className="px-4.5 py-2 rounded-xl bg-[#285F49] hover:bg-[#1e4938] text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-[#285F49]/20 transition-all cursor-pointer disabled:opacity-50"
+                    className="px-4.5 py-2 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-[#28513D]/20 transition-all cursor-pointer disabled:opacity-50"
                   >
                     <CheckCircle2 size={14} />
                     <span>{isApproving ? "Approving..." : "Approve Listing"}</span>

@@ -152,7 +152,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     <div className="flex items-center gap-2 print:hidden mr-1">
       <button
         onClick={handlePrint}
-        className="px-2.5 py-1.5 rounded-lg border border-[#E8E0D8] bg-white hover:bg-[#FAF7F2] text-slate-700 transition text-xs flex items-center gap-1 cursor-pointer font-medium"
+        className="px-2.5 py-1.5 rounded-lg border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 transition text-xs flex items-center gap-1 cursor-pointer font-medium"
         title="Print document"
       >
         <Printer size={13} /> <span>Print</span>
@@ -160,7 +160,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
       <button
         onClick={handleDownloadPdf}
         disabled={isDownloading || !receipt}
-        className="px-3 py-1.5 rounded-lg bg-[#285F49] hover:bg-[#1e4837] text-white transition text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50 font-bold shadow-xs"
+        className="px-3 py-1.5 rounded-lg bg-[#28513D] hover:bg-[#19382A] text-white transition text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50 font-bold shadow-xs"
         title="Download A4 PDF"
       >
         {isDownloading ? (
@@ -190,7 +190,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
       )}
       <button
         onClick={onClose}
-        className="px-5 py-2 rounded-xl border border-[#E8E0D8] text-slate-700 hover:bg-[#FAF7F2] text-xs font-semibold transition cursor-pointer"
+        className="px-5 py-2 rounded-xl border border-[#D9DED7] text-slate-700 hover:bg-[#F5F1E8] text-xs font-semibold transition cursor-pointer"
       >
         Close
       </button>
@@ -211,7 +211,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
       <div className="p-6 md:p-8 space-y-6 text-slate-800 print:p-0">
         {isLoading && !receipt && (
           <div className="py-16 text-center text-slate-400 space-y-3">
-            <Loader2 size={32} className="animate-spin mx-auto text-[#285F49]" />
+            <Loader2 size={32} className="animate-spin mx-auto text-[#28513D]" />
             <p className="text-xs font-semibold">Loading receipt details...</p>
           </div>
         )}
@@ -239,12 +239,12 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             )}
 
             {/* Receipt Header Banner */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#E8E0D8] gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#D9DED7] gap-4">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
                   OFFICIAL PAYMENT RECEIPT
                 </span>
-                <h1 className="text-xl font-black text-[#111827]">
+                <h1 className="text-xl font-black text-[#17251D]">
                   {receipt.receiptNumber || `RCPT-${receipt._id.slice(-8).toUpperCase()}`}
                 </h1>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -261,11 +261,11 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
               <div className="sm:text-right">
                 <span className="text-xs text-slate-500 block mb-1">Amount Paid</span>
-                <span className="text-2xl font-black text-[#285F49]">
+                <span className="text-2xl font-black text-[#28513D]">
                   ₹{(receipt.amount || 0).toLocaleString()}
                 </span>
                 <div className="mt-1">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF7F2] text-slate-700 border border-[#E8E0D8]">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F5F1E8] text-slate-700 border border-[#D9DED7]">
                     {receipt.paymentMethod}
                   </span>
                 </div>
@@ -275,27 +275,27 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             {/* Resident & Property 2-Column Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Resident Card */}
-              <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-1 text-xs">
+              <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-1 text-xs">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                  <User size={12} className="text-[#285F49]" /> Resident
+                  <User size={12} className="text-[#28513D]" /> Resident
                 </span>
-                <p className="font-bold text-sm text-[#111827]">{residentName}</p>
+                <p className="font-bold text-sm text-[#17251D]">{residentName}</p>
                 <p className="text-slate-600 font-mono text-[11px]">{residentPhone}</p>
                 {receipt.roomNumber && (
-                  <p className="text-[#285F49] font-medium text-[11px] pt-1 border-t border-[#E8E0D8]">
+                  <p className="text-[#28513D] font-medium text-[11px] pt-1 border-t border-[#D9DED7]">
                     Room {receipt.roomNumber} {receipt.bedNumber ? `• Bed ${receipt.bedNumber}` : ""}
                   </p>
                 )}
               </div>
 
               {/* Property Card */}
-              <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-1 text-xs">
+              <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-1 text-xs">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                  <Building2 size={12} className="text-[#285F49]" /> PG Facility
+                  <Building2 size={12} className="text-[#28513D]" /> PG Facility
                 </span>
-                <p className="font-bold text-sm text-[#111827]">{propertyName}</p>
+                <p className="font-bold text-sm text-[#17251D]">{propertyName}</p>
                 {receipt.referenceNumber && (
-                  <p className="text-slate-600 text-[11px] pt-1 border-t border-[#E8E0D8]">
+                  <p className="text-slate-600 text-[11px] pt-1 border-t border-[#D9DED7]">
                     Txn Ref / UTR: <strong className="font-mono">{receipt.referenceNumber}</strong>
                   </p>
                 )}
@@ -304,7 +304,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
             {/* Associated Invoice Summary */}
             {Boolean(receipt.billId || (receipt as any).bill) && (
-              <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E8E0D8] space-y-2 text-xs">
+              <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2 text-xs">
                 <span className="font-bold uppercase tracking-wider text-slate-500 text-[10px] block">
                   Associated Rent Invoice
                 </span>
@@ -351,14 +351,14 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
             {/* Notes */}
             {receipt.notes && (
-              <div className="p-3 bg-[#FAF7F2] rounded-xl border border-[#E8E0D8] text-xs text-slate-600">
-                <span className="font-bold text-[#111827] block mb-0.5">Remarks / Notes:</span>
+              <div className="p-3 bg-[#F5F1E8] rounded-xl border border-[#D9DED7] text-xs text-slate-600">
+                <span className="font-bold text-[#17251D] block mb-0.5">Remarks / Notes:</span>
                 {receipt.notes}
               </div>
             )}
 
             {/* Digital Verification Footer */}
-            <div className="pt-4 border-t border-[#E8E0D8] flex items-center justify-between text-[11px] text-slate-400">
+            <div className="pt-4 border-t border-[#D9DED7] flex items-center justify-between text-[11px] text-slate-400">
               <div className="flex items-center gap-1.5">
                 <ShieldCheck size={14} className="text-emerald-600" />
                 <span>Computer-generated authenticated receipt.</span>
