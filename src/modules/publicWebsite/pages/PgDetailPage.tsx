@@ -34,9 +34,14 @@ import {
   Shield,
   Home,
   CheckCircle,
+  Flame,
 } from "lucide-react";
 import { useGetPublicPgByIdQuery } from "../api/publicPgApi";
 import { SimilarPgsSection } from "../components/explore/SimilarPgsSection";
+import { RealTimeBedBadge } from "../components/common/RealTimeBedBadge";
+import { WhatsAppIcon } from "../components/common/WhatsAppIcon";
+import { getWhatsAppInquiryUrl } from "../utils/whatsappUtils";
+import { getBedAvailabilityStatus } from "../utils/bedAvailabilityUtils";
 
 export const PgDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -194,7 +199,6 @@ export const PgDetailPage: React.FC = () => {
   // Real backend occupancy data
   const availableBeds = pg.occupancy?.availableBeds ?? (pg as any).availableBeds;
   const totalBeds = pg.occupancy?.totalBeds ?? (pg as any).totalBeds;
-  const isAvailable = typeof availableBeds === "number" && availableBeds > 0;
 
   // Source & Verification handling strictly following backend data
   const source = pg.source || ((pg as any).claimedTenant ? "VERIFIED_PARTNER" : "FREE_LISTING");
@@ -216,6 +220,22 @@ export const PgDetailPage: React.FC = () => {
     pg.contact?.ownerName ||
     (pg as any).ownerName;
 
+  // Real-time bed availability & urgency status
+  const bedStatus = getBedAvailabilityStatus(pg);
+
+  // WhatsApp click-to-chat inquiry URL
+  const whatsappUrl = React.useMemo(
+    () =>
+      getWhatsAppInquiryUrl({
+        phone,
+        propertyName,
+        propertyCode: pg?.tenant?.code,
+        city: pg?.address?.city || (pg as any)?.city,
+        startingRent: typeof startingRent === "number" ? startingRent : undefined,
+      }),
+    [phone, propertyName, pg?.tenant?.code, pg?.address?.city, (pg as any)?.city, startingRent]
+  );
+
   // Dynamic room options strictly from backend (supports partner & free community formats)
   const roomTypesList: string[] =
     pg.roomOptions?.roomTypes && pg.roomOptions.roomTypes.length > 0
@@ -229,6 +249,35 @@ export const PgDetailPage: React.FC = () => {
       : (pg.roomOptions?.sharingOptions || []).map((s) => `${s} Sharing`);
 
   const hasRoomTypes = roomTypesList.length > 0;
+
+  // Detailed room sharing options resolving real bed counts & pricing
+  const detailedRoomOptions = React.useMemo(() => {
+    if (Array.isArray(pg?.roomSharingOptions) && pg.roomSharingOptions.length > 0) {
+      return pg.roomSharingOptions.map((opt: any) => {
+        const typeName =
+          typeof opt === "string"
+            ? opt
+            : opt.sharingType
+            ? `${opt.sharingType.replace(/_/g, " ")} Sharing`
+            : "Room Option";
+        return {
+          name: typeName,
+          rent: typeof opt.rent === "number" ? opt.rent : startingRent,
+          deposit: typeof opt.deposit === "number" ? opt.deposit : depositAmount,
+          availableBeds: typeof opt.availableBeds === "number" ? opt.availableBeds : undefined,
+          totalBeds: typeof opt.totalBeds === "number" ? opt.totalBeds : undefined,
+        };
+      });
+    }
+
+    return roomTypesList.map((roomType) => ({
+      name: roomType,
+      rent: startingRent,
+      deposit: depositAmount,
+      availableBeds: undefined,
+      totalBeds: undefined,
+    }));
+  }, [pg?.roomSharingOptions, roomTypesList, startingRent, depositAmount]);
 
   // PG Type label
   const getGenderLabel = (type?: string) => {
@@ -360,18 +409,8 @@ export const PgDetailPage: React.FC = () => {
                 </span>
               )}
 
-              {typeof availableBeds === "number" && (
-                <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-2xs ${
-                    isAvailable
-                      ? "bg-[#E7EEE8] text-[#28513D] border-[#28513D]/20"
-                      : "bg-gray-100 text-gray-600 border-gray-200"
-                  }`}
-                >
-                  <Bed className="w-3.5 h-3.5" />
-                  <span>{isAvailable ? `${availableBeds} Bed${availableBeds === 1 ? "" : "s"} Vacant` : "Sold Out"}</span>
-                </span>
-              )}
+              {/* Real-Time Bed Availability Badge with live urgency / move-in indicators */}
+              <RealTimeBedBadge pg={pg} size="md" />
 
               {isPartner && isVerified && (
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -474,12 +513,12 @@ export const PgDetailPage: React.FC = () => {
               </button>
             </div>
 
-            {/* Quick Contact Actions */}
-            <div className="flex items-center gap-2.5 pt-1">
+            {/* Quick Contact Actions: Call + WhatsApp + Email */}
+            <div className="flex items-center gap-2 pt-1 flex-wrap sm:flex-nowrap">
               {phone ? (
                 <a
                   href={`tel:${phone}`}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-xs transition-all hover:shadow-md active:scale-98"
+                  className="flex-1 min-w-[140px] flex items-center justify-center gap-2 py-3 px-3.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-xs transition-all hover:shadow-md active:scale-98"
                 >
                   <Phone className="w-4 h-4" />
                   <span>Call Host ({phone})</span>
@@ -488,17 +527,30 @@ export const PgDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleCopyAddress}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-xs transition-all"
+                  className="flex-1 min-w-[140px] flex items-center justify-center gap-2 py-3 px-3.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-xs transition-all"
                 >
                   <Phone className="w-4 h-4" />
                   <span>Contact Host</span>
                 </button>
               )}
 
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold shadow-xs transition-all hover:shadow-md active:scale-98 shrink-0 cursor-pointer"
+                  title="Direct WhatsApp chat with pre-filled property details"
+                >
+                  <WhatsAppIcon className="w-4 h-4" />
+                  <span>WhatsApp</span>
+                </a>
+              )}
+
               {email && (
                 <a
                   href={`mailto:${email}?subject=Enquiry regarding ${encodeURIComponent(pg.name)}`}
-                  className="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-[#F5F1E8] hover:bg-[#F0F2EE] text-[#28513D] border border-[#D9DED7] text-xs font-bold transition-all shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 py-3 px-3.5 rounded-xl bg-[#F5F1E8] hover:bg-[#F0F2EE] text-[#28513D] border border-[#D9DED7] text-xs font-bold transition-all shrink-0"
                 >
                   <Mail className="w-4 h-4" />
                   <span className="hidden sm:inline">Enquiry</span>
@@ -661,38 +713,91 @@ export const PgDetailPage: React.FC = () => {
 
               {hasRoomTypes ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
-                  {roomTypesList.map((roomType, idx) => (
-                      <div
-                        key={idx}
-                        className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF] space-y-3 flex flex-col justify-between"
-                      >
-                        <div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-gray-900 uppercase tracking-wide">
-                              {roomType}
+                  {detailedRoomOptions.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF] space-y-3 flex flex-col justify-between hover:border-[#28513D]/30 transition-all shadow-2xs"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-gray-900 uppercase tracking-wide">
+                            {item.name}
+                          </span>
+                          <Bed className="w-4 h-4 text-[#28513D]" />
+                        </div>
+
+                        {/* Real-Time Room Availability Tag */}
+                        {item.availableBeds !== undefined ? (
+                          item.availableBeds > 0 ? (
+                            <span
+                              className={`inline-flex items-center gap-1 mt-1 text-[11px] font-bold px-2 py-0.5 rounded-md ${
+                                item.availableBeds <= 2
+                                  ? "bg-[#FFF3E0] text-[#9A3412] border border-[#FED7AA]"
+                                  : "bg-[#EAF4EF] text-[#28513D] border border-[#C5DCCE]"
+                              }`}
+                            >
+                              {item.availableBeds <= 2 && (
+                                <Flame className="w-3 h-3 text-[#EA580C] shrink-0" />
+                              )}
+                              <span>
+                                {item.availableBeds === 1
+                                  ? "Only 1 Bed Left!"
+                                  : `${item.availableBeds} Beds Vacant`}
+                              </span>
                             </span>
-                            <Bed className="w-4 h-4 text-[#28513D]" />
-                          </div>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
+                              Fully Occupied
+                            </span>
+                          )
+                        ) : (
                           <span className="inline-block mt-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                             Available for Occupancy
                           </span>
-                          <p className="text-xs text-gray-500 mt-2 leading-relaxed">
-                            Equipped with bed, mattress, personal wardrobe & study area.
-                          </p>
-                        </div>
+                        )}
 
-                        <div className="pt-2.5 border-t border-[#D9DED7]">
-                          <span className="text-[10px] uppercase font-bold text-gray-400 block">Starting Rent</span>
+                        <p className="text-xs text-gray-500 mt-2 leading-relaxed">
+                          Equipped with bed, mattress, personal wardrobe & study area.
+                        </p>
+                      </div>
+
+                      <div className="pt-2.5 border-t border-[#D9DED7]">
+                        <span className="text-[10px] uppercase font-bold text-gray-400 block">
+                          Monthly Rent
+                        </span>
+                        <div className="flex items-baseline gap-1">
                           <span className="text-base font-extrabold text-[#28513D] font-display">
-                            {typeof startingRent === "number"
-                              ? `₹${startingRent.toLocaleString("en-IN")}`
+                            {typeof item.rent === "number"
+                              ? `₹${item.rent.toLocaleString("en-IN")}`
                               : "On request"}
                           </span>
                           <span className="text-xs text-gray-500"> / mo</span>
                         </div>
+
+                        {whatsappUrl && (
+                          <a
+                            href={
+                              getWhatsAppInquiryUrl({
+                                phone,
+                                propertyName,
+                                propertyCode: pg?.tenant?.code,
+                                city: pg?.address?.city || (pg as any)?.city,
+                                startingRent: typeof item.rent === "number" ? item.rent : undefined,
+                                sharingType: item.name,
+                              }) || whatsappUrl
+                            }
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2.5 w-full py-1.5 px-3 rounded-xl bg-white hover:bg-[#25D366] text-[#1E7E34] hover:text-white border border-[#25D366]/40 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all shadow-2xs hover:shadow-xs active:scale-98 cursor-pointer"
+                            title={`Inquire about ${item.name} on WhatsApp`}
+                          >
+                            <WhatsAppIcon className="w-3.5 h-3.5" />
+                            <span>Inquire this Room</span>
+                          </a>
+                        )}
                       </div>
-                    )
-                  )}
+                    </div>
+                  ))}
                 </div>
               ) : (
                 <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF] text-xs text-gray-600 leading-relaxed">
@@ -901,23 +1006,42 @@ export const PgDetailPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* 4. Available Beds Status */}
-              {typeof availableBeds === "number" && (
+              {/* 4. Real-Time Bed Availability Status (Live Sync) */}
+              {bedStatus.hasData ? (
                 <div
-                  className={`p-3.5 rounded-2xl flex items-center gap-3 border ${isAvailable
-                    ? "bg-[#E7EEE8] border-[#28513D]/20 text-[#28513D]"
-                    : "bg-rose-50 border-rose-200 text-rose-700"
-                    }`}
+                  className={`p-3.5 rounded-2xl flex items-center gap-3 border transition-all ${
+                    bedStatus.badgeTone === "urgent"
+                      ? "bg-[#FFF3E0] border-[#FED7AA] text-[#9A3412]"
+                      : bedStatus.badgeTone === "available"
+                      ? "bg-[#EAF4EF] border-[#C5DCCE] text-[#28513D]"
+                      : "bg-slate-50 border-slate-200 text-slate-700"
+                  }`}
                 >
-                  <Bed className="w-4 h-4 shrink-0" />
-                  <div className="text-xs leading-tight">
-                    <span className="font-bold block">
-                      {isAvailable ? `${availableBeds} Bed${availableBeds === 1 ? "" : "s"} Vacant` : "Fully Occupied"}
-                    </span>
-                    <span className="text-[11px] opacity-80">
-                      {isAvailable ? "Ready for immediate move-in" : "Contact host for next availability"}
+                  {bedStatus.badgeTone === "urgent" ? (
+                    <Flame className="w-5 h-5 text-[#EA580C] shrink-0 animate-bounce" />
+                  ) : (
+                    <Bed className="w-5 h-5 text-[#28513D] shrink-0" />
+                  )}
+                  <div className="text-xs leading-tight min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-extrabold block text-sm tracking-tight">
+                        {bedStatus.statusLabel}
+                      </span>
+                      {isPartner && (
+                        <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-white/90 border border-current shadow-2xs">
+                          LIVE PMS
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[11px] opacity-85 block mt-0.5">
+                      {bedStatus.subLabel}
                     </span>
                   </div>
+                </div>
+              ) : (
+                <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF] flex items-center gap-2.5 text-xs text-gray-600">
+                  <Bed className="w-4 h-4 text-[#28513D] shrink-0" />
+                  <span>Occupancy details available directly from host</span>
                 </div>
               )}
 
@@ -943,16 +1067,16 @@ export const PgDetailPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* 6, 7, 8. Contact PG Owner, Send Enquiry, Copy Address */}
+              {/* 6. Contact Actions: Call + WhatsApp + Email + Copy Address */}
               <div className="space-y-2.5 pt-1">
-                {/* 6. Contact PG Owner (Primary Green Button) */}
+                {/* Contact PG Owner via Phone (Primary Button) */}
                 {phone ? (
                   <a
                     href={`tel:${phone}`}
                     className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-xs transition-all hover:shadow-md active:scale-98"
                   >
                     <Phone className="w-4 h-4" />
-                    <span>Contact PG Owner ({phone})</span>
+                    <span>Call PG Owner ({phone})</span>
                   </a>
                 ) : (
                   <button
@@ -965,7 +1089,21 @@ export const PgDetailPage: React.FC = () => {
                   </button>
                 )}
 
-                {/* 7. Send Enquiry (Secondary Button) */}
+                {/* WhatsApp Chat Action (High Conversion) */}
+                {whatsappUrl && (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold shadow-xs transition-all hover:shadow-md active:scale-98 cursor-pointer"
+                    title="Direct WhatsApp chat with pre-filled property details"
+                  >
+                    <WhatsAppIcon className="w-4 h-4" />
+                    <span>Chat on WhatsApp</span>
+                  </a>
+                )}
+
+                {/* Send Enquiry via Email */}
                 {email ? (
                   <a
                     href={`mailto:${email}?subject=Enquiry regarding ${encodeURIComponent(pg.name)}`}
@@ -976,11 +1114,11 @@ export const PgDetailPage: React.FC = () => {
                   </a>
                 ) : null}
 
-                {/* 8. Copy Property Address (Tertiary Action) */}
+                {/* Copy Property Address */}
                 <button
                   type="button"
                   onClick={handleCopyAddress}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white hover:bg-gray-50 text-gray-700 border border-[#D9DED7] text-xs font-semibold transition-all"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white hover:bg-gray-50 text-gray-700 border border-[#D9DED7] text-xs font-semibold transition-all cursor-pointer"
                 >
                   {copiedAddress ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-gray-500" />}
                   <span>{copiedAddress ? "Address Copied!" : "Copy Property Address"}</span>
@@ -1019,10 +1157,23 @@ export const PgDetailPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
+          {whatsappUrl && (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat on WhatsApp"
+              className="p-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white flex items-center justify-center shadow-xs shrink-0 cursor-pointer"
+              title="Chat with owner on WhatsApp"
+            >
+              <WhatsAppIcon className="w-4 h-4" />
+            </a>
+          )}
+
           {phone ? (
             <a
               href={`tel:${phone}`}
-              className="px-5 py-2.5 rounded-xl bg-[#28513D] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs"
+              className="px-4 sm:px-5 py-2.5 rounded-xl bg-[#28513D] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs"
             >
               <Phone className="w-3.5 h-3.5" />
               <span>Contact Owner</span>
@@ -1031,7 +1182,7 @@ export const PgDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={handleCopyAddress}
-              className="px-4 py-2.5 rounded-xl bg-[#28513D] text-white text-xs font-bold"
+              className="px-4 py-2.5 rounded-xl bg-[#28513D] text-white text-xs font-bold cursor-pointer"
             >
               Copy Address
             </button>

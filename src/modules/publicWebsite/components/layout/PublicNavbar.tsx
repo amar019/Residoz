@@ -1,13 +1,17 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
+  Home,
+  Compass,
   ShieldCheck,
+  Briefcase,
+  PlusCircle,
   LayoutDashboard,
   Menu,
   X,
-  PlusCircle,
 } from "lucide-react";
 import { useAppSelector, type RootState } from "../../../../Redux/store";
+import residozLogo from "../../../../assets/Loader.png";
 
 export const PublicNavbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -17,11 +21,11 @@ export const PublicNavbar: React.FC = () => {
   const dashboardRoute = user?.role === "SUPER_ADMIN" ? "/admin" : "/dashboard";
 
   const navLinks = [
-    { label: "Home", path: "/" },
-    { label: "Explore PGs", path: "/explore" },
-    { label: "Verify PG Code", path: "/lookup" },
-    { label: "Manage Your PG", path: "/manage-your-pg" },
-    { label: "List Your PG", path: "/list-your-pg", isSpecial: true },
+    { label: "Home", path: "/", icon: Home },
+    { label: "Explore PGs", path: "/explore", icon: Compass },
+    { label: "Verify PG Code", path: "/lookup", icon: ShieldCheck },
+    { label: "Manage Your PG", path: "/manage-your-pg", icon: Briefcase },
+    { label: "List Your PG", path: "/list-your-pg", icon: PlusCircle, badge: "FREE" },
   ];
 
   const isActive = (path: string) => {
@@ -33,14 +37,18 @@ export const PublicNavbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#D9DED7] shadow-2xs transition-all duration-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Left: Brand & Logo */}
           <Link
             to="/"
             className="flex items-center gap-3"
           >
-
+            <img
+              src={residozLogo}
+              alt="Residoz Logo"
+              className="h-10 sm:h-11 w-auto object-contain shrink-0"
+            />
             <div className="flex flex-col justify-center">
               <span className="text-4xl font-black tracking-tight text-[#17251D] font-display flex items-baseline leading-none">
                 Resido<span className="text-[#28513D]">z</span>
@@ -52,20 +60,34 @@ export const PublicNavbar: React.FC = () => {
           </Link>
 
           {/* Center: Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 bg-[#F5F1E8] px-3 py-1.5 rounded-full border border-[#D9DED7] shadow-2xs">
+          <nav className="hidden md:flex items-center gap-3.5 lg:gap-6 xl:gap-7">
             {navLinks.map((link) => {
               const active = isActive(link.path);
+              const Icon = link.icon;
               return (
                 <Link
                   key={link.path + link.label}
                   to={link.path}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all duration-150 flex items-center gap-1.5 ${active
-                    ? "bg-[#28513D] text-white shadow-2xs"
-                    : "text-[#17251D] hover:text-[#28513D] hover:bg-white"
+                  className={`group relative py-2 text-[13.5px] lg:text-[15px] transition-colors duration-150 flex items-center gap-2 whitespace-nowrap select-none ${active
+                    ? "text-[#28513D] font-bold"
+                    : "text-slate-700 hover:text-[#28513D] font-semibold"
                     }`}
                 >
-                  {link.isSpecial && <PlusCircle className="w-3.5 h-3.5 text-[#28513D] group-hover:text-white" />}
-                  <span>{link.label}</span>
+                  <Icon
+                    className={`w-4 h-4 lg:w-[18px] lg:h-[18px] shrink-0 transition-colors ${active ? "text-[#28513D]" : "text-slate-500 group-hover:text-[#28513D]"
+                      }`}
+                  />
+                  <div className="relative inline-flex items-center">
+                    <span>{link.label}</span>
+                    {link.badge && (
+                      <span className="ml-1.5 -translate-y-2 px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-[#28513D] text-white leading-none shadow-xs">
+                        {link.badge}
+                      </span>
+                    )}
+                  </div>
+                  {active && (
+                    <span className="absolute -bottom-1 left-0 right-0 h-[2.5px] bg-[#28513D] rounded-full" />
+                  )}
                 </Link>
               );
             })}
@@ -123,17 +145,26 @@ export const PublicNavbar: React.FC = () => {
           <div className="flex flex-col space-y-1">
             {navLinks.map((link) => {
               const active = isActive(link.path);
+              const Icon = link.icon;
               return (
                 <Link
                   key={link.path + link.label}
                   to={link.path}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors ${active
-                    ? "bg-[#28513D] text-white"
-                    : "text-[#17251D] hover:bg-[#F5F1E8]"
+                  className={`px-3.5 py-2.5 text-sm rounded-xl transition-all flex items-center justify-between ${active
+                    ? "text-[#28513D] font-bold bg-[#E7EEE8]"
+                    : "text-slate-700 hover:text-[#28513D] hover:bg-[#F5F1E8] font-semibold"
                     }`}
                 >
-                  {link.label}
+                  <div className="flex items-center gap-2.5">
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#28513D]" : "text-slate-500"}`} />
+                    <span>{link.label}</span>
+                  </div>
+                  {link.badge && (
+                    <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-[#28513D] text-white leading-none">
+                      {link.badge}
+                    </span>
+                  )}
                 </Link>
               );
             })}

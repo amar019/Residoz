@@ -5,7 +5,6 @@ import {
   ChevronRight,
   Heart,
   MapPin,
-  Bed,
   CheckCircle2,
   ArrowRight,
   User,
@@ -21,6 +20,9 @@ import {
   Building,
 } from "lucide-react";
 import type { PublicPgListing } from "../../types/publicPg.types";
+import { RealTimeBedBadge } from "../common/RealTimeBedBadge";
+import { WhatsAppIcon } from "../common/WhatsAppIcon";
+import { getWhatsAppInquiryUrl } from "../../utils/whatsappUtils";
 
 interface PgCardProps {
   pg: PublicPgListing;
@@ -102,10 +104,26 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
     (pg as any).deposit ??
     (pg as any).securityDeposit;
 
-  // Real available beds from backend (only shown when available, never fake)
-  const availableBeds = pg.occupancy?.availableBeds ?? (pg as any).availableBeds;
-  const hasBedsData = typeof availableBeds === "number";
-  const isAvailable = hasBedsData && availableBeds > 0;
+  // Contact phone & WhatsApp link
+  const phone =
+    pg.contact?.phone ||
+    pg.contact?.mobile ||
+    pg.tenant?.contactMobile ||
+    pg.mobile ||
+    pg.mobileNumber ||
+    (pg as any).phone;
+
+  const whatsappUrl = React.useMemo(
+    () =>
+      getWhatsAppInquiryUrl({
+        phone,
+        propertyName,
+        propertyCode: pg.tenant?.code,
+        city: pg.address?.city || (pg as any).city,
+        startingRent: typeof rent === "number" ? rent : undefined,
+      }),
+    [phone, propertyName, pg.tenant?.code, pg.address?.city, (pg as any).city, rent]
+  );
 
   // Host name resolution
   const rawHostName =
@@ -256,24 +274,9 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
         )}
 
         {/* Top Badges Overlay */}
-        <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 pointer-events-none flex-wrap max-w-[80%]">
-          {/* Available Beds Badge - ONLY when occupancy data is genuinely available */}
-          {hasBedsData && (
-            <span
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-xs backdrop-blur-xs ${
-                isAvailable
-                  ? "bg-[#28513D] text-white"
-                  : "bg-gray-800/85 text-gray-200"
-              }`}
-            >
-              <Bed className="w-3 h-3 text-emerald-200" />
-              <span>
-                {isAvailable
-                  ? `${availableBeds} Bed${availableBeds === 1 ? "" : "s"} Vacant`
-                  : "Sold Out"}
-              </span>
-            </span>
-          )}
+        <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 pointer-events-none flex-wrap max-w-[85%]">
+          {/* Real-Time Bed Availability Badge with live urgency indicator */}
+          <RealTimeBedBadge pg={pg} size="sm" />
 
           {/* Genuine Verified Partner Badge (Only if verified and registered partner) */}
           {isPartner && isVerified && (
@@ -414,11 +417,29 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
             </div>
           </div>
 
-          {/* Clear View Details Interaction */}
-          <span className="inline-flex items-center gap-1 text-xs font-bold text-[#28513D] group-hover:text-[#19382A] shrink-0 ml-2 group-hover:translate-x-0.5 transition-transform">
-            <span>View Details</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </span>
+          {/* Actions: Direct WhatsApp Chat + View Details */}
+          <div className="flex items-center gap-1.5 shrink-0 ml-2">
+            {whatsappUrl && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+                }}
+                title="Chat with host on WhatsApp"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#25D366] hover:bg-[#20ba59] text-white text-[11px] font-bold transition-all shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer"
+              >
+                <WhatsAppIcon className="w-3.5 h-3.5" />
+                <span>Chat</span>
+              </button>
+            )}
+
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#28513D] group-hover:text-[#19382A] group-hover:translate-x-0.5 transition-transform">
+              <span>Details</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </div>
         </div>
       </div>
     </Link>
