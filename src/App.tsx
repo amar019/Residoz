@@ -14,6 +14,7 @@ import RoomBedHistoryPage from './modules/history/pages/RoomBedHistoryPage'
 import RentManagementPage from './modules/rents/pages/RentManagementPage'
 import SecurityDepositsPage from './modules/deposits/pages/SecurityDepositsPage'
 import ResidentDirectoryPage from './modules/residents/pages/ResidentDirectoryPage'
+import AnnouncementsPage from './modules/announcements/pages/AnnouncementsPage'
 import EnquiryManagementPage from './modules/enquiries/pages/EnquiryManagementPage'
 import EnquiryDetailPage from './modules/enquiries/pages/EnquiryDetailPage'
 import SettingsPage from './modules/settings/pages/SettingsPage'
@@ -128,6 +129,7 @@ function App() {
         <Route path="/deposits" element={<SecurityDepositsPage />} />
         <Route path="/admin/deposits" element={<SecurityDepositsPage />} />
         <Route path="/residents" element={<ResidentDirectoryPage />} />
+        <Route path="/announcements" element={<AnnouncementsPage />} />
         <Route path="/enquiries" element={<EnquiryManagementPage />} />
         <Route path="/enquiries/:enquiryId" element={<EnquiryDetailPage />} />
         <Route path="/settings" element={<SettingsPage />} />

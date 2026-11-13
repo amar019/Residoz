@@ -24,10 +24,19 @@ import {
   AlertTriangle,
   Eye,
   Layers,
+  Megaphone,
+  Pin,
 } from "lucide-react";
 import type { ResidentDashboardData } from "../../../types/resident.types";
 import type { RentBill, RentBillStatus } from "../../../types/rent.types";
+import type { Announcement } from "../../../types/announcement.types";
 import { getResidentDashboardAPI, getResidentRentRecordsAPI } from "../residentAPI";
+import {
+  getResidentAnnouncementsAPI,
+  markResidentAnnouncementAsReadAPI,
+} from "../../announcements/announcementsAPI";
+import { AnnouncementCategoryBadge } from "../../announcements/components/AnnouncementCategoryBadge";
+import { Modal } from "../../../components/common/Modal";
 import { downloadReceiptPdfAPI } from "../../rents/rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
@@ -59,24 +68,39 @@ export const ResidentDashboardPage: React.FC = () => {
   const [selectedReceiptId, setSelectedReceiptId] = useState<string | null>(null);
   const [isReceiptModalOpen, setIsReceiptModalOpen] = useState<boolean>(false);
 
-  // Fetch dashboard details & rent records
+  // Resident Announcements state
+  const [residentAnnouncements, setResidentAnnouncements] = useState<Announcement[]>([]);
+  const [selectedNoticeForModal, setSelectedNoticeForModal] = useState<Announcement | null>(null);
+
+  // Fetch dashboard details & rent records & notices
   const loadDashboard = useCallback(async () => {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const [dashRes, billsRes] = await Promise.all([
+      const [dashRes, billsRes, noticesRes] = await Promise.allSettled([
         getResidentDashboardAPI(),
         getResidentRentRecordsAPI(),
+        getResidentAnnouncementsAPI({ limit: 10 }),
       ]);
 
-      if (dashRes.success && dashRes.data) {
-        setDashboardData(dashRes.data);
-      } else {
-        setErrorMessage(dashRes.message || "Failed to load resident dashboard details.");
+      if (dashRes.status === "fulfilled" && dashRes.value.success && dashRes.value.data) {
+        setDashboardData(dashRes.value.data);
+      } else if (dashRes.status === "rejected") {
+        setErrorMessage(
+          extractApiErrorMessage(dashRes.reason, "Failed to load resident dashboard details.")
+        );
       }
 
-      if (billsRes.success && Array.isArray(billsRes.data)) {
-        setBills(billsRes.data);
+      if (billsRes.status === "fulfilled" && billsRes.value.success && Array.isArray(billsRes.value.data)) {
+        setBills(billsRes.value.data);
+      }
+
+      if (
+        noticesRes.status === "fulfilled" &&
+        noticesRes.value.success &&
+        Array.isArray(noticesRes.value.data?.announcements)
+      ) {
+        setResidentAnnouncements(noticesRes.value.data.announcements);
       }
     } catch (err: unknown) {
       setErrorMessage(
@@ -313,6 +337,79 @@ export const ResidentDashboardPage: React.FC = () => {
           </span>
         </div>
       </div>
+
+      {/* ============================================================== */}
+      {/* 2.5 Notice Board & Announcements Ribbon                        */}
+      {/* ============================================================== */}
+      {residentAnnouncements.length > 0 && (
+        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#D9DED7] shadow-2xs space-y-4">
+          <div className="flex items-center justify-between border-b border-[#D9DED7] pb-3.5">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-[#28513D]/10 text-[#28513D] flex items-center justify-center">
+                <Megaphone size={20} />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-[#17251D] flex items-center gap-2">
+                  <span>Notice Board & Announcements</span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#28513D] text-white">
+                    {residentAnnouncements.length}
+                  </span>
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Important notices, maintenance alerts, and hostel announcements from PG management
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {residentAnnouncements.slice(0, 6).map((notice) => (
+              <div
+                key={notice._id}
+                onClick={() => {
+                  setSelectedNoticeForModal(notice);
+                  markResidentAnnouncementAsReadAPI(notice._id).catch(() => {});
+                }}
+                className={`p-4 rounded-2xl border transition-all cursor-pointer hover:shadow-md flex flex-col justify-between ${
+                  notice.isPinned
+                    ? "bg-[#FDFCF8] border-[#28513D]/40 ring-1 ring-[#28513D]/10"
+                    : "bg-white border-[#D9DED7] hover:border-[#28513D]/30"
+                }`}
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <AnnouncementCategoryBadge category={notice.category} />
+                    {notice.isPinned && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#28513D] bg-[#28513D]/10 px-2 py-0.5 rounded-full">
+                        <Pin size={10} className="fill-[#28513D]" /> Pinned
+                      </span>
+                    )}
+                  </div>
+                  <h4 className="text-xs font-bold text-[#17251D] line-clamp-1 hover:text-[#28513D]">
+                    {notice.title}
+                  </h4>
+                  <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
+                    {notice.message}
+                  </p>
+                </div>
+
+                <div className="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+                  <span className="flex items-center gap-1">
+                    <Clock size={11} />
+                    {new Date(notice.createdAt).toLocaleDateString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </span>
+                  <span className="text-[#28513D] font-semibold flex items-center gap-0.5">
+                    Read Notice →
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ============================================================== */}
       {/* 3. Main Accommodation & Financial Agreement Split Layout        */}
@@ -822,6 +919,64 @@ export const ResidentDashboardPage: React.FC = () => {
         }}
         identifier={selectedReceiptId}
       />
+
+      {/* Resident Announcement Detail Modal */}
+      {selectedNoticeForModal && (
+        <Modal
+          isOpen={!!selectedNoticeForModal}
+          onClose={() => setSelectedNoticeForModal(null)}
+          title={
+            <div className="flex items-center gap-2 flex-wrap">
+              <span>{selectedNoticeForModal.title}</span>
+              {selectedNoticeForModal.isPinned && (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#28513D]/10 text-[#28513D] flex items-center gap-1">
+                  <Pin size={10} /> Pinned
+                </span>
+              )}
+            </div>
+          }
+          subtitle={
+            <div className="flex items-center gap-2 mt-1">
+              <AnnouncementCategoryBadge category={selectedNoticeForModal.category} />
+              <span className="text-xs text-slate-400">•</span>
+              <span className="text-xs text-slate-500 flex items-center gap-1">
+                <Clock size={12} />
+                {new Date(selectedNoticeForModal.createdAt).toLocaleString(undefined, {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
+              </span>
+            </div>
+          }
+          icon={Megaphone}
+          maxWidth="max-w-xl"
+        >
+          <div className="space-y-4">
+            <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] text-xs text-[#17251D] leading-relaxed whitespace-pre-wrap">
+              {selectedNoticeForModal.message}
+            </div>
+
+            {selectedNoticeForModal.propertyId?.name && (
+              <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                <Building2 size={13} className="text-[#28513D]" />
+                <span>
+                  Notice for: <strong>{selectedNoticeForModal.propertyId.name}</strong>
+                </span>
+              </div>
+            )}
+
+            <div className="flex justify-end pt-3 border-t border-[#D9DED7]">
+              <button
+                type="button"
+                onClick={() => setSelectedNoticeForModal(null)}
+                className="h-9 px-4 rounded-xl bg-[#28513D] text-white text-xs font-bold hover:bg-[#19382A] transition cursor-pointer"
+              >
+                Close Notice
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 };

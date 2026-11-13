@@ -26,6 +26,7 @@ import {
   ClipboardList,
   Clock,
   AlertTriangle,
+  Megaphone,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../Redux/store";
 import { logoutThunk } from "../../modules/auth/authThunks";
@@ -76,6 +77,7 @@ const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
     items: [
       { id: "residents", label: "Resident Directory", icon: Users, path: "/residents" },
       { id: "allocations", label: "Assign Bed", icon: UserCheck, path: "/bed-allocation" },
+      { id: "announcements", label: "Notice Board", icon: Megaphone, path: "/announcements" },
 
 
       { id: "properties", label: "Properties", icon: Building2, path: "/properties" },
@@ -129,6 +131,7 @@ const ROUTE_CONFIG: Record<string, { id: string; label: string }> = {
   "/subscription/plans": { id: "subscription", label: "Subscription & Billing" },
   "/subscription/history": { id: "subscription", label: "Subscription & Billing" },
   "/residents": { id: "residents", label: "Resident Directory" },
+  "/announcements": { id: "announcements", label: "Notice Board & Announcements" },
   "/enquiries": { id: "enquiries", label: "Enquiries & Complaints" },
   "/settings": { id: "settings", label: "Settings & Profile" },
   "/admin": { id: "platform-tenants", label: "Platform Console" },

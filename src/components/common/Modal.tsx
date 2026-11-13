@@ -33,7 +33,7 @@ export const Modal: React.FC<ModalProps> = ({
   footer,
   maxWidth = "max-w-lg",
   widthStyle,
-  maxHeight = "calc(100dvh - 32px)",
+  maxHeight = "calc(100vh - 40px)",
   preventClose = false,
   className = "",
   contentClassName = "",
@@ -94,17 +94,18 @@ export const Modal: React.FC<ModalProps> = ({
       aria-labelledby={ariaLabelledBy}
     >
       <div
-        className={`relative w-full ${maxWidth} bg-white rounded-[20px] shadow-2xl shadow-slate-900/25 border border-slate-100 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150 ${className}`}
+        className={`relative w-[calc(100vw-32px)] sm:w-full ${maxWidth} bg-white rounded-[20px] shadow-2xl shadow-slate-900/25 border border-slate-100 overflow-hidden flex flex-col my-auto animate-in fade-in zoom-in-95 duration-150 ${className}`}
         style={{
           width: widthStyle,
           maxHeight,
+          height: "auto",
         }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         {!hideHeader && (
           <div
-            className={`flex items-center justify-between px-6 py-4.5 border-b border-[#D9DED7] bg-white shrink-0 ${headerClassName}`}
+            className={`flex items-center justify-between px-6 py-4.5 border-b border-[#D9DED7] bg-white shrink-0 sticky top-0 z-10 ${headerClassName}`}
           >
             <div className="flex items-center gap-3 min-w-0">
               {IconOrElement && (
@@ -145,7 +146,7 @@ export const Modal: React.FC<ModalProps> = ({
         )}
 
         {/* Content Body */}
-        <div className={`flex-1 overflow-y-auto custom-scrollbar ${contentClassName}`}>
+        <div className={`flex-1 min-h-0 overflow-y-auto custom-scrollbar ${contentClassName}`}>
           {children}
         </div>
 

@@ -74,6 +74,10 @@ html, body, #root {
 }
 
 /* Custom slim scrollbar */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #D9DED7 transparent;
+}
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;
   height: 5px;
