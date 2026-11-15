@@ -57,6 +57,18 @@ const ROOM_OPTIONS = [
   { id: "Four Sharing", label: "Four Sharing", sub: "4+ Sharing" },
 ];
 
+// Pre-defined PG rules options
+const PRESET_RULES = [
+  "Curfew / Gate Closes by 10:30 PM",
+  "No Smoking Inside",
+  "No Alcohol Allowed",
+  "Visitors Allowed with Prior Notice",
+  "Quiet Hours (11 PM - 6 AM)",
+  "ID Verification Mandatory",
+  "No Loud Music / Parties",
+  "Notice Period: 30 Days",
+];
+
 // Popular cities for instant 1-tap selection
 const POPULAR_CITY_PRESETS = [
   { name: "Pune", state: "Maharashtra" },
@@ -100,11 +112,13 @@ const CITY_TO_STATE: Record<string, string> = {
 interface FormErrors {
   name?: string;
   startingRent?: string;
+  maxRent?: string;
   city?: string;
   locality?: string;
   zipCode?: string;
   ownerName?: string;
   mobile?: string;
+  description?: string;
 }
 
 export const ListYourPgPage: React.FC = () => {
@@ -125,6 +139,7 @@ export const ListYourPgPage: React.FC = () => {
   const [name, setName] = useState("");
   const [pgType, setPgType] = useState<"BOYS" | "GIRLS" | "CO_LIVING">("CO_LIVING");
   const [startingRent, setStartingRent] = useState("8000");
+  const [maxRent, setMaxRent] = useState("");
   const [city, setCity] = useState("Pune");
   const [locality, setLocality] = useState("");
   const [zipCode, setZipCode] = useState("");
@@ -145,6 +160,14 @@ export const ListYourPgPage: React.FC = () => {
     "Power Backup",
   ]);
   const [showMoreAmenities, setShowMoreAmenities] = useState(false);
+
+  // House Rules & Description
+  const [selectedRules, setSelectedRules] = useState<string[]>([
+    "Curfew / Gate Closes by 10:30 PM",
+    "No Smoking Inside",
+  ]);
+  const [customRuleInput, setCustomRuleInput] = useState("");
+  const [description, setDescription] = useState("");
 
   // Photos
   const [photos, setPhotos] = useState<File[]>([]);
@@ -189,6 +212,22 @@ export const ListYourPgPage: React.FC = () => {
         if (num < 1000) return "Minimum monthly rent is ₹1,000.";
         return undefined;
       }
+      case "maxRent": {
+        const val = value !== undefined ? value : maxRent;
+        if (!val.trim()) return undefined;
+        const num = Number(val);
+        if (isNaN(num) || num <= 0) return "Please enter a valid maximum rent amount.";
+        const startNum = Number(startingRent);
+        if (!isNaN(startNum) && startNum > 0 && num < startNum) {
+          return "Maximum rent cannot be less than starting rent.";
+        }
+        return undefined;
+      }
+      case "description": {
+        const val = value !== undefined ? value : description;
+        if (val && val.length > 1000) return "Description must be under 1,000 characters.";
+        return undefined;
+      }
       case "city": {
         const val = value !== undefined ? value : city;
         if (!val.trim()) return "City is required.";
@@ -218,7 +257,10 @@ export const ListYourPgPage: React.FC = () => {
         const val = value !== undefined ? value : mobile;
         const clean = cleanPhone(val);
         if (!clean) return "Mobile number is required.";
-        if (clean.length !== 10) return "Enter a valid 10-digit Indian mobile number.";
+        if (clean.length !== 10) return "Mobile number must be exactly 10 digits.";
+        if (!/^[6-9]\d{9}$/.test(clean)) {
+          return "Enter a valid 10-digit Indian mobile number (starts with 6-9).";
+        }
         return undefined;
       }
       default:
@@ -233,6 +275,12 @@ export const ListYourPgPage: React.FC = () => {
 
     const rentErr = validateField("startingRent");
     if (rentErr) errs.startingRent = rentErr;
+
+    const maxRentErr = validateField("maxRent");
+    if (maxRentErr) errs.maxRent = maxRentErr;
+
+    const descErr = validateField("description");
+    if (descErr) errs.description = descErr;
 
     const cityErr = validateField("city");
     if (cityErr) errs.city = cityErr;
@@ -268,6 +316,11 @@ export const ListYourPgPage: React.FC = () => {
       const err = validateField(field, val);
       setErrors((prev) => ({ ...prev, [field]: err }));
     }
+    // Also revalidate maxRent if startingRent updates
+    if (field === "startingRent" && touched.maxRent && maxRent) {
+      const maxErr = validateField("maxRent", maxRent);
+      setErrors((prev) => ({ ...prev, maxRent: maxErr }));
+    }
   };
 
   // Toggle helpers
@@ -287,6 +340,26 @@ export const ListYourPgPage: React.FC = () => {
     );
   };
 
+  const toggleRule = (ruleText: string) => {
+    setSelectedRules((prev) =>
+      prev.includes(ruleText)
+        ? prev.filter((r) => r !== ruleText)
+        : [...prev, ruleText]
+    );
+  };
+
+  const handleAddCustomRule = () => {
+    const trimmed = customRuleInput.trim();
+    if (trimmed && !selectedRules.includes(trimmed)) {
+      setSelectedRules((prev) => [...prev, trimmed]);
+      setCustomRuleInput("");
+    }
+  };
+
+  const handleRemoveRule = (ruleText: string) => {
+    setSelectedRules((prev) => prev.filter((r) => r !== ruleText));
+  };
+
   // Quick preset handlers
   const handleCityPreset = (cityName: string) => {
     setCity(cityName);
@@ -300,6 +373,22 @@ export const ListYourPgPage: React.FC = () => {
     if (touched.startingRent) {
       setErrors((prev) => ({ ...prev, startingRent: undefined }));
     }
+    if (touched.maxRent && maxRent) {
+      const maxErr = validateField("maxRent", maxRent);
+      setErrors((prev) => ({ ...prev, maxRent: maxErr }));
+    }
+  };
+
+  // Mobile number change handler: strictly digits only, max 10 digits, strips leading 91 or 0 if pasted
+  const handleMobileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let raw = e.target.value.replace(/\D/g, "");
+    if (raw.startsWith("91") && raw.length === 12) {
+      raw = raw.slice(2);
+    } else if (raw.startsWith("0") && raw.length === 11) {
+      raw = raw.slice(1);
+    }
+    const cleanDigits = raw.slice(0, 10);
+    handleChange("mobile", cleanDigits, setMobile);
   };
 
   // Photo handlers
@@ -351,11 +440,13 @@ export const ListYourPgPage: React.FC = () => {
     setTouched({
       name: true,
       startingRent: true,
+      maxRent: true,
       city: true,
       locality: true,
       zipCode: true,
       ownerName: true,
       mobile: true,
+      description: true,
     });
 
     const validationErrors = validateAll();
@@ -367,11 +458,13 @@ export const ListYourPgPage: React.FC = () => {
       const fieldOrder = [
         { key: "name", id: "field-name" },
         { key: "startingRent", id: "field-startingRent" },
+        { key: "maxRent", id: "field-maxRent" },
         { key: "city", id: "field-city" },
         { key: "locality", id: "field-locality" },
         { key: "zipCode", id: "field-zipCode" },
         { key: "ownerName", id: "field-ownerName" },
         { key: "mobile", id: "field-mobile" },
+        { key: "description", id: "field-description" },
       ];
       for (const f of fieldOrder) {
         if (validationErrors[f.key as keyof FormErrors]) {
@@ -404,10 +497,39 @@ export const ListYourPgPage: React.FC = () => {
       formData.append("startingRent", String(rentNum));
       formData.append("rent", String(rentNum));
 
+      if (maxRent.trim()) {
+        const maxRentNum = Number(maxRent.trim());
+        if (!isNaN(maxRentNum) && maxRentNum > 0) {
+          formData.append("maxRent", String(maxRentNum));
+        }
+      }
+
+      if (description.trim()) {
+        formData.append("description", description.trim());
+      }
+
+      if (selectedRules.length > 0) {
+        formData.append("rules", JSON.stringify(selectedRules));
+      }
+
       // Owner info
       formData.append("ownerName", ownerName.trim());
       formData.append("mobile", cleanMobile);
       formData.append("mobileNumber", cleanMobile);
+      formData.append("contactMobile", cleanMobile);
+      formData.append("phone", cleanMobile);
+      formData.append(
+        "contact",
+        JSON.stringify({
+          ownerName: ownerName.trim(),
+          mobile: cleanMobile,
+          contactMobile: cleanMobile,
+          phone: cleanMobile,
+        })
+      );
+      formData.append("contact[contactMobile]", cleanMobile);
+      formData.append("contact[mobile]", cleanMobile);
+      formData.append("contact[ownerName]", ownerName.trim());
 
       // Address synthesized cleanly
       formData.append("street", locality.trim());
@@ -477,7 +599,12 @@ export const ListYourPgPage: React.FC = () => {
           state: resolvedState,
           ownerName: ownerName.trim(),
           mobile: cleanMobile,
+          contactMobile: cleanMobile,
           listingId: result.listingId,
+          startingRent: rentNum,
+          maxRent: maxRent.trim() ? Number(maxRent.trim()) : undefined,
+          description: description.trim() || undefined,
+          rules: selectedRules,
         },
       });
     } catch (err: any) {
@@ -676,66 +803,131 @@ export const ListYourPgPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Starting Monthly Rent with 1-Tap Presets */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="field-startingRent"
-                    className={`text-xs font-bold transition-colors ${errors.startingRent && touched.startingRent
-                      ? "text-rose-600"
-                      : "text-stone-700"
-                      }`}
-                  >
-                    Starting Monthly Rent <span className="text-rose-500">*</span>
-                  </label>
-                  <span className="text-[11px] text-stone-400 font-medium">₹ / month</span>
-                </div>
+              {/* Rent Details: Starting Monthly Rent (Required) + Maximum Rent (Optional) */}
+              <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Starting Rent (Required) */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor="field-startingRent"
+                        className={`text-xs font-bold transition-colors ${
+                          errors.startingRent && touched.startingRent
+                            ? "text-rose-600"
+                            : "text-stone-700"
+                        }`}
+                      >
+                        Starting Monthly Rent <span className="text-rose-500">*</span>
+                      </label>
+                      <span className="text-[11px] text-stone-400 font-medium">₹ / month</span>
+                    </div>
 
-                <div className="relative">
-                  <span
-                    className={`absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold ${errors.startingRent && touched.startingRent
-                      ? "text-rose-500"
-                      : "text-stone-500"
-                      }`}
-                  >
-                    ₹
-                  </span>
-                  <input
-                    id="field-startingRent"
-                    type="number"
-                    min={1000}
-                    value={startingRent}
-                    onBlur={() => handleBlur("startingRent")}
-                    onChange={(e) =>
-                      handleChange("startingRent", e.target.value, setStartingRent)
-                    }
-                    placeholder="8000"
-                    className={getInputClass(
-                      Boolean(errors.startingRent && touched.startingRent),
-                      "pl-9 font-bold text-base text-stone-900"
+                    <div className="relative">
+                      <span
+                        className={`absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold ${
+                          errors.startingRent && touched.startingRent
+                            ? "text-rose-500"
+                            : "text-stone-500"
+                        }`}
+                      >
+                        ₹
+                      </span>
+                      <input
+                        id="field-startingRent"
+                        type="number"
+                        min={1000}
+                        value={startingRent}
+                        onBlur={() => handleBlur("startingRent")}
+                        onChange={(e) =>
+                          handleChange("startingRent", e.target.value, setStartingRent)
+                        }
+                        placeholder="8000"
+                        className={getInputClass(
+                          Boolean(errors.startingRent && touched.startingRent),
+                          "pl-9 font-bold text-base text-stone-900"
+                        )}
+                      />
+                    </div>
+
+                    {errors.startingRent && touched.startingRent && (
+                      <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5 mt-1.5 animate-in fade-in">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>{errors.startingRent}</span>
+                      </p>
                     )}
-                  />
-                </div>
+                    <p className="text-[10px] text-stone-400">
+                      Starting rent amount in ₹ for shared beds
+                    </p>
+                  </div>
 
-                {errors.startingRent && touched.startingRent && (
-                  <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5 mt-1.5 animate-in fade-in">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    <span>{errors.startingRent}</span>
-                  </p>
-                )}
+                  {/* Maximum Rent (Optional) */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor="field-maxRent"
+                        className={`text-xs font-bold transition-colors ${
+                          errors.maxRent && touched.maxRent
+                            ? "text-rose-600"
+                            : "text-stone-700"
+                        }`}
+                      >
+                        Maximum Rent <span className="text-[11px] font-normal text-stone-400">(Optional)</span>
+                      </label>
+                      <span className="text-[11px] text-stone-400 font-medium">₹ / month</span>
+                    </div>
+
+                    <div className="relative">
+                      <span
+                        className={`absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold ${
+                          errors.maxRent && touched.maxRent
+                            ? "text-rose-500"
+                            : "text-stone-500"
+                        }`}
+                      >
+                        ₹
+                      </span>
+                      <input
+                        id="field-maxRent"
+                        type="number"
+                        min={1000}
+                        value={maxRent}
+                        onBlur={() => handleBlur("maxRent")}
+                        onChange={(e) =>
+                          handleChange("maxRent", e.target.value, setMaxRent)
+                        }
+                        placeholder="e.g. 15000"
+                        className={getInputClass(
+                          Boolean(errors.maxRent && touched.maxRent),
+                          "pl-9 font-bold text-base text-stone-900"
+                        )}
+                      />
+                    </div>
+
+                    {errors.maxRent && touched.maxRent && (
+                      <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5 mt-1.5 animate-in fade-in">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>{errors.maxRent}</span>
+                      </p>
+                    )}
+                    <p className="text-[10px] text-stone-400">
+                      Maximum rent amount in ₹ for private/premium rooms
+                    </p>
+                  </div>
+                </div>
 
                 {/* Quick rent chips */}
                 <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                  <span className="text-[11px] text-stone-400 mr-1 font-medium">Quick Presets:</span>
+                  <span className="text-[11px] text-stone-400 mr-1 font-medium">Quick Starting Presets:</span>
                   {BUDGET_PRESETS.map((b) => (
                     <button
                       key={b}
                       type="button"
                       onClick={() => handleRentPreset(b)}
-                      className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all duration-200 cursor-pointer ${startingRent === b
-                        ? "bg-[#28513D] text-white border-[#28513D] shadow-2xs"
-                        : "bg-white text-stone-600 border-[#D9DED7] hover:bg-[#F5F1E8] hover:border-[#D5CBC1]"
-                        }`}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all duration-200 cursor-pointer ${
+                        startingRent === b
+                          ? "bg-[#28513D] text-white border-[#28513D] shadow-2xs"
+                          : "bg-white text-stone-600 border-[#D9DED7] hover:bg-[#F5F1E8] hover:border-[#D5CBC1]"
+                      }`}
                     >
                       ₹{Number(b).toLocaleString("en-IN")}
                     </button>
@@ -954,6 +1146,140 @@ export const ListYourPgPage: React.FC = () => {
                   </div>
                 )}
               </div>
+
+              {/* House Rules & Policies (give rules option for rules) */}
+              <div className="space-y-3 pt-4 border-t border-[#F0F2EE]">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <label className="text-xs font-bold text-stone-800 block">
+                      House Rules & Guidelines
+                    </label>
+                    <span className="text-[11px] text-stone-500">
+                      Select rules that apply to your PG or add your own custom rules
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-semibold text-[#28513D] bg-[#E7EEE8] px-2.5 py-0.5 rounded-md">
+                    {selectedRules.length} rules selected
+                  </span>
+                </div>
+
+                {/* Preset Rule Chips */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {PRESET_RULES.map((rule) => {
+                    const isSelected = selectedRules.includes(rule);
+                    return (
+                      <button
+                        key={rule}
+                        type="button"
+                        onClick={() => toggleRule(rule)}
+                        className={`p-2.5 rounded-xl border text-left text-xs flex items-center justify-between gap-2 transition-all duration-200 cursor-pointer ${
+                          isSelected
+                            ? "bg-gradient-to-r from-[#EBF3EE] to-[#E2EEE6] border-[#28513D]/40 text-[#28513D] font-bold shadow-2xs ring-1 ring-[#28513D]/15"
+                            : "bg-[#F5F1E8] border-[#D9DED7] text-stone-700 hover:bg-white hover:border-[#D5CBC1] font-medium"
+                        }`}
+                      >
+                        <span className="truncate">{rule}</span>
+                        {isSelected ? (
+                          <CheckCircle2 className="w-4 h-4 text-[#28513D] shrink-0" />
+                        ) : (
+                          <div className="w-4 h-4 rounded-full border border-stone-300 shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Custom Rules List (if any added outside presets) */}
+                {selectedRules.filter((r) => !PRESET_RULES.includes(r)).length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {selectedRules
+                      .filter((r) => !PRESET_RULES.includes(r))
+                      .map((cr) => (
+                        <span
+                          key={cr}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-[#28513D] text-white shadow-2xs"
+                        >
+                          <span>{cr}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveRule(cr)}
+                            className="hover:text-rose-200 cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </span>
+                      ))}
+                  </div>
+                )}
+
+                {/* Add Custom Rule Input */}
+                <div className="flex items-center gap-2 pt-1">
+                  <input
+                    type="text"
+                    value={customRuleInput}
+                    onChange={(e) => setCustomRuleInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAddCustomRule();
+                      }
+                    }}
+                    placeholder="Add custom rule (e.g. Pure vegetarian mess only, No shoes inside)..."
+                    className="flex-1 px-3.5 py-2 rounded-xl border border-[#E5DDD5] bg-[#FBF9F6] text-xs text-stone-800 placeholder:text-stone-400 focus:bg-white focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10 outline-none transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddCustomRule}
+                    disabled={!customRuleInput.trim()}
+                    className="px-3.5 py-2 rounded-xl bg-[#28513D] hover:bg-[#19382A] disabled:bg-stone-200 disabled:text-stone-400 text-white text-xs font-bold transition-all cursor-pointer shrink-0"
+                  >
+                    + Add Rule
+                  </button>
+                </div>
+              </div>
+
+              {/* Description / Additional Details (description string No) */}
+              <div className="space-y-1.5 pt-4 border-t border-[#F0F2EE]">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="field-description"
+                    className={`text-xs font-bold transition-colors ${
+                      errors.description && touched.description
+                        ? "text-rose-600"
+                        : "text-stone-700"
+                    }`}
+                  >
+                    Description & Additional Details <span className="text-[11px] font-normal text-stone-400">(Optional)</span>
+                  </label>
+                  <span className="text-[10px] text-stone-400 font-medium">
+                    {description.length} / 1000
+                  </span>
+                </div>
+                <textarea
+                  id="field-description"
+                  rows={3}
+                  maxLength={1000}
+                  value={description}
+                  onBlur={() => handleBlur("description")}
+                  onChange={(e) =>
+                    handleChange("description", e.target.value, setDescription)
+                  }
+                  placeholder="Additional details or rules: describe room features, proximity to colleges/IT parks, food menu, deposit or refund terms, quiet hours..."
+                  className={getInputClass(
+                    Boolean(errors.description && touched.description),
+                    "resize-none text-xs leading-relaxed"
+                  )}
+                />
+                {errors.description && touched.description && (
+                  <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5 mt-1 animate-in fade-in">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{errors.description}</span>
+                  </p>
+                )}
+                <p className="text-[10px] text-stone-400">
+                  Optional notes or specifics to help potential residents know what makes your PG special.
+                </p>
+              </div>
             </div>
 
             {/* CARD 3: OWNER CONTACT & PHOTOS */}
@@ -1002,27 +1328,57 @@ export const ListYourPgPage: React.FC = () => {
 
                 {/* Mobile Number */}
                 <div className="space-y-1.5">
-                  <label
-                    htmlFor="field-mobile"
-                    className={`text-xs font-bold transition-colors ${errors.mobile && touched.mobile ? "text-rose-600" : "text-stone-700"
+                  <div className="flex items-center justify-between">
+                    <label
+                      htmlFor="field-mobile"
+                      className={`text-xs font-bold transition-colors ${
+                        errors.mobile && touched.mobile ? "text-rose-600" : "text-stone-700"
                       }`}
-                  >
-                    10-Digit Mobile Number <span className="text-rose-500">*</span>
-                  </label>
+                    >
+                      10-Digit Mobile Number <span className="text-rose-500">*</span>
+                    </label>
+                    <span className="text-[10px] text-stone-400 font-medium">
+                      {mobile.length}/10 digits
+                    </span>
+                  </div>
                   <div className="relative">
                     <span
-                      className={`absolute left-4 top-1/2 -translate-y-1/2 text-xs font-bold ${errors.mobile && touched.mobile ? "text-rose-500" : "text-stone-500"
-                        }`}
+                      className={`absolute left-4 top-1/2 -translate-y-1/2 text-xs font-bold ${
+                        errors.mobile && touched.mobile ? "text-rose-500" : "text-stone-500"
+                      }`}
                     >
                       +91
                     </span>
                     <input
                       id="field-mobile"
                       type="tel"
-                      maxLength={14}
+                      inputMode="numeric"
+                      pattern="[0-9]{10}"
+                      maxLength={10}
                       value={mobile}
                       onBlur={() => handleBlur("mobile")}
-                      onChange={(e) => handleChange("mobile", e.target.value, setMobile)}
+                      onChange={handleMobileChange}
+                      onKeyDown={(e) => {
+                        if (
+                          [
+                            "Backspace",
+                            "Delete",
+                            "ArrowLeft",
+                            "ArrowRight",
+                            "Tab",
+                            "Enter",
+                            "Home",
+                            "End",
+                          ].includes(e.key) ||
+                          ((e.ctrlKey || e.metaKey) &&
+                            ["a", "c", "v", "x", "z"].includes(e.key.toLowerCase()))
+                        ) {
+                          return;
+                        }
+                        if (!/^[0-9]$/.test(e.key)) {
+                          e.preventDefault();
+                        }
+                      }}
                       placeholder="9876543210"
                       className={getInputClass(
                         Boolean(errors.mobile && touched.mobile),
@@ -1036,6 +1392,9 @@ export const ListYourPgPage: React.FC = () => {
                       <span>{errors.mobile}</span>
                     </p>
                   )}
+                  <p className="text-[10px] text-stone-400">
+                    Only 10-digit number allowed (without +91 or leading 0)
+                  </p>
                 </div>
               </div>
 
@@ -1204,15 +1563,30 @@ export const ListYourPgPage: React.FC = () => {
                     <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
                       Monthly Rent
                     </span>
-                    <span className="text-xl font-black text-stone-950 font-display">
-                      ₹{Number(startingRent || 0).toLocaleString("en-IN")}
-                    </span>
-                    <span className="text-xs text-stone-500 font-medium"> / mo</span>
+                    <div className="flex items-baseline gap-1 mt-0.5">
+                      <span className="text-xl font-black text-stone-950 font-display">
+                        ₹{Number(startingRent || 0).toLocaleString("en-IN")}
+                      </span>
+                      {maxRent && Number(maxRent) > Number(startingRent) && (
+                        <span className="text-sm font-bold text-stone-600">
+                          - ₹{Number(maxRent).toLocaleString("en-IN")}
+                        </span>
+                      )}
+                      <span className="text-xs text-stone-500 font-medium"> / mo</span>
+                    </div>
                   </div>
                   <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
                     Zero Brokerage
                   </span>
                 </div>
+
+                {/* Description snippet in preview if present */}
+                {description.trim() && (
+                  <div className="p-2.5 rounded-xl bg-[#FBF9F6] border border-[#EFE8DF] text-[11px] text-stone-600 leading-relaxed line-clamp-2">
+                    <span className="font-bold text-stone-800">Details: </span>
+                    {description.trim()}
+                  </div>
+                )}
 
                 {/* Selected Amenities Chips */}
                 <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
@@ -1231,6 +1605,29 @@ export const ListYourPgPage: React.FC = () => {
                     </span>
                   )}
                 </div>
+
+                {/* Selected Rules in preview if present */}
+                {selectedRules.length > 0 && (
+                  <div className="flex items-center gap-1 flex-wrap pt-0.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 mr-1">
+                      Rules:
+                    </span>
+                    {selectedRules.slice(0, 2).map((r) => (
+                      <span
+                        key={r}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#E7EEE8] text-[#28513D] truncate max-w-[140px]"
+                      >
+                        <ShieldCheck className="w-2.5 h-2.5 shrink-0" />
+                        <span className="truncate">{r}</span>
+                      </span>
+                    ))}
+                    {selectedRules.length > 2 && (
+                      <span className="text-[10px] font-semibold text-stone-400">
+                        +{selectedRules.length - 2} more
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 {/* Footer preview */}
                 <div className="pt-3 border-t border-[#F0F2EE] flex items-center justify-between text-xs text-stone-500">

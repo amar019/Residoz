@@ -4,22 +4,17 @@ import {
   Building2,
   BedDouble,
   Users,
-  CreditCard,
   ShieldCheck,
   MessageSquare,
   AlertTriangle,
-  CheckCircle2,
-  Clock,
   AlertCircle,
   RefreshCw,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   ArrowRight,
-  ArrowUpRight,
-  TrendingUp,
   RotateCcw,
   Calendar,
-  Sparkles,
 } from "lucide-react";
 import type { Property } from "../../types/property.types";
 import type { DashboardAnalyticsData } from "../../types/analytics.types";
@@ -28,6 +23,16 @@ import { getPropertiesAPI } from "../properties/propertyAPI";
 import { extractApiErrorMessage } from "../../utils/apiErrorHandler";
 import { PageLoader } from "../../components/common/PageLoader";
 import { useTenantWorkspace } from "../../utils/useTenantWorkspace";
+import { BedAllocationDonutChart } from "./components/BedAllocationDonutChart";
+import { RentRealizationChart } from "./components/RentRealizationChart";
+import { PropertyOccupancyComparisonChart } from "./components/PropertyOccupancyComparisonChart";
+import { ServiceDeskResolutionGauge } from "./components/ServiceDeskResolutionGauge";
+import { HeroArchitecturalIllustration } from "./components/HeroArchitecturalIllustration";
+import { QuickActionCard } from "./components/QuickActionCard";
+import cardBedImg from "../../assets/cards/card-bed.png";
+import cardResidentsImg from "../../assets/cards/card-residents.png";
+import cardInvoicesImg from "../../assets/cards/card-invoices.png";
+import cardComplaintsImg from "../../assets/cards/card-complaints.png";
 
 /**
  * Format numeric currency to INR standard (e.g. ₹13,000)
@@ -35,16 +40,6 @@ import { useTenantWorkspace } from "../../utils/useTenantWorkspace";
 const formatINR = (val?: number | null): string => {
   const num = typeof val === "number" && !isNaN(val) ? val : 0;
   return `₹${num.toLocaleString("en-IN")}`;
-};
-
-/**
- * Format percentage safely with one decimal place if needed
- */
-const formatPercent = (val?: number | null): string => {
-  if (val === undefined || val === null || isNaN(val)) return "0%";
-  const num = val > 0 && val < 1 ? val * 100 : val;
-  const clamped = Math.min(100, Math.max(0, num));
-  return `${clamped.toFixed(1).replace(/\.0$/, "")}%`;
 };
 
 /**
@@ -74,6 +69,28 @@ const getCurrentMonthString = (): string => {
   return `${year}-${month}`;
 };
 
+/**
+ * Subtle skeleton placeholder component that preserves container dimensions without layout shift
+ */
+const MetricSkeleton: React.FC<{
+  isLoading: boolean;
+  children: React.ReactNode;
+  width?: string;
+  height?: string;
+  center?: boolean;
+}> = ({ isLoading, children, width = "w-10", height = "h-6", center = false }) => {
+  if (isLoading) {
+    return (
+      <span
+        className={`inline-block ${width} ${height} bg-slate-200/80 rounded-md animate-pulse align-middle shrink-0 ${center ? "mx-auto" : ""
+          }`}
+        aria-hidden="true"
+      />
+    );
+  }
+  return <>{children}</>;
+};
+
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const monthInputRef = useRef<HTMLInputElement>(null);
@@ -90,6 +107,10 @@ export const DashboardPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Track active request and loaded parameters to prevent race conditions and duplicate calls
+  const requestIdRef = useRef<number>(0);
+  const loadedParamsRef = useRef<{ propertyId?: string; month?: string }>({});
 
   // Active Selected Property (or null for "ALL")
   const selectedProperty = useMemo(() => {
@@ -117,7 +138,7 @@ export const DashboardPage: React.FC = () => {
     return "Real-time PG operational capacity, rent realization, caution deposits & resident support.";
   }, [selectedProperty, properties.length, selectedMonth]);
 
-  // 1. Fetch available properties for filter dropdown
+  // 1. Fetch available properties for filter dropdown (non-blocking)
   useEffect(() => {
     let isMounted = true;
     const fetchProps = async () => {
@@ -136,49 +157,100 @@ export const DashboardPage: React.FC = () => {
     };
   }, []);
 
-  // 2. Fetch analytics
-  const fetchAnalytics = useCallback(async (isRefreshAction = false) => {
-    if (isRefreshAction) {
-      setIsRefreshing(true);
-    } else {
-      setIsLoading(true);
-    }
+  // 2. Initial Dashboard Load: Essential data fetch on first open
+  const loadInitialData = useCallback(async () => {
+    setIsLoading(true);
     setErrorMessage(null);
+    const thisReqId = ++requestIdRef.current;
 
     try {
-      const params = isInitialLoadDone
-        ? {
-          propertyId: selectedPropertyId !== "ALL" ? selectedPropertyId : undefined,
-          month: selectedMonth.trim() || undefined,
-        }
-        : undefined;
+      const res = await getDashboardAnalyticsAPI();
 
-      const res = await getDashboardAnalyticsAPI(params);
+      if (thisReqId !== requestIdRef.current) return;
 
       if (res.success && res.data) {
         setAnalyticsData(res.data);
         // Sync selected month from API response if provided on initial load
         const responseMonth =
           res.data.filter?.month || res.data.rent?.month || res.data.month;
-        if (!isInitialLoadDone && responseMonth) {
-          setSelectedMonth(responseMonth);
-        }
+        const activeMonth = responseMonth || getCurrentMonthString();
+        setSelectedMonth(activeMonth);
+        loadedParamsRef.current = {
+          propertyId: "ALL",
+          month: activeMonth,
+        };
+        setIsInitialLoadDone(true);
       } else {
         setErrorMessage(res.message || "Unable to load dashboard analytics.");
       }
     } catch (err: unknown) {
+      if (thisReqId !== requestIdRef.current) return;
       setErrorMessage(extractApiErrorMessage(err, "Failed to load dashboard metrics"));
     } finally {
-      setIsLoading(false);
-      setIsRefreshing(false);
-      setIsInitialLoadDone(true);
+      if (thisReqId === requestIdRef.current) {
+        setIsLoading(false);
+      }
     }
-  }, [selectedPropertyId, selectedMonth, isInitialLoadDone]);
+  }, []);
 
-  // Initial load
+  // Trigger initial load on mount
   useEffect(() => {
-    fetchAnalytics();
-  }, [fetchAnalytics]);
+    loadInitialData();
+  }, [loadInitialData]);
+
+  // 3. Subsequent Refresh / Filter Change: localized update preserving existing content
+  const refreshAnalytics = useCallback(async (customParams?: { propertyId?: string; month?: string }) => {
+    const propId = customParams?.propertyId !== undefined ? customParams.propertyId : selectedPropertyId;
+    const monthVal = customParams?.month !== undefined ? customParams.month : selectedMonth;
+
+    const queryParams = {
+      propertyId: propId !== "ALL" ? propId : undefined,
+      month: monthVal.trim() || undefined,
+    };
+
+    setIsRefreshing(true);
+    setErrorMessage(null);
+    const thisReqId = ++requestIdRef.current;
+
+    try {
+      const res = await getDashboardAnalyticsAPI(queryParams);
+
+      if (thisReqId !== requestIdRef.current) return;
+
+      if (res.success && res.data) {
+        setAnalyticsData(res.data);
+        loadedParamsRef.current = {
+          propertyId: propId,
+          month: monthVal,
+        };
+      } else {
+        setErrorMessage(res.message || "Unable to refresh dashboard analytics.");
+      }
+    } catch (err: unknown) {
+      if (thisReqId !== requestIdRef.current) return;
+      setErrorMessage(extractApiErrorMessage(err, "Failed to refresh dashboard metrics"));
+    } finally {
+      if (thisReqId === requestIdRef.current) {
+        setIsRefreshing(false);
+      }
+    }
+  }, [selectedPropertyId, selectedMonth]);
+
+  // Watch filter state changes AFTER initial load (avoids duplicate initial calls)
+  useEffect(() => {
+    if (!isInitialLoadDone) return;
+
+    // Check if the current filter values differ from what was last loaded
+    const lastLoaded = loadedParamsRef.current;
+    if (
+      lastLoaded.propertyId === selectedPropertyId &&
+      lastLoaded.month === selectedMonth
+    ) {
+      return; // Already loaded, avoid duplicate call
+    }
+
+    refreshAnalytics({ propertyId: selectedPropertyId, month: selectedMonth });
+  }, [selectedPropertyId, selectedMonth, isInitialLoadDone, refreshAnalytics]);
 
   // Quick month navigation helpers
   const handleShiftMonth = (direction: -1 | 1) => {
@@ -350,56 +422,219 @@ export const DashboardPage: React.FC = () => {
     };
   }, [analyticsData, selectedMonth, properties.length]);
 
+  // =========================================================================
+  // EXPERIENCE 1: Initial Dashboard Loading Screen
+  // - High-fidelity layout skeleton screen (Hero, 4 Quick-Action cards, 2 Analytics charts)
+  // - Central floating frosted-glass loader card with precision branded spinner
+  // - Clean typography & smooth indeterminate progress line
+  // - Zero jarring blank white boxes or blurry smudges
+  // =========================================================================
+  if (isLoading && !isInitialLoadDone && !errorMessage) {
+    return (
+      <div
+        className="w-full space-y-4 sm:space-y-5 relative select-none animate-in fade-in duration-150"
+        aria-busy="true"
+        aria-label="Loading dashboard"
+      >
+        {/* Floating Center Glass Loader Card */}
+        <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none p-4">
+          <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-[#E5EAE5] shadow-[0_16px_40px_rgba(36,84,63,0.12)] p-6 sm:p-7 flex flex-col items-center text-center pointer-events-auto max-w-xs w-full select-none animate-in fade-in zoom-in-95 duration-200">
+            <PageLoader
+              size="md"
+              minHeight="min-h-0"
+              message="Loading Dashboard"
+              subMessage="Syncing properties, occupancy & invoices..."
+            />
+          </div>
+        </div>
+
+        {/* 1. Hero Banner Skeleton */}
+        <div className="relative overflow-hidden bg-gradient-to-r from-[#EDF7F1]/80 via-[#F4FAF6]/80 to-[#EDF7F1]/80 rounded-2xl border border-[#CDE5D7] p-5 sm:p-6 min-h-[165px] flex flex-col lg:flex-row lg:items-center justify-between gap-5 opacity-75">
+          <div className="max-w-xl space-y-3">
+            <div className="w-28 h-6 bg-white/80 rounded-full animate-pulse border border-[#CDE5D7]/50" />
+            <div className="w-64 h-8 bg-slate-200/60 rounded-xl animate-pulse" />
+            <div className="w-80 max-w-full h-4 bg-slate-200/40 rounded-lg animate-pulse" />
+            <div className="w-32 h-8 bg-[#24543F]/15 rounded-full animate-pulse mt-2" />
+          </div>
+          <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5 shrink-0">
+            <div className="w-full sm:w-44 lg:w-48 xl:w-52 h-9 bg-white/80 rounded-full animate-pulse border border-[#CDE5D7]/50" />
+            <div className="w-full sm:w-44 lg:w-48 xl:w-52 h-9 bg-white/80 rounded-full animate-pulse border border-[#CDE5D7]/50" />
+            <div className="w-full sm:w-44 lg:w-48 xl:w-52 h-9 bg-white/80 rounded-full animate-pulse border border-[#CDE5D7]/50" />
+          </div>
+        </div>
+
+        {/* 2. 4 Quick-Action Cards Skeleton */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 opacity-75">
+          {[
+            { border: "border-[#E5EFE7]", bg: "bg-white" },
+            { border: "border-[#FDEBD8]", bg: "bg-white" },
+            { border: "border-[#FCE2E5]", bg: "bg-white" },
+            { border: "border-[#E1EFFF]", bg: "bg-white" },
+          ].map((theme, i) => (
+            <div
+              key={i}
+              className={`h-[78px] ${theme.bg} rounded-2xl border ${theme.border} p-3.5 flex items-center justify-between shadow-2xs`}
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-slate-100 animate-pulse shrink-0" />
+                <div className="space-y-1.5">
+                  <div className="w-20 h-3 bg-slate-100 rounded animate-pulse" />
+                  <div className="flex items-center gap-2">
+                    <div className="w-10 h-5 bg-slate-100 rounded animate-pulse" />
+                    <div className="w-16 h-4 bg-slate-100 rounded-full animate-pulse" />
+                  </div>
+                </div>
+              </div>
+              <div className="w-12 h-10 bg-slate-50 rounded-lg animate-pulse" />
+            </div>
+          ))}
+        </div>
+
+        {/* 3. Primary Core Analytics Section Skeleton */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5 items-stretch opacity-70">
+          <div className="h-72 bg-white rounded-2xl border border-[#E5EAE5] p-6 flex flex-col justify-between shadow-2xs">
+            <div className="flex items-center justify-between">
+              <div className="space-y-1">
+                <div className="w-32 h-4 bg-slate-100 rounded animate-pulse" />
+                <div className="w-48 h-3 bg-slate-100 rounded animate-pulse" />
+              </div>
+              <div className="w-20 h-6 bg-slate-100 rounded-full animate-pulse" />
+            </div>
+            <div className="flex items-center justify-center my-4">
+              <div className="w-36 h-36 rounded-full border-8 border-slate-100 border-t-[#24543F]/20 animate-spin flex items-center justify-center">
+                <div className="w-16 h-6 bg-slate-100 rounded animate-pulse" />
+              </div>
+            </div>
+            <div className="w-full h-8 bg-slate-50 rounded-xl animate-pulse" />
+          </div>
+
+          <div className="h-72 bg-white rounded-2xl border border-[#E5EAE5] p-6 flex flex-col justify-between shadow-2xs">
+            <div className="flex items-center justify-between">
+              <div className="space-y-1">
+                <div className="w-32 h-4 bg-slate-100 rounded animate-pulse" />
+                <div className="w-48 h-3 bg-slate-100 rounded animate-pulse" />
+              </div>
+              <div className="w-20 h-6 bg-slate-100 rounded-full animate-pulse" />
+            </div>
+            <div className="grid grid-cols-3 gap-3 my-3">
+              <div className="h-16 bg-slate-50 rounded-xl animate-pulse" />
+              <div className="h-16 bg-slate-50 rounded-xl animate-pulse" />
+              <div className="h-16 bg-slate-50 rounded-xl animate-pulse" />
+            </div>
+            <div className="space-y-2">
+              <div className="w-full h-3 bg-slate-100 rounded-full animate-pulse" />
+              <div className="w-full h-3 bg-slate-100 rounded-full animate-pulse" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Initial Load Error State: Gracefully handles failures without infinite spinner
+  if (!isInitialLoadDone && errorMessage && !analyticsData) {
+    return (
+      <div className="w-full min-h-[calc(100vh-140px)] sm:min-h-[calc(100vh-130px)] flex items-center justify-center bg-white rounded-2xl sm:rounded-3xl border border-[#EDE8DA] p-6 sm:p-8 shadow-[0_1px_3px_rgba(0,0,0,0.02)] animate-in fade-in duration-150">
+        <div className="max-w-md w-full text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 mx-auto flex items-center justify-center shadow-2xs">
+            <AlertCircle size={24} />
+          </div>
+          <div>
+            <h2 className="text-base font-bold text-slate-900">Unable to Load Dashboard</h2>
+            <p className="text-xs text-slate-500 mt-1">{errorMessage}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => loadInitialData()}
+            className="px-4 py-2 bg-[#28513D] hover:bg-[#1f3f30] text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <RefreshCw size={13} />
+            <span>Retry Loading Dashboard</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // EXPERIENCE 2: Dashboard Content with Rich SVG Visualizations
+  // - Keeps header, filters, and existing content visible
+  // - 4 Main Visualizations in a balanced 2x2 responsive grid:
+  //   1. Bed Allocation Donut Chart
+  //   2. Rent Realization & Segmented Invoice Status Bar
+  //   3. Property Occupancy Ranking / Allocation Breakdown
+  //   4. Service Desk Resolution Progress Gauge
+  // - Preserved Security Deposits Ledger & Compact Operational Triage
+  // =========================================================================
   return (
     <div className="w-full space-y-4 sm:space-y-5 animate-in fade-in duration-200">
-      {/* 1. Header & Control Bar - Compact, single row on desktop */}
-      <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          {/* Title & Facility Context */}
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] flex items-center justify-center shrink-0 shadow-2xs">
-              <Building2 size={22} className="text-[#28513D]" />
-            </div>
-            <div className="min-w-0">
-              {/* Tenant / PG Workspace Identity Badge */}
-              <div className="flex items-center gap-2 flex-wrap mb-1">
-                <span className="text-xs sm:text-[13px] font-extrabold text-[#28513D] tracking-tight flex items-center gap-1.5 truncate">
-                  <span className="truncate max-w-[200px] sm:max-w-[320px]">{workspaceDisplayName}</span>
+      {/* 1. Header & Control Bar - Premium Modern Hero Section */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-[#EDF7F1] via-[#F4FAF6] to-[#EDF7F1] rounded-2xl border border-[#CDE5D7] p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.02)] min-h-[165px]">
+        {/* Subtle localized top progress line indicator during background refresh */}
+        {isRefreshing && (
+          <div className="absolute top-0 inset-x-0 h-0.5 bg-[#CDE5D7] overflow-hidden z-20">
+            <div className="h-full bg-[#24543F] w-full animate-pulse" />
+          </div>
+        )}
+
+        {/* Premium Architectural PG Building Background Illustration (pg-modern-building.png with Soft Mint Fade) */}
+        <HeroArchitecturalIllustration />
+
+        {/* Hero Content & Responsive Control Toolbar */}
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          {/* Left Title & Context */}
+          <div className="max-w-xl">
+            {/* PG Name Pill Tag */}
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 text-[#24543F] font-bold text-xs border border-[#CDE5D7] shadow-2xs mb-2.5 select-none">
+              <Building2 size={13} className="text-[#24543F]" />
+              <span className="truncate max-w-[200px] sm:max-w-[300px]">{workspaceDisplayName}</span>
+              {selectedProperty && (
+                <span className="inline-flex items-center gap-1 ml-1 pl-1.5 border-l border-[#CDE5D7] text-[11px] font-semibold text-[#24543F]/80">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#24543F]" />
+                  {selectedProperty.name}
                 </span>
+              )}
+            </div>
 
-                {selectedProperty && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#EAF4EF] text-[#28513D] border border-[#C5DCCE] shadow-2xs">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#28513D]" />
-                    {selectedProperty.name}
-                  </span>
-                )}
-              </div>
+            {/* Dashboard Overview Title */}
+            <h1 className="text-2xl sm:text-3xl font-black text-[#111827] tracking-tight leading-tight">
+              Dashboard Overview
+            </h1>
 
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-black text-[#17251D] tracking-tight leading-none">
-                  Dashboard Overview
-                </h1>
-              </div>
-              <p className="text-xs text-slate-500 mt-1 truncate">
-                {contextSubtitle}
-              </p>
+            {/* Subtitle */}
+            <p className="text-xs sm:text-[13px] text-slate-600 mt-1.5 font-medium leading-relaxed">
+              {contextSubtitle}
+            </p>
 
+            {/* View Details Action Button */}
+            <div className="mt-3.5 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  const target = document.getElementById("analytics-grid");
+                  target?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#24543F] hover:bg-[#1a3d2e] text-white text-xs font-bold transition-all shadow-xs hover:shadow-sm cursor-pointer select-none"
+              >
+                <span>View Details</span>
+                <ArrowRight size={13} />
+              </button>
             </div>
           </div>
 
-          {/* Filter Toolbar - Single row on desktop */}
-          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
-            {/* Property Selector */}
-            <div className="relative min-w-[170px] sm:min-w-[190px] w-full sm:w-auto">
-              <div className="absolute inset-y-0 left-2.5 flex items-center pointer-events-none text-[#28513D]">
+          {/* Right Control Toolbar - Property filter, Month selector, Refresh */}
+          <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5 shrink-0 relative z-20">
+            {/* Property Filter Dropdown */}
+            <div className="relative w-full sm:w-auto lg:w-48 xl:w-52">
+              <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-[#24543F]">
                 <Building2 size={14} />
               </div>
               <select
                 value={selectedPropertyId}
                 onChange={(e) => setSelectedPropertyId(e.target.value)}
-                disabled={isLoading}
+                disabled={isRefreshing}
                 aria-label="Filter by Property"
-                className="w-full h-9 pl-8 pr-7 rounded-xl bg-[#F5F1E8] hover:bg-white border border-[#EDE8DA] text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] cursor-pointer shadow-2xs transition"
+                className="w-full h-9 pl-9 pr-7 rounded-full bg-white hover:bg-white border border-[#CDE5D7] text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#24543F]/20 cursor-pointer shadow-2xs transition disabled:opacity-70"
               >
                 <option value="ALL">All Properties ({properties.length || "All"})</option>
                 {properties.map((p) => (
@@ -410,13 +645,13 @@ export const DashboardPage: React.FC = () => {
               </select>
             </div>
 
-            {/* Billing Month Navigator with Calendar Picker */}
-            <div className="relative flex items-center bg-[#F5F1E8] hover:bg-white border border-[#EDE8DA] rounded-xl h-9 px-1 shadow-2xs transition">
+            {/* Billing Month Navigator */}
+            <div className="flex items-center justify-between bg-white border border-[#CDE5D7] rounded-full h-9 px-2 shadow-2xs transition hover:border-[#24543F]/40 w-full sm:w-auto lg:w-48 xl:w-52">
               <button
                 type="button"
                 onClick={() => handleShiftMonth(-1)}
-                disabled={isLoading}
-                className="p-1 text-slate-500 hover:text-[#28513D] hover:bg-white rounded-lg transition cursor-pointer disabled:opacity-40"
+                disabled={isRefreshing}
+                className="p-1 text-slate-500 hover:text-[#24543F] hover:bg-[#E8F5ED]/50 rounded-full transition cursor-pointer disabled:opacity-40"
                 title="Previous Month"
               >
                 <ChevronLeft size={15} />
@@ -425,14 +660,16 @@ export const DashboardPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleOpenMonthPicker}
-                className="flex items-center gap-1.5 px-2 py-0.5 text-xs font-bold text-slate-800 cursor-pointer select-none hover:text-[#28513D] transition"
+                disabled={isRefreshing}
+                className="flex items-center gap-1 px-1 text-xs font-bold text-slate-800 hover:text-[#24543F] transition cursor-pointer select-none disabled:opacity-70"
                 title="Click to select billing month"
               >
-                <Calendar size={13} className="text-[#28513D]" />
+                <Calendar size={13} className="text-[#24543F]" />
                 <span className="whitespace-nowrap">{formatMonthDisplay(selectedMonth)}</span>
+                <ChevronDown size={12} className="text-slate-400" />
               </button>
 
-              {/* Native invisible month picker for cross-browser picking */}
+              {/* Native invisible month picker */}
               <input
                 ref={monthInputRef}
                 type="month"
@@ -440,7 +677,7 @@ export const DashboardPage: React.FC = () => {
                 onChange={(e) => {
                   if (e.target.value) setSelectedMonth(e.target.value);
                 }}
-                disabled={isLoading}
+                disabled={isRefreshing}
                 className="sr-only"
                 aria-label="Filter by Billing Month"
               />
@@ -448,8 +685,8 @@ export const DashboardPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleShiftMonth(1)}
-                disabled={isLoading}
-                className="p-1 text-slate-500 hover:text-[#28513D] hover:bg-white rounded-lg transition cursor-pointer disabled:opacity-40"
+                disabled={isRefreshing}
+                className="p-1 text-slate-500 hover:text-[#24543F] hover:bg-[#E8F5ED]/50 rounded-full transition cursor-pointer disabled:opacity-40"
                 title="Next Month"
               >
                 <ChevronRight size={15} />
@@ -459,16 +696,16 @@ export const DashboardPage: React.FC = () => {
             {/* Refresh Button */}
             <button
               type="button"
-              onClick={() => fetchAnalytics(true)}
-              disabled={isLoading || isRefreshing}
-              className="h-9 px-3 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 border border-[#EDE8DA] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs disabled:opacity-50 shrink-0"
+              onClick={() => refreshAnalytics()}
+              disabled={isRefreshing}
+              className="h-9 px-4 rounded-full bg-white hover:bg-[#E8F5ED]/50 text-[#24543F] border border-[#CDE5D7] text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-2xs disabled:opacity-60 w-full sm:w-auto lg:w-48 xl:w-52 shrink-0"
               title="Refresh Analytics"
             >
               <RefreshCw
                 size={13}
-                className={`text-[#28513D] ${isRefreshing ? "animate-spin" : ""}`}
+                className={`text-[#24543F] ${isRefreshing ? "animate-spin" : ""}`}
               />
-              <span className="hidden sm:inline">Refresh</span>
+              <span>Refresh</span>
             </button>
           </div>
         </div>
@@ -486,7 +723,7 @@ export const DashboardPage: React.FC = () => {
           </div>
           <button
             type="button"
-            onClick={() => fetchAnalytics(false)}
+            onClick={() => refreshAnalytics()}
             className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shrink-0 cursor-pointer shadow-xs transition"
           >
             Retry Sync
@@ -494,638 +731,220 @@ export const DashboardPage: React.FC = () => {
         </div>
       )}
 
-      {/* Loading State: Clean, Minimal Centered Residoz Logo with Circular Indicator */}
-      {isLoading ? (
-        <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs flex items-center justify-center min-h-[460px] sm:min-h-[520px]">
-          <PageLoader minHeight="min-h-[460px] sm:min-h-[520px]" />
+      {/* 2. Operational Quick-Action Cards (4 in one row on desktop) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        {/* Card 1: Vacant Beds (Green Theme) */}
+        <QuickActionCard
+          title="Vacant Beds"
+          value={metrics.vacantBedsAction}
+          statusText="Ready to assign"
+          icon={BedDouble}
+          theme="green"
+          assetSrc={cardBedImg}
+          assetAlt="Vacant Beds"
+          isLoading={isRefreshing}
+          onClick={() => navigate("/bed-allocation")}
+        />
+
+        {/* Card 2: Unallocated Residents (Amber Theme) */}
+        <QuickActionCard
+          title="Unallocated Residents"
+          value={metrics.unallocatedResidentsAction}
+          statusText={metrics.unallocatedResidentsAction > 0 ? "Needs room" : "All allocated"}
+          icon={Users}
+          theme="amber"
+          assetSrc={cardResidentsImg}
+          assetAlt="Unallocated Residents"
+          isLoading={isRefreshing}
+          onClick={() => navigate("/residents?status=PENDING")}
+        />
+
+        {/* Card 3: Overdue Invoices (Red Theme) */}
+        <QuickActionCard
+          title="Overdue Invoices"
+          value={metrics.overdueRentInvoicesAction}
+          statusText={metrics.overdueRentInvoicesAction > 0 ? "Follow up" : "Zero overdue"}
+          icon={AlertTriangle}
+          theme="rose"
+          assetSrc={cardInvoicesImg}
+          assetAlt="Overdue Invoices"
+          isLoading={isRefreshing}
+          onClick={() => navigate("/rents?status=OVERDUE")}
+        />
+
+        {/* Card 4: Pending Complaints (Blue Theme) */}
+        <QuickActionCard
+          title="Pending Complaints"
+          value={metrics.pendingComplaintsAction}
+          statusText={metrics.pendingComplaintsAction > 0 ? "Open tickets" : "All clear"}
+          icon={MessageSquare}
+          theme="blue"
+          assetSrc={cardComplaintsImg}
+          assetAlt="Pending Complaints"
+          isLoading={isRefreshing}
+          onClick={() => navigate("/enquiries")}
+        />
+      </div>
+
+      {/* 3. Primary Core Analytics Section (Balanced 2-Column Responsive Grid) */}
+      <div id="analytics-grid" className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5 items-stretch">
+        {/* Visualization 1: Bed Allocation Donut Chart */}
+        <BedAllocationDonutChart
+          totalBeds={metrics.totalBeds}
+          occupiedBeds={metrics.occupiedBeds}
+          availableBeds={metrics.availableBeds}
+          reservedBeds={metrics.reservedBeds}
+          maintenanceBeds={metrics.maintenanceBeds}
+          occupancyRate={metrics.occupancyRate}
+          isLoading={isRefreshing}
+          onNavigate={() => navigate("/bed-allocation")}
+        />
+
+        {/* Visualization 2: Rent Realization & Segmented Invoice Status Bar */}
+        <RentRealizationChart
+          expectedRent={metrics.expectedRent}
+          collectedRent={metrics.collectedRent}
+          pendingRent={metrics.pendingRent}
+          collectionRate={metrics.collectionRate}
+          totalInvoices={metrics.totalInvoices}
+          paidInvoices={metrics.paidInvoices}
+          partiallyPaidInvoices={metrics.partiallyPaidInvoices}
+          pendingInvoices={metrics.pendingInvoices}
+          overdueInvoices={metrics.overdueInvoices}
+          overdueAmount={metrics.overdueAmount}
+          monthLabel={metrics.monthLabel}
+          isLoading={isRefreshing}
+          onNavigateInvoices={(status) => navigate(status ? `/rents?status=${status}` : "/rents")}
+        />
+      </div>
+
+      {/* 4. Secondary Operational Grid (Property Occupancy & Service Desk Resolution) */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5 items-stretch">
+        {/* Visualization 3: Property Occupancy Ranking / Allocation Breakdown */}
+        <PropertyOccupancyComparisonChart
+          properties={properties}
+          selectedPropertyId={selectedPropertyId}
+          currentPropertyOverview={{
+            totalBeds: metrics.totalBeds,
+            occupiedBeds: metrics.occupiedBeds,
+            availableBeds: metrics.availableBeds,
+            reservedBeds: metrics.reservedBeds,
+            maintenanceBeds: metrics.maintenanceBeds,
+            occupancyRate: metrics.occupancyRate,
+          }}
+          isLoading={isRefreshing}
+          onSelectProperty={(id) => setSelectedPropertyId(id)}
+          onNavigateProperties={() => navigate("/properties")}
+        />
+
+        {/* Visualization 4: Service Desk Resolution Progress Gauge */}
+        <ServiceDeskResolutionGauge
+          totalComplaints={metrics.totalComplaints}
+          openComplaints={metrics.openComplaints}
+          inProgressComplaints={metrics.inProgressComplaints}
+          resolvedComplaints={metrics.resolvedComplaints}
+          urgentComplaints={metrics.urgentComplaints}
+          isLoading={isRefreshing}
+          onNavigateEnquiries={(status) => navigate(status ? `/enquiries?status=${status}` : "/enquiries")}
+        />
+      </div>
+
+      {/* 5. Security Deposits Custody Ledger (Strictly Isolated Custody Ledger) */}
+      <div className="bg-white rounded-2xl border border-[#E5EAE5] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-4">
+        <div className="flex items-center justify-between pb-3.5 border-b border-[#E5EAE5]">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#E8F5ED] text-[#24543F] border border-[#CDE5D7] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+              <ShieldCheck size={18} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-bold text-[#111827] leading-tight">Security Deposits Ledger</h3>
+                {isRefreshing && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#24543F] animate-ping" title="Updating..." />
+                )}
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">Caution deposit custody, liability & refund reconciliation</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate("/deposits")}
+            className="text-xs font-bold text-[#24543F] hover:text-[#1a3d2e] bg-[#E8F5ED]/60 hover:bg-[#E8F5ED] px-3 py-1.5 rounded-xl border border-[#CDE5D7]/80 flex items-center gap-1.5 cursor-pointer select-none transition-all shadow-2xs"
+          >
+            <span>Deposit Ledger</span>
+            <ArrowRight size={12} className="text-[#24543F]" />
+          </button>
         </div>
-      ) : (
-        <>
-          {/* 2. Key Action Items (Operational Triage Bar - 4 in one row on desktop) */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between px-0.5">
-              <h2 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                <AlertCircle size={13} className="text-[#28513D]" />
-                <span>Operational Triage & Key Actions</span>
-              </h2>
-              <span className="text-[11px] text-slate-400 font-medium">Quick navigation</span>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-              {/* Item 1: Vacant Beds */}
-              <div
-                onClick={() => navigate("/bed-allocation")}
-                className="group relative px-3.5 py-2.5 sm:px-4 sm:py-3 bg-white hover:bg-[#F5F1E8]/60 rounded-xl sm:rounded-2xl border border-[#EDE8DA] hover:border-[#28513D]/40 transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer flex items-center justify-between select-none"
-              >
-                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EAF4EF] text-[#28513D] border border-[#C5DCCE]/60 flex items-center justify-center font-bold text-sm shrink-0 group-hover:scale-105 transition-transform">
-                    <BedDouble size={18} />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-semibold text-slate-500 block leading-tight truncate">
-                      Vacant Beds
-                    </span>
-                    <div className="flex items-baseline gap-1.5 mt-0.5">
-                      <span className="text-lg sm:text-xl font-black text-[#17251D]">
-                        {metrics.vacantBedsAction}
-                      </span>
-                      <span className="text-[10.5px] font-bold text-[#28513D] truncate">
-                        ready to assign
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div className="w-6 h-6 rounded-lg bg-[#F5F1E8] group-hover:bg-[#28513D] group-hover:text-white text-slate-400 flex items-center justify-center transition shrink-0 ml-2">
-                  <ArrowRight size={12} />
-                </div>
-              </div>
-
-              {/* Item 2: Unallocated Residents */}
-              <div
-                onClick={() => navigate("/residents?status=PENDING")}
-                className={`group relative px-3.5 py-2.5 sm:px-4 sm:py-3 bg-white hover:bg-[#F5F1E8]/60 rounded-xl sm:rounded-2xl border ${metrics.unallocatedResidentsAction > 0
-                  ? "border-amber-200 hover:border-amber-400/60"
-                  : "border-[#EDE8DA] hover:border-slate-300"
-                  } transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer flex items-center justify-between select-none`}
-              >
-                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                  <div
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${metrics.unallocatedResidentsAction > 0
-                      ? "bg-amber-50 text-amber-700 border border-amber-200"
-                      : "bg-[#F5F1E8] text-slate-500 border border-[#EDE8DA]"
-                      } flex items-center justify-center font-bold text-sm shrink-0 group-hover:scale-105 transition-transform`}
-                  >
-                    <Users size={18} />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-semibold text-slate-500 block leading-tight truncate">
-                      Unallocated Residents
-                    </span>
-                    <div className="flex items-baseline gap-1.5 mt-0.5">
-                      <span
-                        className={`text-lg sm:text-xl font-black ${metrics.unallocatedResidentsAction > 0 ? "text-amber-800" : "text-slate-800"
-                          }`}
-                      >
-                        {metrics.unallocatedResidentsAction}
-                      </span>
-                      <span className="text-[10.5px] font-bold text-slate-400 truncate">
-                        {metrics.unallocatedResidentsAction > 0 ? "needs room" : "all allocated"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div
-                  className={`w-6 h-6 rounded-lg bg-[#F5F1E8] ${metrics.unallocatedResidentsAction > 0
-                    ? "group-hover:bg-amber-600"
-                    : "group-hover:bg-[#28513D]"
-                    } group-hover:text-white text-slate-400 flex items-center justify-center transition shrink-0 ml-2`}
-                >
-                  <ArrowRight size={12} />
-                </div>
-              </div>
-
-              {/* Item 3: Overdue Rent Invoices */}
-              <div
-                onClick={() => navigate("/rents?status=OVERDUE")}
-                className={`group relative px-3.5 py-2.5 sm:px-4 sm:py-3 bg-white hover:bg-[#F5F1E8]/60 rounded-xl sm:rounded-2xl border ${metrics.overdueRentInvoicesAction > 0
-                  ? "border-rose-200 hover:border-rose-400/60"
-                  : "border-[#EDE8DA] hover:border-emerald-300/60"
-                  } transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer flex items-center justify-between select-none`}
-              >
-                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                  <div
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${metrics.overdueRentInvoicesAction > 0
-                      ? "bg-rose-50 text-rose-700 border border-rose-200"
-                      : "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
-                      } flex items-center justify-center font-bold text-sm shrink-0 group-hover:scale-105 transition-transform`}
-                  >
-                    {metrics.overdueRentInvoicesAction > 0 ? (
-                      <AlertTriangle size={18} />
-                    ) : (
-                      <CheckCircle2 size={18} />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-semibold text-slate-500 block leading-tight truncate">
-                      Overdue Invoices
-                    </span>
-                    <div className="flex items-baseline gap-1.5 mt-0.5">
-                      <span
-                        className={`text-lg sm:text-xl font-black ${metrics.overdueRentInvoicesAction > 0 ? "text-rose-700" : "text-emerald-700"
-                          }`}
-                      >
-                        {metrics.overdueRentInvoicesAction}
-                      </span>
-                      <span className="text-[10.5px] font-bold text-slate-400 truncate">
-                        {metrics.overdueRentInvoicesAction > 0 ? "follow up" : "zero overdue"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div
-                  className={`w-6 h-6 rounded-lg bg-[#F5F1E8] ${metrics.overdueRentInvoicesAction > 0
-                    ? "group-hover:bg-rose-600"
-                    : "group-hover:bg-[#28513D]"
-                    } group-hover:text-white text-slate-400 flex items-center justify-center transition shrink-0 ml-2`}
-                >
-                  <ArrowRight size={12} />
-                </div>
-              </div>
-
-              {/* Item 4: Pending Complaints */}
-              <div
-                onClick={() => navigate("/enquiries")}
-                className={`group relative px-3.5 py-2.5 sm:px-4 sm:py-3 bg-white hover:bg-[#F5F1E8]/60 rounded-xl sm:rounded-2xl border ${metrics.pendingComplaintsAction > 0
-                  ? "border-blue-200 hover:border-blue-400/60"
-                  : "border-[#EDE8DA] hover:border-emerald-300/60"
-                  } transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer flex items-center justify-between select-none`}
-              >
-                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                  <div
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${metrics.pendingComplaintsAction > 0
-                      ? "bg-blue-50 text-blue-700 border border-blue-200"
-                      : "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
-                      } flex items-center justify-center font-bold text-sm shrink-0 group-hover:scale-105 transition-transform`}
-                  >
-                    {metrics.pendingComplaintsAction > 0 ? (
-                      <MessageSquare size={18} />
-                    ) : (
-                      <Sparkles size={18} />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-semibold text-slate-500 block leading-tight truncate">
-                      Pending Complaints
-                    </span>
-                    <div className="flex items-baseline gap-1.5 mt-0.5">
-                      <span
-                        className={`text-lg sm:text-xl font-black ${metrics.pendingComplaintsAction > 0 ? "text-blue-700" : "text-emerald-700"
-                          }`}
-                      >
-                        {metrics.pendingComplaintsAction}
-                      </span>
-                      <span className="text-[10.5px] font-bold text-slate-400 truncate">
-                        {metrics.pendingComplaintsAction > 0 ? "open tickets" : "all clear"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div
-                  className={`w-6 h-6 rounded-lg bg-[#F5F1E8] ${metrics.pendingComplaintsAction > 0
-                    ? "group-hover:bg-blue-600"
-                    : "group-hover:bg-[#28513D]"
-                    } group-hover:text-white text-slate-400 flex items-center justify-center transition shrink-0 ml-2`}
-                >
-                  <ArrowRight size={12} />
-                </div>
-              </div>
-            </div>
+        {/* 4 Financial Columns for Deposits */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div className="p-3 rounded-xl bg-[#F4FAF6] border border-[#D8ECE0]">
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+              Expected
+            </span>
+            <span className="text-base sm:text-lg font-black text-[#111827] mt-1 block">
+              <MetricSkeleton isLoading={isRefreshing} width="w-14 sm:w-16" height="h-5 sm:h-6" center>
+                {formatINR(metrics.totalExpectedDeposits)}
+              </MetricSkeleton>
+            </span>
           </div>
-
-          {/* 3. Core Panels (Balanced 2-Column Responsive Layout) */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5 items-stretch">
-            {/* Section A: Property & Occupancy Overview */}
-            <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3.5 sm:space-y-4 flex flex-col justify-between">
-              <div className="space-y-3 sm:space-y-3.5">
-                <div className="flex items-center justify-between pb-2.5 border-b border-[#EDE8DA]">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] flex items-center justify-center font-bold text-xs shrink-0">
-                      <BedDouble size={16} />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-[#17251D] leading-tight">Property & Occupancy</h3>
-                      <p className="text-[11px] text-slate-500 mt-0.5">Physical capacity & real-time bed allocation</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/bed-allocation")}
-                    className="text-xs font-bold text-[#28513D] hover:underline flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>Floor Plan</span>
-                    <ArrowUpRight size={13} />
-                  </button>
-                </div>
-
-                {/* 4 Summary Stat Cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-center">
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                      Properties
-                    </span>
-                    <span className="text-base sm:text-lg font-black text-[#17251D] mt-0.5 block">
-                      {metrics.totalProperties}
-                    </span>
-                  </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                      Total Rooms
-                    </span>
-                    <span className="text-base sm:text-lg font-black text-[#17251D] mt-0.5 block">
-                      {metrics.totalRooms}
-                    </span>
-                  </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                      Total Beds
-                    </span>
-                    <span className="text-base sm:text-lg font-black text-[#17251D] mt-0.5 block">
-                      {metrics.totalBeds}
-                    </span>
-                  </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                      Residents
-                    </span>
-                    <span className="text-base sm:text-lg font-black text-[#28513D] mt-0.5 block">
-                      {metrics.totalResidents}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Occupancy Rate Bar & Distribution */}
-                <div className="p-3 sm:p-3.5 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA] space-y-2.5">
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="text-slate-700 flex items-center gap-1.5">
-                      <TrendingUp size={13} className="text-[#28513D]" />
-                      <span>Occupancy Rate</span>
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-slate-500 font-semibold text-[11px]">
-                        {metrics.occupiedBeds} of {metrics.totalBeds} beds occupied
-                      </span>
-                      <span className="text-xs sm:text-sm font-black text-[#28513D] px-2 py-0.5 rounded-md bg-white border border-[#C5DCCE]">
-                        {formatPercent(metrics.occupancyRate)}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Multi-Segmented Progress Bar */}
-                  <div className="h-2.5 w-full bg-slate-200/80 rounded-full overflow-hidden flex">
-                    {metrics.totalBeds > 0 ? (
-                      <>
-                        <div
-                          style={{
-                            width: `${(metrics.occupiedBeds / metrics.totalBeds) * 100}%`,
-                          }}
-                          className="bg-[#28513D] transition-all duration-300"
-                          title={`Occupied: ${metrics.occupiedBeds}`}
-                        />
-                        <div
-                          style={{
-                            width: `${(metrics.availableBeds / metrics.totalBeds) * 100}%`,
-                          }}
-                          className="bg-emerald-400 transition-all duration-300"
-                          title={`Available: ${metrics.availableBeds}`}
-                        />
-                        {metrics.reservedBeds > 0 && (
-                          <div
-                            style={{
-                              width: `${(metrics.reservedBeds / metrics.totalBeds) * 100}%`,
-                            }}
-                            className="bg-amber-400 transition-all duration-300"
-                            title={`Reserved: ${metrics.reservedBeds}`}
-                          />
-                        )}
-                        {metrics.maintenanceBeds > 0 && (
-                          <div
-                            style={{
-                              width: `${(metrics.maintenanceBeds / metrics.totalBeds) * 100}%`,
-                            }}
-                            className="bg-slate-400 transition-all duration-300"
-                            title={`Maintenance: ${metrics.maintenanceBeds}`}
-                          />
-                        )}
-                      </>
-                    ) : (
-                      <div className="w-full bg-slate-200" />
-                    )}
-                  </div>
-
-                  {/* Status Breakdown Legend */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] pt-0.5">
-                    <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                      <span className="w-2 h-2 rounded-full bg-[#28513D] shrink-0" />
-                      <span>Occupied: <b>{metrics.occupiedBeds}</b></span>
-                    </div>
-                    <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-                      <span>Available: <b>{metrics.availableBeds}</b></span>
-                    </div>
-                    <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                      <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
-                      <span>Reserved: <b>{metrics.reservedBeds}</b></span>
-                    </div>
-                    <div className="flex items-center gap-1.5 font-medium text-slate-700">
-                      <span className="w-2 h-2 rounded-full bg-slate-400 shrink-0" />
-                      <span>Maintenance: <b>{metrics.maintenanceBeds}</b></span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Section B: Rent & Collections Cashflow */}
-            <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3.5 sm:space-y-4 flex flex-col justify-between">
-              <div className="space-y-3 sm:space-y-3.5">
-                <div className="flex items-center justify-between pb-2.5 border-b border-[#EDE8DA]">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#EAF4EF] text-[#28513D] border border-[#C5DCCE] flex items-center justify-center font-bold text-xs shrink-0">
-                      <CreditCard size={16} />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-[#17251D] leading-tight">Rent & Collections</h3>
-                      <p className="text-[11px] text-slate-500 mt-0.5">Billing realization & cashflow ledger</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/rents")}
-                    className="text-xs font-bold text-[#28513D] hover:underline flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>Invoices</span>
-                    <ArrowUpRight size={13} />
-                  </button>
-                </div>
-
-                {/* Financial Summary 3 Columns */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                      Expected Rent
-                    </span>
-                    <span className="text-base sm:text-lg font-black text-slate-900 mt-0.5 block">
-                      {formatINR(metrics.expectedRent)}
-                    </span>
-                  </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
-                    <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
-                      Collected Rent
-                    </span>
-                    <span className="text-base sm:text-lg font-black text-emerald-800 mt-0.5 block">
-                      {formatINR(metrics.collectedRent)}
-                    </span>
-                  </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-amber-50/70 border border-amber-200/80">
-                    <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">
-                      Pending Rent
-                    </span>
-                    <span className="text-base sm:text-lg font-black text-amber-900 mt-0.5 block">
-                      {formatINR(metrics.pendingRent)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Collection Realization Progress */}
-                <div className="space-y-1.5 p-3 sm:p-3.5 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="text-slate-600">Collection Efficiency</span>
-                    <span className="text-[#28513D] font-black">{formatPercent(metrics.collectionRate)}</span>
-                  </div>
-                  <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
-                    <div
-                      style={{
-                        width: `${Math.min(100, Math.max(0, metrics.collectionRate))}%`,
-                      }}
-                      className="h-full bg-[#28513D] transition-all duration-300"
-                    />
-                  </div>
-                </div>
-
-                {/* Invoice Breakdown Strip */}
-                <div className="space-y-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                    Invoice Status Breakdown ({metrics.totalInvoices} Invoices)
-                  </span>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                    <div className="p-1.5 sm:p-2 rounded-lg bg-emerald-50/70 text-emerald-800 border border-emerald-200/60 flex items-center justify-between">
-                      <span className="flex items-center gap-1 font-semibold text-[11px]">
-                        <CheckCircle2 size={12} className="text-emerald-600" /> Paid
-                      </span>
-                      <span className="font-bold">{metrics.paidInvoices}</span>
-                    </div>
-                    <div className="p-1.5 sm:p-2 rounded-lg bg-blue-50/70 text-blue-800 border border-blue-200/60 flex items-center justify-between">
-                      <span className="flex items-center gap-1 font-semibold text-[11px]">
-                        <Clock size={12} className="text-blue-600" /> Partial
-                      </span>
-                      <span className="font-bold">{metrics.partiallyPaidInvoices}</span>
-                    </div>
-                    <div className="p-1.5 sm:p-2 rounded-lg bg-amber-50/70 text-amber-800 border border-amber-200/60 flex items-center justify-between">
-                      <span className="flex items-center gap-1 font-semibold text-[11px]">
-                        <AlertCircle size={12} className="text-amber-600" /> Pending
-                      </span>
-                      <span className="font-bold">{metrics.pendingInvoices}</span>
-                    </div>
-                    <div className="p-1.5 sm:p-2 rounded-lg bg-rose-50/70 text-rose-800 border border-rose-200/60 flex items-center justify-between">
-                      <span className="flex items-center gap-1 font-semibold text-[11px]">
-                        <AlertTriangle size={12} className="text-rose-600" /> Overdue
-                      </span>
-                      <span className="font-bold">{metrics.overdueInvoices}</span>
-                    </div>
-                  </div>
-
-                  {/* Overdue Callout Note (only if overdue exists) */}
-                  {metrics.overdueAmount > 0 ? (
-                    <div className="p-2 rounded-lg bg-rose-50/70 border border-rose-200 text-rose-800 text-[11px] flex items-center justify-between mt-1.5">
-                      <span className="flex items-center gap-1.5 font-medium truncate">
-                        <AlertTriangle size={12} className="text-rose-600 shrink-0" />
-                        <span className="truncate">
-                          Total Overdue: <b>{formatINR(metrics.overdueAmount)}</b>
-                          {metrics.overdueResidentsCount > 0 && ` (${metrics.overdueResidentsCount} resident)`}
-                        </span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => navigate("/rents?status=OVERDUE")}
-                        className="text-rose-700 font-bold underline hover:text-rose-900 cursor-pointer text-[11px] shrink-0 ml-2"
-                      >
-                        Inspect
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="p-1.5 sm:p-2 rounded-lg bg-[#F5F1E8] border border-[#EDE8DA] text-[11px] text-slate-500 flex items-center gap-1.5">
-                      <CheckCircle2 size={12} className="text-emerald-600 shrink-0" />
-                      <span>Zero overdue rent accounts for this billing cycle.</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+          <div className="p-3 rounded-xl bg-[#E8F5ED] border border-[#C2E2CE]">
+            <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
+              In Custody
+            </span>
+            <span className="text-base sm:text-lg font-black text-emerald-800 mt-1 block">
+              <MetricSkeleton isLoading={isRefreshing} width="w-14 sm:w-16" height="h-5 sm:h-6" center>
+                {formatINR(metrics.totalCollectedDeposits)}
+              </MetricSkeleton>
+            </span>
           </div>
-
-          {/* 4. Lower Dashboard Sections (Security Deposits & Service Desk - Balanced 2 Columns) */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5 items-stretch">
-            {/* Section C: Security Deposits (Strictly Isolated Ledger) */}
-            <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3.5 sm:space-y-4 flex flex-col justify-between">
-              <div className="space-y-3 sm:space-y-3.5">
-                <div className="flex items-center justify-between pb-2.5 border-b border-[#EDE8DA]">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] flex items-center justify-center font-bold text-xs shrink-0">
-                      <ShieldCheck size={16} />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-[#17251D] leading-tight">Security Deposits</h3>
-                      <p className="text-[11px] text-slate-500 mt-0.5">Caution deposit custody & refund ledger</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/deposits")}
-                    className="text-xs font-bold text-[#28513D] hover:underline flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>Deposit Ledger</span>
-                    <ArrowUpRight size={13} />
-                  </button>
-                </div>
-
-                {/* 4 Financial Columns for Deposits */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-center">
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                      Expected
-                    </span>
-                    <span className="text-sm sm:text-base font-black text-slate-900 mt-0.5 block">
-                      {formatINR(metrics.totalExpectedDeposits)}
-                    </span>
-                  </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
-                    <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
-                      In Custody
-                    </span>
-                    <span className="text-sm sm:text-base font-black text-emerald-800 mt-0.5 block">
-                      {formatINR(metrics.totalCollectedDeposits)}
-                    </span>
-                  </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-amber-50/70 border border-amber-200/80">
-                    <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">
-                      Pending
-                    </span>
-                    <span className="text-sm sm:text-base font-black text-amber-800 mt-0.5 block">
-                      {formatINR(metrics.totalPendingDeposits)}
-                    </span>
-                  </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-purple-50/70 border border-purple-200/80">
-                    <span className="text-[10px] font-bold text-purple-800 uppercase tracking-wider block">
-                      Refunded
-                    </span>
-                    <span className="text-sm sm:text-base font-black text-purple-800 mt-0.5 block">
-                      {formatINR(metrics.totalRefundedDeposits)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Pending Collection Notice */}
-                <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA] flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <RotateCcw size={14} className="text-[#28513D] shrink-0" />
-                    <span className="text-slate-700 font-medium">
-                      Pending Collections: <b>{metrics.pendingDepositsCount} deposit record(s)</b>
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/deposits?status=PENDING")}
-                    className="text-[#28513D] font-bold text-xs hover:underline cursor-pointer flex items-center gap-1 shrink-0 ml-2"
-                  >
-                    <span>Reconcile</span>
-                    <ArrowRight size={11} />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Section D: Complaints & Service Desk */}
-            <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3.5 sm:space-y-4 flex flex-col justify-between">
-              <div className="space-y-3 sm:space-y-3.5">
-                <div className="flex items-center justify-between pb-2.5 border-b border-[#EDE8DA]">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 border border-blue-200/60 flex items-center justify-center font-bold text-xs shrink-0">
-                      <MessageSquare size={16} />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-[#17251D] leading-tight">Resident Enquiries & Complaints</h3>
-                      <p className="text-[11px] text-slate-500 mt-0.5">Service desk tickets & maintenance requests</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/enquiries")}
-                    className="text-xs font-bold text-[#28513D] hover:underline flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>Service Desk</span>
-                    <ArrowUpRight size={13} />
-                  </button>
-                </div>
-
-                {/* Status Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-center">
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
-                    <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider block">
-                      Open
-                    </span>
-                    <span className="text-base sm:text-lg font-black text-slate-800 mt-0.5 block">
-                      {metrics.openComplaints}
-                    </span>
-                  </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
-                    <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider block">
-                      In Progress
-                    </span>
-                    <span className="text-base sm:text-lg font-black text-slate-800 mt-0.5 block">
-                      {metrics.inProgressComplaints}
-                    </span>
-                  </div>
-                  <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA]">
-                    <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider block">
-                      Resolved
-                    </span>
-                    <span className="text-base sm:text-lg font-black text-slate-800 mt-0.5 block">
-                      {metrics.resolvedComplaints}
-                    </span>
-                  </div>
-                  <div
-                    className={`p-2.5 sm:p-3 rounded-xl border ${metrics.urgentComplaints > 0
-                      ? "bg-rose-50 text-rose-800 border-rose-200"
-                      : "bg-[#F5F1E8] border-[#EDE8DA]"
-                      }`}
-                  >
-                    <span
-                      className={`text-[10px] font-bold uppercase tracking-wider block ${metrics.urgentComplaints > 0 ? "text-rose-700" : "text-slate-500"
-                        }`}
-                    >
-                      Urgent
-                    </span>
-                    <span
-                      className={`text-base sm:text-lg font-black mt-0.5 block ${metrics.urgentComplaints > 0 ? "text-rose-700" : "text-slate-800"
-                        }`}
-                    >
-                      {metrics.urgentComplaints}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Service Desk Context Banner */}
-                <div className="p-2.5 sm:p-3 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA] text-xs text-slate-600 flex items-center justify-between">
-                  <span>
-                    Total Logged: <b>{metrics.totalComplaints} ticket(s)</b>
-                  </span>
-                  {metrics.urgentComplaints > 0 ? (
-                    <span className="text-rose-700 font-bold flex items-center gap-1">
-                      <AlertTriangle size={13} />
-                      <span>{metrics.urgentComplaints} urgent attention item(s)</span>
-                    </span>
-                  ) : (
-                    <span className="text-emerald-700 font-semibold flex items-center gap-1">
-                      <CheckCircle2 size={13} />
-                      <span>All tickets resolved & on schedule</span>
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
+          <div className="p-3 rounded-xl bg-[#FEF8EC] border border-[#FCE6BD]">
+            <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">
+              Pending
+            </span>
+            <span className="text-base sm:text-lg font-black text-amber-900 mt-1 block">
+              <MetricSkeleton isLoading={isRefreshing} width="w-14 sm:w-16" height="h-5 sm:h-6" center>
+                {formatINR(metrics.totalPendingDeposits)}
+              </MetricSkeleton>
+            </span>
           </div>
-        </>
-      )}
+          <div className="p-3 rounded-xl bg-purple-50/80 border border-purple-200/80">
+            <span className="text-[10px] font-bold text-purple-800 uppercase tracking-wider block">
+              Refunded
+            </span>
+            <span className="text-base sm:text-lg font-black text-purple-900 mt-1 block">
+              <MetricSkeleton isLoading={isRefreshing} width="w-14 sm:w-16" height="h-5 sm:h-6" center>
+                {formatINR(metrics.totalRefundedDeposits)}
+              </MetricSkeleton>
+            </span>
+          </div>
+        </div>
+
+        {/* Pending Collection Notice */}
+        <div className="p-3 rounded-xl bg-[#F8F9F8] border border-[#E8ECE8] flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2">
+            <RotateCcw size={14} className="text-[#24543F] shrink-0" />
+            <span className="text-slate-700 font-medium">
+              Pending Collections:{" "}
+              <b className="text-[#111827]">
+                {isRefreshing ? (
+                  <span className="inline-block h-3.5 w-24 bg-slate-200 rounded animate-pulse align-middle" />
+                ) : (
+                  `${metrics.pendingDepositsCount} deposit record(s)`
+                )}
+              </b>
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate("/deposits?status=PENDING")}
+            className="text-[#24543F] hover:text-[#1a3d2e] font-bold text-xs hover:underline cursor-pointer flex items-center gap-1 shrink-0 ml-2"
+          >
+            <span>Reconcile</span>
+            <ArrowRight size={11} />
+          </button>
+        </div>
+      </div>
     </div>
   );
 };

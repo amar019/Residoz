@@ -24,6 +24,8 @@ import {
   Building2,
 } from "lucide-react";
 import { Modal } from "../../../components/common/Modal";
+import { IdProofStatusBadge } from "../components/IdProofStatusBadge";
+import { IdProofVerificationModal } from "../components/IdProofVerificationModal";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import {
@@ -193,6 +195,13 @@ export default function ResidentDirectoryPage() {
   const [isEditUserModalOpen, setIsEditUserModalOpen] = useState(false);
   const [isViewDetailsModalOpen, setIsViewDetailsModalOpen] = useState(false);
   const [viewingResident, setViewingResident] = useState<PgResidentUser | null>(null);
+
+  // ID Proof Verification modal state
+  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  const [verifyingResident, setVerifyingResident] = useState<PgResidentUser | null>(null);
+
+  // ID Proof Filter state (ALL, PENDING, VERIFIED, REJECTED, NOT_UPLOADED)
+  const [idProofFilter, setIdProofFilter] = useState<string>("ALL");
 
   // Row action menu dropdown
   const [activeMenuResidentId, setActiveMenuResidentId] = useState<string | null>(null);
@@ -418,12 +427,25 @@ export default function ResidentDirectoryPage() {
     return residents.filter((r) => r.status === "ACTIVE").length;
   }, [residents]);
 
+  // Pending ID Proof verification count
+  const pendingVerificationCount = useMemo(() => {
+    return residents.filter((r) => {
+      const docStatus = (r.idProof?.status || (r.profile as any)?.idProof?.status || "").toUpperCase();
+      return docStatus === "PENDING";
+    }).length;
+  }, [residents]);
+
+  const openVerifyModal = (resident: PgResidentUser) => {
+    setVerifyingResident(resident);
+    setIsVerifyModalOpen(true);
+  };
+
   const handleRefresh = () => {
     dispatch(fetchPgUsersThunk(statusFilter === "ALL" ? undefined : statusFilter));
     loadOccupancyData();
   };
 
-  // Filtered residents based on search query and property filter
+  // Filtered residents based on search query, property filter, and ID proof filter
   const filteredResidents = useMemo(() => {
     let list = residents;
 
@@ -431,6 +453,13 @@ export default function ResidentDirectoryPage() {
       list = list.filter((r) => {
         const prop = getResidentProperty(r);
         return prop.propertyId === selectedPropertyFilter;
+      });
+    }
+
+    if (idProofFilter && idProofFilter !== "ALL") {
+      list = list.filter((r) => {
+        const docStatus = (r.idProof?.status || (r.profile as any)?.idProof?.status || "NOT_UPLOADED").toUpperCase();
+        return docStatus === idProofFilter;
       });
     }
 
@@ -457,7 +486,7 @@ export default function ResidentDirectoryPage() {
         propCode.includes(query)
       );
     });
-  }, [residents, selectedPropertyFilter, searchQuery, residentBedMap, getResidentProperty]);
+  }, [residents, selectedPropertyFilter, idProofFilter, searchQuery, residentBedMap, getResidentProperty]);
 
   const openOnboardModal = () => {
     setOnboardFormData({
@@ -732,7 +761,7 @@ export default function ResidentDirectoryPage() {
       </div>
 
       {/* 2. Compact Summary Information Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         {/* Card 1: Total Residents */}
         <div className="bg-white rounded-2xl border border-[#D9DED7] p-4 shadow-2xs flex items-center justify-between">
           <div className="space-y-0.5 min-w-0">
@@ -790,12 +819,51 @@ export default function ResidentDirectoryPage() {
             <CheckCircle size={18} />
           </div>
         </div>
+
+        {/* Card 4: Pending ID Verifications */}
+        <button
+          type="button"
+          onClick={() => setIdProofFilter(idProofFilter === "PENDING" ? "ALL" : "PENDING")}
+          className={`rounded-2xl border p-4 shadow-2xs flex items-center justify-between text-left transition cursor-pointer ${
+            idProofFilter === "PENDING"
+              ? "bg-amber-50/90 border-amber-300 ring-2 ring-amber-400/40"
+              : "bg-white border-[#D9DED7] hover:bg-[#F5F1E8]/60"
+          }`}
+          title="Click to toggle filter for pending ID verifications"
+        >
+          <div className="space-y-0.5 min-w-0">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+              Pending ID Proofs
+            </span>
+            <div className="flex items-baseline gap-2">
+              <span
+                className={`text-2xl font-bold tracking-tight ${
+                  pendingVerificationCount > 0 ? "text-amber-800" : "text-slate-800"
+                }`}
+              >
+                {pendingVerificationCount}
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">
+                {idProofFilter === "PENDING" ? "filtered" : "to review"}
+              </span>
+            </div>
+          </div>
+          <div
+            className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
+              pendingVerificationCount > 0
+                ? "bg-amber-100 text-amber-700 border-amber-300 animate-pulse"
+                : "bg-slate-50 text-slate-400 border-slate-200"
+            }`}
+          >
+            <ShieldCheck size={18} />
+          </div>
+        </button>
       </div>
 
       {/* 3. Search and Status Filters Toolbar */}
       <div className="bg-white rounded-2xl border border-[#D9DED7] p-3 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Search Input - Expansive and practical */}
-        <div className="relative flex-1 min-w-[240px]">
+        <div className="relative flex-1 min-w-[200px]">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
@@ -835,6 +903,25 @@ export default function ResidentDirectoryPage() {
             </select>
           </div>
         )}
+
+        {/* ID Proof Verification Filter Dropdown */}
+        <div className="flex items-center gap-1.5 bg-[#F5F1E8] px-3 py-1.5 rounded-xl border border-[#D9DED7] text-xs shrink-0">
+          <ShieldCheck size={13} className="text-[#28513D] shrink-0" />
+          <select
+            value={idProofFilter}
+            onChange={(e) => setIdProofFilter(e.target.value)}
+            className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+            aria-label="Filter by ID Proof Status"
+          >
+            <option value="ALL">All ID Statuses</option>
+            <option value="PENDING">
+              Pending Review {pendingVerificationCount > 0 ? `(${pendingVerificationCount})` : ""}
+            </option>
+            <option value="VERIFIED">Verified</option>
+            <option value="REJECTED">Rejected</option>
+            <option value="NOT_UPLOADED">No Document</option>
+          </select>
+        </div>
 
         {/* Status Filter Segmented Controls */}
         <div className="flex items-center gap-1 bg-[#F5F1E8] p-1 rounded-xl border border-[#D9DED7] text-xs overflow-x-auto self-start md:self-auto shrink-0">
@@ -904,6 +991,7 @@ export default function ResidentDirectoryPage() {
                   <th className="py-3 px-3">Rent & Deposit</th>
                   <th className="py-3 px-3">Due & Allocation</th>
                   <th className="py-3 px-3">Contact</th>
+                  <th className="py-3 px-3">ID Proof / KYC</th>
                   <th className="py-3 px-3">Status</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
@@ -1049,7 +1137,53 @@ export default function ResidentDirectoryPage() {
                         {resident.mobile}
                       </td>
 
-                      {/* 6. Status Dropdown */}
+                      {/* 6. ID Proof / KYC Verification */}
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openVerifyModal(resident)}
+                            className="transition hover:opacity-85 cursor-pointer text-left"
+                            title="Click to view/verify ID proof document"
+                          >
+                            <IdProofStatusBadge
+                              status={
+                                resident.idProof?.status ||
+                                (resident.profile as any)?.idProof?.status ||
+                                "NOT_UPLOADED"
+                              }
+                              rejectionReason={
+                                resident.idProof?.rejectionReason ||
+                                (resident.profile as any)?.idProof?.rejectionReason
+                              }
+                              size="sm"
+                            />
+                          </button>
+                          {Boolean(
+                            resident.idProof?.documentUrl ||
+                              (resident.profile as any)?.idProof?.documentUrl
+                          ) && (
+                            <button
+                              type="button"
+                              onClick={() => openVerifyModal(resident)}
+                              className={`h-6 px-2 rounded-md text-[10px] font-bold inline-flex items-center gap-1 transition cursor-pointer shadow-2xs border ${
+                                (
+                                  resident.idProof?.status ||
+                                  (resident.profile as any)?.idProof?.status
+                                ) === "PENDING"
+                                  ? "bg-[#28513D] hover:bg-[#19382A] text-white border-[#28513D]"
+                                  : "bg-white hover:bg-[#F5F1E8] text-slate-700 border-[#D9DED7]"
+                              }`}
+                              title="Inspect and verify resident ID proof"
+                            >
+                              <ShieldCheck size={11} />
+                              <span>Review</span>
+                            </button>
+                          )}
+                        </div>
+                      </td>
+
+                      {/* 7. Status Dropdown */}
                       <td className="py-3 px-3 whitespace-nowrap">
                         <select
                           value={resident.status}
@@ -1138,6 +1272,17 @@ export default function ResidentDirectoryPage() {
                                 >
                                   <Info size={13} className="text-[#28513D]" />
                                   <span>View Details</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveMenuResidentId(null);
+                                    openVerifyModal(resident);
+                                  }}
+                                  className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-[#F5F1E8] hover:text-slate-900 flex items-center gap-2 transition cursor-pointer"
+                                >
+                                  <ShieldCheck size={13} className="text-[#28513D]" />
+                                  <span>Verify ID Proof</span>
                                 </button>
                                 <button
                                   type="button"
@@ -1887,6 +2032,50 @@ export default function ResidentDirectoryPage() {
                   <p className="text-slate-400 italic text-[11px]">No emergency contact provided.</p>
                 )}
               </div>
+
+              {/* ID Proof / KYC Verification Details */}
+              <div className="p-3.5 rounded-2xl bg-[#F5F1E8]/70 border border-[#D9DED7] space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase text-[#28513D] tracking-wider">
+                    ID Proof & KYC Verification
+                  </span>
+                  <IdProofStatusBadge
+                    status={
+                      viewingResident.idProof?.status ||
+                      (viewingResident.profile as any)?.idProof?.status ||
+                      "NOT_UPLOADED"
+                    }
+                    rejectionReason={
+                      viewingResident.idProof?.rejectionReason ||
+                      (viewingResident.profile as any)?.idProof?.rejectionReason
+                    }
+                    size="sm"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <div>
+                    <span className="text-slate-400 block text-[10px]">Document Type</span>
+                    <span className="font-semibold text-slate-800">
+                      {viewingResident.idProof?.documentType
+                        ? String(viewingResident.idProof.documentType).replace(/_/g, " ")
+                        : (viewingResident.profile as any)?.idProof?.documentType
+                        ? String((viewingResident.profile as any).idProof.documentType).replace(/_/g, " ")
+                        : "No Document Uploaded"}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsViewDetailsModalOpen(false);
+                      openVerifyModal(viewingResident);
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-[#28513D] hover:bg-[#19382A] text-white text-[10px] font-bold inline-flex items-center gap-1 shadow-2xs transition cursor-pointer"
+                  >
+                    <ShieldCheck size={11} />
+                    <span>Review / Verify</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div className="pt-2">
@@ -1900,6 +2089,18 @@ export default function ResidentDirectoryPage() {
             </div>
           </div>
         </Modal>
+      )}
+
+      {/* Modal: Verify Resident ID Proof */}
+      {isVerifyModalOpen && verifyingResident && (
+        <IdProofVerificationModal
+          isOpen={isVerifyModalOpen}
+          onClose={() => {
+            setIsVerifyModalOpen(false);
+            setVerifyingResident(null);
+          }}
+          resident={verifyingResident}
+        />
       )}
     </div>
   );

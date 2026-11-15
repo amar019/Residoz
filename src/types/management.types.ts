@@ -4,6 +4,33 @@ export type Gender = "MALE" | "FEMALE" | "OTHER";
 
 export type UserStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED" | "PENDING" | "DISABLED";
 
+export type IdProofStatus = "NOT_UPLOADED" | "PENDING" | "VERIFIED" | "REJECTED";
+
+export type IdDocumentType =
+  | "AADHAAR"
+  | "PAN"
+  | "PASSPORT"
+  | "VOTER_ID"
+  | "DRIVING_LICENSE"
+  | "OTHER";
+
+export interface ResidentIdProof {
+  documentType?: IdDocumentType | string;
+  documentNumber?: string;
+  documentUrl?: string;
+  documentBackUrl?: string;
+  status: IdProofStatus;
+  uploadedAt?: string;
+  verifiedAt?: string;
+  verifiedBy?: string;
+  rejectionReason?: string | null;
+}
+
+export interface VerifyResidentIdProofDTO {
+  status: "VERIFIED" | "REJECTED";
+  rejectionReason?: string;
+}
+
 export interface Address {
   street?: string;
   city?: string;
@@ -28,6 +55,7 @@ export interface UserProfileDetails {
   profilePhoto?: string;
   propertyCode?: string;
   propertyId?: string;
+  idProof?: ResidentIdProof;
 }
 
 export interface TenantSubscriptionInfo {
@@ -171,6 +199,7 @@ export interface PgResidentUser {
     paidAt?: string;
   };
   lastLoginAt?: string | null;
+  idProof?: ResidentIdProof;
   createdAt?: string;
   updatedAt?: string;
 }

@@ -162,6 +162,32 @@ html, body, #root {
   animation: residozGlowPulse 2.8s ease-in-out infinite;
 }
 
+@keyframes residozSpinReverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes indeterminateSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.animate-residoz-spin-reverse {
+  animation: residozSpinReverse 3.2s linear infinite;
+}
+
+.animate-indeterminate-slide {
+  animation: indeterminateSlide 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 /* Ensure SweetAlert modals & toasts always appear above all fixed z-9999 dialog backdrops */
 .swal2-container {
   z-index: 100000 !important;

@@ -10,16 +10,10 @@ import {
   MapPin,
   User,
   Phone,
+  IndianRupee,
+  FileText,
 } from "lucide-react";
-
-interface SubmissionLocationState {
-  pgName?: string;
-  city?: string;
-  state?: string;
-  ownerName?: string;
-  mobile?: string;
-  listingId?: string;
-}
+import type { SubmissionLocationState } from "../types/publicPg.types";
 
 export const ListingSubmittedPage: React.FC = () => {
   const location = useLocation();
@@ -27,6 +21,11 @@ export const ListingSubmittedPage: React.FC = () => {
 
   // If someone directly opens /listing-submitted without state, we can still show a friendly message or fallback
   const pgName = state.pgName || "Your PG Property";
+
+  const hasRent =
+    state.startingRent !== undefined &&
+    state.startingRent !== null &&
+    state.startingRent !== "";
 
   return (
     <div className="min-h-[85vh] bg-[#FDFCF8] py-12 sm:py-16 flex items-center justify-center px-4">
@@ -79,13 +78,59 @@ export const ListingSubmittedPage: React.FC = () => {
                 <span className="truncate">{state.ownerName}</span>
               </div>
             )}
-            {state.mobile && (
-              <div className="flex items-center gap-1.5 text-gray-600 col-span-2">
+            {(state.mobile || state.contactMobile) && (
+              <div className="flex items-center gap-1.5 text-gray-600">
                 <Phone className="w-3.5 h-3.5 text-[#28513D] shrink-0" />
-                <span>+91 {state.mobile}</span>
+                <span>+91 {state.mobile || state.contactMobile}</span>
+              </div>
+            )}
+            {hasRent && (
+              <div className="flex items-center gap-1.5 text-gray-800 font-bold">
+                <IndianRupee className="w-3.5 h-3.5 text-[#28513D] shrink-0" />
+                <span>
+                  ₹{Number(state.startingRent).toLocaleString("en-IN")}
+                  {state.maxRent && Number(state.maxRent) > Number(state.startingRent)
+                    ? ` - ₹${Number(state.maxRent).toLocaleString("en-IN")}`
+                    : ""}
+                  <span className="text-gray-500 font-normal text-[11px]"> / mo</span>
+                </span>
               </div>
             )}
           </div>
+
+          {/* Description / Additional Details */}
+          {state.description && (
+            <div className="pt-3 border-t border-[#D9DED7] text-xs space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1">
+                <FileText className="w-3 h-3 text-[#28513D]" />
+                <span>Additional Details / Rules</span>
+              </span>
+              <p className="text-gray-700 leading-relaxed whitespace-pre-wrap bg-white/70 p-3 rounded-xl border border-[#D9DED7]/70">
+                {state.description}
+              </p>
+            </div>
+          )}
+
+          {/* House Rules */}
+          {state.rules && state.rules.length > 0 && (
+            <div className="pt-3 border-t border-[#D9DED7] text-xs space-y-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#28513D]" />
+                <span>House Rules Specified</span>
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {state.rules.map((rule, idx) => (
+                  <span
+                    key={idx}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#E7EEE8] text-[#28513D] border border-[#28513D]/20"
+                  >
+                    <CheckCircle2 className="w-3 h-3 text-[#28513D] shrink-0" />
+                    <span>{rule}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Timeline / What happens next */}

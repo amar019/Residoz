@@ -143,9 +143,15 @@ export const publicListingService = {
         }
 
         if (!response.ok) {
-          throw new Error(
-            json.message || `Submission failed with status ${response.status}`
-          );
+          const detailMsg =
+            (json.error?.details && Array.isArray(json.error.details)
+              ? json.error.details
+                  .map((d: any) => `${d.field ? `${d.field}: ` : ""}${d.message}`)
+                  .join(", ")
+              : null) ||
+            json.message ||
+            `Submission failed with status ${response.status}`;
+          throw new Error(detailMsg);
         }
 
         return {

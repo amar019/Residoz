@@ -166,8 +166,12 @@ export interface FreeListingSubmitDTO {
   startingRent: number;
   maxRent?: number;
   description?: string;
+  rules?: string[];
   ownerName: string;
   mobile: string;
+  contactMobile?: string;
+  mobileNumber?: string;
+  phone?: string;
   alternateMobile?: string;
   street: string;
   city: string;
@@ -178,6 +182,23 @@ export interface FreeListingSubmitDTO {
   sharingOptions: number[];
   amenities: string[];
   photos?: File[];
+}
+
+/**
+ * State passed to /listing-submitted upon successful submission
+ */
+export interface SubmissionLocationState {
+  pgName?: string;
+  city?: string;
+  state?: string;
+  ownerName?: string;
+  mobile?: string;
+  contactMobile?: string;
+  listingId?: string;
+  startingRent?: number | string;
+  maxRent?: number | string;
+  description?: string;
+  rules?: string[];
 }
 
 /**

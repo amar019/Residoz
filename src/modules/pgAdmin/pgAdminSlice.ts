@@ -7,6 +7,7 @@ import {
   getPgUserByIdAPI,
   updatePgUserAPI,
   updatePgUserStatusAPI,
+  verifyResidentIdProofAPI,
 } from "./pgAdminAPI";
 import type {
   TenantDetails,
@@ -17,6 +18,7 @@ import type {
   PgResidentUser,
   UpdateProfileDTO,
   UserStatus,
+  VerifyResidentIdProofDTO,
 } from "../../types/management.types";
 
 export interface PgAdminState {
@@ -156,6 +158,22 @@ export const updatePgUserStatusThunk = createAsyncThunk<
   } catch (err: any) {
     return rejectWithValue(
       err.response?.data?.message || err.message || "Failed to update resident status",
+    );
+  }
+});
+
+// 4.8 PATCH /api/pg/users/:userId/id-proof/verify
+export const verifyResidentIdProofThunk = createAsyncThunk<
+  PgResidentUser,
+  { userId: string; payload: VerifyResidentIdProofDTO },
+  { rejectValue: string }
+>("pgAdmin/verifyResidentIdProof", async ({ userId, payload }, { rejectWithValue }) => {
+  try {
+    const res = await verifyResidentIdProofAPI(userId, payload);
+    return res.data;
+  } catch (err: any) {
+    return rejectWithValue(
+      err.response?.data?.message || err.message || "Failed to verify resident ID proof",
     );
   }
 });
@@ -306,6 +324,57 @@ const pgAdminSlice = createSlice({
           state.selectedResident.status = action.payload.status;
         }
         state.successMessage = `Resident status updated to ${action.payload.status}`;
+      });
+
+    // verifyResidentIdProof
+    builder
+      .addCase(verifyResidentIdProofThunk.pending, (state) => {
+        state.isSubmitting = true;
+        state.error = null;
+        state.successMessage = null;
+      })
+      .addCase(verifyResidentIdProofThunk.fulfilled, (state, action) => {
+        state.isSubmitting = false;
+        const updatedUser = action.payload;
+        const targetUserId = action.meta.arg.userId;
+
+        state.residents = state.residents.map((r) => {
+          if (r._id === updatedUser?._id || r._id === targetUserId) {
+            return {
+              ...r,
+              ...updatedUser,
+              idProof: updatedUser?.idProof || {
+                ...r.idProof,
+                status: action.meta.arg.payload.status,
+                rejectionReason: action.meta.arg.payload.rejectionReason || null,
+                verifiedAt: new Date().toISOString(),
+              },
+            };
+          }
+          return r;
+        });
+
+        if (state.selectedResident?._id === updatedUser?._id || state.selectedResident?._id === targetUserId) {
+          state.selectedResident = {
+            ...state.selectedResident,
+            ...updatedUser,
+            idProof: updatedUser?.idProof || {
+              ...state.selectedResident.idProof,
+              status: action.meta.arg.payload.status,
+              rejectionReason: action.meta.arg.payload.rejectionReason || null,
+              verifiedAt: new Date().toISOString(),
+            },
+          };
+        }
+
+        state.successMessage =
+          action.meta.arg.payload.status === "VERIFIED"
+            ? "Resident ID proof marked as VERIFIED!"
+            : "Resident ID proof marked as REJECTED.";
+      })
+      .addCase(verifyResidentIdProofThunk.rejected, (state, action) => {
+        state.isSubmitting = false;
+        state.error = action.payload || "Failed to update ID proof verification";
       });
   },
 });

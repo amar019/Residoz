@@ -9,6 +9,7 @@ import type {
   UpdateProfileDTO,
   UserStatus,
   GetPgUsersQueryParams,
+  VerifyResidentIdProofDTO,
 } from "../../types/management.types";
 
 /**
@@ -114,6 +115,23 @@ export const updatePgUserStatusAPI = async (
   const response = await api.patch<ApiResponse<PgResidentUser>>(
     `/api/pg/users/${userId}/status`,
     { status },
+  );
+  return response.data;
+};
+
+/**
+ * PATCH /api/pg/users/:userId/id-proof/verify
+ * Required Role: PG_ADMIN
+ * Manually verify or reject a resident's uploaded ID proof document.
+ * Body: { status: "VERIFIED" } or { status: "REJECTED", rejectionReason: "..." }
+ */
+export const verifyResidentIdProofAPI = async (
+  userId: string,
+  data: VerifyResidentIdProofDTO,
+): Promise<ApiResponse<PgResidentUser>> => {
+  const response = await api.patch<ApiResponse<PgResidentUser>>(
+    `/api/pg/users/${userId}/id-proof/verify`,
+    data,
   );
   return response.data;
 };

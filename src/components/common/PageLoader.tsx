@@ -5,26 +5,39 @@ interface PageLoaderProps {
   message?: string;
   subMessage?: string;
   minHeight?: string;
+  size?: "sm" | "md" | "lg";
   className?: string;
 }
 
+/**
+ * PageLoader
+ * Senior UI/UX designed branded loader for Residoz.
+ * - Clean dual-ring precision horological SVG animation
+ * - Gradient brand green stroke (#24543F -> #10B981) with smooth rounded caps
+ * - Floating white logo medallion with subtle micro-pulse
+ * - Clean typography and indeterminate progress bar
+ * - Eliminates blurry/muddy smudges and empty blank containers
+ */
 export const PageLoader: React.FC<PageLoaderProps> = ({
-  minHeight = "min-h-[380px]",
+  message,
+  subMessage,
+  minHeight = "min-h-[280px]",
+  size = "md",
   className = "",
 }) => {
+  const isSm = size === "sm";
+  const ringSize = isSm ? "w-16 h-16" : "w-24 h-24";
+  const badgeSize = isSm ? "w-10 h-10 p-2" : "w-14 h-14 p-2.5";
+
   return (
     <div
-      className={`w-full flex items-center justify-center p-6 sm:p-8 ${minHeight} ${className} animate-in fade-in duration-200 select-none`}
+      className={`w-full flex flex-col items-center justify-center p-6 ${minHeight} ${className} animate-in fade-in duration-200 select-none`}
+      role="status"
+      aria-live="polite"
     >
-      {/* Central Loading Graphic */}
-      <div className="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
-        {/* Soft Brand Green Ambient Glow (#28513D) */}
-        <div
-          className="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#28513D]/15 blur-xl pointer-events-none animate-residoz-glow-pulse"
-          aria-hidden="true"
-        />
-
-        {/* Secondary Static Ring: Subtle Muted Green Complete Circular Track */}
+      {/* Precision Circular Spinner Graphic */}
+      <div className={`relative ${ringSize} flex items-center justify-center`}>
+        {/* Subtle Static Background Track */}
         <svg
           className="absolute inset-0 w-full h-full pointer-events-none"
           viewBox="0 0 100 100"
@@ -35,15 +48,15 @@ export const PageLoader: React.FC<PageLoaderProps> = ({
             cx="50"
             cy="50"
             r="44"
-            stroke="#28513D"
+            stroke="#24543F"
             strokeWidth="2.5"
-            strokeOpacity="0.16"
+            strokeOpacity="0.10"
           />
         </svg>
 
-        {/* Primary Rotating Ring: Smooth Elegant Residoz Brand Green (#28513D) Circular Arc */}
+        {/* Counter-Orbiting Fine Accent Ring (Dashed Precision) */}
         <svg
-          className="absolute inset-0 w-full h-full pointer-events-none animate-residoz-spin"
+          className="absolute inset-0 w-full h-full pointer-events-none animate-residoz-spin-reverse opacity-40"
           viewBox="0 0 100 100"
           fill="none"
           aria-hidden="true"
@@ -51,24 +64,70 @@ export const PageLoader: React.FC<PageLoaderProps> = ({
           <circle
             cx="50"
             cy="50"
-            r="44"
-            stroke="#28513D"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeDasharray="276.46"
-            strokeDashoffset="190"
+            r="38"
+            stroke="#10B981"
+            strokeWidth="1.2"
+            strokeDasharray="4 8"
           />
         </svg>
 
-        {/* Center Circular Badge with Subtle Pulsing Residoz Logo */}
-        <div className="relative w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-white border border-[#D9DED7] p-3 flex items-center justify-center shadow-xs animate-residoz-logo-pulse">
+        {/* Primary Rotating Gradient Arc */}
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none animate-residoz-spin"
+          viewBox="0 0 100 100"
+          fill="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="residozSpinnerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#24543F" />
+              <stop offset="60%" stopColor="#10B981" />
+              <stop offset="100%" stopColor="#34D399" />
+            </linearGradient>
+          </defs>
+          <circle
+            cx="50"
+            cy="50"
+            r="44"
+            stroke="url(#residozSpinnerGrad)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray="276.46"
+            strokeDashoffset="180"
+          />
+        </svg>
+
+        {/* Center Floating White Badge with Crisp Logo */}
+        <div
+          className={`relative ${badgeSize} rounded-full bg-white border border-[#E5EAE5] flex items-center justify-center shadow-[0_4px_14px_rgba(36,84,63,0.08)] animate-residoz-logo-pulse`}
+        >
           <img
             src={loaderImg}
             alt="Residoz"
-            className="w-full h-full object-contain filter drop-shadow-[0_2px_4px_rgba(40,122,91,0.12)] select-none pointer-events-none"
+            className="w-full h-full object-contain filter drop-shadow-[0_1px_2px_rgba(36,84,63,0.15)] select-none pointer-events-none"
           />
         </div>
       </div>
+
+      {/* Optional Clean Typography & Indeterminate Progress */}
+      {(message || subMessage) && (
+        <div className="flex flex-col items-center text-center mt-3.5 max-w-xs">
+          {message && (
+            <p className="text-[13px] font-bold text-slate-800 tracking-tight leading-snug">
+              {message}
+            </p>
+          )}
+          {subMessage && (
+            <p className="text-[11px] font-medium text-slate-500 mt-0.5 leading-relaxed">
+              {subMessage}
+            </p>
+          )}
+          {/* Thin indeterminate gradient progress slider */}
+          <div className="w-28 h-1 bg-[#E8F5ED] rounded-full overflow-hidden mt-3 relative">
+            <div className="absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-[#24543F] to-transparent rounded-full animate-indeterminate-slide" />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
