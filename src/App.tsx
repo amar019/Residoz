@@ -106,7 +106,7 @@ function App() {
 
       <Route
         path="/login"
-        element={isAuthenticated ? <Navigate to={defaultRoute} replace /> : <LoginPage />}
+        element={<LoginPage />}
       />
 
       {/* PG Admin Routes under single persistent Layout */}

@@ -63,7 +63,9 @@
   --warm-border: #D9DED7;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
   margin: 0;
   padding: 0;
@@ -78,17 +80,21 @@ html, body, #root {
   scrollbar-width: thin;
   scrollbar-color: #D9DED7 transparent;
 }
+
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
+
 .custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: #D9DED7;
   border-radius: 9999px;
 }
+
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #C2C8C0;
 }
@@ -99,9 +105,12 @@ html, body, #root {
   width: 0 !important;
   height: 0 !important;
 }
+
 .no-scrollbar {
-  -ms-overflow-style: none !important; /* IE and Edge */
-  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important;
+  /* IE and Edge */
+  scrollbar-width: none !important;
+  /* Firefox */
 }
 
 /* Smooth, lightweight page transitions between navigations */
@@ -109,6 +118,7 @@ html, body, #root {
   0% {
     opacity: 0.6;
   }
+
   100% {
     opacity: 1;
   }
@@ -123,16 +133,20 @@ html, body, #root {
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }
 }
 
 @keyframes residozLogoPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(1);
     opacity: 1;
   }
+
   50% {
     transform: scale(1.04);
     opacity: 0.92;
@@ -140,10 +154,13 @@ html, body, #root {
 }
 
 @keyframes residozGlowPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(0.95);
     opacity: 0.35;
   }
+
   50% {
     transform: scale(1.08);
     opacity: 0.65;
@@ -166,6 +183,7 @@ html, body, #root {
   0% {
     transform: rotate(360deg);
   }
+
   100% {
     transform: rotate(0deg);
   }
@@ -175,6 +193,7 @@ html, body, #root {
   0% {
     transform: translateX(-100%);
   }
+
   100% {
     transform: translateX(200%);
   }
