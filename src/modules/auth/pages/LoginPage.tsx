@@ -45,7 +45,7 @@ export default function LoginPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const { error: reduxError, isAuthenticated, user } =
+  const { error: reduxError } =
     useAppSelector((state) => state.auth);
 
   // Form states
@@ -113,20 +113,6 @@ export default function LoginPage() {
       // Ignore localStorage access restrictions
     }
   }, []);
-
-  // If user was ALREADY authenticated when navigating to /login directly, redirect immediately
-  const initialAuthRef = useRef(isAuthenticated);
-  useEffect(() => {
-    if (initialAuthRef.current) {
-      if (user?.role === "SUPER_ADMIN") {
-        navigate("/admin", { replace: true });
-      } else if (user?.role === "PG_ADMIN") {
-        navigate("/dashboard", { replace: true });
-      } else {
-        dispatch(clearAuth());
-      }
-    }
-  }, [navigate, user?.role, dispatch]);
 
   // Clear errors when typing
   useEffect(() => {

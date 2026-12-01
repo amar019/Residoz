@@ -126,6 +126,104 @@ export const PgDetailPage: React.FC = () => {
     }
   };
 
+  // Property name fallback
+  const propertyName = pg?.name || pg?.pgName || "PG Accommodation";
+
+  // Real backend pricing data
+  const startingRent =
+    pg?.pricing?.startingRent ??
+    (pg as any)?.startingRent ??
+    (pg as any)?.rent;
+  const maxRent = pg?.pricing?.maxRent ?? (pg as any)?.maxRent;
+  const depositAmount =
+    pg?.pricing?.deposit ??
+    pg?.pricing?.securityDeposit ??
+    (pg as any)?.deposit ??
+    (pg as any)?.securityDeposit;
+
+  // Real backend occupancy data
+  const availableBeds = pg?.occupancy?.availableBeds ?? (pg as any)?.availableBeds;
+  const totalBeds = pg?.occupancy?.totalBeds ?? (pg as any)?.totalBeds;
+
+  // Source & Verification handling strictly following backend data
+  const source = pg?.source || ((pg as any)?.claimedTenant ? "VERIFIED_PARTNER" : "FREE_LISTING");
+  const isVerified = Boolean((pg as any)?.isVerified || (pg as any)?.verified);
+  const isPartner = source === "VERIFIED_PARTNER";
+  const isCommunity = source === "FREE_LISTING";
+
+  // Contact details
+  const phone =
+    pg?.contact?.phone ||
+    pg?.tenant?.contactMobile ||
+    (pg as any)?.mobile ||
+    (pg as any)?.mobileNumber ||
+    (pg as any)?.phone;
+  const email = pg?.contact?.email || (pg as any)?.email;
+  const hostName =
+    pg?.tenant?.name ||
+    pg?.ownerName ||
+    pg?.contact?.ownerName ||
+    (pg as any)?.ownerName;
+
+  // Real-time bed availability & urgency status
+  const bedStatus = getBedAvailabilityStatus(pg);
+
+  // WhatsApp click-to-chat inquiry URL - must be called before conditional returns to obey React Rules of Hooks
+  const whatsappUrl = React.useMemo(
+    () =>
+      getWhatsAppInquiryUrl({
+        phone,
+        propertyName,
+        propertyCode: pg?.tenant?.code,
+        city: pg?.address?.city || (pg as any)?.city,
+        startingRent: typeof startingRent === "number" ? startingRent : undefined,
+      }),
+    [phone, propertyName, pg?.tenant?.code, pg?.address?.city, (pg as any)?.city, startingRent]
+  );
+
+  // Dynamic room options strictly from backend (supports partner & free community formats)
+  const roomTypesList: string[] =
+    pg?.roomOptions?.roomTypes && pg.roomOptions.roomTypes.length > 0
+      ? pg.roomOptions.roomTypes
+      : (pg as any)?.roomSharingOptions && (pg as any).roomSharingOptions.length > 0
+      ? (pg as any).roomSharingOptions.map((r: any) =>
+          typeof r === "string" ? r : r.sharingType ? `${r.sharingType.replace(/_/g, " ")} Sharing` : "Room Option"
+        )
+      : (pg as any)?.roomTypes && (pg as any).roomTypes.length > 0
+      ? (pg as any).roomTypes
+      : (pg?.roomOptions?.sharingOptions || []).map((s) => `${s} Sharing`);
+
+  const hasRoomTypes = roomTypesList.length > 0;
+
+  // Detailed room sharing options resolving real bed counts & pricing - must be called before conditional returns
+  const detailedRoomOptions = React.useMemo(() => {
+    if (Array.isArray(pg?.roomSharingOptions) && pg.roomSharingOptions.length > 0) {
+      return pg.roomSharingOptions.map((opt: any) => {
+        const typeName =
+          typeof opt === "string"
+            ? opt
+            : opt.sharingType
+            ? `${opt.sharingType.replace(/_/g, " ")} Sharing`
+            : "Room Option";
+        return {
+          name: typeName,
+          rent: typeof opt.rent === "number" ? opt.rent : startingRent,
+          deposit: typeof opt.deposit === "number" ? opt.deposit : depositAmount,
+          availableBeds: typeof opt.availableBeds === "number" ? opt.availableBeds : undefined,
+          totalBeds: typeof opt.totalBeds === "number" ? opt.totalBeds : undefined,
+        };
+      });
+    }
+
+    return roomTypesList.map((roomType) => ({
+      name: roomType,
+      rent: startingRent,
+      deposit: depositAmount,
+      availableBeds: undefined,
+      totalBeds: undefined,
+    }));
+  }, [pg?.roomSharingOptions, roomTypesList, startingRent, depositAmount]);
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#FDFCF8] py-8">
@@ -180,104 +278,6 @@ export const PgDetailPage: React.FC = () => {
       </div>
     );
   }
-
-  // Property name fallback
-  const propertyName = pg.name || pg.pgName || "PG Accommodation";
-
-  // Real backend pricing data
-  const startingRent =
-    pg.pricing?.startingRent ??
-    (pg as any).startingRent ??
-    (pg as any).rent;
-  const maxRent = pg.pricing?.maxRent ?? (pg as any).maxRent;
-  const depositAmount =
-    pg.pricing?.deposit ??
-    pg.pricing?.securityDeposit ??
-    (pg as any).deposit ??
-    (pg as any).securityDeposit;
-
-  // Real backend occupancy data
-  const availableBeds = pg.occupancy?.availableBeds ?? (pg as any).availableBeds;
-  const totalBeds = pg.occupancy?.totalBeds ?? (pg as any).totalBeds;
-
-  // Source & Verification handling strictly following backend data
-  const source = pg.source || ((pg as any).claimedTenant ? "VERIFIED_PARTNER" : "FREE_LISTING");
-  const isVerified = Boolean((pg as any).isVerified || (pg as any).verified);
-  const isPartner = source === "VERIFIED_PARTNER";
-  const isCommunity = source === "FREE_LISTING";
-
-  // Contact details
-  const phone =
-    pg.contact?.phone ||
-    pg.tenant?.contactMobile ||
-    (pg as any).mobile ||
-    (pg as any).mobileNumber ||
-    (pg as any).phone;
-  const email = pg.contact?.email || (pg as any).email;
-  const hostName =
-    pg.tenant?.name ||
-    pg.ownerName ||
-    pg.contact?.ownerName ||
-    (pg as any).ownerName;
-
-  // Real-time bed availability & urgency status
-  const bedStatus = getBedAvailabilityStatus(pg);
-
-  // WhatsApp click-to-chat inquiry URL
-  const whatsappUrl = React.useMemo(
-    () =>
-      getWhatsAppInquiryUrl({
-        phone,
-        propertyName,
-        propertyCode: pg?.tenant?.code,
-        city: pg?.address?.city || (pg as any)?.city,
-        startingRent: typeof startingRent === "number" ? startingRent : undefined,
-      }),
-    [phone, propertyName, pg?.tenant?.code, pg?.address?.city, (pg as any)?.city, startingRent]
-  );
-
-  // Dynamic room options strictly from backend (supports partner & free community formats)
-  const roomTypesList: string[] =
-    pg.roomOptions?.roomTypes && pg.roomOptions.roomTypes.length > 0
-      ? pg.roomOptions.roomTypes
-      : (pg as any).roomSharingOptions && (pg as any).roomSharingOptions.length > 0
-      ? (pg as any).roomSharingOptions.map((r: any) =>
-          typeof r === "string" ? r : r.sharingType ? `${r.sharingType.replace(/_/g, " ")} Sharing` : "Room Option"
-        )
-      : (pg as any).roomTypes && (pg as any).roomTypes.length > 0
-      ? (pg as any).roomTypes
-      : (pg.roomOptions?.sharingOptions || []).map((s) => `${s} Sharing`);
-
-  const hasRoomTypes = roomTypesList.length > 0;
-
-  // Detailed room sharing options resolving real bed counts & pricing
-  const detailedRoomOptions = React.useMemo(() => {
-    if (Array.isArray(pg?.roomSharingOptions) && pg.roomSharingOptions.length > 0) {
-      return pg.roomSharingOptions.map((opt: any) => {
-        const typeName =
-          typeof opt === "string"
-            ? opt
-            : opt.sharingType
-            ? `${opt.sharingType.replace(/_/g, " ")} Sharing`
-            : "Room Option";
-        return {
-          name: typeName,
-          rent: typeof opt.rent === "number" ? opt.rent : startingRent,
-          deposit: typeof opt.deposit === "number" ? opt.deposit : depositAmount,
-          availableBeds: typeof opt.availableBeds === "number" ? opt.availableBeds : undefined,
-          totalBeds: typeof opt.totalBeds === "number" ? opt.totalBeds : undefined,
-        };
-      });
-    }
-
-    return roomTypesList.map((roomType) => ({
-      name: roomType,
-      rent: startingRent,
-      deposit: depositAmount,
-      availableBeds: undefined,
-      totalBeds: undefined,
-    }));
-  }, [pg?.roomSharingOptions, roomTypesList, startingRent, depositAmount]);
 
   // PG Type label
   const getGenderLabel = (type?: string) => {

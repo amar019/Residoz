@@ -114,14 +114,6 @@ export const PublicFooter: React.FC = () => {
               </li>
               <li>
                 <Link
-                  to="/lookup"
-                  className="hover:text-white transition-colors"
-                >
-                  Verify Property Code
-                </Link>
-              </li>
-              <li>
-                <Link
                   to="/login"
                   className="hover:text-white transition-colors"
                 >

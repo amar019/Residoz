@@ -6,24 +6,20 @@ import {
   ShieldCheck,
   Briefcase,
   PlusCircle,
-  LayoutDashboard,
   Menu,
   X,
+  LogIn,
 } from "lucide-react";
-import { useAppSelector, type RootState } from "../../../../Redux/store";
 import residozLogo from "../../../../assets/Loader.png";
 
 export const PublicNavbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const { isAuthenticated, user } = useAppSelector((state: RootState) => state.auth);
-
-  const dashboardRoute = user?.role === "SUPER_ADMIN" ? "/admin" : "/dashboard";
 
   const navLinks = [
     { label: "Home", path: "/", icon: Home },
     { label: "Explore PGs", path: "/explore", icon: Compass },
-    { label: "Verify PG Code", path: "/lookup", icon: ShieldCheck },
+
     { label: "Manage Your PG", path: "/manage-your-pg", icon: Briefcase },
     { label: "List Your PG", path: "/list-your-pg", icon: PlusCircle, badge: "FREE" },
   ];
@@ -93,23 +89,14 @@ export const PublicNavbar: React.FC = () => {
             })}
           </nav>
 
-          {/* Right: Dashboard (if logged in) + Download App with Play Store link */}
+          {/* Right: Login + Download App with Play Store link */}
           <div className="hidden md:flex items-center gap-3">
-            {isAuthenticated && (
-              <Link
-                to={dashboardRoute}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#28513D] hover:bg-[#19382A] shadow-2xs hover:shadow-xs transition-all"
-              >
-                <LayoutDashboard className="w-3.5 h-3.5" />
-                <span>Dashboard</span>
-              </Link>
-            )}
 
             <a
               href="https://play.google.com/store/apps/details?id=com.residoz.app"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-[#17251D] hover:text-[#28513D] bg-[#F5F1E8] hover:bg-white border border-[#D9DED7] hover:border-[#28513D]/40 shadow-2xs hover:shadow-xs transition-all duration-150"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-[#17251D] hover:text-[#087C48] bg-[#F5F1E8] hover:bg-white border border-[#D9DED7] hover:border-[#087C48]/40 shadow-2xs hover:shadow-xs transition-all duration-150"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M32.5 17.5C28.5 21.6 26.2 28.1 26.2 36.7v438.6c0 8.6 2.3 15.1 6.3 19.2l1.1 1.1 245.7-245.7v-5.8L33.6 16.4l-1.1 1.1z" fill="#00D3FF" />
@@ -176,16 +163,14 @@ export const PublicNavbar: React.FC = () => {
               <span>Safe & Verified PG Accommodations</span>
             </div>
 
-            {isAuthenticated && (
-              <Link
-                to={dashboardRoute}
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#28513D]"
-              >
-                <LayoutDashboard className="w-4 h-4" />
-                Go to Dashboard
-              </Link>
-            )}
+            <Link
+              to="/login"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#087C48] hover:bg-[#06643A] transition-colors"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>Login</span>
+            </Link>
 
             <a
               href="https://play.google.com/store/apps/details?id=com.residoz.app"
