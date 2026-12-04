@@ -22,6 +22,8 @@ import type {
   RejectListingDTO,
   ClaimListingDTO,
   UpdateListingDTO,
+  ApproveListingResponseData,
+  ListingWhatsAppShareResponseData,
 } from "../../types/listing.types";
 
 /**
@@ -178,7 +180,7 @@ export const residozApi = createApi({
     }),
 
     // 9. Approve Free PG Listing
-    approveListing: builder.mutation<ApiResponse<Listing>, string>({
+    approveListing: builder.mutation<ApiResponse<ApproveListingResponseData>, string>({
       query: (listingId) => ({
         url: `/api/admin/listings/${listingId}/approve`,
         method: "PATCH",
@@ -187,6 +189,17 @@ export const residozApi = createApi({
         { type: "listings" as const, id: listingId },
         { type: "listings" as const, id: "LIST" },
       ],
+    }),
+
+    // 9b. Get WhatsApp Share Link for Approved PG Listing
+    getListingWhatsAppShare: builder.query<
+      ApiResponse<ListingWhatsAppShareResponseData>,
+      string
+    >({
+      query: (listingId) => ({
+        url: `/api/admin/listings/${listingId}/whatsapp-share`,
+        method: "GET",
+      }),
     }),
 
     // 10. Reject Free PG Listing
@@ -249,6 +262,7 @@ export const {
   useGetListingsQuery,
   useGetListingByIdQuery,
   useApproveListingMutation,
+  useLazyGetListingWhatsAppShareQuery,
   useRejectListingMutation,
   useUpdateListingMutation,
   useClaimListingMutation,

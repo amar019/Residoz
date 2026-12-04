@@ -97,6 +97,7 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/explore" element={<ExplorePage />} />
         <Route path="/pgs" element={<Navigate to="/explore" replace />} />
+        <Route path="/pgs/:id" element={<PublicPgDetailPage />} />
         <Route path="/pg/:id" element={<PublicPgDetailPage />} />
         <Route path="/lookup" element={<PropertyLookupPage />} />
         <Route path="/list-your-pg" element={<ListYourPgPage />} />

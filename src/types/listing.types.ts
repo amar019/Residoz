@@ -177,3 +177,12 @@ export interface UpdateListingDTO {
   photos?: string[];
 }
 
+export interface ApproveListingResponseData {
+  listing: Listing;
+  whatsAppShareLink: string;
+}
+
+export interface ListingWhatsAppShareResponseData {
+  whatsAppShareLink: string;
+}
+

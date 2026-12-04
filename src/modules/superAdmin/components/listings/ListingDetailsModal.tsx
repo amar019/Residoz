@@ -18,16 +18,17 @@ import {
   Check,
   Sparkles,
   Info,
+  RefreshCw,
 } from "lucide-react";
 import { Modal } from "../../../../components/common/Modal";
+import { WhatsAppIcon } from "../../../../components/common/WhatsAppIcon";
 import type { Listing } from "../../../../types/listing.types";
 import {
   useGetListingByIdQuery,
-  useApproveListingMutation,
 } from "../../../../Redux/services/residozApi";
 import { ListingStatusBadge, PGTypeBadge } from "./ListingStatusBadge";
-import { showToastSuccess, showToastError, showConfirmDialog } from "../../../../lib/sweetalert";
-import { extractApiErrorMessage } from "../../../../utils/apiErrorHandler";
+import { ListingWhatsAppModal } from "./ListingWhatsAppModal";
+import { useListingWhatsAppActions } from "./useListingWhatsAppActions";
 
 interface ListingDetailsModalProps {
   isOpen: boolean;
@@ -55,7 +56,14 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
     { skip: !isOpen || !listingId }
   );
 
-  const [approveListing, { isLoading: isApproving }] = useApproveListingMutation();
+  const {
+    isApproving,
+    notifyingListingId,
+    whatsAppPromptState,
+    closeWhatsAppPrompt,
+    approveWithWhatsAppPrompt,
+    notifyOwnerOnWhatsApp,
+  } = useListingWhatsAppActions();
 
   // Lightbox / photo viewer state
   const [activePhotoIdx, setActivePhotoIdx] = useState<number>(0);
@@ -113,26 +121,15 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
 
   const handleApprove = async () => {
     if (!listing) return;
-    const confirmed = await showConfirmDialog({
-      title: "Approve Public PG Listing?",
-      text: `Are you sure you want to approve "${listingTitle}"? It will become visible on the public Residoz portal.`,
-      confirmButtonText: "Yes, approve",
-      isDestructive: false,
-    });
-
-    if (!confirmed) return;
-
-    try {
-      const res = await approveListing(listingId).unwrap();
-      if (res.success || res) {
-        showToastSuccess("Listing Approved", `"${listingTitle}" is now approved.`);
+    await approveWithWhatsAppPrompt({
+      listingId,
+      listingTitle,
+      confirmText: `Are you sure you want to approve "${listingTitle}"? It will become visible on the public Residoz portal.`,
+      onApproved: () => {
         refetch();
         onStatusUpdated?.();
-      }
-    } catch (err: unknown) {
-      const msg = extractApiErrorMessage(err, "Failed to approve listing");
-      showToastError("Approval Failed", msg);
-    }
+      },
+    });
   };
 
   return (
@@ -140,6 +137,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
       <Modal
         isOpen={isOpen}
         onClose={onClose}
+        preventClose={whatsAppPromptState.isOpen}
         maxWidth="max-w-4xl"
         title={
           <div className="flex items-center gap-3 text-[#17251D]">
@@ -578,6 +576,27 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
                   </button>
                 )}
 
+                {/* Notify Owner on WhatsApp (If status === APPROVED) */}
+                {listing.status === "APPROVED" && (
+                  <button
+                    type="button"
+                    onClick={() => notifyOwnerOnWhatsApp(listingId)}
+                    disabled={notifyingListingId === listingId}
+                    className="px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#1FB858] text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-[#25D366]/20 transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    {notifyingListingId === listingId ? (
+                      <RefreshCw size={14} className="animate-spin" />
+                    ) : (
+                      <WhatsAppIcon size={14} />
+                    )}
+                    <span>
+                      {notifyingListingId === listingId
+                        ? "Opening WhatsApp..."
+                        : "Notify Owner on WhatsApp"}
+                    </span>
+                  </button>
+                )}
+
                 {/* Claim Button (For Approved or general linkage) */}
                 {isApproved && !listing.claimedTenant && (
                   <button
@@ -648,6 +667,14 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
           </div>
         </div>
       )}
+
+      {/* Post-Approval WhatsApp Share Prompt */}
+      <ListingWhatsAppModal
+        isOpen={whatsAppPromptState.isOpen}
+        onClose={closeWhatsAppPrompt}
+        listingTitle={whatsAppPromptState.listingTitle}
+        whatsAppShareLink={whatsAppPromptState.whatsAppShareLink}
+      />
     </>
   );
 };

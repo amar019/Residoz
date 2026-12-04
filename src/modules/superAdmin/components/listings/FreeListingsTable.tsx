@@ -26,9 +26,11 @@ import type {
 } from "../../../../types/listing.types";
 import {
   useGetListingsQuery,
-  useApproveListingMutation,
   invalidateCacheTags,
 } from "../../../../Redux/services/residozApi";
+import { WhatsAppIcon } from "../../../../components/common/WhatsAppIcon";
+import { ListingWhatsAppModal } from "./ListingWhatsAppModal";
+import { useListingWhatsAppActions } from "./useListingWhatsAppActions";
 import {
   ListingStatusBadge,
   PGTypeBadge,
@@ -39,7 +41,6 @@ import { ListingEditModal } from "./ListingEditModal";
 import { ListingRejectModal } from "./ListingRejectModal";
 import { ListingClaimModal } from "./ListingClaimModal";
 import { ListingDuplicateCompareModal } from "./ListingDuplicateCompareModal";
-import { showToastSuccess, showToastError, showConfirmDialog } from "../../../../lib/sweetalert";
 import { extractApiErrorMessage } from "../../../../utils/apiErrorHandler";
 
 const STATUS_TABS: { id: string; label: string; queryValue?: string }[] = [
@@ -110,7 +111,14 @@ export const FreeListingsTable: React.FC = () => {
     refetch,
   } = useGetListingsQuery(queryParams);
 
-  const [approveListing, { isLoading: isApproving }] = useApproveListingMutation();
+  const {
+    isApproving,
+    notifyingListingId,
+    whatsAppPromptState,
+    closeWhatsAppPrompt,
+    approveWithWhatsAppPrompt,
+    notifyOwnerOnWhatsApp,
+  } = useListingWhatsAppActions();
 
   // Extract raw listings and pagination defensively
   const { listings, totalItems, totalPages } = useMemo(() => {
@@ -233,30 +241,19 @@ export const FreeListingsTable: React.FC = () => {
 
   // Approve action
   const handleQuickApprove = async (e: React.MouseEvent, listing: Listing) => {
-    e.stopPropagation();
+    e.stopPropagation?.();
     const listingTitle = listing.pgName || listing.name || "Untitled PG";
     const listingId = listing._id || listing.id;
     if (!listingId) return;
 
-    const confirmed = await showConfirmDialog({
-      title: "Approve Public PG Listing?",
-      text: `Are you sure you want to approve "${listingTitle}"? It will become publicly visible.`,
-      confirmButtonText: "Yes, approve",
-      isDestructive: false,
-    });
-
-    if (!confirmed) return;
-
-    try {
-      const res = await approveListing(listingId).unwrap();
-      if (res.success || res) {
-        showToastSuccess("Listing Approved", `"${listingTitle}" has been approved.`);
+    await approveWithWhatsAppPrompt({
+      listingId,
+      listingTitle,
+      confirmText: `Are you sure you want to approve "${listingTitle}"? It will become publicly visible.`,
+      onApproved: () => {
         refetch();
-      }
-    } catch (err: unknown) {
-      const msg = extractApiErrorMessage(err, "Failed to approve listing");
-      showToastError("Approval Failed", msg);
-    }
+      },
+    });
   };
 
   const handleRefresh = () => {
@@ -719,6 +716,24 @@ export const FreeListingsTable: React.FC = () => {
                             </button>
                           )}
 
+                          {/* Notify Owner on WhatsApp (If status === APPROVED) */}
+                          {listing.status === "APPROVED" && (
+                            <button
+                              type="button"
+                              onClick={() => notifyOwnerOnWhatsApp(id)}
+                              disabled={notifyingListingId === id}
+                              title="Notify Owner on WhatsApp"
+                              aria-label="Notify Owner on WhatsApp"
+                              className="p-1.5 rounded-lg text-[#1FB858] hover:bg-emerald-50 transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              {notifyingListingId === id ? (
+                                <RefreshCw size={14} className="animate-spin" />
+                              ) : (
+                                <WhatsAppIcon size={15} />
+                              )}
+                            </button>
+                          )}
+
                           {/* Quick Claim (If Approved) */}
                           {isApproved && !listing.claimedTenant && (
                             <button
@@ -873,6 +888,14 @@ export const FreeListingsTable: React.FC = () => {
             handleQuickApprove({} as any, modalListing);
           }
         }}
+      />
+
+      {/* Post-Approval WhatsApp Share Prompt */}
+      <ListingWhatsAppModal
+        isOpen={whatsAppPromptState.isOpen}
+        onClose={closeWhatsAppPrompt}
+        listingTitle={whatsAppPromptState.listingTitle}
+        whatsAppShareLink={whatsAppPromptState.whatsAppShareLink}
       />
     </div>
   );

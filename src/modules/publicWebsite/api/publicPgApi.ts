@@ -62,12 +62,31 @@ export const publicPgApi = createApi({
       providesTags: ["PublicLocations"],
     }),
 
-    // 3. Public PG Details by ID
+    // 3. Public PG Details by ID (supports /api/pg/listings/:id and /api/pgs/:id)
     getPublicPgById: builder.query<ApiResponse<PublicPgDetail>, string>({
-      query: (id) => ({
-        url: `/api/pg/listings/${id}`,
-        method: "GET",
-      }),
+      async queryFn(id, _queryApi, _extraOptions, fetchWithBQ) {
+        const primary = await fetchWithBQ({
+          url: `/api/pg/listings/${id}`,
+          method: "GET",
+        });
+
+        if (!primary.error) {
+          return { data: primary.data as ApiResponse<PublicPgDetail> };
+        }
+
+        if (primary.error.status === 404) {
+          const fallback = await fetchWithBQ({
+            url: `/api/pgs/${id}`,
+            method: "GET",
+          });
+          if (!fallback.error) {
+            return { data: fallback.data as ApiResponse<PublicPgDetail> };
+          }
+          return { error: fallback.error };
+        }
+
+        return { error: primary.error };
+      },
       providesTags: (_result, _error, id) => [{ type: "PublicPgDetail", id }],
     }),
 

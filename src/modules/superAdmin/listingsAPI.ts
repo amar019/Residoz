@@ -7,6 +7,8 @@ import type {
   RejectListingDTO,
   ClaimListingDTO,
   UpdateListingDTO,
+  ApproveListingResponseData,
+  ListingWhatsAppShareResponseData,
 } from "../../types/listing.types";
 
 /**
@@ -41,13 +43,27 @@ export const getListingByIdAPI = async (
 /**
  * PATCH /api/admin/listings/:listingId/approve
  * Required Role: SUPER_ADMIN
- * Approve a public PG listing.
+ * Approve a public PG listing and return updated listing + WhatsApp share link.
  */
 export const approveListingAPI = async (
   listingId: string
-): Promise<ApiResponse<Listing>> => {
-  const response = await api.patch<ApiResponse<Listing>>(
+): Promise<ApiResponse<ApproveListingResponseData>> => {
+  const response = await api.patch<ApiResponse<ApproveListingResponseData>>(
     `/api/admin/listings/${listingId}/approve`
+  );
+  return response.data;
+};
+
+/**
+ * GET /api/admin/listings/:listingId/whatsapp-share
+ * Required Role: SUPER_ADMIN
+ * Generate/fetch a pre-filled WhatsApp share link for an approved listing.
+ */
+export const getListingWhatsAppShareAPI = async (
+  listingId: string
+): Promise<ApiResponse<ListingWhatsAppShareResponseData>> => {
+  const response = await api.get<ApiResponse<ListingWhatsAppShareResponseData>>(
+    `/api/admin/listings/${listingId}/whatsapp-share`
   );
   return response.data;
 };
