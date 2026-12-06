@@ -88,46 +88,49 @@ export const PricingSection: React.FC = () => {
   ];
 
   return (
-    <section id="pricing" className="scroll-mt-20 py-16 sm:py-20 lg:py-24 bg-white border-b border-[#D9DED7] relative">
+    <section id="pricing" className="scroll-mt-20 py-12 sm:py-20 lg:py-24 bg-white border-b border-[#D9DED7] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* ================= 1. HEADER ================= */}
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-          <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-[#17251D] tracking-tight font-display leading-[1.15]">
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
+          <h2 className="text-2xl sm:text-4xl lg:text-[42px] font-black text-[#17251D] tracking-tight font-display leading-[1.15]">
             Simple Plans. Unlimited Growth.
           </h2>
-          <p className="mt-3.5 text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mx-auto">
+          <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mx-auto">
             Pick the plan that fits your PG bed capacity. Every plan comes with a 45-day free trial.
           </p>
 
           {/* ================= 2. BILLING CYCLE TOGGLE ================= */}
-          <div className="mt-8 inline-flex items-center p-1 rounded-full bg-[#F5F1E8] border border-[#D9DED7] shadow-2xs">
+          <div className="mt-6 sm:mt-8 inline-flex items-center p-1 rounded-full bg-[#F5F1E8] border border-[#D9DED7] shadow-2xs max-w-full">
             <button
               type="button"
               onClick={() => setBillingCycle("monthly")}
-              className={`px-5 py-2 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer ${billingCycle === "monthly"
+              className={`px-3.5 sm:px-5 py-2 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer whitespace-nowrap ${billingCycle === "monthly"
                 ? "bg-[#28513D] text-white shadow-xs"
                 : "text-[#17251D] hover:text-[#28513D]"
                 }`}
             >
-              Monthly Billing
+              <span className="sm:hidden">Monthly</span>
+              <span className="hidden sm:inline">Monthly Billing</span>
             </button>
             <button
               type="button"
               onClick={() => setBillingCycle("annual")}
-              className={`px-5 py-2 rounded-full text-xs font-bold transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${billingCycle === "annual"
+              className={`px-3.5 sm:px-5 py-2 rounded-full text-xs font-bold transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${billingCycle === "annual"
                 ? "bg-[#28513D] text-white shadow-xs"
                 : "text-[#17251D] hover:text-[#28513D]"
                 }`}
             >
-              <span>Annual Billing</span>
+              <span className="sm:hidden">Annual</span>
+              <span className="hidden sm:inline">Annual Billing</span>
               <span
                 className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${billingCycle === "annual"
                   ? "bg-emerald-300 text-[#19382A]"
                   : "bg-[#E7EEE8] text-[#28513D]"
                   }`}
               >
-                Save ~17% (2 Mo. Free)
+                <span className="sm:hidden">Save 17%</span>
+                <span className="hidden sm:inline">Save ~17% (2 Mo. Free)</span>
               </span>
             </button>
           </div>
@@ -137,7 +140,7 @@ export const PricingSection: React.FC = () => {
 
 
         {/* ================= 4. PRICING TIERS (3 CARDS) ================= */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-7 sm:gap-6 lg:gap-8 items-stretch max-w-6xl mx-auto">
           {plans.map((plan) => {
             const isAnnual = billingCycle === "annual";
             const price = isAnnual ? plan.annualPrice : plan.monthlyPrice;
@@ -145,8 +148,8 @@ export const PricingSection: React.FC = () => {
             return (
               <div
                 key={plan.id}
-                className={`rounded-[28px] p-7 sm:p-8 flex flex-col justify-between transition-all duration-300 relative group ${plan.popular
-                  ? "bg-white border-2 border-[#28513D] shadow-xl shadow-[#28513D]/8 md:-translate-y-2 hover:-translate-y-3"
+                className={`rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 flex flex-col justify-between transition-all duration-300 relative group ${plan.popular
+                  ? "bg-white border-2 border-[#28513D] shadow-xl shadow-[#28513D]/8 mt-2 md:mt-0 md:-translate-y-2 hover:-translate-y-3"
                   : "bg-[#FDFCF8] border border-[#D9DED7] shadow-xs hover:shadow-lg hover:border-[#28513D]/40 hover:-translate-y-1"
                   }`}
               >

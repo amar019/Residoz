@@ -29,6 +29,7 @@ import {
 import { ListingStatusBadge, PGTypeBadge } from "./ListingStatusBadge";
 import { ListingWhatsAppModal } from "./ListingWhatsAppModal";
 import { useListingWhatsAppActions } from "./useListingWhatsAppActions";
+import { getListingMobile } from "./listingUtils";
 
 interface ListingDetailsModalProps {
   isOpen: boolean;
@@ -82,12 +83,7 @@ export const ListingDetailsModal: React.FC<ListingDetailsModalProps> = ({
     responseData?.data || (responseData as any) || null;
 
   const listingTitle = listing?.pgName || listing?.name || "PG Listing Details";
-  const listingMobile =
-    listing?.mobileNumber ||
-    listing?.mobile ||
-    listing?.phone ||
-    listing?.contact?.phone ||
-    "";
+  const listingMobile = getListingMobile(listing);
   const listingOwner = listing?.ownerName || listing?.contact?.name || "—";
   const listingEmail = listing?.email || listing?.contact?.email || "";
   const listingCity = listing?.city || listing?.address?.city || listing?.location || "—";

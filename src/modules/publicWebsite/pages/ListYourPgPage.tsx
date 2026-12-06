@@ -423,9 +423,9 @@ export const ListYourPgPage: React.FC = () => {
     setPhotoPreviews(updatedPrev);
   };
 
-  // Polished input styling helper: turns RED on error, elegant focus ring otherwise
+  // Polished input styling helper: turns RED on error, elegant focus ring otherwise (16px on mobile prevents iOS focus zoom)
   const getInputClass = (hasError: boolean, extra: string = "") =>
-    `w-full px-4 py-2.5 rounded-xl border text-sm transition-all duration-200 outline-none ${hasError
+    `w-full px-4 py-2.5 rounded-xl border text-base sm:text-sm transition-all duration-200 outline-none ${hasError
       ? "border-rose-400 bg-rose-50/40 text-rose-950 placeholder:text-rose-300 focus:bg-white focus:border-rose-500 focus:ring-4 focus:ring-rose-500/15 shadow-[0_1px_2px_rgba(244,63,94,0.04)]"
       : "border-[#E5DDD5] bg-[#FBF9F6] text-stone-900 placeholder:text-stone-400 hover:bg-white hover:border-[#D5CBC1] focus:bg-white focus:border-[#28513D] focus:ring-4 focus:ring-[#28513D]/10 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
     } ${extra}`;
@@ -586,6 +586,7 @@ export const ListYourPgPage: React.FC = () => {
             result.message ||
             "This mobile number matches an existing registered PG owner account.",
         });
+        document.getElementById("public-scroll-container")?.scrollTo({ top: 150, behavior: "smooth" });
         window.scrollTo({ top: 150, behavior: "smooth" });
         return;
       }
@@ -617,19 +618,19 @@ export const ListYourPgPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#F9F7F4] via-[#FDFCF8] to-[#F5F2EB] py-8 sm:py-12 selection:bg-[#28513D]/15 selection:text-[#28513D]">
-      <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+    <div className="min-h-screen bg-gradient-to-b from-[#F9F7F4] via-[#FDFCF8] to-[#F5F2EB] py-5 sm:py-12 selection:bg-[#28513D]/15 selection:text-[#28513D]">
+      <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-7">
 
         {/* =========================================================
             1. REFINED TOP HERO & HEADER
         ========================================================== */}
-        <div className="relative rounded-3xl bg-white/70 backdrop-blur-md p-6 sm:p-8 border border-[#D9DED7]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] overflow-hidden">
+        <div className="relative rounded-3xl bg-white/70 backdrop-blur-md p-4 sm:p-8 border border-[#D9DED7]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] overflow-hidden">
           {/* Subtle warm ambient glow in top corner */}
           <div className="absolute -top-12 -right-12 w-64 h-64 bg-gradient-to-br from-[#E7EEE8]/60 to-[#F5F1E8]/30 rounded-full blur-3xl pointer-events-none" />
 
-          <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-5">
             <div className="space-y-2">
-              <nav className="flex items-center gap-1.5 text-xs text-stone-500 font-medium">
+              <nav className="flex items-center flex-wrap gap-1.5 text-xs text-stone-500 font-medium">
                 <Link to="/" className="hover:text-[#28513D] flex items-center gap-1 transition-colors">
                   <Home className="w-3.5 h-3.5" />
                   <span>Home</span>
@@ -730,7 +731,7 @@ export const ListYourPgPage: React.FC = () => {
           <form onSubmit={handleSubmit} noValidate className="lg:col-span-7 space-y-6">
 
             {/* CARD 1: PROPERTY & RENT */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-6">
+            <div className="bg-white rounded-3xl p-4 sm:p-8 border border-[#D9DED7]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-5 sm:space-y-6">
               <div className="flex items-center gap-3 pb-4 border-b border-[#F0F2EE]">
                 <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#28513D] to-[#19382A] text-white flex items-center justify-center font-black text-xs shadow-xs ring-2 ring-[#28513D]/10">
                   1
@@ -776,7 +777,7 @@ export const ListYourPgPage: React.FC = () => {
                 <label className="text-xs font-bold text-stone-700">
                   Accommodation Type <span className="text-rose-500">*</span>
                 </label>
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                   {[
                     { id: "BOYS", label: "Boys PG", icon: <User className="w-4 h-4" /> },
                     { id: "GIRLS", label: "Girls PG", icon: <User className="w-4 h-4" /> },
@@ -788,7 +789,7 @@ export const ListYourPgPage: React.FC = () => {
                         key={t.id}
                         type="button"
                         onClick={() => setPgType(t.id as any)}
-                        className={`py-3 px-3 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer ${isSelected
+                        className={`py-2.5 sm:py-3 px-2 sm:px-3 rounded-2xl border text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition-all duration-200 cursor-pointer ${isSelected
                           ? "bg-gradient-to-r from-[#28513D] to-[#19382A] text-white border-[#28513D] shadow-[0_4px_12px_rgba(40,95,73,0.25)] ring-2 ring-[#28513D]/20"
                           : "bg-[#F5F1E8] text-stone-700 border-[#D9DED7] hover:bg-white hover:border-[#D5CBC1] hover:shadow-2xs"
                           }`}
@@ -974,7 +975,7 @@ export const ListYourPgPage: React.FC = () => {
                       placeholder="City..."
                       className={getInputClass(
                         Boolean(errors.city && touched.city),
-                        "font-semibold text-xs"
+                        "font-semibold sm:text-xs"
                       )}
                     />
                     <datalist id="city-options-list">
@@ -1002,7 +1003,7 @@ export const ListYourPgPage: React.FC = () => {
                       placeholder="Area / Locality (e.g. Baner Road, near Metro)"
                       className={getInputClass(
                         Boolean(errors.locality && touched.locality),
-                        "text-xs"
+                        "sm:text-xs"
                       )}
                     />
                     {errors.locality && touched.locality && (
@@ -1026,7 +1027,7 @@ export const ListYourPgPage: React.FC = () => {
                       placeholder="PIN Code"
                       className={getInputClass(
                         Boolean(errors.zipCode && touched.zipCode),
-                        "text-xs"
+                        "sm:text-xs"
                       )}
                     />
                     {errors.zipCode && touched.zipCode && (
@@ -1040,7 +1041,7 @@ export const ListYourPgPage: React.FC = () => {
             </div>
 
             {/* CARD 2: ROOMS & AMENITIES */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-6">
+            <div className="bg-white rounded-3xl p-4 sm:p-8 border border-[#D9DED7]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-5 sm:space-y-6">
               <div className="flex items-center gap-3 pb-4 border-b border-[#F0F2EE]">
                 <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#28513D] to-[#19382A] text-white flex items-center justify-center font-black text-xs shadow-xs ring-2 ring-[#28513D]/10">
                   2
@@ -1149,7 +1150,7 @@ export const ListYourPgPage: React.FC = () => {
 
               {/* House Rules & Policies (give rules option for rules) */}
               <div className="space-y-3 pt-4 border-t border-[#F0F2EE]">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between flex-wrap gap-2">
                   <div>
                     <label className="text-xs font-bold text-stone-800 block">
                       House Rules & Guidelines
@@ -1224,14 +1225,14 @@ export const ListYourPgPage: React.FC = () => {
                         handleAddCustomRule();
                       }
                     }}
-                    placeholder="Add custom rule (e.g. Pure vegetarian mess only, No shoes inside)..."
-                    className="flex-1 px-3.5 py-2 rounded-xl border border-[#E5DDD5] bg-[#FBF9F6] text-xs text-stone-800 placeholder:text-stone-400 focus:bg-white focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10 outline-none transition-all"
+                    placeholder="Add custom rule..."
+                    className="flex-1 min-w-0 px-3.5 py-2.5 sm:py-2 rounded-xl border border-[#E5DDD5] bg-[#FBF9F6] text-base sm:text-xs text-stone-800 placeholder:text-stone-400 focus:bg-white focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10 outline-none transition-all"
                   />
                   <button
                     type="button"
                     onClick={handleAddCustomRule}
                     disabled={!customRuleInput.trim()}
-                    className="px-3.5 py-2 rounded-xl bg-[#28513D] hover:bg-[#19382A] disabled:bg-stone-200 disabled:text-stone-400 text-white text-xs font-bold transition-all cursor-pointer shrink-0"
+                    className="px-3.5 py-2.5 sm:py-2 rounded-xl bg-[#28513D] hover:bg-[#19382A] disabled:bg-stone-200 disabled:text-stone-400 text-white text-xs font-bold transition-all cursor-pointer shrink-0"
                   >
                     + Add Rule
                   </button>
@@ -1267,7 +1268,7 @@ export const ListYourPgPage: React.FC = () => {
                   placeholder="Additional details or rules: describe room features, proximity to colleges/IT parks, food menu, deposit or refund terms, quiet hours..."
                   className={getInputClass(
                     Boolean(errors.description && touched.description),
-                    "resize-none text-xs leading-relaxed"
+                    "resize-none sm:text-xs leading-relaxed"
                   )}
                 />
                 {errors.description && touched.description && (
@@ -1283,7 +1284,7 @@ export const ListYourPgPage: React.FC = () => {
             </div>
 
             {/* CARD 3: OWNER CONTACT & PHOTOS */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-6">
+            <div className="bg-white rounded-3xl p-4 sm:p-8 border border-[#D9DED7]/90 shadow-[0_4px_24px_rgba(40,95,73,0.03)] space-y-5 sm:space-y-6">
               <div className="flex items-center gap-3 pb-4 border-b border-[#F0F2EE]">
                 <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#28513D] to-[#19382A] text-white flex items-center justify-center font-black text-xs shadow-xs ring-2 ring-[#28513D]/10">
                   3
@@ -1460,7 +1461,7 @@ export const ListYourPgPage: React.FC = () => {
             </div>
 
             {/* SUBMIT BUTTON BAR */}
-            <div className="bg-gradient-to-r from-[#F5F1E8] via-[#FCFAF7] to-[#F4EEE5] rounded-3xl p-6 sm:p-7 border border-[#D9DED7]/90 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="bg-gradient-to-r from-[#F5F1E8] via-[#FCFAF7] to-[#F4EEE5] rounded-3xl p-4 sm:p-7 border border-[#D9DED7]/90 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
               <div className="text-left space-y-0.5">
                 <span className="text-sm font-bold text-stone-900 block font-display">
                   Publish Your PG on Residoz
@@ -1473,7 +1474,7 @@ export const ListYourPgPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-[#28513D] to-[#19382A] hover:from-[#19382A] hover:to-[#19382A] disabled:bg-stone-400 text-white font-bold text-xs sm:text-sm shadow-[0_6px_20px_rgba(40,95,73,0.25)] hover:shadow-[0_8px_25px_rgba(40,95,73,0.35)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                className="w-full sm:w-auto px-8 py-3.5 min-h-[48px] rounded-2xl bg-gradient-to-r from-[#28513D] to-[#19382A] hover:from-[#19382A] hover:to-[#19382A] disabled:bg-stone-400 text-white font-bold text-sm shadow-[0_6px_20px_rgba(40,95,73,0.25)] hover:shadow-[0_8px_25px_rgba(40,95,73,0.35)] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-98"
               >
                 {isSubmitting ? (
                   <>
@@ -1493,7 +1494,7 @@ export const ListYourPgPage: React.FC = () => {
           {/* =========================================================
               RIGHT COLUMN: LIVE REAL-TIME PROPERTY CARD PREVIEW (~40%)
           ========================================================== */}
-          <div className="lg:col-span-5 sticky top-24 space-y-5">
+          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
             <div className="flex items-center justify-between px-1">
               <span className="text-xs font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1.5">
 

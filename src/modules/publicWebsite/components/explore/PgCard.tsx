@@ -45,6 +45,7 @@ const getRelativePostedTime = (dateStr?: string) => {
 export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
+  const touchStartX = React.useRef<number | null>(null);
 
   // Property ID for linking
   const propertyId = pg._id || pg.id;
@@ -106,6 +107,8 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
 
   // Contact phone & WhatsApp link
   const phone =
+    pg.contactMobile ||
+    pg.contact?.contactMobile ||
     pg.contact?.phone ||
     pg.contact?.mobile ||
     pg.tenant?.contactMobile ||
@@ -199,7 +202,24 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
       className="group block bg-white rounded-2xl border border-[#D9DED7] hover:border-[#28513D]/40 hover:shadow-[0_10px_25px_rgba(40,95,73,0.08)] transition-all duration-300 overflow-hidden flex flex-col h-full"
     >
       {/* 1. PROPERTY IMAGE (180-200px desktop height) */}
-      <div className="relative h-48 w-full overflow-hidden bg-[#F5F1E8] select-none">
+      <div
+        className="relative h-48 sm:h-48 w-full overflow-hidden bg-[#F5F1E8] select-none touch-pan-y"
+        onTouchStart={(e) => {
+          touchStartX.current = e.touches[0].clientX;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartX.current === null || photos.length <= 1) return;
+          const diff = touchStartX.current - e.changedTouches[0].clientX;
+          if (Math.abs(diff) > 40) {
+            if (diff > 0) {
+              setCurrentSlide((prev) => (prev + 1) % photos.length);
+            } else {
+              setCurrentSlide((prev) => (prev - 1 + photos.length) % photos.length);
+            }
+          }
+          touchStartX.current = null;
+        }}
+      >
         {hasPhotos ? (
           <>
             {/* Sliding Images Container */}
@@ -226,7 +246,7 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
                   type="button"
                   onClick={prevSlide}
                   aria-label="Previous photo"
-                  className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 hover:bg-white text-gray-800 shadow-md flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 hover:scale-105 active:scale-95"
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-white/90 hover:bg-white text-gray-800 shadow-md flex items-center justify-center transition-all opacity-85 sm:opacity-0 sm:group-hover:opacity-100 hover:scale-105 active:scale-95"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -234,7 +254,7 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
                   type="button"
                   onClick={nextSlide}
                   aria-label="Next photo"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/90 hover:bg-white text-gray-800 shadow-md flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 hover:scale-105 active:scale-95"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-white/90 hover:bg-white text-gray-800 shadow-md flex items-center justify-center transition-all opacity-85 sm:opacity-0 sm:group-hover:opacity-100 hover:scale-105 active:scale-95"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -308,7 +328,7 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
           type="button"
           onClick={handleFavoriteClick}
           aria-label={isFavorite ? "Remove from favorites" : "Save to favorites"}
-          className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/85 hover:bg-white text-gray-700 flex items-center justify-center backdrop-blur-xs shadow-xs transition-transform hover:scale-110 active:scale-95"
+          className="absolute top-3 right-3 z-10 w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-white/85 hover:bg-white text-gray-700 flex items-center justify-center backdrop-blur-xs shadow-xs transition-transform hover:scale-110 active:scale-95"
         >
           <Heart
             className={`w-4 h-4 transition-colors ${
@@ -428,7 +448,7 @@ export const PgCard: React.FC<PgCardProps> = ({ pg }) => {
                   window.open(whatsappUrl, "_blank", "noopener,noreferrer");
                 }}
                 title="Chat with host on WhatsApp"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#25D366] hover:bg-[#20ba59] text-white text-[11px] font-bold transition-all shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[34px] sm:min-h-0 sm:px-2.5 sm:py-1 rounded-lg bg-[#25D366] hover:bg-[#20ba59] text-white text-[11px] font-bold transition-all shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer"
               >
                 <WhatsAppIcon className="w-3.5 h-3.5" />
                 <span>Chat</span>

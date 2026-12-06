@@ -14,10 +14,10 @@ export const PublicFooter: React.FC = () => {
 
   return (
     <footer className="bg-[#19382A] text-white border-t border-[#19382A] mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-16">
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10">
           {/* Brand Info */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="col-span-2 lg:col-span-2 space-y-4">
             <Link to="/" className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center">
                 <img
@@ -132,18 +132,22 @@ export const PublicFooter: React.FC = () => {
           </div>
 
           {/* Contact & Support */}
-          <div className="space-y-3">
+          <div className="col-span-2 md:col-span-1 space-y-3">
             <h4 className="text-sm font-bold tracking-wider text-emerald-400 uppercase">
               Support & Helpdesk
             </h4>
             <ul className="space-y-2.5 text-sm text-gray-300">
-              <li className="flex items-center gap-2">
+              <li className="flex items-center gap-2 min-w-0">
                 <Mail className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="truncate">support@residoz.com</span>
+                <a href="mailto:support@residoz.com" className="truncate hover:text-white transition-colors">
+                  support@residoz.com
+                </a>
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>+91 98765 43210</span>
+                <a href="tel:+919876543210" className="hover:text-white transition-colors">
+                  +91 98765 43210
+                </a>
               </li>
               <li className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -154,9 +158,9 @@ export const PublicFooter: React.FC = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 mt-10 border-t border-[#19382A] flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
+        <div className="pt-8 mt-8 sm:mt-10 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4 text-center sm:text-left">
           <p>© {new Date().getFullYear()} Residoz. All rights reserved.</p>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center flex-wrap justify-center gap-x-4 gap-y-2">
             <Link to="/explore" className="hover:text-white transition-colors">
               Privacy Policy
             </Link>

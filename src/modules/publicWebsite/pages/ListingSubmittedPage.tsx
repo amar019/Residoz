@@ -46,13 +46,13 @@ export const ListingSubmittedPage: React.FC = () => {
         </div>
 
         {/* Submitted Listing Summary Card */}
-        <div className="p-5 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF] text-left space-y-3.5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#F5F1E8] border border-[#EFE8DF] text-left space-y-3.5">
+          <div className="flex items-start justify-between flex-wrap gap-3">
+            <div className="min-w-0">
               <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
                 Submitted Property
               </span>
-              <h2 className="text-base font-bold text-gray-900 font-display mt-0.5">
+              <h2 className="text-base font-bold text-gray-900 font-display mt-0.5 break-words">
                 {pgName}
               </h2>
             </div>
@@ -62,7 +62,7 @@ export const ListingSubmittedPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#D9DED7] text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#D9DED7] text-xs">
             {state.city && (
               <div className="flex items-center gap-1.5 text-gray-600">
                 <MapPin className="w-3.5 h-3.5 text-[#28513D] shrink-0" />

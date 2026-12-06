@@ -176,6 +176,7 @@ export const ExplorePage: React.FC = () => {
 
   const handlePageChange = (newPage: number) => {
     updateUrlParams({ page: String(newPage) });
+    document.getElementById("public-scroll-container")?.scrollTo({ top: 0, behavior: "smooth" });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -264,12 +265,12 @@ export const ExplorePage: React.FC = () => {
           />
 
           {/* Controls: Mobile Filter Trigger + Sort Dropdown */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-stretch gap-2 w-full sm:w-auto">
             {/* Mobile Filter Button */}
             <button
               type="button"
               onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-[#D9DED7] text-xs font-bold text-gray-700 shadow-xs hover:bg-[#F5F1E8] transition-colors cursor-pointer"
+              className="lg:hidden flex-1 sm:flex-none flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-2xl bg-white border border-[#D9DED7] text-xs font-bold text-gray-700 shadow-xs hover:bg-[#F5F1E8] transition-colors cursor-pointer"
             >
               <SlidersHorizontal className="w-4 h-4 text-[#28513D]" />
               <span>Filters</span>
@@ -477,7 +478,7 @@ export const ExplorePage: React.FC = () => {
               /* Property Listing Cards (3 per row on desktop) */
               <>
                 <div
-                  className={`grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 transition-opacity duration-200 ${
+                  className={`grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 transition-opacity duration-200 ${
                     isFetching ? "opacity-60 pointer-events-none" : "opacity-100"
                   }`}
                 >

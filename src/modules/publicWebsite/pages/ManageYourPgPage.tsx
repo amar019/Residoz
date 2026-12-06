@@ -7,6 +7,7 @@ import { ContactSpecialistSection } from "../components/managePg/ContactSpeciali
 
 export const ManageYourPgPage: React.FC = () => {
   useEffect(() => {
+    document.getElementById("public-scroll-container")?.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     document.title = "Manage Your PG | Residoz - Smart PG Management Software";
   }, []);

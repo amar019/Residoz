@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   SlidersHorizontal,
   RotateCcw,
@@ -70,6 +70,15 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
   totalResultsCount,
 }) => {
   const { data: locationsData } = useGetPublicLocationsQuery();
+
+  useEffect(() => {
+    if (!isMobileOpen || !onMobileClose) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onMobileClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileOpen, onMobileClose]);
   const rawCities = [
     ...(locationsData?.data?.popularLocations || []).map((p) => p.city),
     ...(locationsData?.data?.cities || []),
@@ -163,7 +172,7 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
           <select
             value={filters.city || ""}
             onChange={(e) => handleCityChange(e.target.value)}
-            className="w-full text-xs font-medium pl-3 pr-8 py-2.5 bg-white border border-[#D9DED7] rounded-xl focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10 focus:outline-hidden text-gray-800 appearance-none cursor-pointer transition-colors shadow-2xs"
+            className="w-full text-base lg:text-xs font-medium pl-3 pr-8 py-2.5 bg-white border border-[#D9DED7] rounded-xl focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10 focus:outline-hidden text-gray-800 appearance-none cursor-pointer transition-colors shadow-2xs"
           >
             <option value="">All Cities</option>
             {cities.map((c) => (
@@ -190,7 +199,7 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
                 key={type.value}
                 type="button"
                 onClick={() => handlePgTypeChange(type.value)}
-                className={`px-2.5 py-2 rounded-xl text-xs font-bold transition-all border text-center ${
+                className={`px-2.5 py-2.5 lg:py-2 rounded-xl text-xs font-bold transition-all border text-center ${
                   isSelected
                     ? "bg-[#28513D] text-white border-[#28513D] shadow-2xs"
                     : "bg-white text-gray-700 border-[#D9DED7] hover:border-gray-400 hover:bg-[#F5F1E8]"
@@ -218,12 +227,13 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
               <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-semibold">₹</span>
               <input
                 type="number"
+                inputMode="numeric"
                 value={filters.minRent || ""}
                 onChange={(e) =>
                   onFilterChange({ ...filters, minRent: e.target.value || undefined })
                 }
                 placeholder="3,000"
-                className="w-full text-xs font-medium pl-6 pr-2 py-2 bg-white border border-[#D9DED7] rounded-xl focus:border-[#28513D] focus:outline-hidden text-gray-800 shadow-2xs"
+                className="w-full text-base lg:text-xs font-medium pl-6 pr-2 py-2 bg-white border border-[#D9DED7] rounded-xl focus:border-[#28513D] focus:outline-hidden text-gray-800 shadow-2xs"
               />
             </div>
           </div>
@@ -233,12 +243,13 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
               <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-semibold">₹</span>
               <input
                 type="number"
+                inputMode="numeric"
                 value={filters.maxRent || ""}
                 onChange={(e) =>
                   onFilterChange({ ...filters, maxRent: e.target.value || undefined })
                 }
                 placeholder="25,000"
-                className="w-full text-xs font-medium pl-6 pr-2 py-2 bg-white border border-[#D9DED7] rounded-xl focus:border-[#28513D] focus:outline-hidden text-gray-800 shadow-2xs"
+                className="w-full text-base lg:text-xs font-medium pl-6 pr-2 py-2 bg-white border border-[#D9DED7] rounded-xl focus:border-[#28513D] focus:outline-hidden text-gray-800 shadow-2xs"
               />
             </div>
           </div>
@@ -254,7 +265,7 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => handlePricePreset(preset.min, preset.max)}
-                className={`text-[11px] px-2 py-1.5 rounded-lg font-semibold border transition-all text-center ${
+                className={`text-xs lg:text-[11px] px-2 py-2 lg:py-1.5 rounded-lg font-semibold border transition-all text-center ${
                   isMatch
                     ? "bg-[#28513D] text-white border-[#28513D] shadow-2xs"
                     : "bg-[#F5F1E8] text-gray-700 border-[#D9DED7] hover:border-gray-400 hover:bg-white"
@@ -281,7 +292,7 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
                 key={amenity}
                 type="button"
                 onClick={() => toggleAmenity(amenity)}
-                className={`text-xs px-2.5 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1 border ${
+                className={`text-xs px-3 py-2 lg:px-2.5 lg:py-1.5 rounded-lg font-medium transition-all flex items-center gap-1 border ${
                   isSelected
                     ? "bg-[#28513D] text-white border-[#28513D] shadow-2xs font-semibold"
                     : "bg-white text-gray-700 border-[#D9DED7] hover:border-gray-400 hover:bg-[#F5F1E8]"
@@ -321,13 +332,18 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
 
       {/* Mobile Drawer (Clean slide-over) */}
       {isMobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filter Properties"
+          className="fixed inset-0 z-50 lg:hidden flex"
+        >
           <div
             className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity animate-fade-in"
             onClick={onMobileClose}
           />
-          <div className="relative ml-auto w-full max-w-xs bg-white h-full shadow-2xl p-5 overflow-y-auto flex flex-col justify-between z-10 custom-scrollbar">
-            <div>
+          <div className="relative ml-auto w-[88vw] max-w-sm bg-white h-full shadow-2xl p-5 pb-0 overflow-y-auto overscroll-contain flex flex-col justify-between z-10 custom-scrollbar">
+            <div className="pb-4">
               <div className="flex items-center justify-between pb-3 border-b border-[#D9DED7] mb-4">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="w-4 h-4 text-[#28513D]" />
@@ -339,7 +355,7 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
                   type="button"
                   onClick={onMobileClose}
                   aria-label="Close filters"
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                  className="w-10 h-10 flex items-center justify-center rounded-xl text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -349,11 +365,11 @@ export const PgFilterSidebar: React.FC<PgFilterSidebarProps> = ({
             </div>
 
             {/* Mobile Footer Apply Button */}
-            <div className="pt-4 border-t border-[#D9DED7] mt-6 sticky bottom-0 bg-white">
+            <div className="pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-[#D9DED7] mt-auto sticky bottom-0 bg-white">
               <button
                 type="button"
                 onClick={onMobileClose}
-                className="w-full py-3 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white font-bold text-sm shadow-xs transition-colors text-center"
+                className="w-full py-3.5 min-h-[48px] rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white font-bold text-sm shadow-xs transition-colors text-center"
               >
                 {totalResultsCount !== undefined
                   ? `Show ${totalResultsCount} Properties`

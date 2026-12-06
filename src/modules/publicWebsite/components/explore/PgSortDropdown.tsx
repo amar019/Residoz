@@ -38,7 +38,7 @@ export const PgSortDropdown: React.FC<PgSortDropdownProps> = ({
   };
 
   return (
-    <div className="flex items-center gap-2 bg-white px-3.5 py-2 sm:py-2.5 rounded-2xl border border-[#D9DED7] text-xs font-semibold text-gray-700 shadow-xs hover:border-gray-300 transition-colors shrink-0">
+    <div className="flex-1 sm:flex-none min-w-0 flex items-center gap-2 bg-white px-3 sm:px-3.5 py-2 sm:py-2.5 min-h-[44px] rounded-2xl border border-[#D9DED7] text-xs font-semibold text-gray-700 shadow-xs hover:border-gray-300 transition-colors shrink-0">
       <div className="w-6 h-6 rounded-lg bg-[#F5F1E8] flex items-center justify-center text-[#28513D] shrink-0">
         <ArrowDownUp className="w-3.5 h-3.5" />
       </div>
@@ -46,7 +46,8 @@ export const PgSortDropdown: React.FC<PgSortDropdownProps> = ({
       <select
         value={currentKey}
         onChange={handleChange}
-        className="bg-transparent text-gray-900 font-bold focus:outline-hidden cursor-pointer pr-1 py-0.5 text-xs sm:text-sm"
+        aria-label="Sort PG listings"
+        className="w-full min-w-0 bg-transparent text-gray-900 font-bold focus:outline-hidden cursor-pointer pr-1 py-0.5 text-base sm:text-sm"
       >
         <option value="createdAt-desc">Newest Listings</option>
         <option value="createdAt-asc">Oldest Listings</option>

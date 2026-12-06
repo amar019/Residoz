@@ -15,6 +15,7 @@ import { useClaimListingMutation } from "../../../../Redux/services/residozApi";
 import { getTenantsAPI } from "../../superAdminAPI";
 import { showToastSuccess, showToastError } from "../../../../lib/sweetalert";
 import { extractApiErrorMessage } from "../../../../utils/apiErrorHandler";
+import { getListingMobile } from "./listingUtils";
 
 interface ListingClaimModalProps {
   isOpen: boolean;
@@ -160,7 +161,7 @@ export const ListingClaimModal: React.FC<ListingClaimModalProps> = ({
           <div className="text-xs text-slate-600 flex flex-wrap gap-x-3 gap-y-1">
             <span>Location: {listing.city || listing.address?.city || "—"}</span>
             <span>Owner: {listing.ownerName || listing.contact?.name || "—"}</span>
-            <span>Mobile: {listing.mobileNumber || listing.mobile || "—"}</span>
+            <span>Mobile: {getListingMobile(listing) || "—"}</span>
           </div>
         </div>
 

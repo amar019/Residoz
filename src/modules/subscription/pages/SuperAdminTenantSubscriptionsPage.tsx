@@ -117,9 +117,10 @@ export const SuperAdminTenantSubscriptionsPage: React.FC = () => {
         </div>
 
         <button
+          type="button"
           onClick={loadData}
           disabled={isLoading}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-[#D9DED7] hover:bg-[#F5F1E8] hover:text-[#17251D] transition shadow-2xs cursor-pointer disabled:opacity-60 shrink-0 self-start sm:self-center"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-[#D9DED7] hover:bg-[#F5F1E8] hover:text-[#17251D] transition shadow-2xs cursor-pointer disabled:opacity-60 shrink-0"
         >
           <RefreshCw size={13} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
           <span>Sync Records</span>
@@ -127,7 +128,7 @@ export const SuperAdminTenantSubscriptionsPage: React.FC = () => {
       </div>
 
       {/* 2. Tenant Subscription Metrics (3 Equal-Width Cards) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3.5">
         {/* Active Subscriptions */}
         <div className="bg-gradient-to-br from-emerald-50/40 via-white to-white p-4 rounded-2xl border border-emerald-200/80 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
@@ -192,13 +193,13 @@ export const SuperAdminTenantSubscriptionsPage: React.FC = () => {
       {/* 3. Tenants Directory Table Container */}
       <div className="bg-white rounded-2xl border border-[#D9DED7] shadow-2xs overflow-hidden w-full">
         {/* Integrated Card Header & Search/Filter Controls */}
-        <div className="px-4 sm:px-5 py-3 border-b border-[#D9DED7] bg-[#F5F1E8]/60 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-3 border-b border-[#D9DED7] bg-[#F5F1E8]/60 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center flex-wrap gap-2">
               <h3 className="text-sm font-extrabold text-[#17251D]">
-                Tenant Organizations Subscription & Quota Inspection
+                Tenant Organizations Subscription &amp; Quota Inspection
               </h3>
-              <span className="text-[10px] font-extrabold text-slate-600 bg-white px-2 py-0.5 rounded-full border border-[#D9DED7]">
+              <span className="text-[10px] font-extrabold text-slate-600 bg-white px-2 py-0.5 rounded-full border border-[#D9DED7] shrink-0">
                 {filteredTenants.length} of {tenants.length}
               </span>
             </div>
@@ -214,7 +215,7 @@ export const SuperAdminTenantSubscriptionsPage: React.FC = () => {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 aria-label="Filter tenants by subscription status"
-                className="w-full sm:w-auto px-3 py-1.5 pr-8 rounded-xl border border-[#D9DED7] bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] appearance-none cursor-pointer shadow-2xs"
+                className="w-full sm:w-auto h-10 sm:h-auto px-3 py-1.5 pr-8 rounded-xl border border-[#D9DED7] bg-white text-base sm:text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] appearance-none cursor-pointer shadow-2xs"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="TRIAL">In Trial</option>
@@ -222,23 +223,25 @@ export const SuperAdminTenantSubscriptionsPage: React.FC = () => {
                 <option value="EXPIRED">Expired</option>
                 <option value="GRACE_PERIOD">Grace Period</option>
               </select>
-              <Filter size={12} className="absolute right-2.5 top-2.5 text-slate-400 pointer-events-none" />
+              <Filter size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             </div>
 
             {/* Search Box */}
             <div className="relative w-full sm:w-64">
-              <Search size={14} className="absolute left-3 top-2.5 text-slate-400 pointer-events-none" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Search tenant name, code..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8.5 pr-7 py-1.5 rounded-xl border border-[#D9DED7] bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] transition shadow-2xs"
+                className="w-full h-10 sm:h-auto pl-8.5 pr-8 py-1.5 rounded-xl border border-[#D9DED7] bg-white text-base sm:text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] transition shadow-2xs"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
                 >
                   <X size={12} />
                 </button>
@@ -247,9 +250,109 @@ export const SuperAdminTenantSubscriptionsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Responsive Table */}
-        <div className="overflow-x-auto w-full">
-          <table className="w-full text-left text-xs table-fixed">
+        {/* Mobile Card View (< 768px) */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {filteredTenants.map((tenant) => {
+            const subData = tenant._id ? tenantSubscriptions[tenant._id] : undefined;
+            const onboardedDate = formatDueDate(tenant.createdAt);
+            const endRaw =
+              subData?.trialEndDate ||
+              tenant.subscription?.trialEndDate ||
+              tenant.trialEndDate;
+            const daysRemaining =
+              typeof subData?.daysRemaining === "number"
+                ? subData.daysRemaining
+                : getSubscriptionDaysRemaining(
+                    endRaw,
+                    tenant.subscription?.daysRemaining ?? tenant.daysRemaining,
+                  );
+            const subStatus =
+              subData?.status ||
+              tenant.subscription?.status ||
+              (daysRemaining !== null && daysRemaining > 0 ? "TRIAL" : "EXPIRED");
+
+            return (
+              <div key={tenant._id || tenant.code} className="p-4 space-y-3 bg-white">
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="min-w-0">
+                    <strong className="text-slate-900 text-sm block truncate">
+                      {tenant.name}
+                    </strong>
+                    <span className="font-mono text-slate-500 text-[11px] font-semibold block mt-0.5">
+                      Code: {tenant.code}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <SubscriptionStatusBadge status={subStatus} size="sm" />
+                    {daysRemaining !== null && daysRemaining > 0 && (
+                      <span className="text-[10px] bg-[#F5F1E8] text-[#28513D] font-bold px-2 py-0.5 rounded-full border border-[#D9DED7]">
+                        {daysRemaining}d left
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-[#FBF9F4] border border-[#EFEAE0] text-xs">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+                      Contact Phone
+                    </span>
+                    {tenant.contactMobile ? (
+                      <a
+                        href={`tel:${tenant.contactMobile}`}
+                        className="text-slate-800 font-semibold block truncate mt-0.5 hover:text-[#28513D]"
+                      >
+                        {tenant.contactMobile}
+                      </a>
+                    ) : (
+                      <span className="text-slate-400 block mt-0.5">—</span>
+                    )}
+                  </div>
+
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+                      Onboarded On
+                    </span>
+                    <div className="flex items-center gap-1 font-semibold text-slate-700 mt-0.5 truncate">
+                      <Calendar size={12} className="text-slate-400 shrink-0" />
+                      <span className="truncate">{onboardedDate}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleOpenInspection(tenant._id || "", tenant.name, tenant.code)}
+                  className="w-full h-9.5 px-3 rounded-xl bg-[#F5F1E8] hover:bg-[#F0D8C0] text-[#28513D] border border-[#D9DED7] font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs"
+                >
+                  <Eye size={13} />
+                  <span>Inspect Subscription</span>
+                </button>
+              </div>
+            );
+          })}
+
+          {filteredTenants.length === 0 && (
+            <div className="py-10 px-4 text-center flex flex-col items-center justify-center space-y-1.5">
+              <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-200/80">
+                <CheckCircle2 size={16} />
+              </div>
+              <span className="text-xs font-bold text-slate-800">
+                {searchQuery ? "No matching tenant organizations" : "No Tenant Records Found"}
+              </span>
+              <p className="text-[11px] text-slate-400 max-w-sm">
+                {searchQuery
+                  ? `No organizations match "${searchQuery}" in ${statusFilter} status.`
+                  : "No tenant organizations found matching the filter criteria."}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table (>= 768px) */}
+        <div className="hidden md:block overflow-x-auto w-full">
+          <table className="w-full min-w-[720px] text-left text-xs table-fixed">
             <colgroup>
               <col className="w-[28%]" />
               <col className="w-[18%]" />

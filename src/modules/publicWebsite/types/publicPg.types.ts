@@ -17,6 +17,7 @@ export interface PublicPgContact {
   phone?: string;
   email?: string;
   ownerName?: string;
+  contactMobile?: string;
   mobile?: string;
   alternateMobile?: string;
 }
@@ -81,6 +82,7 @@ export interface PublicPgListing {
   isVerified?: boolean;
   verified?: boolean;
   ownerName?: string;
+  contactMobile?: string;
   mobile?: string;
   mobileNumber?: string;
   alternateMobile?: string;

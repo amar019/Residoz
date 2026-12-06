@@ -55,15 +55,15 @@ export const PropertyLookupPage: React.FC = () => {
     errData?.message?.toLowerCase().includes("inactive");
 
   return (
-    <div className="min-h-screen bg-[#FDFCF8] py-12">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="min-h-screen bg-[#FDFCF8] py-8 sm:py-12">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         {/* Header */}
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#28513D]/10 text-[#28513D] border border-[#28513D]/20">
             <ShieldCheck className="w-4 h-4" />
             <span>Public Verification Service</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight font-display">
+          <h1 className="text-2xl sm:text-4xl font-black text-gray-900 tracking-tight font-display">
             Verify PG Property Code
           </h1>
           <p className="text-sm text-gray-600 max-w-xl mx-auto leading-relaxed">
@@ -72,7 +72,7 @@ export const PropertyLookupPage: React.FC = () => {
         </div>
 
         {/* Input Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7] shadow-md space-y-4">
+        <div className="bg-white rounded-3xl p-5 sm:p-8 border border-[#D9DED7] shadow-md space-y-4">
           <form onSubmit={handleSubmit} className="space-y-4">
             <label className="text-xs font-bold uppercase tracking-wider text-gray-700 block">
               Enter Property Code
@@ -154,14 +154,14 @@ export const PropertyLookupPage: React.FC = () => {
               <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
                 Operating Organization
               </span>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Building className="w-5 h-5 text-[#28513D]" />
-                  <span className="text-sm font-bold text-gray-900">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Building className="w-5 h-5 text-[#28513D] shrink-0" />
+                  <span className="text-sm font-bold text-gray-900 truncate">
                     {property.tenant?.name || "Verified Organization"}
                   </span>
                 </div>
-                <span className="text-xs font-mono text-gray-500">
+                <span className="text-xs font-mono text-gray-500 shrink-0">
                   Org Code: {property.tenant?.code}
                 </span>
               </div>

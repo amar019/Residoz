@@ -63,14 +63,14 @@ export const TenantSubscriptionInspectionModal: React.FC<
   const maxProps = currentPlan?.maxProperties;
 
   const modalFooter = (
-    <div className="flex items-center justify-between w-full">
-      <div className="text-xs text-slate-500 font-medium">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 w-full">
+      <div className="text-[11px] sm:text-xs text-slate-500 font-medium">
         Audit log reflects real-time database state for tenant organization.
       </div>
       <button
         type="button"
         onClick={onClose}
-        className="px-5 py-2.5 rounded-xl border border-[#D9DED7] bg-white text-slate-700 text-xs font-bold hover:bg-[#F5F1E8] transition cursor-pointer"
+        className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-[#D9DED7] bg-white text-slate-700 text-xs font-bold hover:bg-[#F5F1E8] transition cursor-pointer shrink-0"
       >
         Close Dossier
       </button>
@@ -101,7 +101,7 @@ export const TenantSubscriptionInspectionModal: React.FC<
       }
       footer={modalFooter}
     >
-      <div className="p-5 sm:p-6 space-y-6">
+      <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
         {isLoadingInspection && !tenantInspection ? (
           <div className="py-20 flex flex-col items-center justify-center text-slate-500 space-y-3">
             <Loader2 className="w-8 h-8 animate-spin text-[#28513D]" />
@@ -115,9 +115,9 @@ export const TenantSubscriptionInspectionModal: React.FC<
         ) : tenantInspection ? (
           <>
             {/* Top Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
               {/* 1. Lifecycle Status */}
-              <div className="bg-[#F5F1E8] p-4 rounded-2xl border border-[#D9DED7] space-y-1">
+              <div className="bg-[#F5F1E8] p-3 sm:p-4 rounded-2xl border border-[#D9DED7] space-y-1 min-w-0">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                   Subscription Status
                 </span>
@@ -130,53 +130,56 @@ export const TenantSubscriptionInspectionModal: React.FC<
               </div>
 
               {/* 2. Rentable Beds Quota */}
-              <div className="bg-[#F5F1E8] p-4 rounded-2xl border border-[#D9DED7] space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block flex items-center gap-1">
-                  <BedDouble size={13} className="text-[#28513D]" /> Configured Beds (Rule 1)
+              <div className="bg-[#F5F1E8] p-3 sm:p-4 rounded-2xl border border-[#D9DED7] space-y-1 min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                  <BedDouble size={13} className="text-[#28513D] shrink-0" />
+                  <span className="truncate">Configured Beds</span>
                 </span>
-                <div className="text-xl font-black text-slate-900">
+                <div className="text-lg sm:text-xl font-black text-slate-900">
                   {usage.configuredBeds}{" "}
-                  <span className="text-xs text-slate-400 font-normal">
-                    {maxBeds ? `/ ${maxBeds} Beds` : "Beds Configured"}
+                  <span className="text-[11px] sm:text-xs text-slate-400 font-normal">
+                    {maxBeds ? `/ ${maxBeds} Beds` : "Beds"}
                   </span>
                 </div>
-                <div className="text-[11px] text-slate-500">
-                  All rentable beds (Occ, Vac, Res, Maint)
+                <div className="text-[10.5px] sm:text-[11px] text-slate-500">
+                  All rentable beds
                 </div>
               </div>
 
               {/* 3. Active Properties */}
-              <div className="bg-[#F5F1E8] p-4 rounded-2xl border border-[#D9DED7] space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block flex items-center gap-1">
-                  <Building2 size={13} className="text-[#28513D]" /> Active Properties
+              <div className="bg-[#F5F1E8] p-3 sm:p-4 rounded-2xl border border-[#D9DED7] space-y-1 min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                  <Building2 size={13} className="text-[#28513D] shrink-0" />
+                  <span className="truncate">Active Properties</span>
                 </span>
-                <div className="text-xl font-black text-slate-900">
+                <div className="text-lg sm:text-xl font-black text-slate-900">
                   {usage.activeProperties}{" "}
-                  <span className="text-xs text-slate-400 font-normal">
-                    {maxProps ? `/ ${maxProps} Max` : "Active Properties"}
+                  <span className="text-[11px] sm:text-xs text-slate-400 font-normal">
+                    {maxProps ? `/ ${maxProps} Max` : "Active"}
                   </span>
                 </div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-[10.5px] sm:text-[11px] text-slate-500">
                   Hostels / properties active
                 </div>
               </div>
 
               {/* 4. Active Plan Tier */}
-              <div className="bg-[#F5F1E8] p-4 rounded-2xl border border-[#D9DED7] space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block flex items-center gap-1">
-                  <CreditCard size={13} className="text-[#28513D]" /> Assigned Tier
+              <div className="bg-[#F5F1E8] p-3 sm:p-4 rounded-2xl border border-[#D9DED7] space-y-1 min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                  <CreditCard size={13} className="text-[#28513D] shrink-0" />
+                  <span className="truncate">Assigned Tier</span>
                 </span>
                 <div className="text-sm font-extrabold text-slate-900 truncate">
                   {currentPlan ? currentPlan.name : (tenantInspection.status === "TRIAL" ? "Platform Trial Tier" : "No Plan")}
                 </div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-[10.5px] sm:text-[11px] text-slate-500 truncate">
                   {currentPlan ? `₹${currentPlan.price} / ${currentPlan.billingCycle.toLowerCase()}` : (tenantInspection.status === "TRIAL" ? "45-Day Free Access" : "No active subscription tier")}
                 </div>
               </div>
             </div>
 
             {/* Dates & Timeline Box */}
-            <div className="p-4 rounded-2xl bg-white border border-[#D9DED7] grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs shadow-2xs">
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-[#D9DED7] grid grid-cols-2 md:grid-cols-4 gap-3 text-xs shadow-2xs">
               <div>
                 <span className="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Trial Start Date</span>
                 <strong className="text-slate-800">
@@ -205,14 +208,14 @@ export const TenantSubscriptionInspectionModal: React.FC<
 
             {/* Pending Payment Notification if any */}
             {tenantInspection.pendingPayment && (
-              <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center justify-between shadow-2xs">
-                <div className="flex items-center gap-2.5">
-                  <Clock size={16} className="text-blue-600 animate-spin" />
-                  <span>
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-2xs">
+                <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+                  <Clock size={16} className="text-blue-600 animate-spin shrink-0 mt-0.5 sm:mt-0" />
+                  <span className="leading-relaxed">
                     Tenant has an unverified payment submission (UTR: <strong className="font-mono">{tenantInspection.pendingPayment.utrNumber}</strong>, Amount: ₹{tenantInspection.pendingPayment.amount}).
                   </span>
                 </div>
-                <span className="text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold bg-blue-600 text-white px-2.5 py-0.5 rounded-full self-start sm:self-auto shrink-0">
                   Awaiting Statement Match
                 </span>
               </div>
@@ -222,14 +225,91 @@ export const TenantSubscriptionInspectionModal: React.FC<
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-[#17251D] flex items-center gap-2">
-                  <FileText size={16} className="text-[#28513D]" />
-                  <span>Complete Subscription Payment History ({tenantInspection.payments?.length ?? 0})</span>
+                  <FileText size={16} className="text-[#28513D] shrink-0" />
+                  <span>Subscription Payment History ({tenantInspection.payments?.length ?? 0})</span>
                 </h3>
               </div>
 
               <div className="border border-[#D9DED7] rounded-2xl overflow-hidden bg-white shadow-2xs">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                {/* Mobile Payment Cards (< 768px) */}
+                <div className="md:hidden divide-y divide-slate-100">
+                  {tenantInspection.payments?.map((pmt) => (
+                    <div key={pmt._id} className="p-3.5 space-y-2.5 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="font-bold text-slate-900 block truncate">
+                            {pmt.planId?.name || "Subscription Tier"} ({pmt.planId?.durationDays}d)
+                          </span>
+                          <span className="text-[11px] text-slate-500 block">
+                            {formatDueDate(pmt.createdAt)}
+                          </span>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <span className="font-extrabold text-[#28513D] text-sm block">
+                            ₹{pmt.amount}.00
+                          </span>
+                          <SubscriptionStatusBadge status={pmt.status} size="sm" />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#F5F1E8]/80 border border-[#D9DED7]">
+                        <span className="font-mono font-bold text-slate-800 text-[11px] truncate">
+                          UTR: {pmt.utrNumber}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyUtr(pmt.utrNumber)}
+                          className="p-1.5 hover:bg-white rounded-lg text-slate-600 transition cursor-pointer shrink-0"
+                          title="Copy UTR"
+                        >
+                          {copiedUtr === pmt.utrNumber ? (
+                            <Check size={13} className="text-emerald-600" />
+                          ) : (
+                            <Copy size={13} />
+                          )}
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <div className="min-w-0">
+                          {pmt.status === "APPROVED" ? (
+                            <span className="text-emerald-700 font-semibold truncate block">
+                              Approved by {pmt.verifiedBy?.firstName || "Super Admin"}
+                            </span>
+                          ) : pmt.status === "REJECTED" ? (
+                            <span className="text-rose-600 font-semibold block">
+                              Rejected{pmt.rejectionReason ? `: ${pmt.rejectionReason}` : ""}
+                            </span>
+                          ) : (
+                            <span className="text-blue-600 font-semibold">Under Review</span>
+                          )}
+                        </div>
+
+                        {pmt.paymentScreenshotUrl && (
+                          <a
+                            href={pmt.paymentScreenshotUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 font-bold text-[#28513D] hover:underline shrink-0"
+                          >
+                            <ExternalLink size={12} />
+                            <span>Proof</span>
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+
+                  {(!tenantInspection.payments || tenantInspection.payments.length === 0) && (
+                    <div className="py-8 px-4 text-center text-slate-400 text-xs">
+                      No payment transactions recorded yet for this organization.
+                    </div>
+                  )}
+                </div>
+
+                {/* Desktop Table (>= 768px) */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full min-w-[680px] text-left text-xs">
                     <thead className="bg-[#F5F1E8] text-slate-600 uppercase font-bold text-[10px] border-b border-[#D9DED7]">
                       <tr>
                         <th className="py-3 px-4">Date</th>

@@ -5,6 +5,7 @@ import type { Listing } from "../../../../types/listing.types";
 import { useRejectListingMutation } from "../../../../Redux/services/residozApi";
 import { showToastSuccess, showToastError } from "../../../../lib/sweetalert";
 import { extractApiErrorMessage } from "../../../../utils/apiErrorHandler";
+import { getListingMobile } from "./listingUtils";
 
 interface ListingRejectModalProps {
   isOpen: boolean;
@@ -106,7 +107,7 @@ export const ListingRejectModal: React.FC<ListingRejectModalProps> = ({
           <div className="text-xs text-slate-600 flex items-center gap-2">
             <span>Owner: {listing.ownerName || listing.contact?.name || "—"}</span>
             <span>•</span>
-            <span>Phone: {listing.mobileNumber || listing.mobile || listing.contact?.phone || "—"}</span>
+            <span>Phone: {getListingMobile(listing) || "—"}</span>
           </div>
         </div>
 

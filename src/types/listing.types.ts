@@ -28,6 +28,7 @@ export interface ListingAddress {
 export interface ListingContact {
   ownerName?: string;
   name?: string;
+  contactMobile?: string;
   mobile?: string;
   phone?: string;
   email?: string;
@@ -79,6 +80,7 @@ export interface Listing {
   name?: string;
   pgName?: string;
   ownerName?: string;
+  contactMobile?: string;
   mobileNumber?: string;
   mobile?: string;
   phone?: string;
@@ -159,6 +161,7 @@ export interface UpdateListingDTO {
   name?: string;
   pgName?: string;
   ownerName?: string;
+  contactMobile?: string;
   mobile?: string;
   mobileNumber?: string;
   email?: string;

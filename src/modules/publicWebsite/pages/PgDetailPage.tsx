@@ -55,9 +55,12 @@ export const PgDetailPage: React.FC = () => {
   const [isFavorite, setIsFavorite] = useState(false);
   const [amenitiesExpanded, setAmenitiesExpanded] = useState(false);
   const [rulesExpanded, setRulesExpanded] = useState(false);
+  const galleryTouchStartX = React.useRef<number | null>(null);
+  const lightboxTouchStartX = React.useRef<number | null>(null);
 
   // Automatically scroll to top whenever the selected property ID changes
   React.useEffect(() => {
+    document.getElementById("public-scroll-container")?.scrollTo({ top: 0, behavior: "smooth" });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [id]);
 
@@ -114,17 +117,28 @@ export const PgDetailPage: React.FC = () => {
     }
   };
 
-  const nextLightboxPhoto = () => {
-    if (photoCount > 1) {
-      setActivePhotoIdx((prev) => (prev + 1) % photoCount);
-    }
-  };
-
-  const prevLightboxPhoto = () => {
+  const prevLightboxPhoto = React.useCallback(() => {
     if (photoCount > 1) {
       setActivePhotoIdx((prev) => (prev - 1 + photoCount) % photoCount);
     }
-  };
+  }, [photoCount]);
+
+  const nextLightboxPhoto = React.useCallback(() => {
+    if (photoCount > 1) {
+      setActivePhotoIdx((prev) => (prev + 1) % photoCount);
+    }
+  }, [photoCount]);
+
+  React.useEffect(() => {
+    if (!lightboxOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxOpen(false);
+      else if (e.key === "ArrowLeft") prevLightboxPhoto();
+      else if (e.key === "ArrowRight") nextLightboxPhoto();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [lightboxOpen, prevLightboxPhoto, nextLightboxPhoto]);
 
   // Property name fallback
   const propertyName = pg?.name || pg?.pgName || "PG Accommodation";
@@ -153,7 +167,10 @@ export const PgDetailPage: React.FC = () => {
 
   // Contact details
   const phone =
+    pg?.contactMobile ||
+    pg?.contact?.contactMobile ||
     pg?.contact?.phone ||
+    pg?.contact?.mobile ||
     pg?.tenant?.contactMobile ||
     (pg as any)?.mobile ||
     (pg as any)?.mobileNumber ||
@@ -320,11 +337,11 @@ export const PgDetailPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFCF8] py-6 sm:py-8">
-      <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div className="min-h-screen bg-[#FDFCF8] pt-5 pb-24 sm:pt-8 lg:pb-10">
+      <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
         {/* 1. TOP BREADCRUMB & HEADER ACTIONS */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <nav className="flex items-center gap-1.5 text-xs text-gray-500 font-medium">
+          <nav className="flex items-center flex-wrap gap-1.5 text-xs text-gray-500 font-medium">
             <Link to="/" className="hover:text-[#28513D] flex items-center gap-1 transition-colors">
               <Home className="w-3.5 h-3.5" />
               <span>Home</span>
@@ -345,17 +362,17 @@ export const PgDetailPage: React.FC = () => {
               </>
             )}
             <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
-            <span className="font-semibold text-gray-900 truncate max-w-[200px] sm:max-w-xs">
+            <span className="font-semibold text-gray-900 truncate max-w-[180px] sm:max-w-xs">
               {propertyName}
             </span>
           </nav>
 
           {/* Quick utility actions */}
-          <div className="flex items-center gap-2 self-end sm:self-auto">
+          <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
             <button
               type="button"
               onClick={handleShare}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D9DED7] text-xs font-semibold text-gray-700 hover:bg-[#F5F1E8] shadow-2xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white border border-[#D9DED7] text-xs font-semibold text-gray-700 hover:bg-[#F5F1E8] shadow-2xs transition-colors"
             >
               {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5 text-gray-500" />}
               <span>{copiedLink ? "Link Copied" : "Share"}</span>
@@ -364,7 +381,7 @@ export const PgDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={handleCopyAddress}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D9DED7] text-xs font-semibold text-gray-700 hover:bg-[#F5F1E8] shadow-2xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl bg-white border border-[#D9DED7] text-xs font-semibold text-gray-700 hover:bg-[#F5F1E8] shadow-2xs transition-colors"
             >
               {copiedAddress ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-gray-500" />}
               <span>{copiedAddress ? "Address Copied" : "Copy Address"}</span>
@@ -397,9 +414,9 @@ export const PgDetailPage: React.FC = () => {
         </div>
 
         {/* 3. HERO SECTION: LEFT (IMPORTANT INFO CARD) + RIGHT (IMAGE GALLERY SECTION) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
           {/* LEFT: CARD WITH ONLY IMPORTANT INFORMATION (~50% width: lg:col-span-6) */}
-          <div className="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-7 border border-[#D9DED7] shadow-xs space-y-5 flex flex-col justify-between">
+          <div className="order-2 lg:order-1 lg:col-span-6 bg-white rounded-3xl p-5 sm:p-7 border border-[#D9DED7] shadow-xs space-y-5 flex flex-col justify-between">
             {/* Badges Header */}
             <div className="flex flex-wrap items-center gap-2">
               {pg.pgType && (
@@ -518,18 +535,18 @@ export const PgDetailPage: React.FC = () => {
               {phone ? (
                 <a
                   href={`tel:${phone}`}
-                  className="flex-1 min-w-[140px] flex items-center justify-center gap-2 py-3 px-3.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-xs transition-all hover:shadow-md active:scale-98"
+                  className="flex-1 min-w-[160px] min-h-[44px] flex items-center justify-center gap-2 py-3 px-3.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-xs transition-all hover:shadow-md active:scale-98"
                 >
-                  <Phone className="w-4 h-4" />
-                  <span>Call Host ({phone})</span>
+                  <Phone className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Call Host ({phone})</span>
                 </a>
               ) : (
                 <button
                   type="button"
                   onClick={handleCopyAddress}
-                  className="flex-1 min-w-[140px] flex items-center justify-center gap-2 py-3 px-3.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-xs transition-all"
+                  className="flex-1 min-w-[160px] min-h-[44px] flex items-center justify-center gap-2 py-3 px-3.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-xs transition-all"
                 >
-                  <Phone className="w-4 h-4" />
+                  <Phone className="w-4 h-4 shrink-0" />
                   <span>Contact Host</span>
                 </button>
               )}
@@ -539,7 +556,7 @@ export const PgDetailPage: React.FC = () => {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold shadow-xs transition-all hover:shadow-md active:scale-98 shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 py-3 px-4 min-h-[44px] rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold shadow-xs transition-all hover:shadow-md active:scale-98 shrink-0 cursor-pointer"
                   title="Direct WhatsApp chat with pre-filled property details"
                 >
                   <WhatsAppIcon className="w-4 h-4" />
@@ -550,7 +567,7 @@ export const PgDetailPage: React.FC = () => {
               {email && (
                 <a
                   href={`mailto:${email}?subject=Enquiry regarding ${encodeURIComponent(pg.name)}`}
-                  className="inline-flex items-center justify-center gap-1.5 py-3 px-3.5 rounded-xl bg-[#F5F1E8] hover:bg-[#F0F2EE] text-[#28513D] border border-[#D9DED7] text-xs font-bold transition-all shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 py-3 px-3.5 min-h-[44px] rounded-xl bg-[#F5F1E8] hover:bg-[#F0F2EE] text-[#28513D] border border-[#D9DED7] text-xs font-bold transition-all shrink-0"
                 >
                   <Mail className="w-4 h-4" />
                   <span className="hidden sm:inline">Enquiry</span>
@@ -560,10 +577,10 @@ export const PgDetailPage: React.FC = () => {
           </div>
 
           {/* RIGHT: IMAGE SECTION IN RIGHT CORNER UNDER PG NAME (~50% width: lg:col-span-6) */}
-          <div className="lg:col-span-6 space-y-3">
+          <div className="order-1 lg:order-2 lg:col-span-6 space-y-3">
             {photoCount === 0 ? (
               /* Graceful Missing Images State */
-              <div className="w-full h-72 sm:h-96 lg:h-[430px] rounded-3xl bg-[#F5F1E8] border border-[#D9DED7] flex flex-col items-center justify-center p-6 text-center">
+              <div className="w-full h-64 sm:h-96 lg:h-[430px] rounded-3xl bg-[#F5F1E8] border border-[#D9DED7] flex flex-col items-center justify-center p-6 text-center">
                 <div className="w-16 h-16 rounded-2xl bg-white border border-[#D9DED7] flex items-center justify-center text-[#28513D] shadow-2xs mb-3">
                   <Building2 className="w-8 h-8" />
                 </div>
@@ -575,7 +592,21 @@ export const PgDetailPage: React.FC = () => {
             ) : (
               <>
                 {/* Main Sliding Viewport */}
-                <div className="relative h-72 sm:h-[380px] lg:h-[420px] w-full rounded-3xl overflow-hidden bg-gray-950 border border-[#D9DED7] shadow-xs select-none group">
+                <div
+                  className="relative h-64 sm:h-[380px] lg:h-[420px] w-full rounded-3xl overflow-hidden bg-gray-950 border border-[#D9DED7] shadow-xs select-none group touch-pan-y"
+                  onTouchStart={(e) => {
+                    galleryTouchStartX.current = e.touches[0].clientX;
+                  }}
+                  onTouchEnd={(e) => {
+                    if (galleryTouchStartX.current === null || photoCount <= 1) return;
+                    const diff = galleryTouchStartX.current - e.changedTouches[0].clientX;
+                    if (Math.abs(diff) > 40) {
+                      if (diff > 0) nextSlide();
+                      else prevSlide();
+                    }
+                    galleryTouchStartX.current = null;
+                  }}
+                >
                   {/* Sliding Track */}
                   <div
                     className="flex h-full w-full transition-transform duration-500 ease-out"
@@ -685,12 +716,12 @@ export const PgDetailPage: React.FC = () => {
         </div>
 
         {/* 5. MAIN CONTENT TWO-COLUMN LAYOUT (68% Content, 32% Sticky Panel) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* LEFT COLUMN: ~68% (lg:col-span-8) */}
-          <div className="lg:col-span-8 space-y-8">
+          <div className="lg:col-span-8 space-y-5 sm:space-y-8">
             {/* Description */}
             {pg.description && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7] shadow-xs space-y-3">
+              <div className="bg-white rounded-3xl p-5 sm:p-8 border border-[#D9DED7] shadow-xs space-y-3">
                 <h2 className="text-lg sm:text-xl font-bold text-gray-900 font-display">
                   About this Property
                 </h2>
@@ -701,7 +732,7 @@ export const PgDetailPage: React.FC = () => {
             )}
 
             {/* Room & Sharing Options */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7] shadow-xs space-y-5">
+            <div className="bg-white rounded-3xl p-5 sm:p-8 border border-[#D9DED7] shadow-xs space-y-5">
               <div>
                 <h2 className="text-lg sm:text-xl font-bold text-gray-900 font-display">
                   Room & Sharing Options
@@ -807,7 +838,7 @@ export const PgDetailPage: React.FC = () => {
             </div>
 
             {/* Amenities & Facilities (Collapsible Accordion Section) */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7] shadow-xs transition-all duration-200">
+            <div className="bg-white rounded-3xl p-5 sm:p-8 border border-[#D9DED7] shadow-xs transition-all duration-200">
               <button
                 type="button"
                 onClick={() => setAmenitiesExpanded(!amenitiesExpanded)}
@@ -873,7 +904,7 @@ export const PgDetailPage: React.FC = () => {
             </div>
 
             {/* House Rules & Policies (Collapsible Accordion Section) */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DED7] shadow-xs transition-all duration-200">
+            <div className="bg-white rounded-3xl p-5 sm:p-8 border border-[#D9DED7] shadow-xs transition-all duration-200">
               <button
                 type="button"
                 onClick={() => setRulesExpanded(!rulesExpanded)}
@@ -965,7 +996,7 @@ export const PgDetailPage: React.FC = () => {
 
           {/* RIGHT COLUMN: ~32% (lg:col-span-4) - STICKY ENQUIRY / CONTACT PANEL (HIGHEST PRIORITY) */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="sticky top-24 bg-white rounded-3xl p-6 sm:p-7 border border-[#D9DED7] shadow-md space-y-5">
+            <div className="lg:sticky lg:top-24 bg-white rounded-3xl p-5 sm:p-7 border border-[#D9DED7] shadow-md space-y-5">
               {/* 1. Monthly Rent (Prominent) */}
               <div className="pb-4 border-b border-[#D9DED7]">
                 <span className="text-[11px] uppercase font-bold tracking-wider text-gray-400 block">
@@ -1145,35 +1176,35 @@ export const PgDetailPage: React.FC = () => {
       </div>
 
       {/* 6. MOBILE STICKY BOTTOM ACTION BAR */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#D9DED7] px-4 py-3 shadow-lg flex items-center justify-between">
-        <div>
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#D9DED7] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] flex items-center justify-between gap-3">
+        <div className="min-w-0">
           <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">Starting Rent</span>
           <div className="flex items-baseline gap-1">
-            <span className="text-xl font-black text-gray-900 font-display">
+            <span className="text-lg sm:text-xl font-black text-gray-900 font-display truncate">
               {typeof startingRent === "number" ? `₹${startingRent.toLocaleString("en-IN")}` : "On Request"}
             </span>
-            <span className="text-[11px] text-gray-500">/ mo</span>
+            <span className="text-[11px] text-gray-500 shrink-0">/ mo</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {whatsappUrl && (
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chat on WhatsApp"
-              className="p-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white flex items-center justify-center shadow-xs shrink-0 cursor-pointer"
+              className="w-11 h-11 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white flex items-center justify-center shadow-xs shrink-0 cursor-pointer active:scale-95 transition-transform"
               title="Chat with owner on WhatsApp"
             >
-              <WhatsAppIcon className="w-4 h-4" />
+              <WhatsAppIcon className="w-5 h-5" />
             </a>
           )}
 
           {phone ? (
             <a
               href={`tel:${phone}`}
-              className="px-4 sm:px-5 py-2.5 rounded-xl bg-[#28513D] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs"
+              className="px-4 sm:px-5 min-h-[44px] rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs active:scale-95 transition-transform"
             >
               <Phone className="w-3.5 h-3.5" />
               <span>Contact Owner</span>
@@ -1182,7 +1213,7 @@ export const PgDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={handleCopyAddress}
-              className="px-4 py-2.5 rounded-xl bg-[#28513D] text-white text-xs font-bold cursor-pointer"
+              className="px-4 min-h-[44px] rounded-xl bg-[#28513D] text-white text-xs font-bold cursor-pointer active:scale-95 transition-transform"
             >
               Copy Address
             </button>
@@ -1192,23 +1223,43 @@ export const PgDetailPage: React.FC = () => {
 
       {/* 7. FULLSCREEN LIGHTBOX PHOTO MODAL (Strictly Real Images) */}
       {lightboxOpen && photoCount > 0 && (
-        <div className="fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6 animate-fade-in select-none">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Property Photo Gallery"
+          className="fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6 pb-[calc(1rem+env(safe-area-inset-bottom))] animate-fade-in select-none"
+        >
           {/* Header */}
-          <div className="flex items-center justify-between text-white pb-3 max-w-6xl mx-auto w-full">
+          <div className="flex items-center justify-between text-white pb-3 max-w-6xl mx-auto w-full gap-3">
             <span className="text-sm font-semibold truncate max-w-md">
               {pg.name} ({activePhotoIdx + 1} of {photoCount})
             </span>
             <button
               type="button"
               onClick={() => setLightboxOpen(false)}
-              className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+              aria-label="Close fullscreen gallery"
+              className="w-10 h-10 flex items-center justify-center rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors shrink-0"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Main Photo Display */}
-          <div className="relative flex-1 flex items-center justify-center max-w-5xl mx-auto w-full my-auto">
+          <div
+            className="relative flex-1 flex items-center justify-center max-w-5xl mx-auto w-full my-auto touch-pan-y"
+            onTouchStart={(e) => {
+              lightboxTouchStartX.current = e.touches[0].clientX;
+            }}
+            onTouchEnd={(e) => {
+              if (lightboxTouchStartX.current === null || photoCount <= 1) return;
+              const diff = lightboxTouchStartX.current - e.changedTouches[0].clientX;
+              if (Math.abs(diff) > 40) {
+                if (diff > 0) nextLightboxPhoto();
+                else prevLightboxPhoto();
+              }
+              lightboxTouchStartX.current = null;
+            }}
+          >
             <img
               src={photos[activePhotoIdx]}
               alt={`${pg.name} full view ${activePhotoIdx + 1}`}

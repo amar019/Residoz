@@ -15,13 +15,13 @@ export const FeaturedPgsSection: React.FC = () => {
   const total = data?.data?.pagination?.total || 0;
 
   return (
-    <section className="py-16 bg-white border-b border-[#D9DED7]">
+    <section className="py-12 sm:py-16 bg-white border-b border-[#D9DED7]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-10">
           <div>
 
-            <h2 className="text-3xl font-black text-gray-900 tracking-tight font-display">
+            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight font-display">
               Featured PG Accommodations
             </h2>
             <p className="mt-1 text-sm text-gray-600">
@@ -81,7 +81,7 @@ export const FeaturedPgsSection: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {pgs.map((pg) => (
               <PgCard key={pg._id} pg={pg} />
             ))}

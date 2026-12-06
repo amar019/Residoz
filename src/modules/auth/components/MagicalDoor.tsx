@@ -77,7 +77,7 @@ export const MagicalDoor: React.FC<MagicalDoorProps> = ({
         {/* Pure White / Soft Cream Multi-Layer Architectural Molding      */}
         {/* ============================================================== */}
         <div
-          className="relative z-20 w-[290px] sm:w-[330px] md:w-[360px] h-[430px] sm:h-[480px] md:h-[520px] rounded-t-[165px] sm:rounded-t-[185px] md:rounded-t-[200px] p-[16px] sm:p-[18px] md:p-[20px] pb-0 flex flex-col justify-end"
+          className="relative z-20 w-[256px] min-[375px]:w-[290px] sm:w-[330px] md:w-[360px] h-[380px] min-[375px]:h-[430px] sm:h-[480px] md:h-[520px] rounded-t-[150px] min-[375px]:rounded-t-[165px] sm:rounded-t-[185px] md:rounded-t-[200px] p-[14px] min-[375px]:p-[16px] sm:p-[18px] md:p-[20px] pb-0 flex flex-col justify-end"
           style={{
             // Clean white architectural casing with realistic 3D bevel & drop shadow
             background:

@@ -26,12 +26,12 @@ export const ProblemSolutionSection: React.FC = () => {
   ];
 
   return (
-    <section className="py-16 sm:py-20 lg:py-24 bg-white relative">
+    <section className="py-12 sm:py-20 lg:py-24 bg-white relative">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
-          <h2 className="text-3xl sm:text-4xl font-black text-[#17251D] tracking-tight font-display">
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-16">
+          <h2 className="text-2xl sm:text-4xl font-black text-[#17251D] tracking-tight font-display">
             Still Managing Your PG Manually?
           </h2>
           <p className="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -43,7 +43,7 @@ export const ProblemSolutionSection: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
 
           {/* Card 1: The Manual Way (Pain) */}
-          <div className="bg-[#F5F1E8] rounded-3xl p-6 sm:p-8 border border-[#D9DED7] flex flex-col justify-between">
+          <div className="bg-[#F5F1E8] rounded-3xl p-5 sm:p-8 border border-[#D9DED7] flex flex-col justify-between">
             <div>
               {/* Header */}
               <div className="flex items-center gap-3 pb-6 border-b border-[#D9DED7]">
@@ -81,7 +81,7 @@ export const ProblemSolutionSection: React.FC = () => {
           </div>
 
           {/* Card 2: The Residoz Way (Solution) */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#28513D]/40 shadow-xl shadow-[#28513D]/5 flex flex-col justify-between relative overflow-hidden">
+          <div className="bg-white rounded-3xl p-5 pt-9 sm:p-8 border-2 border-[#28513D]/40 shadow-xl shadow-[#28513D]/5 flex flex-col justify-between relative overflow-hidden">
             {/* Top Accent Ribbon */}
             <div className="absolute top-0 right-0 bg-[#28513D] text-white text-[10px] font-extrabold uppercase tracking-wider py-1 px-4 rounded-bl-xl shadow-xs">
               Smart & Automated

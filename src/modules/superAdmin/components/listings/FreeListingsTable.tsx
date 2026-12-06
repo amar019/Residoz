@@ -41,6 +41,7 @@ import { ListingEditModal } from "./ListingEditModal";
 import { ListingRejectModal } from "./ListingRejectModal";
 import { ListingClaimModal } from "./ListingClaimModal";
 import { ListingDuplicateCompareModal } from "./ListingDuplicateCompareModal";
+import { getListingMobile } from "./listingUtils";
 import { extractApiErrorMessage } from "../../../../utils/apiErrorHandler";
 
 const STATUS_TABS: { id: string; label: string; queryValue?: string }[] = [
@@ -171,7 +172,7 @@ export const FreeListingsTable: React.FC = () => {
       result = result.filter((l) => {
         const name = (l.pgName || l.name || "").toLowerCase();
         const owner = (l.ownerName || l.contact?.name || "").toLowerCase();
-        const mobile = (l.mobileNumber || l.mobile || l.phone || l.contact?.phone || "").toLowerCase();
+        const mobile = getListingMobile(l).toLowerCase();
         const city = (l.city || l.address?.city || l.location || "").toLowerCase();
         return (
           name.includes(q) ||
@@ -481,12 +482,7 @@ export const FreeListingsTable: React.FC = () => {
                     listing.contact?.ownerName ||
                     listing.contact?.name ||
                     "—";
-                  const mobile =
-                    listing.mobileNumber ||
-                    listing.mobile ||
-                    listing.phone ||
-                    listing.contact?.phone ||
-                    "—";
+                  const mobile = getListingMobile(listing) || "—";
                   const city =
                     listing.city ||
                     listing.address?.city ||

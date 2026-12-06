@@ -22,6 +22,7 @@ import type {
 import { useUpdateListingMutation } from "../../../../Redux/services/residozApi";
 import { showToastSuccess, showToastError } from "../../../../lib/sweetalert";
 import { extractApiErrorMessage } from "../../../../utils/apiErrorHandler";
+import { getListingMobile } from "./listingUtils";
 
 interface ListingEditModalProps {
   isOpen: boolean;
@@ -83,9 +84,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
       setErrorMsg(null);
       setName(listing.pgName || listing.name || "");
       setOwnerName(listing.ownerName || listing.contact?.ownerName || listing.contact?.name || "");
-      setMobile(
-        listing.mobileNumber || listing.mobile || listing.phone || listing.contact?.phone || ""
-      );
+      setMobile(getListingMobile(listing));
       setEmail(listing.email || listing.contact?.email || "");
       setPgType((listing.pgType as PGType) || "CO_ED");
 
@@ -181,6 +180,7 @@ export const ListingEditModal: React.FC<ListingEditModalProps> = ({
       name: name.trim(),
       pgName: name.trim(),
       ownerName: ownerName.trim(),
+      contactMobile: mobile.trim(),
       mobile: mobile.trim(),
       mobileNumber: mobile.trim(),
       email: email.trim() || undefined,

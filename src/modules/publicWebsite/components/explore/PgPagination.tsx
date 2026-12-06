@@ -32,7 +32,7 @@ export const PgPagination: React.FC<PgPaginationProps> = ({
           type="button"
           onClick={() => onPageChange(page - 1)}
           disabled={!pagination.hasPrevPage}
-          className="p-2 rounded-xl border border-[#D9DED7] bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
+          className="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl border border-[#D9DED7] bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
           aria-label="Previous Page"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -48,12 +48,12 @@ export const PgPagination: React.FC<PgPaginationProps> = ({
             return (
               <React.Fragment key={p}>
                 {showEllipsis && (
-                  <span className="px-2 text-xs text-gray-400 font-bold select-none">...</span>
+                  <span className="px-1.5 sm:px-2 text-xs text-gray-400 font-bold select-none">...</span>
                 )}
                 <button
                   type="button"
                   onClick={() => onPageChange(p)}
-                  className={`w-9 h-9 rounded-xl text-xs font-bold transition-all shadow-2xs ${
+                  className={`w-10 h-10 sm:w-9 sm:h-9 rounded-xl text-xs font-bold transition-all shadow-2xs ${
                     p === page
                       ? "bg-[#28513D] text-white border border-[#28513D]"
                       : "bg-white text-gray-700 border border-[#D9DED7] hover:bg-gray-50"
@@ -69,7 +69,7 @@ export const PgPagination: React.FC<PgPaginationProps> = ({
           type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={!pagination.hasNextPage}
-          className="p-2 rounded-xl border border-[#D9DED7] bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
+          className="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl border border-[#D9DED7] bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
           aria-label="Next Page"
         >
           <ChevronRight className="w-4 h-4" />

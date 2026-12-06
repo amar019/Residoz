@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import {
   Home,
@@ -14,6 +15,8 @@ import residozLogo from "../../../../assets/Loader.png";
 
 export const PublicNavbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false);
+  const [menuVisible, setMenuVisible] = useState(false);
   const location = useLocation();
 
   const navLinks = [
@@ -31,25 +34,84 @@ export const PublicNavbar: React.FC = () => {
     return location.pathname.startsWith(path);
   };
 
+  // Smooth mount/unmount animation for mobile menu
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      setMenuMounted(true);
+      const raf = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setMenuVisible(true));
+      });
+      return () => cancelAnimationFrame(raf);
+    } else {
+      setMenuVisible(false);
+      const timer = setTimeout(() => setMenuMounted(false), 200);
+      return () => clearTimeout(timer);
+    }
+  }, [mobileMenuOpen]);
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  // Lock background scroll & handle Escape / resize while mobile menu is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const scrollContainer = document.getElementById("public-scroll-container");
+    const prevContainerOverflow = scrollContainer?.style.overflowY ?? "";
+    const prevBodyOverflow = document.body.style.overflow;
+
+    if (scrollContainer) {
+      scrollContainer.style.overflowY = "hidden";
+    }
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      if (scrollContainer) {
+        scrollContainer.style.overflowY = prevContainerOverflow;
+      }
+      document.body.style.overflow = prevBodyOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [mobileMenuOpen]);
+
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#D9DED7] shadow-2xs transition-all duration-200">
-      <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E5EBE7] md:border-[#D9DED7] shadow-[0_1px_8px_rgba(37,52,73,0.04)] md:shadow-2xs transition-all duration-200">
+      <div className="max-w-8xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 md:h-20 gap-2">
           {/* Left: Brand & Logo */}
           <Link
             to="/"
-            className="flex items-center gap-3"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center gap-2 md:gap-3 min-w-0"
           >
             <img
               src={residozLogo}
               alt="Residoz Logo"
-              className="h-10 sm:h-11 w-auto object-contain shrink-0"
+              className="h-8 sm:h-9 md:h-11 w-auto object-contain shrink-0"
             />
-            <div className="flex flex-col justify-center">
-              <span className="text-4xl font-black tracking-tight text-[#17251D] font-display flex items-baseline leading-none">
-                Resido<span className="text-[#28513D]">z</span>
+            <div className="flex flex-col justify-center min-w-0">
+              <span className="text-[22px] sm:text-2xl md:text-4xl font-black tracking-tight text-[#253449] md:text-[#17251D] font-display flex items-baseline leading-none">
+                Resido<span className="text-[#245640] md:text-[#28513D]">z</span>
               </span>
-              <span className="text-[11px] font-semibold text-[#64748B] tracking-wide mt-1">
+              <span className="hidden sm:block text-[10px] md:text-[11px] font-semibold text-[#64748B] tracking-wide mt-0.5 md:mt-1 truncate">
                 Verified PG & Co-Living
               </span>
             </div>
@@ -89,107 +151,206 @@ export const PublicNavbar: React.FC = () => {
             })}
           </nav>
 
-          {/* Right: Login + Download App with Play Store link */}
-          <div className="hidden md:flex items-center gap-3">
-
-            <a
-              href="https://play.google.com/store/apps/details?id=com.residoz.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-[#17251D] hover:text-[#087C48] bg-[#F5F1E8] hover:bg-white border border-[#D9DED7] hover:border-[#087C48]/40 shadow-2xs hover:shadow-xs transition-all duration-150"
+          {/* Right: Login Button */}
+          <div className="hidden md:flex items-center">
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white bg-[#28513D] hover:bg-[#1E3F2F] transition-colors"
             >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M32.5 17.5C28.5 21.6 26.2 28.1 26.2 36.7v438.6c0 8.6 2.3 15.1 6.3 19.2l1.1 1.1 245.7-245.7v-5.8L33.6 16.4l-1.1 1.1z" fill="#00D3FF" />
-                <path d="M360.7 348.6l-81.4-81.4v-5.8l81.4-81.4 1.8 1 96.4 54.8c27.5 15.6 27.5 41.2 0 56.9l-96.4 54.8-1.8 1.1z" fill="#FFC800" />
-                <path d="M362.5 347.5L279.3 264.3 32.5 511.1c9.1 9.6 23.9 10.8 40.5 1.4l289.5-165" fill="#FF3A44" />
-                <path d="M362.5 164.5L73 2.5C56.4-6.9 41.6-5.7 32.5 3.9L279.3 250.7l83.2-86.2z" fill="#00F076" />
-              </svg>
-              <span>Download App</span>
-            </a>
+              <LogIn className="w-4 h-4" />
+              <span>Login</span>
+            </Link>
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="flex md:hidden items-center gap-2">
+          {/* Mobile Header Actions */}
+          <div className="flex md:hidden items-center gap-2 shrink-0">
+            <Link
+              to="/login"
+              onClick={() => setMobileMenuOpen(false)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#245640] bg-[#EAF2EC] hover:bg-[#DCE9DF] border border-[#E5EBE7] active:scale-95 transition-all min-h-[38px]"
+            >
+              <LogIn className="w-3.5 h-3.5 shrink-0" />
+              <span>Login</span>
+            </Link>
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl text-[#17251D] hover:bg-[#F5F1E8] transition-colors"
-              aria-label="Toggle navigation menu"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#F6F9F7] hover:bg-[#EAF2EC] border border-[#E5EBE7] text-[#253449] active:scale-95 transition-all cursor-pointer"
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
             >
               {mobileMenuOpen ? (
-                <X className="w-6 h-6" />
+                <X className="w-5 h-5" />
               ) : (
-                <Menu className="w-6 h-6" />
+                <Menu className="w-5 h-5" />
               )}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Menu Dropdown */}
-      {mobileMenuOpen && (
-        <div className="md:hidden border-b border-[#D9DED7] bg-white px-4 pt-3 pb-6 space-y-3 shadow-lg animate-page-enter">
-          <div className="flex flex-col space-y-1">
-            {navLinks.map((link) => {
-              const active = isActive(link.path);
-              const Icon = link.icon;
-              return (
-                <Link
-                  key={link.path + link.label}
-                  to={link.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`px-3.5 py-2.5 text-sm rounded-xl transition-all flex items-center justify-between ${active
-                    ? "text-[#28513D] font-bold bg-[#E7EEE8]"
-                    : "text-slate-700 hover:text-[#28513D] hover:bg-[#F5F1E8] font-semibold"
-                    }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#28513D]" : "text-slate-500"}`} />
-                    <span>{link.label}</span>
+      {/* Mobile Navigation Overlay & Menu (Portaled to body to escape header backdrop-filter & page stacking contexts) */}
+      {menuMounted &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            id="mobile-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile Navigation"
+            className="md:hidden fixed inset-x-0 top-16 bottom-0 z-[9999] flex flex-col"
+          >
+            {/* Dimmed Backdrop */}
+            <div
+              onClick={() => setMobileMenuOpen(false)}
+              aria-hidden="true"
+              className={`fixed inset-x-0 top-16 bottom-0 bg-[#253449]/25 backdrop-blur-[2px] transition-opacity duration-200 ease-out ${
+                menuVisible ? "opacity-100" : "opacity-0"
+              }`}
+            />
+
+            {/* Scrollable Sheet Container */}
+            <div className="relative z-10 w-full px-3 pt-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain max-h-full pointer-events-none">
+              <div
+                className={`pointer-events-auto mx-auto max-w-md bg-white rounded-[24px] border border-[#E5EBE7] shadow-[0_20px_50px_rgba(37,52,73,0.14)] p-3.5 sm:p-4 space-y-3.5 transition-all duration-200 ease-out origin-top ${
+                  menuVisible
+                    ? "opacity-100 translate-y-0 scale-100"
+                    : "opacity-0 -translate-y-2 scale-[0.98]"
+                }`}
+              >
+                {/* Subtle Top Handle */}
+                <div className="flex justify-center pt-0.5 pb-1" aria-hidden="true">
+                  <span className="w-9 h-1 rounded-full bg-[#E5EBE7]" />
+                </div>
+
+                {/* Navigation Links */}
+                <nav aria-label="Mobile Menu" className="flex flex-col gap-1">
+                  {navLinks.map((link) => {
+                    const active = isActive(link.path);
+                    const Icon = link.icon;
+                    return (
+                      <Link
+                        key={link.path + link.label}
+                        to={link.path}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={`group relative px-3 py-2.5 min-h-[52px] rounded-2xl transition-all duration-150 flex items-center justify-between gap-3 active:scale-[0.99] ${
+                          active
+                            ? "bg-[#EAF2EC] text-[#245640] font-bold"
+                            : "bg-transparent text-[#253449] hover:bg-[#F6F9F7] active:bg-[#EAF2EC]/60 font-semibold"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                              active
+                                ? "bg-[#DCEADF] text-[#245640]"
+                                : "bg-[#F4F7F5] text-[#253449]/75 group-hover:bg-[#EAF2EC] group-hover:text-[#245640]"
+                            }`}
+                          >
+                            <Icon className="w-[18px] h-[18px]" strokeWidth={2} />
+                          </span>
+                          <span className="text-[15px] tracking-tight truncate">
+                            {link.label}
+                          </span>
+                          {link.badge && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#245640] text-white leading-none shrink-0">
+                              {link.badge}
+                            </span>
+                          )}
+                        </div>
+
+                        {active && (
+                          <span
+                            aria-hidden="true"
+                            className="w-1 h-5 rounded-full bg-[#245640] shrink-0"
+                          />
+                        )}
+                      </Link>
+                    );
+                  })}
+                </nav>
+
+                {/* Trust Section */}
+                <div className="relative overflow-hidden rounded-2xl bg-[#EAF2EC] border border-[#E5EBE7] px-3.5 py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-start gap-2.5 min-w-0 relative z-10">
+                    <div className="w-8 h-8 rounded-xl bg-white/85 border border-[#E5EBE7] flex items-center justify-center shrink-0 mt-0.5 text-[#245640]">
+                      <ShieldCheck className="w-4 h-4" strokeWidth={2.2} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-bold text-[#253449] leading-snug">
+                        Safe & Verified PG Accommodations
+                      </p>
+                      <p className="text-[11px] font-medium text-[#253449]/70 mt-0.5">
+                        Verified listings. Trusted stays.
+                      </p>
+                    </div>
                   </div>
-                  {link.badge && (
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-[#28513D] text-white leading-none">
-                      {link.badge}
-                    </span>
-                  )}
+
+                  {/* Subtle property-themed vector illustration */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 88 56"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="w-16 h-11 shrink-0 opacity-75 select-none pointer-events-none"
+                  >
+                    <path
+                      d="M8 50H80"
+                      stroke="#245640"
+                      strokeOpacity="0.16"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M14 50V30L25 22L36 30V50H14Z"
+                      fill="#DCEADF"
+                      stroke="#245640"
+                      strokeOpacity="0.22"
+                      strokeWidth="1.2"
+                    />
+                    <rect x="20" y="34" width="4" height="4" rx="1" fill="#245640" fillOpacity="0.22" />
+                    <rect x="26" y="34" width="4" height="4" rx="1" fill="#245640" fillOpacity="0.22" />
+                    <rect x="23" y="42" width="4" height="8" rx="1" fill="#245640" fillOpacity="0.25" />
+                    <path
+                      d="M52 50V26L65 16L78 26V50H52Z"
+                      fill="#D2E4D6"
+                      stroke="#245640"
+                      strokeOpacity="0.24"
+                      strokeWidth="1.2"
+                    />
+                    <rect x="59" y="31" width="4.5" height="4.5" rx="1" fill="#245640" fillOpacity="0.25" />
+                    <rect x="66.5" y="31" width="4.5" height="4.5" rx="1" fill="#245640" fillOpacity="0.25" />
+                    <rect x="63" y="40" width="4" height="10" rx="1" fill="#245640" fillOpacity="0.28" />
+                    <path
+                      d="M44 10L54 14.5V22.5C54 29 49.7 34.5 44 36.5C38.3 34.5 34 29 34 22.5V14.5L44 10Z"
+                      fill="#245640"
+                      fillOpacity="0.88"
+                    />
+                    <path
+                      d="M40.5 23L43 25.5L48 20.5"
+                      stroke="#FFFFFF"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+
+                {/* Primary Bottom Login CTA */}
+                <Link
+                  to="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full min-h-[48px] py-3 px-4 rounded-2xl bg-[#245640] hover:bg-[#1C4533] active:scale-[0.99] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-[0_6px_18px_rgba(36,86,64,0.22)] transition-all duration-150"
+                >
+                  <LogIn className="w-[18px] h-[18px]" />
+                  <span>Login</span>
                 </Link>
-              );
-            })}
-          </div>
-
-          <div className="pt-3 border-t border-[#D9DED7] flex flex-col gap-2">
-            <div className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#E7EEE8] text-[#28513D] text-xs font-bold border border-[#28513D]/15">
-              <ShieldCheck className="w-4 h-4 text-[#28513D]" />
-              <span>Safe & Verified PG Accommodations</span>
+              </div>
             </div>
-
-            <Link
-              to="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#087C48] hover:bg-[#06643A] transition-colors"
-            >
-              <LogIn className="w-4 h-4" />
-              <span>Login</span>
-            </Link>
-
-            <a
-              href="https://play.google.com/store/apps/details?id=com.residoz.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-bold text-[#17251D] bg-[#F5F1E8] border border-[#D9DED7] hover:bg-white transition-colors"
-            >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M32.5 17.5C28.5 21.6 26.2 28.1 26.2 36.7v438.6c0 8.6 2.3 15.1 6.3 19.2l1.1 1.1 245.7-245.7v-5.8L33.6 16.4l-1.1 1.1z" fill="#00D3FF" />
-                <path d="M360.7 348.6l-81.4-81.4v-5.8l81.4-81.4 1.8 1 96.4 54.8c27.5 15.6 27.5 41.2 0 56.9l-96.4 54.8-1.8 1.1z" fill="#FFC800" />
-                <path d="M362.5 347.5L279.3 264.3 32.5 511.1c9.1 9.6 23.9 10.8 40.5 1.4l289.5-165" fill="#FF3A44" />
-                <path d="M362.5 164.5L73 2.5C56.4-6.9 41.6-5.7 32.5 3.9L279.3 250.7l83.2-86.2z" fill="#00F076" />
-              </svg>
-              <span>Download App</span>
-            </a>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </header>
   );
 };

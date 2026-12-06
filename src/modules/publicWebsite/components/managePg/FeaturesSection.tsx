@@ -71,7 +71,7 @@ export const FeaturesSection: React.FC = () => {
   return (
     <section
       id="features"
-      className="scroll-mt-20 pt-20 sm:pt-24 lg:pt-28 pb-16 sm:pb-20 lg:pb-24 bg-[#F5F1E8] border-b border-[#D9DED7] relative overflow-hidden"
+      className="scroll-mt-20 pt-16 sm:pt-24 lg:pt-28 pb-12 sm:pb-20 lg:pb-24 bg-[#F5F1E8] border-b border-[#D9DED7] relative overflow-hidden"
     >
       {/* Top Wave: Seamless organic transition from White to Warm Cream */}
       <div className="absolute top-0 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none -mt-px z-10">
@@ -111,8 +111,8 @@ export const FeaturesSection: React.FC = () => {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* ================= 1. SECTION HEADER ================= */}
-        <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-16">
-          <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-[#17251D] tracking-tight font-display leading-[1.15]">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+          <h2 className="text-2xl sm:text-4xl lg:text-[42px] font-black text-[#17251D] tracking-tight font-display leading-[1.15]">
             Web Dashboard, Mobile App & Free Property Listings.
           </h2>
         </div>
@@ -124,7 +124,7 @@ export const FeaturesSection: React.FC = () => {
             return (
               <div
                 key={idx}
-                className={`rounded-[28px] sm:rounded-[32px] p-7 sm:p-8 lg:p-9 flex flex-col justify-between transition-all duration-300 group ${p.isPrimary
+                className={`rounded-[24px] sm:rounded-[32px] p-5 sm:p-8 lg:p-9 flex flex-col justify-between transition-all duration-300 group ${p.isPrimary
                   ? "bg-white border-2 border-[#28513D] shadow-xl shadow-[#28513D]/8 relative md:-translate-y-1 hover:shadow-2xl hover:-translate-y-2"
                   : "bg-white border border-[#D9DED7] shadow-xs hover:shadow-xl hover:border-[#28513D]/40 hover:-translate-y-1.5"
                   }`}

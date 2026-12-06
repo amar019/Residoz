@@ -67,11 +67,12 @@ export const PgSearchBar: React.FC<PgSearchBarProps> = ({
     <div ref={containerRef} className="relative flex-1">
       <form
         onSubmit={handleSubmit}
-        className="relative flex items-center bg-white rounded-2xl border border-[#D9DED7] px-3.5 py-1.5 sm:py-2 shadow-xs hover:border-[#28513D]/40 focus-within:border-[#28513D] focus-within:ring-3 focus-within:ring-[#28513D]/10 transition-all duration-200"
+        className="relative flex items-center bg-white rounded-2xl border border-[#D9DED7] px-3 sm:px-3.5 py-1.5 sm:py-2 shadow-xs hover:border-[#28513D]/40 focus-within:border-[#28513D] focus-within:ring-3 focus-within:ring-[#28513D]/10 transition-all duration-200"
       >
-        <div className="w-8 h-8 rounded-xl bg-[#F5F1E8] flex items-center justify-center shrink-0 mr-2.5 text-[#28513D]">
+        <div className="hidden sm:flex w-8 h-8 rounded-xl bg-[#F5F1E8] items-center justify-center shrink-0 mr-2.5 text-[#28513D]">
           <MapPin className="w-4 h-4" />
         </div>
+        <MapPin className="w-4 h-4 text-[#28513D] shrink-0 mr-2 sm:hidden" />
 
         <input
           type="text"
@@ -81,8 +82,8 @@ export const PgSearchBar: React.FC<PgSearchBarProps> = ({
             onLocationChange(e.target.value);
             setShowSuggestions(true);
           }}
-          placeholder="Search by city, area, landmark, or PG name..."
-          className="w-full text-sm font-medium text-gray-900 placeholder:text-gray-400 focus:outline-hidden bg-transparent pr-2"
+          placeholder="Search city, area, or PG name..."
+          className="w-full min-w-0 text-base sm:text-sm font-medium text-gray-900 placeholder:text-gray-400 focus:outline-hidden bg-transparent pr-2 py-1"
         />
 
         {locationValue && (
@@ -94,7 +95,7 @@ export const PgSearchBar: React.FC<PgSearchBarProps> = ({
               onSearchSubmit("");
             }}
             aria-label="Clear search"
-            className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 mr-2 transition-colors cursor-pointer"
+            className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 mr-1 sm:mr-2 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -102,7 +103,7 @@ export const PgSearchBar: React.FC<PgSearchBarProps> = ({
 
         <button
           type="submit"
-          className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 shadow-xs transition-all hover:shadow-md active:scale-98 cursor-pointer"
+          className="px-3.5 py-2.5 sm:px-5 sm:py-2.5 min-h-[40px] rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 shadow-xs transition-all hover:shadow-md active:scale-98 cursor-pointer"
         >
           <Search className="w-4 h-4" />
           <span>Search</span>
@@ -129,7 +130,7 @@ export const PgSearchBar: React.FC<PgSearchBarProps> = ({
                   key={city}
                   type="button"
                   onClick={() => handleSelectCity(city)}
-                  className="w-full text-left flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:bg-[#F5F1E8] hover:text-[#28513D] transition-colors cursor-pointer"
+                  className="w-full text-left flex items-center justify-between px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold text-gray-700 hover:bg-[#F5F1E8] hover:text-[#28513D] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2">
                     <Building2 className="w-3.5 h-3.5 text-gray-400" />

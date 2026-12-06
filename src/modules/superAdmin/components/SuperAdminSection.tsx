@@ -493,25 +493,25 @@ export default function SuperAdminSection() {
   return (
     <div className="w-full space-y-5 animate-in fade-in duration-200">
       {/* 1. Forest Green & Warm Cream Hero Header */}
-      <div className="relative overflow-hidden bg-white rounded-3xl border border-[#D9DED7] shadow-[0_4px_24px_rgba(40,95,73,0.06)] p-5 sm:p-6 space-y-4">
+      <div className="relative overflow-hidden bg-white rounded-2xl sm:rounded-3xl border border-[#D9DED7] shadow-[0_4px_24px_rgba(40,95,73,0.06)] p-4 sm:p-6 space-y-4">
         {/* Soft background ambient gradient glow */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-[#28513D]/10 via-[#F0D8C0]/20 to-transparent rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
         <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-[#28513D]/5 rounded-full blur-2xl pointer-events-none" />
 
         <div className="relative flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#28513D] to-[#19382A] flex items-center justify-center text-white shadow-lg shadow-[#28513D]/25 shrink-0">
-              <Building2 size={24} />
+          <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 flex-1 min-w-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-[#28513D] to-[#19382A] flex items-center justify-center text-white shadow-lg shadow-[#28513D]/25 shrink-0">
+              <Building2 size={20} className="sm:w-6 sm:h-6" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-[#17251D] tracking-tight">
+              <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+                <h1 className="text-lg sm:text-2xl font-black text-[#17251D] tracking-tight">
                   Tenant Organizations
                 </h1>
-                <span className="px-3 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] shadow-2xs shrink-0">
+                <span className="px-2.5 sm:px-3 py-0.5 rounded-full text-[10px] sm:text-[11px] font-mono font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] shadow-2xs shrink-0">
                   SUPER_ADMIN
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Live Platform
                 </span>
@@ -523,25 +523,29 @@ export default function SuperAdminSection() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-nowrap self-start xl:self-center">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5 shrink-0 w-full xl:w-auto">
             <button
+              type="button"
               onClick={loadTenants}
               disabled={isLoading}
-              className="p-2.5 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] border border-[#D9DED7] hover:border-[#28513D]/30 transition-all shadow-2xs cursor-pointer shrink-0"
+              className="h-10 sm:h-auto p-2.5 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] border border-[#D9DED7] hover:border-[#28513D]/30 transition-all shadow-2xs cursor-pointer shrink-0 flex items-center justify-center"
               title="Refresh tenants"
+              aria-label="Refresh tenants"
             >
               <RefreshCw size={16} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
             </button>
             <button
+              type="button"
               onClick={() => setIsGlobalStatusModalOpen(true)}
-              className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] border border-[#D9DED7] hover:border-[#28513D]/30 text-xs font-bold flex items-center gap-2 transition-all shadow-2xs cursor-pointer whitespace-nowrap shrink-0"
+              className="flex-1 sm:flex-none h-10 sm:h-auto px-3 sm:px-4 py-2.5 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] border border-[#D9DED7] hover:border-[#28513D]/30 text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all shadow-2xs cursor-pointer whitespace-nowrap"
             >
-              <KeyRound size={15} className="text-[#28513D]" />
-              <span>Global User Status</span>
+              <KeyRound size={15} className="text-[#28513D] shrink-0" />
+              <span className="truncate">Global User Status</span>
             </button>
             <button
+              type="button"
               onClick={() => setIsOnboardTenantOpen(true)}
-              className="px-4 sm:px-4.5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] active:bg-[#19382A] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#28513D]/25 hover:shadow-[#28513D]/35 hover:-translate-y-0.5 transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto h-10 sm:h-auto px-4 sm:px-4.5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] active:bg-[#19382A] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-[#28513D]/25 hover:shadow-[#28513D]/35 transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
               <PlusCircle size={15} />
               <span>Onboard New Tenant</span>
@@ -550,53 +554,53 @@ export default function SuperAdminSection() {
         </div>
 
         {/* KPI Metrics Cards */}
-        <div className="relative grid grid-cols-2 sm:grid-cols-4 gap-3 pt-0.5">
+        <div className="relative grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-0.5">
           {/* Total */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#F5F1E8] via-white to-white border border-[#D9DED7] shadow-2xs hover:shadow-md hover:border-[#28513D]/40 transition-all">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total PGs</span>
-              <div className="w-6.5 h-6.5 rounded-lg bg-[#28513D]/10 text-[#28513D] flex items-center justify-center">
+          <div className="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-br from-[#F5F1E8] via-white to-white border border-[#D9DED7] shadow-2xs hover:shadow-md hover:border-[#28513D]/40 transition-all min-w-0">
+            <div className="flex items-center justify-between gap-1 mb-1">
+              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">Total PGs</span>
+              <div className="w-6.5 h-6.5 rounded-lg bg-[#28513D]/10 text-[#28513D] flex items-center justify-center shrink-0">
                 <Building size={13} />
               </div>
             </div>
-            <span className="text-xl font-black text-slate-900 block">{metrics.total}</span>
-            <span className="text-[10.5px] text-slate-500 block font-medium">Platform organizations</span>
+            <span className="text-lg sm:text-xl font-black text-slate-900 block">{metrics.total}</span>
+            <span className="text-[10px] sm:text-[10.5px] text-slate-500 block font-medium truncate">Platform organizations</span>
           </div>
 
           {/* Active */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/60 via-white to-white border border-emerald-200/80 shadow-2xs hover:shadow-md hover:border-emerald-300 transition-all">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Active PGs</span>
-              <div className="w-6.5 h-6.5 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+          <div className="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/60 via-white to-white border border-emerald-200/80 shadow-2xs hover:shadow-md hover:border-emerald-300 transition-all min-w-0">
+            <div className="flex items-center justify-between gap-1 mb-1">
+              <span className="text-[10px] sm:text-[11px] font-bold text-emerald-700 uppercase tracking-wider truncate">Active PGs</span>
+              <div className="w-6.5 h-6.5 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
                 <CheckCircle size={13} />
               </div>
             </div>
-            <span className="text-xl font-black text-emerald-700 block">{metrics.active}</span>
-            <span className="text-[10.5px] text-emerald-600 block font-medium">Operational & accessible</span>
+            <span className="text-lg sm:text-xl font-black text-emerald-700 block">{metrics.active}</span>
+            <span className="text-[10px] sm:text-[10.5px] text-emerald-600 block font-medium truncate">Operational &amp; accessible</span>
           </div>
 
           {/* Suspended */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-rose-50/60 via-white to-white border border-rose-200/80 shadow-2xs hover:shadow-md hover:border-rose-300 transition-all">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[11px] font-bold text-rose-700 uppercase tracking-wider">Suspended</span>
-              <div className="w-6.5 h-6.5 rounded-lg bg-rose-500/10 text-rose-600 flex items-center justify-center">
+          <div className="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-br from-rose-50/60 via-white to-white border border-rose-200/80 shadow-2xs hover:shadow-md hover:border-rose-300 transition-all min-w-0">
+            <div className="flex items-center justify-between gap-1 mb-1">
+              <span className="text-[10px] sm:text-[11px] font-bold text-rose-700 uppercase tracking-wider truncate">Suspended</span>
+              <div className="w-6.5 h-6.5 rounded-lg bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
                 <Power size={13} />
               </div>
             </div>
-            <span className="text-xl font-black text-rose-700 block">{metrics.suspended}</span>
-            <span className="text-[10.5px] text-rose-600 block font-medium">Access blocked</span>
+            <span className="text-lg sm:text-xl font-black text-rose-700 block">{metrics.suspended}</span>
+            <span className="text-[10px] sm:text-[10.5px] text-rose-600 block font-medium truncate">Access blocked</span>
           </div>
 
           {/* Inactive */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-slate-50 via-white to-white border border-slate-200/80 shadow-2xs hover:shadow-md hover:border-slate-300 transition-all">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Inactive</span>
-              <div className="w-6.5 h-6.5 rounded-lg bg-slate-500/10 text-slate-600 flex items-center justify-center">
+          <div className="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-br from-slate-50 via-white to-white border border-slate-200/80 shadow-2xs hover:shadow-md hover:border-slate-300 transition-all min-w-0">
+            <div className="flex items-center justify-between gap-1 mb-1">
+              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">Inactive</span>
+              <div className="w-6.5 h-6.5 rounded-lg bg-slate-500/10 text-slate-600 flex items-center justify-center shrink-0">
                 <Shield size={13} />
               </div>
             </div>
-            <span className="text-xl font-black text-slate-700 block">{metrics.inactive}</span>
-            <span className="text-[10.5px] text-slate-500 block font-medium">Dormant accounts</span>
+            <span className="text-lg sm:text-xl font-black text-slate-700 block">{metrics.inactive}</span>
+            <span className="text-[10px] sm:text-[10.5px] text-slate-500 block font-medium truncate">Dormant accounts</span>
           </div>
         </div>
       </div>
@@ -633,32 +637,34 @@ export default function SuperAdminSection() {
       )}
 
       {/* 2. Platform Tenants Directory & Controls */}
-      <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-5 space-y-4 w-full">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#D9DED7] shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 sm:p-5 space-y-4 w-full">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 pb-3.5 border-b border-[#D9DED7]">
-          <div>
+          <div className="min-w-0">
             <h2 className="text-base font-bold text-[#17251D] flex items-center gap-2">
-              <Building2 className="text-[#28513D]" size={19} />
-              Registered PG Organizations
+              <Building2 className="text-[#28513D] shrink-0" size={19} />
+              <span className="truncate">Registered PG Organizations</span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Browse tenant organizations, inspect full administrative dossiers, and manage administrators.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
             {/* Search Input */}
-            <div className="relative flex items-center">
+            <div className="relative flex items-center min-w-0">
               <Search size={15} className="absolute left-3.5 text-slate-400 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search code, name, phone..."
-                className="pl-9.5 pr-8 py-2 rounded-xl border border-[#D9DED7] bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] w-full sm:w-64 transition shadow-2xs"
+                className="pl-9.5 pr-8 py-2 rounded-xl border border-[#D9DED7] bg-white text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] w-full sm:w-56 md:w-64 transition shadow-2xs"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
                   className="absolute right-2.5 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
                 >
                   <X size={13} />
@@ -666,19 +672,32 @@ export default function SuperAdminSection() {
               )}
             </div>
 
-            {/* Status Filter Tabs (Forest Green Accent) */}
-            <div className="flex items-center gap-1 bg-[#F5F1E8] p-1 rounded-2xl border border-[#D9DED7]">
-              {(["ALL", "ACTIVE", "INACTIVE", "SUSPENDED"] as const).map((status) => (
+            {/* Status Filter Tabs (Forest Green Accent, Responsive on Mobile) */}
+            <div
+              role="group"
+              aria-label="Filter tenant organizations by status"
+              className="flex flex-wrap sm:flex-nowrap items-center gap-1 bg-[#F5F1E8] p-1 rounded-xl sm:rounded-2xl border border-[#D9DED7] w-full sm:w-auto shrink-0"
+            >
+              {(
+                [
+                  { value: "ALL", label: "All" },
+                  { value: "ACTIVE", label: "Active" },
+                  { value: "INACTIVE", label: "Inactive" },
+                  { value: "SUSPENDED", label: "Suspended" },
+                ] as const
+              ).map((item) => (
                 <button
-                  key={status}
-                  onClick={() => dispatch(setSuperAdminStatusFilter(status))}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    statusFilter === status
+                  type="button"
+                  key={item.value}
+                  onClick={() => dispatch(setSuperAdminStatusFilter(item.value))}
+                  aria-pressed={statusFilter === item.value}
+                  className={`flex-1 sm:flex-none min-w-[72px] sm:min-w-0 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
+                    statusFilter === item.value
                       ? "bg-[#28513D] text-white shadow-xs shadow-[#28513D]/30"
                       : "text-slate-600 hover:text-[#17251D] hover:bg-white/80"
                   }`}
                 >
-                  {status}
+                  {item.label}
                 </button>
               ))}
             </div>
@@ -710,8 +729,153 @@ export default function SuperAdminSection() {
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto border border-[#D9DED7] rounded-2xl shadow-2xs bg-white min-h-[220px]">
-            <table className="w-full text-left text-xs text-slate-700 table-fixed">
+          <>
+            {/* Mobile Card List (< 768px) */}
+            <div className="md:hidden divide-y divide-[#D9DED7]/70 border border-[#D9DED7] rounded-2xl bg-white overflow-hidden">
+              {filteredTenants.map((t) => (
+                <div key={t._id || t.code} className="p-4 space-y-3 bg-white">
+                  {/* Top Row: Org Identity + Status Pill */}
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-center text-[#28513D] shrink-0">
+                        <Building2 size={16} />
+                      </div>
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => openTenantDetailsModal(t)}
+                          className="font-bold text-slate-900 hover:text-[#28513D] transition text-left cursor-pointer text-sm leading-snug block truncate max-w-full"
+                        >
+                          {t.name}
+                        </button>
+                        <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                          <span className="font-mono font-bold text-[#28513D] bg-[#F5F1E8] border border-[#D9DED7] px-2 py-0.5 rounded-md text-[11px]">
+                            {t.code}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => copyToClipboard(t.code)}
+                            aria-label={`Copy code ${t.code}`}
+                            className="p-1 rounded text-slate-400 hover:text-[#28513D] cursor-pointer"
+                          >
+                            {copiedId === t.code ? (
+                              <Check size={12} className="text-emerald-600" />
+                            ) : (
+                              <Copy size={12} />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border inline-flex items-center gap-1.5 shrink-0 ${getStatusBadge(
+                        t.status,
+                      )}`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          t.status === "ACTIVE"
+                            ? "bg-emerald-500"
+                            : t.status === "SUSPENDED"
+                            ? "bg-rose-500"
+                            : "bg-slate-400"
+                        }`}
+                      />
+                      {t.status || "ACTIVE"}
+                    </span>
+                  </div>
+
+                  {/* Metadata Grid */}
+                  <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-[#FBF9F4] border border-[#EFEAE0] text-xs">
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+                        Contact Phone
+                      </span>
+                      {t.contactMobile ? (
+                        <a
+                          href={`tel:${t.contactMobile}`}
+                          className="inline-flex items-center gap-1 text-slate-800 font-semibold mt-0.5 truncate max-w-full hover:text-[#28513D]"
+                        >
+                          <Phone size={11} className="text-[#28513D] shrink-0" />
+                          <span className="truncate">{t.contactMobile}</span>
+                        </a>
+                      ) : (
+                        <span className="text-slate-400 italic text-[11px] block mt-0.5">
+                          Not provided
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+                        Onboarded On
+                      </span>
+                      <span className="text-slate-700 font-medium block truncate mt-0.5">
+                        {t.createdAt ? formatDueDate(t.createdAt) : "—"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => openTenantDetailsModal(t)}
+                      className="h-9 px-3 rounded-xl bg-[#F5F1E8] hover:bg-[#F0D8C0] text-[#28513D] border border-[#D9DED7] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer flex-1"
+                    >
+                      <Eye size={13} />
+                      <span>Details</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => openViewAdminsModal(t)}
+                      className="h-9 px-3 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 border border-[#D9DED7] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer flex-1"
+                    >
+                      <Users size={13} />
+                      <span>Admins</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => openAssignAdminModal(t)}
+                      className="h-9 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                      aria-label={`Add Admin to ${t.name}`}
+                    >
+                      <UserPlus size={13} className="text-amber-700" />
+                      <span>+ Admin</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => openEditTenantModal(t)}
+                      className="h-9 px-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-[#D9DED7] text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                      aria-label={`Edit ${t.name}`}
+                    >
+                      <Edit size={13} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleToggleTenantStatus(t)}
+                      className={`h-9 px-2.5 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer ${
+                        t.status === "ACTIVE"
+                          ? "bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200"
+                          : "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200"
+                      }`}
+                      aria-label={t.status === "ACTIVE" ? `Suspend ${t.name}` : `Activate ${t.name}`}
+                    >
+                      <Power size={13} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View (>= 768px) */}
+            <div className="hidden md:block overflow-x-auto border border-[#D9DED7] rounded-2xl shadow-2xs bg-white min-h-[220px]">
+              <table className="w-full min-w-[820px] text-left text-xs text-slate-700 table-fixed">
               <colgroup>
                 <col className="w-[9%]" />
                 <col className="w-[19%]" />
@@ -986,7 +1150,8 @@ export default function SuperAdminSection() {
                 ))}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 
@@ -1002,7 +1167,7 @@ export default function SuperAdminSection() {
         maxWidth="max-w-md"
         preventClose={isSubmitting}
       >
-        <form onSubmit={handleCreateTenant} className="p-5 sm:p-6 space-y-4">
+        <form onSubmit={handleCreateTenant} className="p-4 sm:p-6 space-y-4">
           <div className="space-y-1">
             <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
               Tenant Code <span className="text-rose-500">*</span>
@@ -1013,7 +1178,7 @@ export default function SuperAdminSection() {
               placeholder="e.g. PG002"
               value={newTenantData.code}
               onChange={(e) => setNewTenantData({ ...newTenantData, code: e.target.value.toUpperCase() })}
-              className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
+              className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-base sm:text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
             />
             <p className="text-[10px] text-slate-400">Unique identifier for this organization across the system.</p>
           </div>
@@ -1028,7 +1193,7 @@ export default function SuperAdminSection() {
               placeholder="e.g. Beta Paying Guest"
               value={newTenantData.name}
               onChange={(e) => setNewTenantData({ ...newTenantData, name: e.target.value })}
-              className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
+              className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-base sm:text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
             />
           </div>
 
@@ -1049,7 +1214,7 @@ export default function SuperAdminSection() {
                 const onlyNums = e.target.value.replace(/\D/g, "").slice(0, 10);
                 setNewTenantData({ ...newTenantData, contactMobile: onlyNums });
               }}
-              className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
+              className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-base sm:text-xs text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
             />
             <p className="text-[10px] text-slate-400">10-digit contact mobile for organizational alerts.</p>
           </div>
@@ -1136,7 +1301,7 @@ export default function SuperAdminSection() {
 
                 {/* Assigned Admins Section */}
                 <div className="space-y-3 pt-1">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
                     <h4 className="text-xs font-bold text-[#17251D] uppercase tracking-wider flex items-center gap-1.5">
                       <Users size={15} className="text-[#28513D]" />
                       Assigned PG Admins ({(tenantAdmins[selectedTenant._id || ""] || []).length})
@@ -1161,15 +1326,15 @@ export default function SuperAdminSection() {
                       tenantAdmins[selectedTenant._id || ""].map((adm) => (
                         <div
                           key={adm._id}
-                          className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-between text-xs hover:border-[#28513D]/40 transition"
+                          className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs hover:border-[#28513D]/40 transition"
                         >
-                          <div>
-                            <span className="font-bold text-slate-900 block text-sm">
+                          <div className="min-w-0">
+                            <span className="font-bold text-slate-900 block text-sm truncate">
                               {adm.profile ? `${adm.profile.firstName} ${adm.profile.lastName}` : "Admin"}
                             </span>
                             <span className="text-[11px] text-slate-500 font-medium">{adm.mobile}</span>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
                             <span
                               className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border ${getStatusBadge(
                                 adm.status,
@@ -1198,8 +1363,8 @@ export default function SuperAdminSection() {
                 </div>
 
                 {/* Footer Controls */}
-                <div className="flex items-center justify-between pt-3 border-t border-[#D9DED7]">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-[#D9DED7]">
+                  <div className="flex items-center gap-2 flex-wrap">
                     {selectedTenant.status === "ACTIVE" ? (
                       <button
                         onClick={() => {
@@ -1236,13 +1401,13 @@ export default function SuperAdminSection() {
                       className="px-3.5 py-2 rounded-xl bg-[#F5F1E8] hover:bg-[#F0D8C0] text-[#28513D] border border-[#D9DED7] text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer"
                     >
                       <CreditCard size={13} />
-                      <span>Subscription & Quotas</span>
+                      <span>Subscription &amp; Quotas</span>
                     </button>
                   </div>
 
                   <button
                     onClick={() => setIsTenantDetailsOpen(false)}
-                    className="px-5 py-2 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-bold transition cursor-pointer border border-[#D9DED7]"
+                    className="w-full sm:w-auto px-5 py-2 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-bold transition cursor-pointer border border-[#D9DED7]"
                   >
                     Close
                   </button>
@@ -1266,7 +1431,7 @@ export default function SuperAdminSection() {
           maxWidth="max-w-md"
           preventClose={isSubmitting}
         >
-          <form onSubmit={handleUpdateTenant} className="p-5 sm:p-6 space-y-4">
+          <form onSubmit={handleUpdateTenant} className="p-4 sm:p-6 space-y-4">
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                   Organization Name
@@ -1276,7 +1441,7 @@ export default function SuperAdminSection() {
                   required
                   value={editTenantData.name || ""}
                   onChange={(e) => setEditTenantData({ ...editTenantData, name: e.target.value })}
-                  className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-base sm:text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
                 />
               </div>
 
@@ -1297,7 +1462,7 @@ export default function SuperAdminSection() {
                     const onlyNums = e.target.value.replace(/\D/g, "").slice(0, 10);
                     setEditTenantData({ ...editTenantData, contactMobile: onlyNums });
                   }}
-                  className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-base sm:text-xs text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
                 />
                 <p className="text-[10px] text-slate-400">10-digit contact mobile for organizational alerts.</p>
               </div>
@@ -1311,7 +1476,7 @@ export default function SuperAdminSection() {
                   onChange={(e) =>
                     setEditTenantData({ ...editTenantData, status: e.target.value as any })
                   }
-                  className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-base sm:text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
                 >
                   <option value="ACTIVE">ACTIVE (Operational)</option>
                   <option value="INACTIVE">INACTIVE (Temporarily Closed)</option>
@@ -1355,18 +1520,18 @@ export default function SuperAdminSection() {
           maxWidth="max-w-md"
           preventClose={isSubmitting}
         >
-          <form onSubmit={handleAssignAdmin} className="p-5 sm:p-6 space-y-4">
-              <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-between text-xs">
-                <div>
-                  <span className="font-bold text-slate-900 block">{selectedTenant.name}</span>
+          <form onSubmit={handleAssignAdmin} className="p-4 sm:p-6 space-y-4">
+              <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-between flex-wrap gap-2 text-xs">
+                <div className="min-w-0">
+                  <span className="font-bold text-slate-900 block truncate">{selectedTenant.name}</span>
                   <span className="font-mono text-[11px] text-[#28513D] font-bold">Code: {selectedTenant.code}</span>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
+                <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] shrink-0">
                   Role: PG_ADMIN
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                     First Name <span className="text-rose-500">*</span>
@@ -1382,7 +1547,7 @@ export default function SuperAdminSection() {
                         setAdminFormErrors((prev) => ({ ...prev, firstName: undefined }));
                       }
                     }}
-                    className={`w-full h-11 px-3.5 rounded-xl border bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 shadow-2xs transition ${
+                    className={`w-full h-11 px-3.5 rounded-xl border bg-white text-base sm:text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 shadow-2xs transition ${
                       adminFormErrors.firstName
                         ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
                         : "border-[#D9DED7] focus:border-[#28513D] focus:ring-[#28513D]/20"
@@ -1409,7 +1574,7 @@ export default function SuperAdminSection() {
                         setAdminFormErrors((prev) => ({ ...prev, lastName: undefined }));
                       }
                     }}
-                    className={`w-full h-11 px-3.5 rounded-xl border bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 shadow-2xs transition ${
+                    className={`w-full h-11 px-3.5 rounded-xl border bg-white text-base sm:text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 shadow-2xs transition ${
                       adminFormErrors.lastName
                         ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
                         : "border-[#D9DED7] focus:border-[#28513D] focus:ring-[#28513D]/20"
@@ -1443,7 +1608,7 @@ export default function SuperAdminSection() {
                       setAdminFormErrors((prev) => ({ ...prev, mobile: undefined }));
                     }
                   }}
-                  className={`w-full h-11 px-3.5 rounded-xl border bg-white text-xs text-slate-900 focus:outline-none focus:ring-3 shadow-2xs transition ${
+                  className={`w-full h-11 px-3.5 rounded-xl border bg-white text-base sm:text-xs text-slate-900 focus:outline-none focus:ring-3 shadow-2xs transition ${
                     adminFormErrors.mobile
                       ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
                       : "border-[#D9DED7] focus:border-[#28513D] focus:ring-[#28513D]/20"
@@ -1509,7 +1674,7 @@ export default function SuperAdminSection() {
           icon={Users}
           maxWidth="max-w-lg"
         >
-          <div className="p-5 sm:p-6 space-y-4">
+          <div className="p-4 sm:p-6 space-y-4">
 
             <div className="space-y-3 max-h-80 overflow-y-auto">
               {(tenantAdmins[selectedTenant._id || ""] || []).length === 0 ? (
@@ -1522,22 +1687,22 @@ export default function SuperAdminSection() {
                 tenantAdmins[selectedTenant._id || ""].map((adm) => (
                   <div
                     key={adm._id}
-                    className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-between text-xs hover:border-[#28513D]/40 transition"
+                    className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs hover:border-[#28513D]/40 transition"
                   >
-                    <div>
-                      <span className="font-bold text-slate-900 block text-sm">
+                    <div className="min-w-0">
+                      <span className="font-bold text-slate-900 block text-sm truncate">
                         {adm.profile ? `${adm.profile.firstName} ${adm.profile.lastName}` : "PG Admin"}
                       </span>
                       <span className="text-[11px] text-slate-500 font-medium flex items-center gap-1.5 mt-0.5">
                         <Phone size={11} className="text-[#28513D]" />
                         {adm.mobile}
                       </span>
-                      <span className="text-[10px] font-mono text-slate-400 block mt-0.5">
+                      <span className="text-[10px] font-mono text-slate-400 block mt-0.5 truncate">
                         User ID: {adm._id}
                       </span>
                     </div>
 
-                    <div className="flex flex-col items-end gap-1.5">
+                    <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1.5">
                       <span
                         className={`px-3 py-0.5 rounded-full text-[10.5px] font-bold border ${getStatusBadge(
                           adm.status,
@@ -1564,7 +1729,7 @@ export default function SuperAdminSection() {
               )}
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-[#D9DED7]">
+            <div className="flex items-center justify-between flex-wrap gap-2 pt-3 border-t border-[#D9DED7]">
               <button
                 onClick={() => {
                   setIsAdminsListOpen(false);
@@ -1598,14 +1763,14 @@ export default function SuperAdminSection() {
         maxWidth="max-w-md"
         preventClose={isSubmitting}
       >
-        <form onSubmit={handleGlobalStatusSubmit} className="p-5 sm:p-6 space-y-4">
+        <form onSubmit={handleGlobalStatusSubmit} className="p-4 sm:p-6 space-y-4">
               {globalStatusData.userName && (
-                <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-between text-xs">
-                  <div>
-                    <span className="font-bold text-slate-900 block">{globalStatusData.userName}</span>
+                <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-between flex-wrap gap-2 text-xs">
+                  <div className="min-w-0">
+                    <span className="font-bold text-slate-900 block truncate">{globalStatusData.userName}</span>
                     <span className="font-mono text-[11px] text-[#28513D] font-bold">Target Account</span>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] shrink-0">
                     Platform User
                   </span>
                 </div>
@@ -1623,7 +1788,7 @@ export default function SuperAdminSection() {
                   onChange={(e) =>
                     setGlobalStatusData({ ...globalStatusData, userId: e.target.value })
                   }
-                  className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs text-slate-900 font-mono font-bold focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-base sm:text-xs text-slate-900 font-mono font-bold focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
                 />
                 <p className="text-[10px] text-slate-400">
                   Global MongoDB ObjectId of the user account to update.
@@ -1642,7 +1807,7 @@ export default function SuperAdminSection() {
                       status: e.target.value as UserStatus,
                     })
                   }
-                  className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#D9DED7] bg-white text-base sm:text-xs font-semibold text-slate-900 focus:outline-none focus:ring-3 focus:ring-[#28513D]/20 focus:border-[#28513D] shadow-2xs transition"
                 >
                   <option value="ACTIVE">ACTIVE (Authorized & Operational)</option>
                   <option value="INACTIVE">INACTIVE (Temporarily Disabled)</option>

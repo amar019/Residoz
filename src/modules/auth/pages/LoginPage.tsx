@@ -13,6 +13,7 @@ import {
   Phone,
   ChevronDown,
   Shield,
+  Headset,
 } from "lucide-react";
 
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
@@ -20,6 +21,7 @@ import { loginThunk } from "../authThunks";
 import { clearAuth, clearAuthError } from "../authSlice";
 import { showErrorAlert } from "../../../lib/sweetalert";
 import { MagicalDoor, type AnimationState } from "../components/MagicalDoor";
+import { LoginSupportModal } from "../components/LoginSupportModal";
 import logoImg from "../../../assets/logo.png";
 
 /**
@@ -67,6 +69,7 @@ export default function LoginPage() {
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotSubmitted, setForgotSubmitted] = useState(false);
   const [forgotMobile, setForgotMobile] = useState("");
+  const [showSupportModal, setShowSupportModal] = useState(false);
 
   // Animation Stage Management
   const [animationState, setAnimationState] = useState<AnimationState>("idle");
@@ -289,7 +292,11 @@ export default function LoginPage() {
   const activeError = localError || reduxError;
 
   return (
-    <div className="relative min-h-screen w-full bg-[#FAFBF8] text-[#18392C] font-sans overflow-hidden flex flex-col justify-between selection:bg-[#087C48]/20 selection:text-[#087C48]">
+    <div
+      id="login-scroll-container"
+      className="h-full w-full overflow-y-auto overflow-x-hidden bg-[#FAFBF8] text-[#18392C] font-sans custom-scrollbar selection:bg-[#087C48]/20 selection:text-[#087C48]"
+    >
+      <div className="relative min-h-full w-full overflow-x-hidden flex flex-col justify-between">
       {/* ============================================================== */}
       {/* SOFT FLOWING ORGANIC BACKGROUND ACCENTS (Reference Match)      */}
       {/* ============================================================== */}
@@ -345,8 +352,8 @@ export default function LoginPage() {
       {/* ============================================================== */}
       {/* SCENE CONTAINER (Clean layout without zooming/entering)       */}
       {/* ============================================================== */}
-      <main className="flex-1 w-full max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-14 py-8 lg:py-12 flex flex-col justify-center relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center min-h-[580px]">
+      <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-10 lg:px-14 py-6 sm:py-8 lg:py-12 flex flex-col justify-center relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-8 items-center lg:min-h-[580px]">
           {/* ============================================================== */}
           {/* LEFT COLUMN: RESIDOZ LOGIN FORM (Reference image match)        */}
           {/* ============================================================== */}
@@ -355,9 +362,9 @@ export default function LoginPage() {
             aria-label="Residoz Administrator Sign In"
           >
             {/* BRAND HEADER: Squircle with Original Logo + Residoz • Smart PG Management */}
-            <header className="mb-8 flex items-center gap-4">
+            <header className="mb-5 sm:mb-8 flex items-center gap-3.5 sm:gap-4">
               {/* Squircle Card Container with Original Residoz Logo */}
-              <div className="w-[74px] h-[74px] sm:w-[82px] sm:h-[82px] rounded-[22px] sm:rounded-[26px] bg-white border border-[#E1EBE4] shadow-[0_10px_24px_-6px_rgba(8,124,72,0.14),0_4px_10px_-2px_rgba(0,0,0,0.03)] p-2.5 sm:p-3 flex items-center justify-center shrink-0">
+              <div className="w-14 h-14 sm:w-[78px] sm:h-[78px] rounded-[18px] sm:rounded-[24px] bg-white border border-[#E1EBE4] shadow-[0_10px_24px_-6px_rgba(8,124,72,0.14),0_4px_10px_-2px_rgba(0,0,0,0.03)] p-2 sm:p-3 flex items-center justify-center shrink-0">
                 <img
                   src={logoImg}
                   alt="Residoz Original Logo"
@@ -368,20 +375,20 @@ export default function LoginPage() {
               {/* Brand Text */}
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <span className="text-[28px] sm:text-[32px] font-black tracking-tight text-[#17251D] leading-none">
+                  <span className="text-[24px] sm:text-[32px] font-black tracking-tight text-[#17251D] leading-none">
                     Residoz
                   </span>
 
                 </div>
-                <span className="text-[13px] sm:text-[14px] font-medium tracking-wide text-[#3E5C4E] mt-1.5">
+                <span className="text-xs sm:text-[14px] font-medium tracking-wide text-[#3E5C4E] mt-1 sm:mt-1.5">
                   Smart PG Management
                 </span>
               </div>
             </header>
 
             {/* HEADLINE & SUBTITLE */}
-            <div className="mb-7">
-              <h1 className="text-3xl sm:text-[40px] font-black tracking-tight leading-[1.15] text-[#17251D] flex items-baseline gap-2 flex-wrap">
+            <div className="mb-5 sm:mb-7">
+              <h1 className="text-[28px] sm:text-[40px] font-black tracking-tight leading-[1.15] text-[#17251D] flex items-baseline gap-2 flex-wrap">
                 <span>Welcome</span>
                 <span className="relative inline-block text-[#087C48]">
                   Back
@@ -476,7 +483,7 @@ export default function LoginPage() {
                     placeholder="Mobile Number"
                     disabled={isFormDisabled}
                     autoComplete="username"
-                    className="flex-1 h-full pl-3.5 pr-2 bg-transparent text-sm font-medium text-[#18392C] placeholder:text-[#8EA59A] placeholder:font-normal focus:outline-none disabled:text-slate-400"
+                    className="flex-1 h-full pl-3.5 pr-2 bg-transparent text-base sm:text-sm font-medium text-[#18392C] placeholder:text-[#8EA59A] placeholder:font-normal focus:outline-none disabled:text-slate-400 min-w-0"
                   />
 
                   {/* 10-Digit valid checkmark */}
@@ -518,7 +525,7 @@ export default function LoginPage() {
                     placeholder="Password"
                     disabled={isFormDisabled}
                     autoComplete="current-password"
-                    className="flex-1 h-full bg-transparent text-sm font-medium text-[#18392C] placeholder:text-[#8EA59A] placeholder:font-normal focus:outline-none disabled:text-slate-400"
+                    className="flex-1 h-full bg-transparent text-base sm:text-sm font-medium text-[#18392C] placeholder:text-[#8EA59A] placeholder:font-normal focus:outline-none disabled:text-slate-400 min-w-0"
                   />
 
                   <button
@@ -542,7 +549,7 @@ export default function LoginPage() {
               </div>
 
               {/* REMEMBER PASSWORD & FORGOT PASSWORD */}
-              <div className="flex items-center justify-between px-1 pt-1">
+              <div className="flex items-center justify-between flex-wrap gap-2 px-1 pt-1">
                 <label
                   htmlFor="remember-password"
                   className="flex items-center gap-2.5 cursor-pointer select-none group"
@@ -600,15 +607,28 @@ export default function LoginPage() {
                 </div>
                 <span className="text-[#385346]">Your account is secure</span>
               </div>
+
+              {/* SUPPORT ENTRY POINT */}
+              <div className="pt-0.5 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowSupportModal(true)}
+                  disabled={isFormDisabled}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-full text-xs font-medium text-[#087C50] hover:text-[#06633F] hover:bg-[#E7F6EB]/70 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Headset size={14} className="shrink-0" />
+                  <span>Need help signing in?</span>
+                </button>
+              </div>
             </form>
           </section>
 
           {/* ============================================================== */}
           {/* RIGHT COLUMN: THE MAGICAL ARCHED ENTRANCE DOOR                 */}
           {/* ============================================================== */}
-          <div className="lg:col-span-6 xl:col-span-7 flex flex-col items-center justify-center relative">
+          <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col items-center justify-center relative">
             {/* FLOATING SLOGAN: "A better way to manage your PG." */}
-            <div className="absolute -top-12 lg:-top-6 right-2 sm:right-6 lg:right-2 z-30 pointer-events-none select-none text-right">
+            <div className="mb-4 lg:mb-0 lg:absolute lg:-top-6 lg:right-2 z-30 pointer-events-none select-none text-center lg:text-right">
               <div className="relative inline-block">
                 <span
                   className="block text-xl sm:text-2xl lg:text-[28px] font-bold text-[#18392C] leading-snug tracking-wide"
@@ -616,12 +636,16 @@ export default function LoginPage() {
                     fontFamily: "'Caveat', cursive, sans-serif",
                   }}
                 >
-                  A better way<br />to manage<br />your PG.
+                  A better way{" "}
+                  <br className="hidden lg:inline" />
+                  to manage{" "}
+                  <br className="hidden lg:inline" />
+                  your PG.
                 </span>
 
                 {/* Curved Emerald Decorative Underline Swoosh */}
                 <svg
-                  className="w-24 sm:w-28 h-4 mt-0.5 text-[#087C48] ml-auto"
+                  className="w-24 sm:w-28 h-4 mt-0.5 text-[#087C48] mx-auto lg:ml-auto lg:mr-0"
                   viewBox="0 0 100 15"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
@@ -648,7 +672,7 @@ export default function LoginPage() {
       {/* ============================================================== */}
       {/* FOOTER: "© 2026 Residoz. All rights reserved."                */}
       {/* ============================================================== */}
-      <footer className="w-full py-4 text-center text-xs text-[#527163] relative z-20 select-none">
+      <footer className="w-full py-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-center text-xs text-[#527163] relative z-20 select-none">
         © 2026 Residoz. All rights reserved.
       </footer>
 
@@ -724,7 +748,7 @@ export default function LoginPage() {
                     value={forgotMobile || mobile}
                     onChange={(e) => setForgotMobile(e.target.value)}
                     placeholder="Enter your mobile number"
-                    className="w-full h-11 bg-white border border-[#D9DED7] rounded-xl pl-10 pr-3 text-xs text-[#18392C] placeholder:text-slate-400 focus:outline-none focus:border-[#087C48] focus:ring-2 focus:ring-[#087C48]/15"
+                    className="w-full h-11 bg-white border border-[#D9DED7] rounded-xl pl-10 pr-3 text-base sm:text-xs text-[#18392C] placeholder:text-slate-400 focus:outline-none focus:border-[#087C48] focus:ring-2 focus:ring-[#087C48]/15"
                   />
                 </div>
 
@@ -749,6 +773,15 @@ export default function LoginPage() {
           </div>
         </div>
       )}
+      {/* ============================================================== */}
+      {/* CUSTOMER SUPPORT MODAL                                         */}
+      {/* ============================================================== */}
+      <LoginSupportModal
+        isOpen={showSupportModal}
+        onClose={() => setShowSupportModal(false)}
+        reducedMotion={reducedMotion}
+      />
+      </div>
     </div>
   );
 }
