@@ -32,6 +32,9 @@ export interface SuperAdminSubscriptionState {
   tenantInspection: TenantSubscriptionInspectionData | null;
   tenantSubscriptions: Record<string, TenantSubscriptionInspectionData>;
   plans: SubscriptionPlan[];
+  summaryLastFetchedAt: number | null;
+  pendingPaymentsLastFetchedAt: number | null;
+  plansLastFetchedAt: number | null;
   isLoading: boolean;
   isLoadingPlans: boolean;
   isLoadingInspection: boolean;
@@ -53,6 +56,9 @@ const initialState: SuperAdminSubscriptionState = {
   tenantInspection: null,
   tenantSubscriptions: {},
   plans: [],
+  summaryLastFetchedAt: null,
+  pendingPaymentsLastFetchedAt: null,
+  plansLastFetchedAt: null,
   isLoading: false,
   isLoadingPlans: false,
   isLoadingInspection: false,
@@ -221,6 +227,7 @@ export const superAdminSubscriptionSlice = createSlice({
       .addCase(fetchSubscriptionSummaryThunk.fulfilled, (state, action) => {
         state.isLoading = false;
         state.summary = action.payload;
+        state.summaryLastFetchedAt = Date.now();
       })
       .addCase(fetchSubscriptionSummaryThunk.rejected, (state, action) => {
         state.isLoading = false;
@@ -236,6 +243,7 @@ export const superAdminSubscriptionSlice = createSlice({
         state.isLoading = false;
         state.pendingPayments = action.payload.payments;
         state.pagination = action.payload.pagination;
+        state.pendingPaymentsLastFetchedAt = Date.now();
       })
       .addCase(fetchPendingPaymentsThunk.rejected, (state, action) => {
         state.isLoading = false;
@@ -304,6 +312,7 @@ export const superAdminSubscriptionSlice = createSlice({
       .addCase(fetchAdminSubscriptionPlansThunk.fulfilled, (state, action) => {
         state.isLoadingPlans = false;
         state.plans = action.payload;
+        state.plansLastFetchedAt = Date.now();
       })
       .addCase(fetchAdminSubscriptionPlansThunk.rejected, (state, action) => {
         state.isLoadingPlans = false;

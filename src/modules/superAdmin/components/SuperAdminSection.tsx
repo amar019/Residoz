@@ -59,6 +59,8 @@ export default function SuperAdminSection() {
     selectedTenant,
     tenantAdmins,
     statusFilter,
+    tenantsLastFetchedKey,
+    tenantsLastFetchedAt,
     isLoading,
     isLoadingDetails,
     isSubmitting,
@@ -127,13 +129,21 @@ export default function SuperAdminSection() {
     status: "ACTIVE",
   });
 
-  // Load tenants on filter change
+  // Load tenants on filter change (skipping if valid cached data exists)
   const loadTenants = useCallback(() => {
     dispatch(fetchTenantsThunk(statusFilter === "ALL" ? undefined : statusFilter));
   }, [dispatch, statusFilter]);
 
   useEffect(() => {
+    const cacheKey = statusFilter === "ALL" ? "ALL" : statusFilter;
+    const isFresh =
+      tenantsLastFetchedKey === cacheKey &&
+      tenantsLastFetchedAt !== null &&
+      Date.now() - tenantsLastFetchedAt < 60_000;
+    if (isFresh) return;
+
     loadTenants();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadTenants]);
 
   // Copy helper

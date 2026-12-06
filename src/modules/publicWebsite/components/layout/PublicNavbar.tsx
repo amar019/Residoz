@@ -11,7 +11,7 @@ import {
   X,
   LogIn,
 } from "lucide-react";
-import residozLogo from "../../../../assets/Loader.png";
+import residozLogo from "../../../../assets/logo.png";
 
 export const PublicNavbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -205,19 +205,17 @@ export const PublicNavbar: React.FC = () => {
             <div
               onClick={() => setMobileMenuOpen(false)}
               aria-hidden="true"
-              className={`fixed inset-x-0 top-16 bottom-0 bg-[#253449]/25 backdrop-blur-[2px] transition-opacity duration-200 ease-out ${
-                menuVisible ? "opacity-100" : "opacity-0"
-              }`}
+              className={`fixed inset-x-0 top-16 bottom-0 bg-[#253449]/25 backdrop-blur-[2px] transition-opacity duration-200 ease-out ${menuVisible ? "opacity-100" : "opacity-0"
+                }`}
             />
 
             {/* Scrollable Sheet Container */}
             <div className="relative z-10 w-full px-3 pt-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain max-h-full pointer-events-none">
               <div
-                className={`pointer-events-auto mx-auto max-w-md bg-white rounded-[24px] border border-[#E5EBE7] shadow-[0_20px_50px_rgba(37,52,73,0.14)] p-3.5 sm:p-4 space-y-3.5 transition-all duration-200 ease-out origin-top ${
-                  menuVisible
+                className={`pointer-events-auto mx-auto max-w-md bg-white rounded-[24px] border border-[#E5EBE7] shadow-[0_20px_50px_rgba(37,52,73,0.14)] p-3.5 sm:p-4 space-y-3.5 transition-all duration-200 ease-out origin-top ${menuVisible
                     ? "opacity-100 translate-y-0 scale-100"
                     : "opacity-0 -translate-y-2 scale-[0.98]"
-                }`}
+                  }`}
               >
                 {/* Subtle Top Handle */}
                 <div className="flex justify-center pt-0.5 pb-1" aria-hidden="true">
@@ -234,19 +232,17 @@ export const PublicNavbar: React.FC = () => {
                         key={link.path + link.label}
                         to={link.path}
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`group relative px-3 py-2.5 min-h-[52px] rounded-2xl transition-all duration-150 flex items-center justify-between gap-3 active:scale-[0.99] ${
-                          active
+                        className={`group relative px-3 py-2.5 min-h-[52px] rounded-2xl transition-all duration-150 flex items-center justify-between gap-3 active:scale-[0.99] ${active
                             ? "bg-[#EAF2EC] text-[#245640] font-bold"
                             : "bg-transparent text-[#253449] hover:bg-[#F6F9F7] active:bg-[#EAF2EC]/60 font-semibold"
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <span
-                            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                              active
+                            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${active
                                 ? "bg-[#DCEADF] text-[#245640]"
                                 : "bg-[#F4F7F5] text-[#253449]/75 group-hover:bg-[#EAF2EC] group-hover:text-[#245640]"
-                            }`}
+                              }`}
                           >
                             <Icon className="w-[18px] h-[18px]" strokeWidth={2} />
                           </span>

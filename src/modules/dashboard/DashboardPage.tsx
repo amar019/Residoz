@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import React, { useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Building2,
@@ -17,17 +17,19 @@ import {
   Calendar,
 } from "lucide-react";
 import type { Property } from "../../types/property.types";
-import type { DashboardAnalyticsData } from "../../types/analytics.types";
-import { getDashboardAnalyticsAPI } from "./dashboardAPI";
-import { getPropertiesAPI } from "../properties/propertyAPI";
-import { extractApiErrorMessage } from "../../utils/apiErrorHandler";
+import { useAppDispatch, useAppSelector } from "../../Redux/store";
+import {
+  fetchDashboardAnalyticsThunk,
+  fetchDashboardPropertiesThunk,
+  setSelectedMonth,
+  setSelectedPropertyId,
+} from "./dashboardSlice";
 import { PageLoader } from "../../components/common/PageLoader";
 import { useTenantWorkspace } from "../../utils/useTenantWorkspace";
 import { BedAllocationDonutChart } from "./components/BedAllocationDonutChart";
 import { RentRealizationChart } from "./components/RentRealizationChart";
 import { PropertyOccupancyComparisonChart } from "./components/PropertyOccupancyComparisonChart";
 import { ServiceDeskResolutionGauge } from "./components/ServiceDeskResolutionGauge";
-import { HeroArchitecturalIllustration } from "./components/HeroArchitecturalIllustration";
 import { QuickActionCard } from "./components/QuickActionCard";
 import cardBedImg from "../../assets/cards/card-bed.png";
 import cardResidentsImg from "../../assets/cards/card-residents.png";
@@ -60,16 +62,6 @@ const formatMonthDisplay = (monthStr?: string | null): string => {
 };
 
 /**
- * Get current month formatted as YYYY-MM
- */
-const getCurrentMonthString = (): string => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  return `${year}-${month}`;
-};
-
-/**
  * Subtle skeleton placeholder component that preserves container dimensions without layout shift
  */
 const MetricSkeleton: React.FC<{
@@ -91,31 +83,34 @@ const MetricSkeleton: React.FC<{
   return <>{children}</>;
 };
 
+const CACHE_TTL_MS = 60_000;
+
 export const DashboardPage: React.FC = () => {
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const monthInputRef = useRef<HTMLInputElement>(null);
   const { tenantName } = useTenantWorkspace();
 
-  // Filter States
-  const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonthString());
-  const [selectedPropertyId, setSelectedPropertyId] = useState<string>("ALL");
-  const [isInitialLoadDone, setIsInitialLoadDone] = useState<boolean>(false);
-
-  // Data States
-  const [analyticsData, setAnalyticsData] = useState<DashboardAnalyticsData | null>(null);
-  const [properties, setProperties] = useState<Property[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // Track active request and loaded parameters to prevent race conditions and duplicate calls
-  const requestIdRef = useRef<number>(0);
-  const loadedParamsRef = useRef<{ propertyId?: string; month?: string }>({});
+  const {
+    analyticsData,
+    properties,
+    propertiesLoaded,
+    isPropertiesLoading,
+    propertiesLastFetchedAt,
+    selectedMonth,
+    selectedPropertyId,
+    isInitialLoadDone,
+    isLoading,
+    isRefreshing,
+    errorMessage,
+    loadedParams,
+    lastFetchedAt,
+  } = useAppSelector((state) => state.dashboard);
 
   // Active Selected Property (or null for "ALL")
   const selectedProperty = useMemo(() => {
     if (selectedPropertyId === "ALL") return null;
-    return properties.find((p) => p._id === selectedPropertyId) || null;
+    return properties.find((p: Property) => p._id === selectedPropertyId) || null;
   }, [selectedPropertyId, properties]);
 
   // Dynamic Workspace / Tenant Display Name
@@ -138,119 +133,80 @@ export const DashboardPage: React.FC = () => {
     return "Real-time PG operational capacity, rent realization, caution deposits & resident support.";
   }, [selectedProperty, properties.length, selectedMonth]);
 
-  // 1. Fetch available properties for filter dropdown (non-blocking)
+  // 1. Fetch available properties for filter dropdown (cached in Redux)
   useEffect(() => {
-    let isMounted = true;
-    const fetchProps = async () => {
-      try {
-        const res = await getPropertiesAPI();
-        if (isMounted && res.success && Array.isArray(res.data)) {
-          setProperties(res.data);
-        }
-      } catch {
-        // Non-blocking for properties dropdown
-      }
-    };
-    fetchProps();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  // 2. Initial Dashboard Load: Essential data fetch on first open
-  const loadInitialData = useCallback(async () => {
-    setIsLoading(true);
-    setErrorMessage(null);
-    const thisReqId = ++requestIdRef.current;
-
-    try {
-      const res = await getDashboardAnalyticsAPI();
-
-      if (thisReqId !== requestIdRef.current) return;
-
-      if (res.success && res.data) {
-        setAnalyticsData(res.data);
-        // Sync selected month from API response if provided on initial load
-        const responseMonth =
-          res.data.filter?.month || res.data.rent?.month || res.data.month;
-        const activeMonth = responseMonth || getCurrentMonthString();
-        setSelectedMonth(activeMonth);
-        loadedParamsRef.current = {
-          propertyId: "ALL",
-          month: activeMonth,
-        };
-        setIsInitialLoadDone(true);
-      } else {
-        setErrorMessage(res.message || "Unable to load dashboard analytics.");
-      }
-    } catch (err: unknown) {
-      if (thisReqId !== requestIdRef.current) return;
-      setErrorMessage(extractApiErrorMessage(err, "Failed to load dashboard metrics"));
-    } finally {
-      if (thisReqId === requestIdRef.current) {
-        setIsLoading(false);
-      }
+    const isFresh =
+      propertiesLoaded &&
+      propertiesLastFetchedAt !== null &&
+      Date.now() - propertiesLastFetchedAt < CACHE_TTL_MS;
+    if (!isFresh && !isPropertiesLoading) {
+      dispatch(fetchDashboardPropertiesThunk());
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch]);
 
-  // Trigger initial load on mount
-  useEffect(() => {
-    loadInitialData();
-  }, [loadInitialData]);
+  // 2. Initial / Cached Dashboard Load
+  const loadInitialData = useCallback(() => {
+    dispatch(fetchDashboardAnalyticsThunk({ isInitial: true }));
+  }, [dispatch]);
 
-  // 3. Subsequent Refresh / Filter Change: localized update preserving existing content
-  const refreshAnalytics = useCallback(async (customParams?: { propertyId?: string; month?: string }) => {
-    const propId = customParams?.propertyId !== undefined ? customParams.propertyId : selectedPropertyId;
-    const monthVal = customParams?.month !== undefined ? customParams.month : selectedMonth;
-
-    const queryParams = {
-      propertyId: propId !== "ALL" ? propId : undefined,
-      month: monthVal.trim() || undefined,
-    };
-
-    setIsRefreshing(true);
-    setErrorMessage(null);
-    const thisReqId = ++requestIdRef.current;
-
-    try {
-      const res = await getDashboardAnalyticsAPI(queryParams);
-
-      if (thisReqId !== requestIdRef.current) return;
-
-      if (res.success && res.data) {
-        setAnalyticsData(res.data);
-        loadedParamsRef.current = {
+  const refreshAnalytics = useCallback(
+    (customParams?: { propertyId?: string; month?: string }) => {
+      const propId = customParams?.propertyId !== undefined ? customParams.propertyId : selectedPropertyId;
+      const monthVal = customParams?.month !== undefined ? customParams.month : selectedMonth;
+      dispatch(
+        fetchDashboardAnalyticsThunk({
           propertyId: propId,
           month: monthVal,
-        };
-      } else {
-        setErrorMessage(res.message || "Unable to refresh dashboard analytics.");
+        }),
+      );
+    },
+    [dispatch, selectedPropertyId, selectedMonth],
+  );
+
+  // Trigger initial load or silent background refresh only when cache is missing/stale
+  useEffect(() => {
+    if (!isInitialLoadDone || !analyticsData) {
+      if (!isLoading) {
+        loadInitialData();
       }
-    } catch (err: unknown) {
-      if (thisReqId !== requestIdRef.current) return;
-      setErrorMessage(extractApiErrorMessage(err, "Failed to refresh dashboard metrics"));
-    } finally {
-      if (thisReqId === requestIdRef.current) {
-        setIsRefreshing(false);
-      }
+      return;
     }
-  }, [selectedPropertyId, selectedMonth]);
+
+    const paramsMatch =
+      loadedParams?.propertyId === selectedPropertyId &&
+      loadedParams?.month === selectedMonth;
+    const isFresh =
+      paramsMatch &&
+      lastFetchedAt !== null &&
+      Date.now() - lastFetchedAt < CACHE_TTL_MS;
+
+    if (!isFresh && !isRefreshing) {
+      refreshAnalytics({ propertyId: selectedPropertyId, month: selectedMonth });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch]);
 
   // Watch filter state changes AFTER initial load (avoids duplicate initial calls)
   useEffect(() => {
     if (!isInitialLoadDone) return;
 
-    // Check if the current filter values differ from what was last loaded
-    const lastLoaded = loadedParamsRef.current;
     if (
-      lastLoaded.propertyId === selectedPropertyId &&
-      lastLoaded.month === selectedMonth
+      loadedParams?.propertyId === selectedPropertyId &&
+      loadedParams?.month === selectedMonth
     ) {
-      return; // Already loaded, avoid duplicate call
+      return;
     }
 
     refreshAnalytics({ propertyId: selectedPropertyId, month: selectedMonth });
-  }, [selectedPropertyId, selectedMonth, isInitialLoadDone, refreshAnalytics]);
+  }, [
+    selectedPropertyId,
+    selectedMonth,
+    isInitialLoadDone,
+    loadedParams?.propertyId,
+    loadedParams?.month,
+    refreshAnalytics,
+  ]);
 
   // Quick month navigation helpers
   const handleShiftMonth = (direction: -1 | 1) => {
@@ -268,7 +224,7 @@ export const DashboardPage: React.FC = () => {
       }
 
       const nextMonthStr = `${year}-${String(month).padStart(2, "0")}`;
-      setSelectedMonth(nextMonthStr);
+      dispatch(setSelectedMonth(nextMonthStr));
     } catch {
       // Ignore parse failure
     }
@@ -449,17 +405,17 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 1. Hero Banner Skeleton */}
-        <div className="relative overflow-hidden bg-gradient-to-r from-[#EDF7F1]/80 via-[#F4FAF6]/80 to-[#EDF7F1]/80 rounded-2xl border border-[#CDE5D7] p-5 sm:p-6 min-h-[165px] flex flex-col lg:flex-row lg:items-center justify-between gap-5 opacity-75">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#19382A]/90 via-[#24543F]/90 to-[#28513D]/90 rounded-2xl border border-[#19382A]/40 p-5 sm:p-6 min-h-[165px] flex flex-col lg:flex-row lg:items-center justify-between gap-5 opacity-85">
           <div className="max-w-xl space-y-3">
-            <div className="w-28 h-6 bg-white/80 rounded-full animate-pulse border border-[#CDE5D7]/50" />
-            <div className="w-64 h-8 bg-slate-200/60 rounded-xl animate-pulse" />
-            <div className="w-80 max-w-full h-4 bg-slate-200/40 rounded-lg animate-pulse" />
-            <div className="w-32 h-8 bg-[#24543F]/15 rounded-full animate-pulse mt-2" />
+            <div className="w-28 h-6 bg-white/15 rounded-full animate-pulse border border-white/15" />
+            <div className="w-64 h-8 bg-white/20 rounded-xl animate-pulse" />
+            <div className="w-80 max-w-full h-4 bg-white/15 rounded-lg animate-pulse" />
+            <div className="w-32 h-8 bg-white/25 rounded-full animate-pulse mt-2" />
           </div>
           <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5 shrink-0">
-            <div className="w-full sm:w-44 lg:w-48 xl:w-52 h-9 bg-white/80 rounded-full animate-pulse border border-[#CDE5D7]/50" />
-            <div className="w-full sm:w-44 lg:w-48 xl:w-52 h-9 bg-white/80 rounded-full animate-pulse border border-[#CDE5D7]/50" />
-            <div className="w-full sm:w-44 lg:w-48 xl:w-52 h-9 bg-white/80 rounded-full animate-pulse border border-[#CDE5D7]/50" />
+            <div className="w-full sm:w-44 lg:w-48 xl:w-52 h-9 bg-white/20 rounded-full animate-pulse border border-white/20" />
+            <div className="w-full sm:w-44 lg:w-48 xl:w-52 h-9 bg-white/20 rounded-full animate-pulse border border-white/20" />
+            <div className="w-full sm:w-44 lg:w-48 xl:w-52 h-9 bg-white/20 rounded-full animate-pulse border border-white/20" />
           </div>
         </div>
 
@@ -568,41 +524,42 @@ export const DashboardPage: React.FC = () => {
   // =========================================================================
   return (
     <div className="w-full space-y-4 sm:space-y-5 animate-in fade-in duration-200">
-      {/* 1. Header & Control Bar - Premium Modern Hero Section */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#EDF7F1] via-[#F4FAF6] to-[#EDF7F1] rounded-2xl border border-[#CDE5D7] p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.02)] min-h-[165px]">
+      {/* 1. Header & Control Bar - Premium Dark Green Hero Section */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#19382A] via-[#24543F] to-[#28513D] rounded-2xl border border-[#19382A] p-5 sm:p-6 shadow-[0_6px_24px_rgba(25,56,42,0.18)] min-h-[165px]">
         {/* Subtle localized top progress line indicator during background refresh */}
         {isRefreshing && (
-          <div className="absolute top-0 inset-x-0 h-0.5 bg-[#CDE5D7] overflow-hidden z-20">
-            <div className="h-full bg-[#24543F] w-full animate-pulse" />
+          <div className="absolute top-0 inset-x-0 h-0.5 bg-white/15 overflow-hidden z-20">
+            <div className="h-full bg-[#A8E8BE] w-full animate-pulse" />
           </div>
         )}
 
-        {/* Premium Architectural PG Building Background Illustration (pg-modern-building.png with Soft Mint Fade) */}
-        <HeroArchitecturalIllustration />
+        {/* Subtle ambient radial highlights */}
+        <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-16 right-12 w-72 h-72 rounded-full bg-[#A8E8BE]/10 blur-3xl pointer-events-none" />
 
         {/* Hero Content & Responsive Control Toolbar */}
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           {/* Left Title & Context */}
           <div className="max-w-xl">
             {/* PG Name Pill Tag */}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 text-[#24543F] font-bold text-xs border border-[#CDE5D7] shadow-2xs mb-2.5 select-none">
-              <Building2 size={13} className="text-[#24543F]" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 backdrop-blur-xs text-[#E8F5ED] font-bold text-xs border border-white/20 shadow-2xs mb-2.5 select-none">
+              <Building2 size={13} className="text-[#A8E8BE]" />
               <span className="truncate max-w-[200px] sm:max-w-[300px]">{workspaceDisplayName}</span>
               {selectedProperty && (
-                <span className="inline-flex items-center gap-1 ml-1 pl-1.5 border-l border-[#CDE5D7] text-[11px] font-semibold text-[#24543F]/80">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#24543F]" />
+                <span className="inline-flex items-center gap-1 ml-1 pl-1.5 border-l border-white/25 text-[11px] font-semibold text-[#D5F5DF]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#A8E8BE]" />
                   {selectedProperty.name}
                 </span>
               )}
             </div>
 
             {/* Dashboard Overview Title */}
-            <h1 className="text-2xl sm:text-3xl font-black text-[#111827] tracking-tight leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">
               Dashboard Overview
             </h1>
 
             {/* Subtitle */}
-            <p className="text-xs sm:text-[13px] text-slate-600 mt-1.5 font-medium leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-emerald-100/85 mt-1.5 font-medium leading-relaxed">
               {contextSubtitle}
             </p>
 
@@ -614,7 +571,7 @@ export const DashboardPage: React.FC = () => {
                   const target = document.getElementById("analytics-grid");
                   target?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#24543F] hover:bg-[#1a3d2e] text-white text-xs font-bold transition-all shadow-xs hover:shadow-sm cursor-pointer select-none"
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white hover:bg-[#E8F5ED] text-[#19382A] text-xs font-bold transition-all shadow-sm hover:shadow-md cursor-pointer select-none"
               >
                 <span>View Details</span>
                 <ArrowRight size={13} />
@@ -631,10 +588,10 @@ export const DashboardPage: React.FC = () => {
               </div>
               <select
                 value={selectedPropertyId}
-                onChange={(e) => setSelectedPropertyId(e.target.value)}
+                onChange={(e) => dispatch(setSelectedPropertyId(e.target.value))}
                 disabled={isRefreshing}
                 aria-label="Filter by Property"
-                className="w-full h-9 pl-9 pr-7 rounded-full bg-white hover:bg-white border border-[#CDE5D7] text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#24543F]/20 cursor-pointer shadow-2xs transition disabled:opacity-70"
+                className="w-full h-9 pl-9 pr-7 rounded-full bg-white/95 hover:bg-white border border-white/30 text-xs font-bold text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#A8E8BE]/50 cursor-pointer shadow-sm transition disabled:opacity-70"
               >
                 <option value="ALL">All Properties ({properties.length || "All"})</option>
                 {properties.map((p) => (
@@ -646,12 +603,12 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             {/* Billing Month Navigator */}
-            <div className="flex items-center justify-between bg-white border border-[#CDE5D7] rounded-full h-9 px-2 shadow-2xs transition hover:border-[#24543F]/40 w-full sm:w-auto lg:w-48 xl:w-52">
+            <div className="flex items-center justify-between bg-white/95 hover:bg-white border border-white/30 rounded-full h-9 px-2 shadow-sm transition w-full sm:w-auto lg:w-48 xl:w-52">
               <button
                 type="button"
                 onClick={() => handleShiftMonth(-1)}
                 disabled={isRefreshing}
-                className="p-1 text-slate-500 hover:text-[#24543F] hover:bg-[#E8F5ED]/50 rounded-full transition cursor-pointer disabled:opacity-40"
+                className="p-1 text-slate-500 hover:text-[#24543F] hover:bg-[#E8F5ED]/60 rounded-full transition cursor-pointer disabled:opacity-40"
                 title="Previous Month"
               >
                 <ChevronLeft size={15} />
@@ -661,7 +618,7 @@ export const DashboardPage: React.FC = () => {
                 type="button"
                 onClick={handleOpenMonthPicker}
                 disabled={isRefreshing}
-                className="flex items-center gap-1 px-1 text-xs font-bold text-slate-800 hover:text-[#24543F] transition cursor-pointer select-none disabled:opacity-70"
+                className="flex items-center gap-1 px-1 text-xs font-bold text-[#17251D] hover:text-[#24543F] transition cursor-pointer select-none disabled:opacity-70"
                 title="Click to select billing month"
               >
                 <Calendar size={13} className="text-[#24543F]" />
@@ -675,7 +632,7 @@ export const DashboardPage: React.FC = () => {
                 type="month"
                 value={selectedMonth}
                 onChange={(e) => {
-                  if (e.target.value) setSelectedMonth(e.target.value);
+                  if (e.target.value) dispatch(setSelectedMonth(e.target.value));
                 }}
                 disabled={isRefreshing}
                 className="sr-only"
@@ -686,7 +643,7 @@ export const DashboardPage: React.FC = () => {
                 type="button"
                 onClick={() => handleShiftMonth(1)}
                 disabled={isRefreshing}
-                className="p-1 text-slate-500 hover:text-[#24543F] hover:bg-[#E8F5ED]/50 rounded-full transition cursor-pointer disabled:opacity-40"
+                className="p-1 text-slate-500 hover:text-[#24543F] hover:bg-[#E8F5ED]/60 rounded-full transition cursor-pointer disabled:opacity-40"
                 title="Next Month"
               >
                 <ChevronRight size={15} />
@@ -698,7 +655,7 @@ export const DashboardPage: React.FC = () => {
               type="button"
               onClick={() => refreshAnalytics()}
               disabled={isRefreshing}
-              className="h-9 px-4 rounded-full bg-white hover:bg-[#E8F5ED]/50 text-[#24543F] border border-[#CDE5D7] text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-2xs disabled:opacity-60 w-full sm:w-auto lg:w-48 xl:w-52 shrink-0"
+              className="h-9 px-4 rounded-full bg-white/95 hover:bg-white text-[#19382A] border border-white/30 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-sm disabled:opacity-60 w-full sm:w-auto lg:w-48 xl:w-52 shrink-0"
               title="Refresh Analytics"
             >
               <RefreshCw
@@ -833,7 +790,7 @@ export const DashboardPage: React.FC = () => {
             occupancyRate: metrics.occupancyRate,
           }}
           isLoading={isRefreshing}
-          onSelectProperty={(id) => setSelectedPropertyId(id)}
+          onSelectProperty={(id) => dispatch(setSelectedPropertyId(id))}
           onNavigateProperties={() => navigate("/properties")}
         />
 
@@ -844,6 +801,8 @@ export const DashboardPage: React.FC = () => {
           inProgressComplaints={metrics.inProgressComplaints}
           resolvedComplaints={metrics.resolvedComplaints}
           urgentComplaints={metrics.urgentComplaints}
+          selectedPropertyId={selectedPropertyId}
+          selectedMonth={selectedMonth}
           isLoading={isRefreshing}
           onNavigateEnquiries={(status) => navigate(status ? `/enquiries?status=${status}` : "/enquiries")}
         />

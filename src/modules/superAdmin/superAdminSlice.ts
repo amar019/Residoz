@@ -23,6 +23,8 @@ export interface SuperAdminState {
   selectedTenant: TenantDetails | null;
   tenantAdmins: Record<string, TenantAdminUser[]>;
   statusFilter: string;
+  tenantsLastFetchedKey: string | null;
+  tenantsLastFetchedAt: number | null;
   isLoading: boolean;
   isLoadingDetails: boolean;
   isSubmitting: boolean;
@@ -35,6 +37,8 @@ const initialState: SuperAdminState = {
   selectedTenant: null,
   tenantAdmins: {},
   statusFilter: "ALL",
+  tenantsLastFetchedKey: null,
+  tenantsLastFetchedAt: null,
   isLoading: false,
   isLoadingDetails: false,
   isSubmitting: false,
@@ -199,6 +203,8 @@ const superAdminSlice = createSlice({
       .addCase(fetchTenantsThunk.fulfilled, (state, action) => {
         state.isLoading = false;
         state.tenants = action.payload;
+        state.tenantsLastFetchedKey = action.meta.arg || "ALL";
+        state.tenantsLastFetchedAt = Date.now();
       })
       .addCase(fetchTenantsThunk.rejected, (state, action) => {
         state.isLoading = false;

@@ -31,6 +31,9 @@ export interface PropertyState {
   statusFilter: PropertyStatus | "ALL";
   pgTypeFilter: PGType | "ALL";
   searchQuery: string;
+  viewMode: "grid" | "table";
+  lastFetchedKey: string | null;
+  lastFetchedAt: number | null;
   isLoading: boolean;
   isSubmitting: boolean;
   isDashboardLoading: boolean;
@@ -46,6 +49,9 @@ const initialState: PropertyState = {
   statusFilter: "ALL",
   pgTypeFilter: "ALL",
   searchQuery: "",
+  viewMode: "grid",
+  lastFetchedKey: null,
+  lastFetchedAt: null,
   isLoading: false,
   isSubmitting: false,
   isDashboardLoading: false,
@@ -282,6 +288,12 @@ const propertySlice = createSlice({
     setSearchQuery(state, action: PayloadAction<string>) {
       state.searchQuery = action.payload;
     },
+    setViewMode(state, action: PayloadAction<"grid" | "table">) {
+      state.viewMode = action.payload;
+    },
+    invalidatePropertiesCache(state) {
+      state.lastFetchedAt = null;
+    },
     setSelectedProperty(state, action: PayloadAction<Property | null>) {
       state.selectedProperty = action.payload;
     },
@@ -304,6 +316,10 @@ const propertySlice = createSlice({
       .addCase(fetchPropertiesThunk.fulfilled, (state, action) => {
         state.isLoading = false;
         state.properties = Array.isArray(action.payload) ? action.payload : [];
+        const status = action.meta.arg?.status ?? "ALL";
+        const pgType = action.meta.arg?.pgType ?? "ALL";
+        state.lastFetchedKey = `${status}::${pgType}`;
+        state.lastFetchedAt = Date.now();
       })
       .addCase(fetchPropertiesThunk.rejected, (state, action) => {
         state.isLoading = false;
@@ -418,6 +434,8 @@ export const {
   setStatusFilter,
   setPgTypeFilter,
   setSearchQuery,
+  setViewMode,
+  invalidatePropertiesCache,
   setSelectedProperty,
   resetCurrentDashboard,
   clearPropertyMessages,

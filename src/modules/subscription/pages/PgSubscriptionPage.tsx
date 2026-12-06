@@ -41,10 +41,16 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Tab State: 'plans' | 'history'
-  const initialTab = searchParams.get("tab") || defaultTab;
+  const urlTab = searchParams.get("tab");
+  const initialTab = urlTab || defaultTab;
   const [activeTab, setActiveTab] = useState<"plans" | "history">(
     initialTab === "history" ? "history" : "plans",
   );
+
+  useEffect(() => {
+    const resolved = urlTab || defaultTab;
+    setActiveTab(resolved === "history" ? "history" : "plans");
+  }, [urlTab, defaultTab]);
 
   // Billing Cycle Filter for plans - defaults cleanly to MONTHLY so user is not confused by mixed cards
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle | "ALL">("MONTHLY");
@@ -60,9 +66,15 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
   const [copiedUtr, setCopiedUtr] = useState<string | null>(null);
 
   // Redux Subscription State
-  const { statusData, plans, history, isLoading } = useAppSelector(
-    (state) => state.subscription,
-  );
+  const {
+    statusData,
+    plans,
+    history,
+    statusLastFetchedAt,
+    plansLastFetchedAt,
+    historyLastFetchedAt,
+    isLoading,
+  } = useAppSelector((state) => state.subscription);
 
   const loadData = () => {
     dispatch(fetchSubscriptionStatusThunk());
@@ -71,7 +83,18 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
   };
 
   useEffect(() => {
-    loadData();
+    const now = Date.now();
+    const CACHE_TTL_MS = 60_000;
+    if (!statusData || !statusLastFetchedAt || now - statusLastFetchedAt > CACHE_TTL_MS) {
+      dispatch(fetchSubscriptionStatusThunk());
+    }
+    if (plans.length === 0 || !plansLastFetchedAt || now - plansLastFetchedAt > CACHE_TTL_MS) {
+      dispatch(fetchSubscriptionPlansThunk());
+    }
+    if (!historyLastFetchedAt || now - historyLastFetchedAt > CACHE_TTL_MS) {
+      dispatch(fetchPaymentHistoryThunk());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch]);
 
   const handleTabChange = (tab: "plans" | "history") => {

@@ -15,23 +15,23 @@ export const FeaturedPgsSection: React.FC = () => {
   const total = data?.data?.pagination?.total || 0;
 
   return (
-    <section className="py-12 sm:py-16 bg-white border-b border-[#D9DED7]">
+    <section className="py-12 sm:py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-10">
           <div>
 
-            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight font-display">
+            <h2 className="text-2xl sm:text-3xl font-black text-[#172923] tracking-tight font-display">
               Featured PG Accommodations
             </h2>
-            <p className="mt-1 text-sm text-gray-600">
+            <p className="mt-1 text-sm text-[#64748B]">
               Explore freshly listed active paying guest rooms ready for immediate occupancy.
             </p>
           </div>
 
           <Link
             to="/explore"
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#28513D] hover:text-[#19382A] group self-start md:self-auto"
+            className="inline-flex items-center gap-2 text-sm font-bold text-[#087A50] hover:text-[#124C38] group self-start md:self-auto"
           >
             <span>View All Properties ({total})</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

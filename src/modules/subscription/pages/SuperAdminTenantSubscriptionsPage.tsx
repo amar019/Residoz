@@ -32,10 +32,18 @@ export const SuperAdminTenantSubscriptionsPage: React.FC = () => {
   const [isInspectionModalOpen, setIsInspectionModalOpen] = useState(false);
 
   // Redux State
-  const { tenants, isLoading: isLoadingTenants } = useAppSelector((state) => state.superAdmin);
-  const { summary, tenantSubscriptions, isLoading: isLoadingSummary } = useAppSelector(
-    (state) => state.superAdminSubscription,
-  );
+  const {
+    tenants,
+    tenantsLastFetchedKey,
+    tenantsLastFetchedAt,
+    isLoading: isLoadingTenants,
+  } = useAppSelector((state) => state.superAdmin);
+  const {
+    summary,
+    tenantSubscriptions,
+    summaryLastFetchedAt,
+    isLoading: isLoadingSummary,
+  } = useAppSelector((state) => state.superAdminSubscription);
 
   const loadData = () => {
     dispatch(fetchSubscriptionSummaryThunk());
@@ -43,7 +51,19 @@ export const SuperAdminTenantSubscriptionsPage: React.FC = () => {
   };
 
   useEffect(() => {
-    loadData();
+    const now = Date.now();
+    const CACHE_TTL_MS = 60_000;
+    if (!summary || !summaryLastFetchedAt || now - summaryLastFetchedAt > CACHE_TTL_MS) {
+      dispatch(fetchSubscriptionSummaryThunk());
+    }
+    if (
+      tenantsLastFetchedKey !== "ALL" ||
+      !tenantsLastFetchedAt ||
+      now - tenantsLastFetchedAt > CACHE_TTL_MS
+    ) {
+      dispatch(fetchTenantsThunk());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch]);
 
   const handleOpenInspection = (id: string, name?: string, code?: string) => {

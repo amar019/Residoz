@@ -53,9 +53,14 @@ export const SuperAdminPaymentsPage: React.FC = () => {
   const [copiedUtr, setCopiedUtr] = useState<string | null>(null);
 
   // Redux Super Admin State
-  const { summary, pendingPayments, isLoading, isProcessing } = useAppSelector(
-    (state) => state.superAdminSubscription,
-  );
+  const {
+    summary,
+    pendingPayments,
+    summaryLastFetchedAt,
+    pendingPaymentsLastFetchedAt,
+    isLoading,
+    isProcessing,
+  } = useAppSelector((state) => state.superAdminSubscription);
 
   const loadData = () => {
     dispatch(fetchSubscriptionSummaryThunk());
@@ -63,7 +68,15 @@ export const SuperAdminPaymentsPage: React.FC = () => {
   };
 
   useEffect(() => {
-    loadData();
+    const now = Date.now();
+    const CACHE_TTL_MS = 60_000;
+    if (!summary || !summaryLastFetchedAt || now - summaryLastFetchedAt > CACHE_TTL_MS) {
+      dispatch(fetchSubscriptionSummaryThunk());
+    }
+    if (!pendingPaymentsLastFetchedAt || now - pendingPaymentsLastFetchedAt > CACHE_TTL_MS) {
+      dispatch(fetchPendingPaymentsThunk({ page: 1, limit: 50 }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch]);
 
   const handleCopyUtr = (utr: string) => {

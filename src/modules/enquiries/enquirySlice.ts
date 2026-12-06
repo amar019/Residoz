@@ -34,6 +34,8 @@ export interface EnquiryState {
   summary: EnquirySummary;
   pagination: EnquiryPagination;
   filters: EnquiryFilterState;
+  lastFetchedKey: string | null;
+  lastFetchedAt: number | null;
   isLoading: boolean;
   isDetailLoading: boolean;
   isSubmittingResponse: boolean;
@@ -71,6 +73,8 @@ const initialState: EnquiryState = {
     totalPages: 1,
   },
   filters: initialFilters,
+  lastFetchedKey: null,
+  lastFetchedAt: null,
   isLoading: false,
   isDetailLoading: false,
   isSubmittingResponse: false,
@@ -200,6 +204,8 @@ export const enquirySlice = createSlice({
         state.enquiries = action.payload.enquiries;
         state.summary = action.payload.summary;
         state.pagination = action.payload.pagination;
+        state.lastFetchedKey = JSON.stringify(action.meta.arg || {});
+        state.lastFetchedAt = Date.now();
         state.error = null;
       })
       .addCase(fetchEnquiriesThunk.rejected, (state, action) => {

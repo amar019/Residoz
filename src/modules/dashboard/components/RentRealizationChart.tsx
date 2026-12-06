@@ -1,11 +1,12 @@
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
+import { motion } from "framer-motion";
 import { CreditCard, ArrowUpRight, AlertTriangle, CheckCircle2 } from "lucide-react";
 
 interface RentRealizationChartProps {
   expectedRent: number;
   collectedRent: number;
   pendingRent: number;
-  collectionRate: number;
+  collectionRate?: number;
   totalInvoices: number;
   paidInvoices: number;
   partiallyPaidInvoices: number;
@@ -24,7 +25,7 @@ interface InvoiceSegment {
   count: number;
   percentage: number;
   color: string;
-  hoverColor: string;
+  labelColor: string;
 }
 
 const formatINR = (val?: number | null): string => {
@@ -32,11 +33,47 @@ const formatINR = (val?: number | null): string => {
   return `₹${num.toLocaleString("en-IN")}`;
 };
 
+const getNiceAxisScale = (maxCount: number): { yMax: number; ticks: number[] } => {
+  if (maxCount <= 0) {
+    return { yMax: 4, ticks: [4, 3, 2, 1, 0] };
+  }
+
+  if (maxCount <= 3) {
+    const yMax = 4;
+    return { yMax, ticks: [4, 3, 2, 1, 0] };
+  }
+
+  const targetMax = Math.ceil(maxCount * 1.15);
+  const roughStep = targetMax / 4;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(roughStep)));
+  const residual = roughStep / magnitude;
+
+  let niceStep = magnitude;
+  if (residual > 5) niceStep = 10 * magnitude;
+  else if (residual > 2) niceStep = 5 * magnitude;
+  else if (residual > 1) niceStep = 2 * magnitude;
+
+  niceStep = Math.max(1, Math.round(niceStep));
+  let yMax = Math.ceil(targetMax / niceStep) * niceStep;
+  if (yMax <= maxCount || maxCount / yMax > 0.85) {
+    yMax += niceStep;
+  }
+
+  const ticks: number[] = [];
+  for (let v = yMax; v >= 0; v -= niceStep) {
+    ticks.push(v);
+  }
+  if (ticks[ticks.length - 1] !== 0) {
+    ticks.push(0);
+  }
+
+  return { yMax, ticks };
+};
+
 export const RentRealizationChart: React.FC<RentRealizationChartProps> = ({
   expectedRent,
   collectedRent,
   pendingRent,
-  collectionRate,
   totalInvoices,
   paidInvoices,
   partiallyPaidInvoices,
@@ -47,14 +84,7 @@ export const RentRealizationChart: React.FC<RentRealizationChartProps> = ({
   isLoading = false,
   onNavigateInvoices,
 }) => {
-  const [activeSegment, setActiveSegment] = useState<string | null>(null);
-
-  const clampedRate = useMemo(() => {
-    if (isNaN(collectionRate)) return 0;
-    return Math.min(100, Math.max(0, collectionRate));
-  }, [collectionRate]);
-
-  // Invoice status slices
+  // Invoice status bars
   const invoiceSegments: InvoiceSegment[] = useMemo(() => {
     if (totalInvoices <= 0) return [];
 
@@ -64,32 +94,32 @@ export const RentRealizationChart: React.FC<RentRealizationChartProps> = ({
         statusParam: "PAID",
         label: "Paid",
         count: Math.max(0, paidInvoices),
-        color: "#10B981", // Emerald
-        hoverColor: "#059669",
+        color: "#16A879",
+        labelColor: "#118A62",
       },
       {
         id: "partial" as const,
         statusParam: "PARTIAL",
         label: "Partial",
         count: Math.max(0, partiallyPaidInvoices),
-        color: "#3B82F6", // Blue
-        hoverColor: "#2563EB",
+        color: "#3B82F6",
+        labelColor: "#2563EB",
       },
       {
         id: "pending" as const,
         statusParam: "PENDING",
         label: "Pending",
         count: Math.max(0, pendingInvoices),
-        color: "#F59E0B", // Amber
-        hoverColor: "#D97706",
+        color: "#F59E0B",
+        labelColor: "#D97706",
       },
       {
         id: "overdue" as const,
         statusParam: "OVERDUE",
         label: "Overdue",
         count: Math.max(0, overdueInvoices),
-        color: "#E11D48", // Rose
-        hoverColor: "#BE123C",
+        color: "#E11D48",
+        labelColor: "#BE123C",
       },
     ];
 
@@ -99,10 +129,10 @@ export const RentRealizationChart: React.FC<RentRealizationChartProps> = ({
     }));
   }, [totalInvoices, paidInvoices, partiallyPaidInvoices, pendingInvoices, overdueInvoices]);
 
-  const activeInvoiceData = useMemo(() => {
-    if (!activeSegment) return null;
-    return invoiceSegments.find((s) => s.id === activeSegment) || null;
-  }, [activeSegment, invoiceSegments]);
+  const { yMax, ticks } = useMemo(() => {
+    const maxCount = invoiceSegments.reduce((max, s) => Math.max(max, s.count), 0);
+    return getNiceAxisScale(maxCount);
+  }, [invoiceSegments]);
 
   return (
     <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col justify-between transition-shadow">
@@ -140,8 +170,7 @@ export const RentRealizationChart: React.FC<RentRealizationChartProps> = ({
               <div className="h-16 bg-slate-100 rounded-xl animate-pulse" />
               <div className="h-16 bg-slate-100 rounded-xl animate-pulse" />
             </div>
-            <div className="h-4 bg-slate-100 rounded animate-pulse" />
-            <div className="h-4 bg-slate-100 rounded animate-pulse" />
+            <div className="h-36 bg-slate-100 rounded-xl animate-pulse" />
           </div>
         ) : (
           <div className="pt-3.5 space-y-3.5">
@@ -173,95 +202,137 @@ export const RentRealizationChart: React.FC<RentRealizationChartProps> = ({
               </div>
             </div>
 
-            {/* Collection Realization Bar */}
-            <div className="space-y-1.5 p-3 rounded-xl bg-[#F5F1E8]/70 border border-[#EDE8DA]">
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-slate-600">Realization Rate</span>
-                <span className="text-[#28513D] font-black">
-                  {clampedRate.toFixed(1)}% Realized
-                </span>
-              </div>
-              <div className="h-2.5 w-full bg-slate-200 rounded-full overflow-hidden flex shadow-2xs">
-                <div
-                  style={{ width: `${clampedRate}%` }}
-                  className="h-full bg-[#28513D] rounded-full transition-all duration-500 ease-out"
-                  title={`Collected: ${formatINR(collectedRent)} (${clampedRate.toFixed(1)}%)`}
-                />
-              </div>
-            </div>
-
-            {/* Segmented Invoice Status Bar */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px]">
+            {/* Vertical Bar Chart: Invoice Status Distribution */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2 text-[11px]">
                 <span className="font-bold uppercase tracking-wider text-slate-500">
                   Invoice Status Distribution ({totalInvoices} Invoices)
                 </span>
-                {activeInvoiceData && (
-                  <span
-                    className="font-bold text-[10px] px-1.5 py-0.2 rounded transition"
-                    style={{ color: activeInvoiceData.color }}
-                  >
-                    {activeInvoiceData.label}: {activeInvoiceData.count} (
-                    {activeInvoiceData.percentage.toFixed(0)}%)
-                  </span>
-                )}
               </div>
 
               {totalInvoices > 0 ? (
-                <>
-                  {/* Segmented Progress Bar */}
-                  <div className="h-3 w-full bg-slate-100 rounded-full overflow-hidden flex gap-0.5 p-0.5 border border-[#EDE8DA]">
-                    {invoiceSegments.map((seg) => {
-                      if (seg.count <= 0) return null;
-                      const isHovered = activeSegment === seg.id;
-                      return (
-                        <div
-                          key={seg.id}
-                          onMouseEnter={() => setActiveSegment(seg.id)}
-                          onMouseLeave={() => setActiveSegment(null)}
-                          onClick={() => onNavigateInvoices && onNavigateInvoices(seg.statusParam)}
-                          className={`h-full rounded-full transition-all duration-200 cursor-pointer ${
-                            isHovered ? "brightness-110 scale-y-110" : ""
-                          }`}
-                          style={{
-                            width: `${seg.percentage}%`,
-                            backgroundColor: isHovered ? seg.hoverColor : seg.color,
-                          }}
-                          title={`${seg.label}: ${seg.count} invoices (${seg.percentage.toFixed(1)}%)`}
-                        />
-                      );
-                    })}
-                  </div>
-
-                  {/* Interactive Legend Badges */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1 text-xs">
-                    {invoiceSegments.map((seg) => (
-                      <button
-                        type="button"
-                        key={seg.id}
-                        onMouseEnter={() => setActiveSegment(seg.id)}
-                        onMouseLeave={() => setActiveSegment(null)}
-                        onClick={() => onNavigateInvoices && onNavigateInvoices(seg.statusParam)}
-                        className={`p-1.5 rounded-lg border flex items-center justify-between text-[11px] transition cursor-pointer select-none ${
-                          activeSegment === seg.id
-                            ? "bg-[#F5F1E8] border-[#D9DED7] shadow-2xs"
-                            : "bg-[#F5F1E8]/40 border-[#EDE8DA]/70 hover:bg-[#F5F1E8]"
-                        }`}
-                      >
-                        <span className="flex items-center gap-1 font-semibold text-slate-700">
-                          <span
-                            className="w-2 h-2 rounded-full shrink-0"
-                            style={{ backgroundColor: seg.color }}
-                          />
-                          <span>{seg.label}</span>
+                <div className="p-3 sm:p-3.5 rounded-xl bg-[#FBF9F3]/90 border border-[#EDE8DA]">
+                  <div className="flex items-stretch gap-2 sm:gap-3">
+                    {/* Y-Axis Ticks */}
+                    <div className="flex flex-col justify-between h-[142px] sm:h-[152px] pr-1 text-right select-none shrink-0 min-w-[20px]">
+                      {ticks.map((tick) => (
+                        <span
+                          key={tick}
+                          className="text-[10px] leading-none font-semibold text-slate-400 tabular-nums"
+                        >
+                          {tick}
                         </span>
-                        <span className="font-bold text-[#17251D]">{seg.count}</span>
-                      </button>
-                    ))}
+                      ))}
+                    </div>
+
+                    {/* Plot Grid + Vertical Bars */}
+                    <div className="flex-1 min-w-0">
+                      <div className="relative h-[142px] sm:h-[152px]">
+                        {/* Subtle Horizontal Grid Lines */}
+                        <div
+                          className="absolute inset-0 flex flex-col justify-between pointer-events-none"
+                          aria-hidden="true"
+                        >
+                          {ticks.map((tick, idx) => (
+                            <div
+                              key={tick}
+                              className={
+                                idx === ticks.length - 1
+                                  ? "w-full border-b border-[#D5CFC0]"
+                                  : "w-full border-b border-dashed border-[#E6E0D2]"
+                              }
+                            />
+                          ))}
+                        </div>
+
+                        {/* 4 Status Bar Columns */}
+                        <div className="relative z-10 grid grid-cols-4 gap-2 sm:gap-4 h-full px-1 sm:px-3">
+                          {invoiceSegments.map((seg, index) => {
+                            const heightPercent =
+                              seg.count > 0 ? Math.max(4, (seg.count / yMax) * 100) : 0;
+
+                            return (
+                              <button
+                                type="button"
+                                key={seg.id}
+                                onClick={() =>
+                                  onNavigateInvoices && onNavigateInvoices(seg.statusParam)
+                                }
+                                className="relative h-full flex flex-col justify-end items-center cursor-pointer focus:outline-none select-none"
+                                aria-label={`${seg.label}: ${seg.count} invoices (${seg.percentage.toFixed(1)}%)`}
+                              >
+                                {/* Value Label Above Bar (aligned directly to bar top) */}
+                                <motion.span
+                                  initial={{ bottom: "0%", opacity: 0 }}
+                                  animate={{ bottom: `${heightPercent}%`, opacity: 1 }}
+                                  transition={{
+                                    duration: 0.55,
+                                    delay: index * 0.06,
+                                    ease: [0.22, 1, 0.36, 1],
+                                  }}
+                                  className="absolute left-1/2 -translate-x-1/2 z-10 pb-1 text-[11px] font-extrabold tabular-nums"
+                                  style={{
+                                    color: seg.count > 0 ? seg.labelColor : "#94A3B8",
+                                  }}
+                                >
+                                  {seg.count}
+                                </motion.span>
+
+                                {/* Upward Animated Bar (pixel-aligned to Y-axis grid lines) */}
+                                {seg.count > 0 ? (
+                                  <motion.div
+                                    initial={{ height: "0%", opacity: 0.45 }}
+                                    animate={{ height: `${heightPercent}%`, opacity: 1 }}
+                                    transition={{
+                                      duration: 0.55,
+                                      delay: index * 0.06,
+                                      ease: [0.22, 1, 0.36, 1],
+                                    }}
+                                    className="absolute bottom-0 left-1/2 -translate-x-1/2 z-10 w-8 sm:w-11 max-w-[82%] rounded-t-md border border-b-0 shadow-2xs"
+                                    style={{
+                                      background: `linear-gradient(180deg, ${seg.color}D9 0%, ${seg.color}A6 100%)`,
+                                      borderColor: `${seg.color}E6`,
+                                    }}
+                                  />
+                                ) : (
+                                  /* Graceful Zero-Value Baseline Indicator */
+                                  <div
+                                    className="absolute bottom-0 left-1/2 -translate-x-1/2 z-10 w-8 sm:w-11 max-w-[82%] h-[3px] rounded-t-sm"
+                                    style={{
+                                      backgroundColor: "#E2E8F0",
+                                    }}
+                                  />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* X-Axis Labels */}
+                      <div className="grid grid-cols-4 gap-2 sm:gap-4 px-1 sm:px-3 pt-2">
+                        {invoiceSegments.map((seg) => (
+                          <button
+                            type="button"
+                            key={seg.id}
+                            onClick={() =>
+                              onNavigateInvoices && onNavigateInvoices(seg.statusParam)
+                            }
+                            className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer select-none truncate"
+                          >
+                            <span
+                              className="w-2 h-2 rounded-full shrink-0"
+                              style={{ backgroundColor: seg.color }}
+                            />
+                            <span className="truncate">{seg.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </>
+                </div>
               ) : (
-                <div className="p-2 rounded-lg bg-[#F5F1E8] text-[11px] text-slate-500 text-center">
+                <div className="p-2.5 rounded-lg bg-[#F5F1E8] text-[11px] text-slate-500 text-center">
                   No invoices generated for this billing month.
                 </div>
               )}

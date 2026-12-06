@@ -26,6 +26,8 @@ export interface PgAdminState {
   residents: PgResidentUser[];
   selectedResident: PgResidentUser | null;
   statusFilter: string;
+  residentsLastFetchedKey: string | null;
+  residentsLastFetchedAt: number | null;
   isLoading: boolean;
   isSubmitting: boolean;
   error: string | null;
@@ -37,6 +39,8 @@ const initialState: PgAdminState = {
   residents: [],
   selectedResident: null,
   statusFilter: "ALL",
+  residentsLastFetchedKey: null,
+  residentsLastFetchedAt: null,
   isLoading: false,
   isSubmitting: false,
   error: null,
@@ -235,6 +239,10 @@ const pgAdminSlice = createSlice({
       .addCase(fetchPgUsersThunk.fulfilled, (state, action) => {
         state.isLoading = false;
         state.residents = Array.isArray(action.payload) ? action.payload : [];
+        const arg = action.meta.arg;
+        state.residentsLastFetchedKey =
+          typeof arg === "string" ? arg : JSON.stringify(arg || "ALL");
+        state.residentsLastFetchedAt = Date.now();
       })
       .addCase(fetchPgUsersThunk.rejected, (state, action) => {
         state.isLoading = false;

@@ -167,16 +167,23 @@ export const Layout: React.FC<LayoutProps> = ({
 
   // Auth & Subscription Redux state
   const { user, profile } = useAppSelector((state) => state.auth);
-  const { statusData } = useAppSelector((state) => state.subscription);
-  const { summary: adminSubSummary } = useAppSelector((state) => state.superAdminSubscription);
+  const { statusData, statusLastFetchedAt } = useAppSelector((state) => state.subscription);
+  const { summary: adminSubSummary, summaryLastFetchedAt } = useAppSelector((state) => state.superAdminSubscription);
   const { tenantName } = useTenantWorkspace();
 
   useEffect(() => {
+    const now = Date.now();
+    const CACHE_TTL_MS = 60_000;
     if (user?.role === "PG_ADMIN") {
-      dispatch(fetchSubscriptionStatusThunk());
+      if (!statusData || !statusLastFetchedAt || now - statusLastFetchedAt > CACHE_TTL_MS) {
+        dispatch(fetchSubscriptionStatusThunk());
+      }
     } else if (user?.role === "SUPER_ADMIN") {
-      dispatch(fetchSubscriptionSummaryThunk());
+      if (!adminSubSummary || !summaryLastFetchedAt || now - summaryLastFetchedAt > CACHE_TTL_MS) {
+        dispatch(fetchSubscriptionSummaryThunk());
+      }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, user?.role]);
 
   // Dynamic Subscription Ticket details & state handlers
@@ -852,26 +859,8 @@ export const Layout: React.FC<LayoutProps> = ({
               <Menu size={18} />
             </button>
 
-            {/* Mobile Official Brand Identity (Visible when sidebar is closed on small viewports) */}
-            <div
-              onClick={handleBrandClick}
-              className="flex items-center gap-2 lg:hidden cursor-pointer shrink-0 select-none"
-              title="Residoz"
-            >
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F5F1E8] to-white border border-[#D9DED7] p-1 flex items-center justify-center shadow-2xs">
-                <img
-                  src={logoTransparent}
-                  alt="Residoz"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <span className="font-black text-base text-[#17251D] tracking-tight">
-                Residoz
-              </span>
-            </div>
-
-            {/* Pill Search Input */}
-            <div className="relative flex items-center flex-1 max-w-md rounded-full bg-[#F5F1E8]/40 border border-[#D9DED7] hover:border-[#28513D]/40 focus-within:bg-white focus-within:border-[#28513D] focus-within:ring-2 focus-within:ring-[#28513D]/15 transition-all px-3.5 py-1.5 shadow-2xs">
+            {/* Pill Search Input (hidden on mobile view) */}
+            <div className="hidden md:flex relative items-center flex-1 max-w-md rounded-full bg-[#F5F1E8]/40 border border-[#D9DED7] hover:border-[#28513D]/40 focus-within:bg-white focus-within:border-[#28513D] focus-within:ring-2 focus-within:ring-[#28513D]/15 transition-all px-3.5 py-1.5 shadow-2xs">
               <Search size={16} className="text-slate-400 shrink-0 mr-2" />
               <input
                 type="text"
@@ -924,7 +913,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
               {/* Notifications Popover */}
               {showNotifications && (
-                <div className="absolute right-0 mt-2 w-80 bg-white border border-[#D9DED7] rounded-2xl shadow-xl shadow-slate-900/10 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="fixed left-4 right-4 top-[68px] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80 bg-white border border-[#D9DED7] rounded-2xl shadow-xl shadow-slate-900/10 z-[60] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
                   <div className="p-3.5 border-b border-[#D9DED7] flex items-center justify-between bg-[#F5F1E8]/40">
                     <span className="font-bold text-xs text-[#17251D]">Notifications</span>
                   </div>
@@ -982,7 +971,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
               {/* User Profile Popover */}
               {showProfileMenu && (
-                <div className="absolute right-0 mt-2 w-64 bg-white border border-[#D9DED7] rounded-2xl shadow-xl shadow-slate-900/10 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="fixed left-4 right-4 top-[68px] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-64 bg-white border border-[#D9DED7] rounded-2xl shadow-xl shadow-slate-900/10 z-[60] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
                   <div className="p-4 border-b border-[#D9DED7] bg-gradient-to-b from-[#F5F1E8]/60 to-white">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-[#F0D8C0] border border-[#D9DED7] text-[#28513D] font-bold text-sm flex items-center justify-center shrink-0 shadow-2xs">
@@ -1159,7 +1148,7 @@ export const Layout: React.FC<LayoutProps> = ({
           ref={mainContentRef}
           className="flex-1 overflow-y-auto bg-[#F5F1E8] px-4 sm:px-6 lg:px-7 py-4 sm:py-5 lg:py-6 custom-scrollbar"
         >
-          <div key={location.pathname} className="animate-page-enter min-h-full w-full">
+          <div className="animate-page-enter min-h-full w-full">
             {children ? children : <Outlet />}
           </div>
         </main>

@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import {
   Mail,
   Phone,
-  MapPin,
   ShieldCheck,
 } from "lucide-react";
 import logoImg from "../../../../assets/Logo.jpeg";
@@ -149,9 +148,26 @@ export const PublicFooter: React.FC = () => {
                   +91 98765 43210
                 </a>
               </li>
-              <li className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Pune, Maharashtra, India</span>
+              <li className="pt-0.5">
+                <span className="block text-xs text-gray-400">
+                  Proudly built in
+                </span>
+                <span className="mt-1 inline-flex items-center gap-2 text-sm text-gray-200 whitespace-nowrap">
+                  <svg
+                    viewBox="0 0 24 16"
+                    xmlns="http://www.w3.org/2000/svg"
+                    role="img"
+                    aria-label="India flag"
+                    className="w-4 h-[11px] rounded-[2px] shrink-0 ring-1 ring-white/15"
+                  >
+                    <rect width="24" height="5.34" y="0" fill="#FF9933" />
+                    <rect width="24" height="5.34" y="5.33" fill="#FFFFFF" />
+                    <rect width="24" height="5.34" y="10.66" fill="#138808" />
+                    <circle cx="12" cy="8" r="1.9" fill="none" stroke="#000080" strokeWidth="0.65" />
+                    <circle cx="12" cy="8" r="0.45" fill="#000080" />
+                  </svg>
+                  <span>Pune, Maharashtra</span>
+                </span>
               </li>
             </ul>
           </div>

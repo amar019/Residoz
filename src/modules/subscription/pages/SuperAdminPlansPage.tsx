@@ -43,7 +43,7 @@ export const SuperAdminPlansPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
 
   // Redux Subscription State
-  const { plans, isLoadingPlans, isProcessing } = useAppSelector(
+  const { plans, plansLastFetchedAt, isLoadingPlans, isProcessing } = useAppSelector(
     (state) => state.superAdminSubscription,
   );
 
@@ -52,7 +52,12 @@ export const SuperAdminPlansPage: React.FC = () => {
   };
 
   useEffect(() => {
-    loadData();
+    const now = Date.now();
+    const CACHE_TTL_MS = 60_000;
+    if (plans.length === 0 || !plansLastFetchedAt || now - plansLastFetchedAt > CACHE_TTL_MS) {
+      loadData();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch]);
 
   const handleCopySlug = (slug: string) => {

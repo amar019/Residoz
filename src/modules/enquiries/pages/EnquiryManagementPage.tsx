@@ -39,6 +39,8 @@ export const EnquiryManagementPage: React.FC = () => {
     summary,
     pagination,
     filters,
+    lastFetchedKey,
+    lastFetchedAt,
     isLoading,
     error,
   } = useAppSelector((state) => state.enquiry);
@@ -90,24 +92,35 @@ export const EnquiryManagementPage: React.FC = () => {
     };
   }, []);
 
-  // 2. Fetch enquiries list whenever filters or pagination change
+  // 2. Fetch enquiries list whenever filters or pagination change (skipping if valid cache exists)
+  const buildEnquiryQueryParams = useCallback(
+    () => ({
+      propertyId:
+        filters.propertyId !== "ALL" ? filters.propertyId : undefined,
+      status: filters.status !== "ALL" ? filters.status : undefined,
+      category: filters.category !== "ALL" ? filters.category : undefined,
+      priority: filters.priority !== "ALL" ? filters.priority : undefined,
+      search: filters.search.trim() ? filters.search.trim() : undefined,
+      page: filters.page,
+      limit: filters.limit,
+    }),
+    [filters],
+  );
+
   const loadEnquiries = useCallback(async () => {
-    await dispatch(
-      fetchEnquiriesThunk({
-        propertyId:
-          filters.propertyId !== "ALL" ? filters.propertyId : undefined,
-        status: filters.status !== "ALL" ? filters.status : undefined,
-        category: filters.category !== "ALL" ? filters.category : undefined,
-        priority: filters.priority !== "ALL" ? filters.priority : undefined,
-        search: filters.search.trim() ? filters.search.trim() : undefined,
-        page: filters.page,
-        limit: filters.limit,
-      }),
-    );
-  }, [dispatch, filters]);
+    await dispatch(fetchEnquiriesThunk(buildEnquiryQueryParams()));
+  }, [dispatch, buildEnquiryQueryParams]);
 
   useEffect(() => {
+    const cacheKey = JSON.stringify(buildEnquiryQueryParams());
+    const isFresh =
+      lastFetchedKey === cacheKey &&
+      lastFetchedAt !== null &&
+      Date.now() - lastFetchedAt < 60_000;
+    if (isFresh) return;
+
     loadEnquiries();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadEnquiries]);
 
   // Refresh handler

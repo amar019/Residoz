@@ -25,6 +25,7 @@ import {
   setStatusFilter,
   setPgTypeFilter,
   setSearchQuery,
+  setViewMode,
   clearPropertyMessages,
 } from "../propertySlice";
 import type {
@@ -54,14 +55,14 @@ export const PropertiesPage: React.FC = () => {
     statusFilter,
     pgTypeFilter,
     searchQuery,
+    viewMode,
+    lastFetchedKey,
+    lastFetchedAt,
     isLoading,
     isSubmitting,
     error,
     successMessage,
   } = useAppSelector((state) => state.property);
-
-  // View Mode: Grid Cards vs Data Table
-  const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
 
   // Modal States
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -72,21 +73,22 @@ export const PropertiesPage: React.FC = () => {
   const [activeProperty, setActiveProperty] = useState<Property | null>(null);
   const [togglingStatusId, setTogglingStatusId] = useState<string | null>(null);
 
-  // Load properties on mount and whenever filters change
+  // Load properties on mount and whenever filters change (skipping if valid cached data exists)
   useEffect(() => {
-    let isMounted = true;
-    (async () => {
-      await dispatch(
-        fetchPropertiesThunk({
-          status: statusFilter,
-          pgType: pgTypeFilter,
-        }),
-      );
-      if (!isMounted) return;
-    })();
-    return () => {
-      isMounted = false;
-    };
+    const cacheKey = `${statusFilter}::${pgTypeFilter}`;
+    const isFresh =
+      lastFetchedKey === cacheKey &&
+      lastFetchedAt !== null &&
+      Date.now() - lastFetchedAt < 60_000;
+    if (isFresh) return;
+
+    dispatch(
+      fetchPropertiesThunk({
+        status: statusFilter,
+        pgType: pgTypeFilter,
+      }),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, statusFilter, pgTypeFilter]);
 
   // Auto-dismiss success message after 4s
@@ -446,7 +448,7 @@ export const PropertiesPage: React.FC = () => {
           {/* Grid vs Table View Switcher */}
           <div className="flex items-center gap-1 bg-[#F5F1E8]/50 p-1 rounded-xl border border-[#D9DED7]">
             <button
-              onClick={() => setViewMode("grid")}
+              onClick={() => dispatch(setViewMode("grid"))}
               className={`p-1.5 rounded-lg transition cursor-pointer ${viewMode === "grid"
                   ? "bg-white text-[#28513D] shadow-2xs border border-[#D9DED7]"
                   : "text-slate-400 hover:text-slate-700"
@@ -456,7 +458,7 @@ export const PropertiesPage: React.FC = () => {
               <LayoutGrid size={15} />
             </button>
             <button
-              onClick={() => setViewMode("table")}
+              onClick={() => dispatch(setViewMode("table"))}
               className={`p-1.5 rounded-lg transition cursor-pointer ${viewMode === "table"
                   ? "bg-white text-[#28513D] shadow-2xs border border-[#D9DED7]"
                   : "text-slate-400 hover:text-slate-700"

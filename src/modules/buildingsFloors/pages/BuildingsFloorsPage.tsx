@@ -78,14 +78,14 @@ export const BuildingsFloorsPage: React.FC = () => {
       const res = await getPropertiesAPI();
       if (res.success && Array.isArray(res.data)) {
         setProperties(res.data);
-        if (!selectedPropertyId && res.data.length > 0) {
-          setSelectedPropertyId(res.data[0]._id);
+        if (res.data.length > 0) {
+          setSelectedPropertyId((prev) => prev || res.data[0]._id);
         }
       }
     } catch (err) {
       console.error("Failed to load properties:", err);
     }
-  }, [selectedPropertyId]);
+  }, []);
 
   // 2. Fetch buildings
   const loadBuildings = useCallback(async (propertyId?: string) => {

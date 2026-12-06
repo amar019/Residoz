@@ -19,6 +19,8 @@ export interface AnnouncementState {
   announcements: Announcement[];
   pagination: AnnouncementPagination;
   filters: AnnouncementQueryParams;
+  lastFetchedKey: string | null;
+  lastFetchedAt: number | null;
   isLoading: boolean;
   isActionLoading: boolean;
   error: string | null;
@@ -46,6 +48,8 @@ const initialState: AnnouncementState = {
   announcements: [],
   pagination: initialPagination,
   filters: initialFilters,
+  lastFetchedKey: null,
+  lastFetchedAt: null,
   isLoading: false,
   isActionLoading: false,
   error: null,
@@ -162,6 +166,11 @@ const announcementSlice = createSlice({
         state.isLoading = false;
         state.announcements = action.payload.announcements;
         state.pagination = action.payload.pagination;
+        state.lastFetchedKey = JSON.stringify({
+          ...state.filters,
+          ...(action.meta.arg || {}),
+        });
+        state.lastFetchedAt = Date.now();
       })
       .addCase(fetchPgAnnouncementsThunk.rejected, (state, action) => {
         state.isLoading = false;

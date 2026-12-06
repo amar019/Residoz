@@ -21,6 +21,9 @@ export interface SubscriptionState {
   paymentIntent: PaymentIntentData | null;
   history: SubscriptionPaymentHistoryItem[];
   selectedPlan: SubscriptionPlan | null;
+  statusLastFetchedAt: number | null;
+  plansLastFetchedAt: number | null;
+  historyLastFetchedAt: number | null;
   isLoading: boolean;
   isSubmittingPayment: boolean;
   error: string | null;
@@ -33,6 +36,9 @@ const initialState: SubscriptionState = {
   paymentIntent: null,
   history: [],
   selectedPlan: null,
+  statusLastFetchedAt: null,
+  plansLastFetchedAt: null,
+  historyLastFetchedAt: null,
   isLoading: false,
   isSubmittingPayment: false,
   error: null,
@@ -127,6 +133,7 @@ export const subscriptionSlice = createSlice({
       .addCase(fetchSubscriptionStatusThunk.fulfilled, (state, action) => {
         state.isLoading = false;
         state.statusData = action.payload;
+        state.statusLastFetchedAt = Date.now();
       })
       .addCase(fetchSubscriptionStatusThunk.rejected, (state, action) => {
         state.isLoading = false;
@@ -141,6 +148,7 @@ export const subscriptionSlice = createSlice({
       .addCase(fetchSubscriptionPlansThunk.fulfilled, (state, action) => {
         state.isLoading = false;
         state.plans = action.payload;
+        state.plansLastFetchedAt = Date.now();
       })
       .addCase(fetchSubscriptionPlansThunk.rejected, (state, action) => {
         state.isLoading = false;
@@ -187,6 +195,7 @@ export const subscriptionSlice = createSlice({
       .addCase(fetchPaymentHistoryThunk.fulfilled, (state, action) => {
         state.isLoading = false;
         state.history = action.payload;
+        state.historyLastFetchedAt = Date.now();
       })
       .addCase(fetchPaymentHistoryThunk.rejected, (state, action) => {
         state.isLoading = false;

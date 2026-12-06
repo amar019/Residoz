@@ -41,6 +41,8 @@ export const AnnouncementsPage: React.FC = () => {
     announcements,
     pagination,
     filters,
+    lastFetchedKey,
+    lastFetchedAt,
     isLoading,
     isActionLoading,
   } = useAppSelector((state) => state.announcements);
@@ -72,13 +74,21 @@ export const AnnouncementsPage: React.FC = () => {
     };
   }, []);
 
-  // Fetch announcements whenever filters or pagination changes
+  // Fetch announcements whenever filters or pagination changes (skipping if valid cached data exists)
   const loadAnnouncements = useCallback(() => {
     dispatch(fetchPgAnnouncementsThunk(filters));
   }, [dispatch, filters]);
 
   useEffect(() => {
+    const cacheKey = JSON.stringify(filters);
+    const isFresh =
+      lastFetchedKey === cacheKey &&
+      lastFetchedAt !== null &&
+      Date.now() - lastFetchedAt < 60_000;
+    if (isFresh) return;
+
     loadAnnouncements();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadAnnouncements]);
 
   // Statistics calculation for KPI cards

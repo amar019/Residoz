@@ -175,6 +175,8 @@ export default function ResidentDirectoryPage() {
     residents,
     selectedResident,
     statusFilter,
+    residentsLastFetchedKey,
+    residentsLastFetchedAt,
     isLoading,
     isSubmitting,
     error,
@@ -286,8 +288,17 @@ export default function ResidentDirectoryPage() {
   }, []);
 
   useEffect(() => {
-    dispatch(fetchPgUsersThunk(statusFilter === "ALL" ? undefined : statusFilter));
+    const filterArg = statusFilter === "ALL" ? undefined : statusFilter;
+    const cacheKey = filterArg || "ALL";
+    const isFresh =
+      residentsLastFetchedKey === cacheKey &&
+      residentsLastFetchedAt !== null &&
+      Date.now() - residentsLastFetchedAt < 60_000;
+    if (!isFresh) {
+      dispatch(fetchPgUsersThunk(filterArg));
+    }
     loadOccupancyData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, statusFilter, loadOccupancyData]);
 
   // Lookup map of rooms

@@ -283,6 +283,10 @@ export const invalidateCacheTags = (
 ) => {
   if (storeDispatch) {
     storeDispatch(residozApi.util.invalidateTags(tags as any));
+    if (tags.some((t) => t === "beds" || t === "deposits" || t === "properties")) {
+      storeDispatch({ type: "dashboard/invalidateDashboardCache" });
+      storeDispatch({ type: "property/invalidatePropertiesCache" });
+    }
   }
 
   // Also broadcast event so mounted pages re-fetch immediately

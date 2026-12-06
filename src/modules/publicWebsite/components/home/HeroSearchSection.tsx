@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useGetPublicLocationsQuery } from "../../api/publicPgApi";
 import { deduplicateCities } from "../../utils/locationUtils";
-import heroImg from "../../../../assets/Boys.png";
+import heroImg from "../../../../assets/Boys2.png";
 import { HeroWaveDivider } from "./HeroWaveDivider";
 
 export const HeroSearchSection: React.FC = () => {
@@ -71,81 +71,69 @@ export const HeroSearchSection: React.FC = () => {
   };
 
   return (
-    <section className="relative w-full bg-[#F7EEE5] pt-5 pb-12 sm:pt-7 sm:pb-14 lg:pt-4 lg:pb-12 overflow-x-clip">
-      {/* Background Decorative Layer */}
+    <section className="relative w-full bg-[#F8FFFB] pt-5 pb-10 sm:pt-7 sm:pb-12 lg:pt-6 lg:pb-10 overflow-x-clip">
+      {/* Subtle Abstract Gradient & Curved Backdrop */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-br from-[#F8FFFB] via-[#F8FFFB] to-[#DDF5EA]/35"
+        />
         <svg
           className="hidden lg:block absolute inset-0 w-full h-full pointer-events-none"
           xmlns="http://www.w3.org/2000/svg"
           preserveAspectRatio="none"
         >
-          {/* Subtle Delicate Curved Loops */}
           <path
-            d="M 120,40 C 380,-30 620,10 580,180 C 540,320 320,260 380,140 C 440,20 680,60 780,240"
-            stroke="#28513D"
-            strokeOpacity="0.09"
+            d="M -40,120 C 220,10 520,40 680,220 C 820,380 1080,440 1480,260"
+            stroke="#087A50"
+            strokeOpacity="0.08"
             strokeWidth="1.5"
             fill="none"
           />
-          <line
-            x1="-80"
-            y1="140"
-            x2="680"
-            y2="520"
-            stroke="#28513D"
+          <path
+            d="M 160,520 C 440,360 760,460 1040,340 C 1220,260 1360,290 1480,350"
+            stroke="#124C38"
             strokeOpacity="0.06"
-            strokeWidth="1.5"
-          />
-          <circle
-            cx="140"
-            cy="160"
-            r="240"
-            fill="#E7EEE8"
-            fillOpacity="0.4"
-            className="blur-3xl"
+            strokeWidth="1.25"
+            fill="none"
           />
         </svg>
-
-        {/* Decorative Sage Blob Behind the Arch (Desktop) */}
-        <div className="hidden lg:block absolute top-2 right-0 lg:right-6 w-[540px] h-[540px] bg-[#D7E4D9]/80 rounded-full blur-2xl pointer-events-none" />
-        <div className="hidden lg:block absolute top-8 right-10 w-[260px] h-[260px] rounded-full border border-[#28513D]/10 pointer-events-none" />
       </div>
 
       {/* Main Content Container */}
       <div className="relative z-20 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-8 lg:gap-10 xl:gap-14 lg:min-h-[580px]">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-6 xl:gap-10 lg:min-h-[480px] xl:min-h-[520px]">
 
-          {/* ================= LEFT CONTENT COLUMN (~54%) ================= */}
-          <div className="w-full lg:w-[54%] space-y-3.5 sm:space-y-4 lg:space-y-5 xl:space-y-6 text-left">
+          {/* ================= LEFT CONTENT COLUMN (~46%) ================= */}
+          <div className="w-full lg:w-[46%] flex flex-col justify-center text-left">
 
             {/* A. Pill Badge: VERIFIED PG & CO-LIVING */}
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full text-[10.5px] min-[375px]:text-[11px] sm:text-xs font-bold bg-[#EAF2EC]/85 lg:bg-[#E7EEE8] text-[#245640] lg:text-[#19382A] border border-[#245640]/20 lg:border-[#28513D]/15 shadow-2xs">
-              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#245640] lg:text-[#28513D] shrink-0" />
-              <span className="tracking-wider">VERIFIED PG &amp; CO-LIVING</span>
+            <div className="inline-flex self-start items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-[#DDF5EA] text-[#124C38] border border-[#087A50]/20 shadow-2xs mb-4 sm:mb-5">
+              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#087A50] shrink-0" />
+              <span className="tracking-wider uppercase">VERIFIED PG &amp; CO-LIVING</span>
             </div>
 
-            {/* B. Main Heading */}
-            <h1 className="text-[31px] min-[375px]:text-[35px] min-[414px]:text-[38px] sm:text-5xl md:text-6xl lg:text-[58px] xl:text-[66px] font-black tracking-tight font-display text-[#172B25] lg:text-[#17251D] leading-[1.08]">
+            {/* B. Main Heading (Stronger hierarchy, clean without underline) */}
+            <h1 className="text-[34px] min-[375px]:text-[38px] min-[414px]:text-[42px] sm:text-5xl lg:text-[54px] xl:text-[62px] font-black tracking-tight font-display text-[#172923] leading-[1.06]">
               Find Your Perfect <br />
-              <span className="text-[#245640] lg:text-[#28513D]">PG Stay</span>
+              <span className="text-[#087A50]">PG Stay</span>
             </h1>
 
             {/* C. Supporting Description */}
-            <p className="text-[14px] min-[375px]:text-[15px] sm:text-base text-[#718096] lg:text-[#64748B] leading-[1.6] max-w-md lg:max-w-lg">
+            <p className="mt-4 sm:mt-5 text-[14.5px] sm:text-base lg:text-[17px] text-[#64748B] leading-[1.6] max-w-md lg:max-w-[460px]">
               Discover verified PGs with modern amenities, comfortable living and transparent pricing.
             </p>
 
-            {/* D. Clean Minimal Search Bar (Only Location Input & Green Search Button) */}
+            {/* D. Compact Wide White Search Bar */}
             <form
               onSubmit={handleSearch}
               ref={searchFormRef}
-              className="relative bg-white rounded-2xl lg:rounded-full p-1.5 pl-3.5 sm:pl-5 shadow-[0_8px_24px_rgba(23,43,37,0.06)] lg:shadow-lg lg:shadow-black/5 border border-[#DDE6DF] lg:border-[#D9DED7] hover:border-[#245640]/35 lg:hover:border-[#28513D]/30 focus-within:border-[#245640] focus-within:ring-4 focus-within:ring-[#245640]/10 transition-all duration-200 flex items-center gap-2 sm:gap-3 w-full max-w-lg lg:max-w-xl"
+              className="mt-6 sm:mt-7 relative bg-white rounded-full p-1.5 pl-4 sm:pl-5 shadow-[0_10px_28px_rgba(18,76,56,0.08)] border border-[#DDF5EA] hover:border-[#087A50]/35 focus-within:border-[#087A50] focus-within:ring-4 focus-within:ring-[#087A50]/10 transition-all duration-200 flex items-center gap-2.5 w-full max-w-lg lg:max-w-[520px]"
             >
-              {/* Location Pin Icon */}
-              <MapPin className="w-5 h-5 text-[#245640] lg:text-[#28513D] shrink-0" />
+              {/* Green Location Pin Icon */}
+              <MapPin className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-[#087A50] shrink-0" />
 
-              {/* Location Search Input (16px prevents iOS focus zoom) */}
+              {/* Location Search Input */}
               <input
                 type="text"
                 value={location}
@@ -156,25 +144,25 @@ export const HeroSearchSection: React.FC = () => {
                 onFocus={() => setShowLocationDropdown(true)}
                 placeholder="Search city or locality"
                 aria-label="Search city or locality"
-                className="flex-1 bg-transparent text-base font-medium text-[#172B25] lg:text-[#17251D] placeholder:text-[#718096] lg:placeholder:text-[#64748B] focus:outline-hidden py-2.5 lg:py-2 min-w-0"
+                className="flex-1 bg-transparent text-sm sm:text-[15px] font-medium text-[#172923] placeholder:text-[#64748B] focus:outline-hidden py-1.5 min-w-0"
               />
 
-              {/* Faint Hairline Divider */}
-              <div className="w-px h-6 bg-[#D9DED7] shrink-0 hidden sm:block mr-0.5" />
+              {/* Subtle Divider */}
+              <div className="w-px h-5 bg-[#E2E8F0] shrink-0 hidden sm:block" />
 
-              {/* Right Dark Green Search Icon Button */}
+              {/* Circular Emerald Search Button */}
               <button
                 type="submit"
                 aria-label="Search PGs"
-                className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl lg:rounded-full bg-[#245640] hover:bg-[#17452F] lg:bg-[#28513D] lg:hover:bg-[#19382A] text-white flex items-center justify-center shrink-0 shadow-sm lg:shadow-md active:scale-95 transition-all cursor-pointer"
+                className="w-10 h-10 rounded-full bg-[#087A50] hover:bg-[#124C38] text-white flex items-center justify-center shrink-0 shadow-xs active:scale-95 transition-all cursor-pointer"
               >
-                <Search className="w-5 h-5 text-white" />
+                <Search className="w-[18px] h-[18px] text-white" />
               </button>
 
               {/* Autocomplete Suggestions Dropdown (Deduplicated) */}
               {showLocationDropdown && filteredCities.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-2.5 bg-white rounded-2xl shadow-[0_20px_50px_rgba(23,43,37,0.16)] border border-[#DDE6DF] lg:border-[#D9DED7] py-2 z-50 max-h-60 overflow-y-auto overscroll-contain custom-scrollbar animate-page-enter">
-                  <div className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#718096]">
+                <div className="absolute top-full left-0 right-0 mt-2.5 bg-white rounded-2xl shadow-[0_20px_50px_rgba(18,76,56,0.14)] border border-[#DDF5EA] py-2 z-50 max-h-60 overflow-y-auto overscroll-contain custom-scrollbar animate-page-enter">
+                  <div className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                     Popular Locations
                   </div>
                   {filteredCities.map((item, idx) => (
@@ -182,18 +170,18 @@ export const HeroSearchSection: React.FC = () => {
                       key={`${item.city}-${idx}`}
                       type="button"
                       onClick={() => handleCitySelect(item.city)}
-                      className="w-full text-left px-4 py-3 min-h-[44px] text-xs sm:text-sm font-bold text-[#172B25] hover:bg-[#EAF2EC]/70 lg:hover:bg-[#F5F1E8] hover:text-[#245640] lg:hover:text-[#28513D] flex items-center justify-between transition-colors"
+                      className="w-full text-left px-4 py-3 min-h-[44px] text-xs sm:text-sm font-bold text-[#172923] hover:bg-[#DDF5EA]/65 hover:text-[#124C38] flex items-center justify-between transition-colors"
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
-                        <MapPin className="w-3.5 h-3.5 text-[#245640] lg:text-[#28513D] shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-[#087A50] shrink-0" />
                         <span className="truncate">{item.city}</span>
                       </span>
                       {item.count !== undefined && item.count > 0 ? (
-                        <span className="text-[10px] font-semibold text-[#245640] lg:text-[#28513D] bg-[#EAF2EC] lg:bg-[#E7EEE8] px-2 py-0.5 rounded-full shrink-0 ml-2">
+                        <span className="text-[10px] font-semibold text-[#124C38] bg-[#DDF5EA] px-2 py-0.5 rounded-full shrink-0 ml-2">
                           {item.count} PGs
                         </span>
                       ) : (
-                        <span className="text-[10px] font-semibold text-gray-400 bg-gray-50 px-2 py-0.5 rounded-md shrink-0 ml-2">
+                        <span className="text-[10px] font-semibold text-[#64748B] bg-[#F8FFFB] px-2 py-0.5 rounded-md shrink-0 ml-2">
                           Select
                         </span>
                       )}
@@ -204,60 +192,66 @@ export const HeroSearchSection: React.FC = () => {
             </form>
 
             {/* E. Trust Indicators */}
-            <div className="grid grid-cols-3 gap-1.5 min-[375px]:gap-2.5 sm:flex sm:items-center sm:gap-7 pt-1 text-xs font-bold text-[#172B25] lg:text-[#17251D]">
+            <div className="mt-6 sm:mt-7 grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-5 text-xs font-bold text-[#172923]">
               {/* Item 1: Verified Properties */}
-              <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-                <ShieldCheck className="w-4 h-4 min-[375px]:w-[18px] min-[375px]:h-[18px] sm:w-6 sm:h-6 text-[#17452F] lg:text-[#28513D] shrink-0 stroke-[2] lg:stroke-[1.75]" />
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <ShieldCheck className="w-[18px] h-[18px] text-[#087A50] shrink-0 stroke-[2]" />
                 <div className="flex flex-col leading-[1.2] min-w-0">
-                  <span className="text-[10.5px] min-[375px]:text-[11.5px] sm:text-[13px] font-bold text-[#172B25] lg:text-[#17251D] truncate">Verified</span>
-                  <span className="text-[10.5px] min-[375px]:text-[11.5px] sm:text-[13px] font-bold text-[#172B25] lg:text-[#17251D] truncate">Properties</span>
+                  <span className="text-[11px] sm:text-[13px] font-bold text-[#172923] truncate">Verified</span>
+                  <span className="text-[11px] sm:text-[13px] font-bold text-[#172923] truncate">Properties</span>
                 </div>
               </div>
 
-              {/* Vertical Divider */}
-              <div className="h-6 w-px bg-[#D9DED7] hidden sm:block" />
+              {/* Subtle Separator */}
+              <div className="h-6 w-px bg-[#CBD5E1]/70 hidden sm:block shrink-0" />
 
               {/* Item 2: Zero Brokerage */}
-              <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-                <Zap className="w-4 h-4 min-[375px]:w-[18px] min-[375px]:h-[18px] sm:w-6 sm:h-6 text-[#17452F] lg:text-[#28513D] shrink-0 stroke-[2] lg:stroke-[1.75]" />
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <Zap className="w-[18px] h-[18px] text-[#087A50] shrink-0 stroke-[2]" />
                 <div className="flex flex-col leading-[1.2] min-w-0">
-                  <span className="text-[10.5px] min-[375px]:text-[11.5px] sm:text-[13px] font-bold text-[#172B25] lg:text-[#17251D] truncate">Zero</span>
-                  <span className="text-[10.5px] min-[375px]:text-[11.5px] sm:text-[13px] font-bold text-[#172B25] lg:text-[#17251D] truncate">Brokerage</span>
+                  <span className="text-[11px] sm:text-[13px] font-bold text-[#172923] truncate">Zero</span>
+                  <span className="text-[11px] sm:text-[13px] font-bold text-[#172923] truncate">Brokerage</span>
                 </div>
               </div>
 
-              {/* Vertical Divider */}
-              <div className="h-6 w-px bg-[#D9DED7] hidden sm:block" />
+              {/* Subtle Separator */}
+              <div className="h-6 w-px bg-[#CBD5E1]/70 hidden sm:block shrink-0" />
 
               {/* Item 3: Easy Enquiry */}
-              <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-                <Home className="w-4 h-4 min-[375px]:w-[18px] min-[375px]:h-[18px] sm:w-6 sm:h-6 text-[#17452F] lg:text-[#28513D] shrink-0 stroke-[2] lg:stroke-[1.75]" />
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <Home className="w-[18px] h-[18px] text-[#087A50] shrink-0 stroke-[2]" />
                 <div className="flex flex-col sm:flex-row leading-[1.2] min-w-0">
-                  <span className="text-[10.5px] min-[375px]:text-[11.5px] sm:text-[13px] font-bold text-[#172B25] lg:text-[#17251D] truncate">Easy</span>
-                  <span className="text-[10.5px] min-[375px]:text-[11.5px] sm:text-[13px] font-bold text-[#172B25] lg:text-[#17251D] sm:ml-1 truncate">Enquiry</span>
+                  <span className="text-[11px] sm:text-[13px] font-bold text-[#172923] truncate">Easy</span>
+                  <span className="text-[11px] sm:text-[13px] font-bold text-[#172923] sm:ml-1 truncate">Enquiry</span>
                 </div>
               </div>
             </div>
 
           </div>
 
-          {/* ================= RIGHT INTEGRATED BEDROOM ARCH COLUMN (~46%) ================= */}
-          <div className="w-full lg:w-[46%] relative flex items-center justify-center lg:justify-end">
-            {/* Soft Organic Halo Behind Mobile Hero Image */}
+          {/* ================= RIGHT GROUP VISUAL COLUMN (~54%) ================= */}
+          <div className="w-full lg:w-[54%] relative flex items-center justify-center lg:justify-end">
+            {/* Large Soft Mint-Green Circular Background Behind the People */}
             <div
               aria-hidden="true"
-              className="lg:hidden absolute -inset-2 sm:inset-x-8 bg-gradient-to-tr from-[#EAF2EC] via-[#DCEAE0]/80 to-[#EAF2EC]/40 rounded-tl-[88px] rounded-tr-[32px] rounded-br-[88px] rounded-bl-[32px] blur-md opacity-90 pointer-events-none"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 lg:left-auto lg:right-4 lg:translate-x-0 w-[300px] h-[300px] min-[400px]:w-[350px] min-[400px]:h-[350px] sm:w-[440px] sm:h-[440px] lg:w-[490px] lg:h-[490px] xl:w-[540px] xl:h-[540px] rounded-full bg-gradient-to-br from-[#DDF5EA] via-[#DDF5EA]/85 to-[#E9FAF2] pointer-events-none"
             />
 
-            {/* Hero Image Container: Asymmetric Organic Shape on Mobile, Preserved Arch on Desktop */}
-            <div className="relative w-full max-w-[400px] sm:max-w-[460px] lg:max-w-[450px] xl:max-w-[500px] aspect-[4/3] sm:aspect-[16/11] lg:aspect-auto lg:h-[480px] xl:h-[520px] rounded-tl-[84px] rounded-tr-[28px] rounded-br-[84px] rounded-bl-[28px] lg:rounded-t-[270px] lg:rounded-b-[48px] overflow-hidden border border-[#E2ECE5] lg:border-0 shadow-[0_18px_40px_rgba(23,69,47,0.12)] lg:shadow-2xl lg:shadow-emerald-950/15 z-10 group bg-[#EAF2EC]">
+            {/* Large Prominent Borderless Group Image */}
+            <div className="relative w-full max-w-[500px] sm:max-w-[580px] lg:max-w-none lg:w-[104%] xl:w-[106%] lg:-mr-2 z-10">
               <img
                 src={heroImg}
-                alt="Happy residents in a modern Residoz PG stay"
-                className="w-full h-full object-cover object-[50%_18%] lg:object-center group-hover:scale-102 transition-transform duration-700 ease-out"
+                alt="Happy Residoz PG residents smiling together"
+                fetchPriority="high"
+                decoding="async"
+                className="w-full h-auto max-h-[380px] sm:max-h-[450px] lg:max-h-[540px] xl:max-h-[580px] object-contain object-bottom mx-auto block select-none"
+                style={{
+                  maskImage:
+                    "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 94%, transparent 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 94%, transparent 100%)",
+                }}
               />
-              {/* Subtle Bottom Scrim for Polish */}
-              <div className="lg:hidden absolute inset-0 bg-gradient-to-t from-[#17452F]/12 via-transparent to-transparent pointer-events-none" />
             </div>
           </div>
 
