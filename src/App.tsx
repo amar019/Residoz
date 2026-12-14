@@ -22,7 +22,7 @@ import PgSubscriptionPage from './modules/subscription/pages/PgSubscriptionPage'
 import SuperAdminPaymentsPage from './modules/subscription/pages/SuperAdminPaymentsPage'
 import SuperAdminTenantSubscriptionsPage from './modules/subscription/pages/SuperAdminTenantSubscriptionsPage'
 import SuperAdminPlansPage from './modules/subscription/pages/SuperAdminPlansPage'
-import SuspensionNoticeScreen from './modules/resident/pages/SuspensionNoticeScreen'
+
 import Layout from './components/Layout/Layout'
 import { PublicLayout } from './modules/publicWebsite/components/layout/PublicLayout'
 import HomePage from './modules/publicWebsite/pages/HomePage'
@@ -155,8 +155,7 @@ function App() {
         <Route path="/admin/subscriptions/plans" element={<SuperAdminPlansPage />} />
       </Route>
 
-      {/* Suspended Resident Notice Screen */}
-      <Route path="/suspended" element={<SuspensionNoticeScreen />} />
+
 
       <Route
         path="*"
