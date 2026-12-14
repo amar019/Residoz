@@ -3,23 +3,12 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import {
   User,
   Building2,
-  Phone,
-  Calendar,
-  MapPin,
-  Edit3,
   CheckCircle,
   AlertCircle,
-  RefreshCw,
-  HeartHandshake,
-  Shield,
-  Layers,
-  DoorOpen,
-  BedDouble,
-  ArrowRight,
   Sliders,
   CreditCard,
+  X,
 } from "lucide-react";
-import { Modal } from "../../../components/common/Modal";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import {
   fetchCurrentUserThunk,
@@ -33,21 +22,22 @@ import {
   clearPgAdminMessages,
 } from "../../pgAdmin/pgAdminSlice";
 import type { UpdateProfileDTO, UpdatePgTenantDTO } from "../../../types/management.types";
+import { ProfileTabView } from "../components/ProfileTabView";
+import { OrganizationTabView } from "../components/OrganizationTabView";
+import { EditPgModal, EditProfileModal } from "../components/SettingsModals";
 
 export default function SettingsPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Active tab state: 'profile' | 'organization'
+  // Active tab derived directly from URL query param ('profile' | 'organization')
   const tabParam = searchParams.get("tab");
-  const [activeTab, setActiveTab] = useState<"profile" | "organization">(
-    tabParam === "organization" ? "organization" : "profile"
-  );
+  const activeTab: "profile" | "organization" =
+    tabParam === "organization" ? "organization" : "profile";
 
   // Sync tab with URL
   const handleTabChange = (tab: "profile" | "organization") => {
-    setActiveTab(tab);
     setSearchParams({ tab });
   };
 
@@ -57,7 +47,6 @@ export default function SettingsPage() {
     currentUser,
     profile,
     tenant,
-    isLoading: isProfileLoading,
     isUpdating: isProfileUpdating,
     error: profileError,
     successMessage: profileSuccess,
@@ -66,7 +55,6 @@ export default function SettingsPage() {
   // PG Tenant state from pgAdmin slice
   const {
     pgTenant,
-    isLoading: isPgLoading,
     isSubmitting: isPgSubmitting,
     error: pgError,
     successMessage: pgSuccess,
@@ -99,45 +87,40 @@ export default function SettingsPage() {
     dispatch(fetchPgMeThunk());
   }, [dispatch]);
 
-  // Sync profile form data
-  useEffect(() => {
-    if (profile) {
-      setProfileFormData({
-        firstName: profile.firstName || "",
-        lastName: profile.lastName || "",
-        gender: profile.gender || "MALE",
-        dateOfBirth: profile.dateOfBirth ? profile.dateOfBirth.split("T")[0] : "",
-        address: {
-          street: profile.address?.street || "",
-          city: profile.address?.city || "",
-          state: profile.address?.state || "",
-          zipCode: profile.address?.zipCode || "",
-        },
-        emergencyContact: {
-          name: profile.emergencyContact?.name || "",
-          phone: profile.emergencyContact?.phone || "",
-          relationship: profile.emergencyContact?.relationship || "",
-        },
-        profilePhoto: profile.profilePhoto || "",
-      });
-    }
-  }, [profile]);
+  const openEditProfileModal = () => {
+    setProfileFormData({
+      firstName: profile?.firstName || "",
+      lastName: profile?.lastName || "",
+      gender: profile?.gender || "MALE",
+      dateOfBirth: profile?.dateOfBirth ? profile.dateOfBirth.split("T")[0] : "",
+      address: {
+        street: profile?.address?.street || "",
+        city: profile?.address?.city || "",
+        state: profile?.address?.state || "",
+        zipCode: profile?.address?.zipCode || "",
+      },
+      emergencyContact: {
+        name: profile?.emergencyContact?.name || "",
+        phone: profile?.emergencyContact?.phone || "",
+        relationship: profile?.emergencyContact?.relationship || "",
+      },
+      profilePhoto: profile?.profilePhoto || "",
+    });
+    setIsEditProfileModalOpen(true);
+  };
 
-  // Sync PG tenant form data
-  useEffect(() => {
+  const openEditPgModal = () => {
     const activeTenant = pgTenant || tenant;
-    if (activeTenant) {
-      setPgFormData({
-        name: activeTenant.name || "",
-        contactMobile: activeTenant.contactMobile || "",
-      });
-    }
-  }, [pgTenant, tenant]);
+    setPgFormData({
+      name: activeTenant?.name || "",
+      contactMobile: activeTenant?.contactMobile || "",
+    });
+    setIsEditPgModalOpen(true);
+  };
 
-  const handleRefresh = () => {
-    dispatch(fetchCurrentUserThunk());
-    dispatch(fetchMyTenantThunk());
-    dispatch(fetchPgMeThunk());
+  const handleDismissMessages = () => {
+    dispatch(clearProfileMessages());
+    dispatch(clearPgAdminMessages());
   };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -165,691 +148,157 @@ export default function SettingsPage() {
     : displayedUser?.mobile || "Administrator";
 
   const effectiveTenant = pgTenant || tenant;
+  const successAlert = profileSuccess || pgSuccess;
+  const errorAlert = profileError || pgError;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-200">
+    <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6 pb-6 sm:pb-2 animate-in fade-in duration-200">
       {/* Top Page Header */}
-      <div className="p-6 bg-white rounded-3xl border border-[#D9DED7] shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#28513D] flex items-center justify-center text-white shadow-lg shadow-[#28513D]/20 shrink-0">
-              <Sliders size={22} />
+      <div className="p-4 sm:p-6 bg-white rounded-2xl sm:rounded-3xl border border-[#D9DED7] shadow-2xs space-y-3.5 sm:space-y-4">
+        <div className="flex items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-[#28513D] flex items-center justify-center text-white shadow-lg shadow-[#28513D]/20 shrink-0">
+              <Sliders size={18} className="sm:w-[22px] sm:h-[22px]" />
             </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-black text-[#17251D] tracking-tight leading-none">
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-2xl font-black text-[#17251D] tracking-tight leading-tight truncate">
                 Settings & Administration
               </h1>
-              <p className="text-xs text-slate-500 mt-1">
-                Manage your administrator account, contact information, and PG organization branch settings.
+              <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 line-clamp-2">
+                Manage your administrator account, contact details, and PG branch settings.
               </p>
             </div>
           </div>
+        </div>
 
-          <div className="flex items-center gap-2.5">
+        {/* Navigation Tabs: Segmented control fits 320px+ mobile viewports cleanly */}
+        <div className="pt-2.5 border-t border-[#D9DED7]">
+          <div
+            role="tablist"
+            aria-label="Settings sections"
+            className="grid grid-cols-3 sm:inline-flex gap-1 p-1 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7]"
+          >
             <button
-              onClick={handleRefresh}
-              disabled={isProfileLoading || isPgLoading}
-              className="h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-[#17251D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-              title="Refresh settings"
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "profile"}
+              onClick={() => handleTabChange("profile")}
+              className={`min-h-[40px] sm:min-h-[38px] px-2 sm:px-4 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap transition cursor-pointer ${
+                activeTab === "profile"
+                  ? "bg-[#28513D] text-white shadow-xs shadow-[#28513D]/20"
+                  : "text-slate-600 hover:text-[#17251D] hover:bg-white/60"
+              }`}
             >
-              <RefreshCw
-                size={14}
-                className={isProfileLoading || isPgLoading ? "animate-spin text-[#28513D]" : ""}
-              />
-              <span>Refresh</span>
+              <User size={14} className="shrink-0" />
+              <span className="sm:hidden">Profile</span>
+              <span className="hidden sm:inline">Admin Profile & Account</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "organization"}
+              onClick={() => handleTabChange("organization")}
+              className={`min-h-[40px] sm:min-h-[38px] px-2 sm:px-4 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap transition cursor-pointer ${
+                activeTab === "organization"
+                  ? "bg-[#28513D] text-white shadow-xs shadow-[#28513D]/20"
+                  : "text-slate-600 hover:text-[#17251D] hover:bg-white/60"
+              }`}
+            >
+              <Building2 size={14} className="shrink-0" />
+              <span className="sm:hidden">PG Branch</span>
+              <span className="hidden sm:inline">PG Organization & Branch</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate("/subscription")}
+              className="min-h-[40px] sm:min-h-[38px] px-2 sm:px-4 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap transition cursor-pointer text-slate-600 hover:text-[#17251D] hover:bg-white/60"
+            >
+              <CreditCard size={14} className="shrink-0" />
+              <span className="sm:hidden">Billing</span>
+              <span className="hidden sm:inline">Subscription & Billing</span>
             </button>
           </div>
         </div>
-
-        {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 pt-2 border-t border-[#D9DED7]">
-          <button
-            onClick={() => handleTabChange("profile")}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              activeTab === "profile"
-                ? "bg-[#28513D] text-white shadow-xs shadow-[#28513D]/20"
-                : "text-slate-600 hover:text-[#17251D] hover:bg-[#F5F1E8]"
-            }`}
-          >
-            <User size={15} />
-            <span>Admin Profile & Account</span>
-          </button>
-
-          <button
-            onClick={() => handleTabChange("organization")}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              activeTab === "organization"
-                ? "bg-[#28513D] text-white shadow-xs shadow-[#28513D]/20"
-                : "text-slate-600 hover:text-[#17251D] hover:bg-[#F5F1E8]"
-            }`}
-          >
-            <Building2 size={15} />
-            <span>PG Organization & Branch</span>
-          </button>
-
-          <button
-            onClick={() => navigate("/subscription")}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer text-slate-600 hover:text-[#17251D] hover:bg-[#F5F1E8]"
-          >
-            <CreditCard size={15} />
-            <span>Subscription & Billing</span>
-          </button>
-        </div>
       </div>
 
-      {/* Messages */}
-      {(profileSuccess || pgSuccess) && (
-        <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] text-xs flex items-center gap-2 shadow-2xs animate-in fade-in">
-          <CheckCircle size={16} className="flex-shrink-0 text-[#28513D]" />
-          <span>{profileSuccess || pgSuccess}</span>
+      {/* Dismissible Status Alerts */}
+      {successAlert && (
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] text-xs flex items-center justify-between gap-3 shadow-2xs animate-in fade-in">
+          <div className="flex items-center gap-2 min-w-0">
+            <CheckCircle size={16} className="shrink-0 text-[#28513D]" />
+            <span className="break-words">{successAlert}</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleDismissMessages}
+            className="p-1 rounded-lg hover:bg-white/70 text-[#28513D] transition cursor-pointer shrink-0"
+            aria-label="Dismiss message"
+          >
+            <X size={14} />
+          </button>
         </div>
       )}
 
-      {(profileError || pgError) && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2 shadow-2xs animate-in fade-in">
-          <AlertCircle size={16} className="flex-shrink-0 text-rose-600" />
-          <span>{profileError || pgError}</span>
+      {errorAlert && (
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-3 shadow-2xs animate-in fade-in">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertCircle size={16} className="shrink-0 text-rose-600" />
+            <span className="break-words">{errorAlert}</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleDismissMessages}
+            className="p-1 rounded-lg hover:bg-rose-100 text-rose-700 transition cursor-pointer shrink-0"
+            aria-label="Dismiss error"
+          >
+            <X size={14} />
+          </button>
         </div>
       )}
 
       {/* TAB 1: Admin Profile & Account */}
       {activeTab === "profile" && (
-        <div className="space-y-6 animate-in fade-in duration-200">
-          {/* Admin Hero Card */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white border border-[#D9DED7] rounded-3xl shadow-2xs">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-[#28513D] flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-[#28513D]/20 overflow-hidden shrink-0">
-                {profile?.profilePhoto ? (
-                  <img
-                    src={profile.profilePhoto}
-                    alt={fullName}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      (e.target as HTMLElement).style.display = "none";
-                    }}
-                  />
-                ) : (
-                  fullName[0] || "A"
-                )}
-              </div>
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-xl font-black text-[#17251D] tracking-tight leading-none">
-                    {fullName}
-                  </h2>
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
-                    {displayedUser?.role || "PG_ADMIN"}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    ● {displayedUser?.status || "ACTIVE"}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
-                  <Phone size={12} className="text-[#28513D]" />
-                  <span>{displayedUser?.mobile || "Not specified"}</span>
-                  {effectiveTenant?.name && (
-                    <>
-                      <span className="text-slate-400">•</span>
-                      <span className="text-slate-600 font-medium">
-                        {effectiveTenant.name}
-                      </span>
-                    </>
-                  )}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={() => setIsEditProfileModalOpen(true)}
-                className="h-10 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#28513D]/20 transition cursor-pointer"
-              >
-                <Edit3 size={15} />
-                <span>Edit Profile</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Details Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Personal Details */}
-            <div className="md:col-span-2 p-6 bg-white border border-[#D9DED7] rounded-3xl space-y-5 shadow-2xs">
-              <div className="flex items-center justify-between pb-3 border-b border-[#D9DED7]">
-                <h3 className="text-base font-bold text-[#17251D] flex items-center gap-2">
-                  <User size={16} className="text-[#28513D]" />
-                  Personal & Contact Details
-                </h3>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7]">
-                  <span className="text-[10px] uppercase text-slate-400 font-bold block mb-1">
-                    Full Name
-                  </span>
-                  <span className="font-semibold text-slate-900">{fullName}</span>
-                </div>
-
-                <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7]">
-                  <span className="text-[10px] uppercase text-slate-400 font-bold block mb-1">
-                    Gender
-                  </span>
-                  <span className="font-semibold text-slate-900">
-                    {profile?.gender || "Not specified"}
-                  </span>
-                </div>
-
-                <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7]">
-                  <span className="text-[10px] uppercase text-slate-400 font-bold block mb-1">
-                    Date of Birth
-                  </span>
-                  <span className="font-semibold text-slate-900 flex items-center gap-1.5">
-                    <Calendar size={13} className="text-[#28513D]" />
-                    {profile?.dateOfBirth
-                      ? new Date(profile.dateOfBirth).toLocaleDateString()
-                      : "Not specified"}
-                  </span>
-                </div>
-
-                <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7]">
-                  <span className="text-[10px] uppercase text-slate-400 font-bold block mb-1">
-                    Mobile Number
-                  </span>
-                  <span className="font-semibold text-slate-900">
-                    {displayedUser?.mobile || "Not specified"}
-                  </span>
-                </div>
-              </div>
-
-              {/* Address Details */}
-              <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                  <MapPin size={14} className="text-[#28513D]" />
-                  <span>Residential Address</span>
-                </div>
-                {profile?.address ? (
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    {[
-                      profile.address.street,
-                      profile.address.city,
-                      profile.address.state,
-                      profile.address.zipCode,
-                    ]
-                      .filter(Boolean)
-                      .join(", ") || "No address on file."}
-                  </p>
-                ) : (
-                  <p className="text-xs text-slate-400 italic">No address on file.</p>
-                )}
-              </div>
-
-              {/* Emergency Contact */}
-              <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                  <HeartHandshake size={14} className="text-[#28513D]" />
-                  <span>Emergency Contact</span>
-                </div>
-                {profile?.emergencyContact?.name ? (
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-700">
-                    <span>
-                      Name: <strong className="text-slate-900">{profile.emergencyContact.name}</strong>
-                    </span>
-                    <span>
-                      Phone: <strong className="text-slate-900">{profile.emergencyContact.phone}</strong>
-                    </span>
-                    {profile.emergencyContact.relationship && (
-                      <span>
-                        Relation:{" "}
-                        <strong className="text-slate-900">
-                          {profile.emergencyContact.relationship}
-                        </strong>
-                      </span>
-                    )}
-                  </div>
-                ) : (
-                  <p className="text-xs text-slate-400 italic">No emergency contact provided.</p>
-                )}
-              </div>
-            </div>
-
-            {/* Account Privileges & Security */}
-            <div className="p-6 bg-white border border-[#D9DED7] rounded-3xl space-y-5 shadow-2xs">
-              <div className="flex items-center justify-between pb-3 border-b border-[#D9DED7]">
-                <h3 className="text-base font-bold text-[#17251D] flex items-center gap-2">
-                  <Shield size={16} className="text-emerald-600" />
-                  Security & Privileges
-                </h3>
-              </div>
-
-              <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-emerald-800">
-                      Authorized Administrator
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white text-emerald-700 border border-emerald-200">
-                      Full Access
-                    </span>
-                  </div>
-                  <p className="text-xs text-emerald-700 leading-relaxed">
-                    You have administrative control over properties, rooms, beds, resident records, and collections for your PG organization.
-                  </p>
-                </div>
-
-                <div className="text-xs text-slate-500 space-y-2.5 bg-[#F5F1E8] p-4 rounded-2xl border border-[#D9DED7]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Account Role</span>
-                    <span className="font-semibold text-slate-800 font-mono">
-                      {displayedUser?.role || "PG_ADMIN"}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Status</span>
-                    <span className="font-semibold text-emerald-700">
-                      ● Active Session
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Linked Tenant</span>
-                    <span className="font-semibold text-slate-800">
-                      {effectiveTenant?.code || "PG_TENANT"}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleTabChange("organization")}
-                  className="w-full h-10 px-4 rounded-xl border border-[#D9DED7] bg-[#F5F1E8] hover:bg-[#F0D8C0] text-[#28513D] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
-                >
-                  <span>View Organization Settings</span>
-                  <ArrowRight size={14} />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <ProfileTabView
+          displayedUser={displayedUser}
+          profile={profile}
+          effectiveTenant={effectiveTenant}
+          fullName={fullName}
+          onEditProfile={openEditProfileModal}
+          onSwitchToOrganization={() => handleTabChange("organization")}
+          onNavigateToSubscription={() => navigate("/subscription")}
+        />
       )}
 
       {/* TAB 2: PG Organization & Branch Settings */}
       {activeTab === "organization" && (
-        <div className="space-y-6 animate-in fade-in duration-200">
-          {/* PG Tenant Overview Card */}
-          <div className="p-6 bg-white rounded-3xl border border-[#D9DED7] shadow-2xs space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#D9DED7]">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-[#28513D] flex items-center justify-center text-white shadow-lg shadow-[#28513D]/20 shrink-0">
-                  <Building2 size={28} />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-xl font-black text-[#17251D] tracking-tight leading-none">
-                      {effectiveTenant?.name || "Assigned PG Organization"}
-                    </h2>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
-                      {effectiveTenant?.code || "PG_TENANT"}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      ● {effectiveTenant?.status || "ACTIVE"}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500 mt-1 flex items-center gap-2 flex-wrap">
-                    <Phone size={12} className="text-[#28513D]" />
-                    <span>{effectiveTenant?.contactMobile || "+919876543210"}</span>
-                    <span className="text-slate-400">•</span>
-                    <span>Official Branch Contact</span>
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <button
-                  onClick={() => setIsEditPgModalOpen(true)}
-                  className="h-10 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#28513D]/20 transition cursor-pointer"
-                >
-                  <Edit3 size={15} />
-                  <span>Update PG Details</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Quick Navigation to PG Resources */}
-            <div className="space-y-3 pt-1">
-              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                Management Modules & Resources
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                <button
-                  type="button"
-                  onClick={() => navigate("/properties")}
-                  className="p-4 rounded-2xl bg-[#F5F1E8] hover:bg-[#F5F1E8]/60 border border-[#D9DED7] hover:border-[#28513D]/40 text-left transition cursor-pointer group space-y-1.5"
-                >
-                  <div className="w-8 h-8 rounded-xl bg-white border border-[#D9DED7] flex items-center justify-center text-[#28513D] group-hover:scale-105 transition">
-                    <Building2 size={16} />
-                  </div>
-                  <p className="text-xs font-bold text-[#17251D] group-hover:text-[#28513D] transition">
-                    Property Portfolio
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    Manage properties, addresses, and rules
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => navigate("/buildings-floors")}
-                  className="p-4 rounded-2xl bg-[#F5F1E8] hover:bg-[#F5F1E8]/60 border border-[#D9DED7] hover:border-[#28513D]/40 text-left transition cursor-pointer group space-y-1.5"
-                >
-                  <div className="w-8 h-8 rounded-xl bg-white border border-[#D9DED7] flex items-center justify-center text-[#28513D] group-hover:scale-105 transition">
-                    <Layers size={16} />
-                  </div>
-                  <p className="text-xs font-bold text-[#17251D] group-hover:text-[#28513D] transition">
-                    Buildings & Floors
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    Configure blocks, floors, and layouts
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => navigate("/rooms-beds")}
-                  className="p-4 rounded-2xl bg-[#F5F1E8] hover:bg-[#F5F1E8]/60 border border-[#D9DED7] hover:border-[#28513D]/40 text-left transition cursor-pointer group space-y-1.5"
-                >
-                  <div className="w-8 h-8 rounded-xl bg-white border border-[#D9DED7] flex items-center justify-center text-[#28513D] group-hover:scale-105 transition">
-                    <DoorOpen size={16} />
-                  </div>
-                  <p className="text-xs font-bold text-[#17251D] group-hover:text-[#28513D] transition">
-                    Rooms & Beds
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    Room sharings, amenities, and bed states
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => navigate("/bed-allocation")}
-                  className="p-4 rounded-2xl bg-[#F5F1E8] hover:bg-[#F5F1E8]/60 border border-[#D9DED7] hover:border-[#28513D]/40 text-left transition cursor-pointer group space-y-1.5"
-                >
-                  <div className="w-8 h-8 rounded-xl bg-white border border-[#D9DED7] flex items-center justify-center text-[#28513D] group-hover:scale-105 transition">
-                    <BedDouble size={16} />
-                  </div>
-                  <p className="text-xs font-bold text-[#17251D] group-hover:text-[#28513D] transition">
-                    Bed Allocations
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    Assign beds, set rent terms, and release
-                  </p>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <OrganizationTabView
+          effectiveTenant={effectiveTenant}
+          onEditPg={openEditPgModal}
+          onNavigate={(path) => navigate(path)}
+        />
       )}
 
       {/* Edit Profile Modal */}
-      <Modal
+      <EditProfileModal
         isOpen={isEditProfileModalOpen}
         onClose={() => setIsEditProfileModalOpen(false)}
-        title="Update Admin Profile"
-        subtitle="Edit your personal and contact details"
-        icon={Edit3}
-        maxWidth="max-w-lg"
-        preventClose={isProfileUpdating}
-      >
-        <form onSubmit={handleSaveProfile} className="p-5 sm:p-6 space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-700">First Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={profileFormData.firstName || ""}
-                    onChange={(e) =>
-                      setProfileFormData({ ...profileFormData, firstName: e.target.value })
-                    }
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:bg-white"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-700">Last Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={profileFormData.lastName || ""}
-                    onChange={(e) =>
-                      setProfileFormData({ ...profileFormData, lastName: e.target.value })
-                    }
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:bg-white"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-700">Gender</label>
-                  <select
-                    value={profileFormData.gender || "MALE"}
-                    onChange={(e) =>
-                      setProfileFormData({ ...profileFormData, gender: e.target.value as any })
-                    }
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
-                  >
-                    <option value="MALE">MALE</option>
-                    <option value="FEMALE">FEMALE</option>
-                    <option value="OTHER">OTHER</option>
-                  </select>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-700">Date of Birth</label>
-                  <input
-                    type="date"
-                    value={profileFormData.dateOfBirth || ""}
-                    onChange={(e) =>
-                      setProfileFormData({ ...profileFormData, dateOfBirth: e.target.value })
-                    }
-                    className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
-                  />
-                </div>
-              </div>
-
-              {/* Address Fields */}
-              <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2.5">
-                <span className="text-[11px] font-bold text-slate-700 block">Address Details</span>
-                <input
-                  type="text"
-                  placeholder="Street"
-                  value={profileFormData.address?.street || ""}
-                  onChange={(e) =>
-                    setProfileFormData({
-                      ...profileFormData,
-                      address: { ...profileFormData.address, street: e.target.value },
-                    })
-                  }
-                  className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D]"
-                />
-                <div className="grid grid-cols-3 gap-2">
-                  <input
-                    type="text"
-                    placeholder="City"
-                    value={profileFormData.address?.city || ""}
-                    onChange={(e) =>
-                      setProfileFormData({
-                        ...profileFormData,
-                        address: { ...profileFormData.address, city: e.target.value },
-                      })
-                    }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D]"
-                  />
-                  <input
-                    type="text"
-                    placeholder="State"
-                    value={profileFormData.address?.state || ""}
-                    onChange={(e) =>
-                      setProfileFormData({
-                        ...profileFormData,
-                        address: { ...profileFormData.address, state: e.target.value },
-                      })
-                    }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D]"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Zip Code"
-                    value={profileFormData.address?.zipCode || ""}
-                    onChange={(e) =>
-                      setProfileFormData({
-                        ...profileFormData,
-                        address: { ...profileFormData.address, zipCode: e.target.value },
-                      })
-                    }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D]"
-                  />
-                </div>
-              </div>
-
-              {/* Emergency Contact */}
-              <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2.5">
-                <span className="text-[11px] font-bold text-slate-700 block">Emergency Contact</span>
-                <div className="grid grid-cols-3 gap-2">
-                  <input
-                    type="text"
-                    placeholder="Contact Name"
-                    value={profileFormData.emergencyContact?.name || ""}
-                    onChange={(e) =>
-                      setProfileFormData({
-                        ...profileFormData,
-                        emergencyContact: {
-                          ...profileFormData.emergencyContact,
-                          name: e.target.value,
-                        },
-                      })
-                    }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D]"
-                  />
-                  <input
-                    type="tel"
-                    placeholder="Phone"
-                    value={profileFormData.emergencyContact?.phone || ""}
-                    onChange={(e) =>
-                      setProfileFormData({
-                        ...profileFormData,
-                        emergencyContact: {
-                          ...profileFormData.emergencyContact,
-                          phone: e.target.value,
-                        },
-                      })
-                    }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D]"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Relationship"
-                    value={profileFormData.emergencyContact?.relationship || ""}
-                    onChange={(e) =>
-                      setProfileFormData({
-                        ...profileFormData,
-                        emergencyContact: {
-                          ...profileFormData.emergencyContact,
-                          relationship: e.target.value,
-                        },
-                      })
-                    }
-                    className="w-full h-9 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:border-[#28513D]"
-                  />
-                </div>
-              </div>
-
-              {/* Profile Photo URL */}
-              <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-slate-700">
-                  Profile Photo URL (optional)
-                </label>
-                <input
-                  type="url"
-                  placeholder="https://example.com/photo.jpg"
-                  value={profileFormData.profilePhoto || ""}
-                  onChange={(e) =>
-                    setProfileFormData({ ...profileFormData, profilePhoto: e.target.value })
-                  }
-                  className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:bg-white"
-                />
-              </div>
-
-              <div className="flex gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsEditProfileModalOpen(false)}
-                  className="flex-1 h-10 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#D9DED7]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isProfileUpdating}
-                  className="flex-1 h-10 rounded-xl bg-[#28513D] hover:bg-[#19382A] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#28513D]/20 transition cursor-pointer flex items-center justify-center gap-1.5"
-                >
-                  {isProfileUpdating ? "Saving..." : "Save Changes"}
-                </button>
-              </div>
-            </form>
-      </Modal>
+        isUpdating={isProfileUpdating}
+        formData={profileFormData}
+        onChange={setProfileFormData}
+        onSubmit={handleSaveProfile}
+      />
 
       {/* Edit PG Tenant Modal */}
-      <Modal
+      <EditPgModal
         isOpen={isEditPgModalOpen}
         onClose={() => setIsEditPgModalOpen(false)}
-        title="Update PG Details"
-        subtitle="Update organization contact details"
-        icon={Building2}
-        maxWidth="max-w-md"
-        preventClose={isPgSubmitting}
-      >
-        <form onSubmit={handleSavePgTenant} className="p-5 sm:p-6 space-y-4">
-          <div className="space-y-1">
-            <label className="text-[11px] font-semibold text-slate-700">PG Tenant Name</label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Alpha PG - Premium Branch"
-              value={pgFormData.name || ""}
-              onChange={(e) => setPgFormData({ ...pgFormData, name: e.target.value })}
-              className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:bg-white"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-[11px] font-semibold text-slate-700">
-              Contact Phone Number
-            </label>
-            <input
-              type="tel"
-              required
-              placeholder="+919876543210"
-              value={pgFormData.contactMobile || ""}
-              onChange={(e) => setPgFormData({ ...pgFormData, contactMobile: e.target.value })}
-              className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:bg-white"
-            />
-          </div>
-
-          <div className="flex gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setIsEditPgModalOpen(false)}
-              className="flex-1 h-10 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#D9DED7]"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isPgSubmitting}
-              className="flex-1 h-10 rounded-xl bg-[#28513D] hover:bg-[#19382A] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#28513D]/20 transition cursor-pointer"
-            >
-              {isPgSubmitting ? "Updating..." : "Save PG Details"}
-            </button>
-          </div>
-        </form>
-      </Modal>
+        isSubmitting={isPgSubmitting}
+        formData={pgFormData}
+        onChange={setPgFormData}
+        onSubmit={handleSavePgTenant}
+      />
     </div>
   );
 }

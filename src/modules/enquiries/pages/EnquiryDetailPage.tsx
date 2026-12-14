@@ -7,7 +7,6 @@ import {
   Clock,
   Send,
   Loader2,
-  RefreshCw,
   AlertCircle,
   ExternalLink,
   Copy,
@@ -337,18 +336,6 @@ export const EnquiryDetailPage: React.FC = () => {
             </div>
             <EnquiryPriorityBadge priority={enquiry.priority} size="md" />
             <EnquiryCategoryBadge category={enquiry.category} size="md" />
-
-            <button
-              onClick={loadDetail}
-              disabled={isDetailLoading}
-              className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-[#F5F1E8] border border-[#D9DED7] bg-white transition cursor-pointer disabled:opacity-50"
-              title="Refresh enquiry details"
-            >
-              <RefreshCw
-                size={14}
-                className={isDetailLoading ? "animate-spin text-[#28513D]" : ""}
-              />
-            </button>
           </div>
         </div>
       </div>

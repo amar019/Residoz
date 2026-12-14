@@ -176,8 +176,6 @@ export const EnquiryManagementPage: React.FC = () => {
         onPropertyChange={(pId) => dispatch(setFilterPropertyId(pId))}
         viewMode={viewMode}
         onViewModeChange={handleViewModeChange}
-        onRefresh={handleRefresh}
-        isLoading={isLoading}
       />
 
       {/* API / Network Error Alert */}

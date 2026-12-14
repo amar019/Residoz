@@ -8,7 +8,6 @@ import {
   Edit3,
   CheckCircle,
   AlertCircle,
-  RefreshCw,
   X,
   HeartHandshake,
 } from "lucide-react";
@@ -24,7 +23,7 @@ import type { UpdateProfileDTO } from "../../../types/management.types";
 export default function UserProfileSection() {
   const dispatch = useAppDispatch();
   const { user: authUser } = useAppSelector((state) => state.auth);
-  const { currentUser, profile, tenant, isLoading, isUpdating, error, successMessage } =
+  const { currentUser, profile, tenant, isUpdating, error, successMessage } =
     useAppSelector((state) => state.profile);
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -67,13 +66,6 @@ export default function UserProfileSection() {
       });
     }
   }, [profile]);
-
-  const handleRefresh = () => {
-    dispatch(fetchCurrentUserThunk());
-    if (authUser?.role === "PG_ADMIN" || authUser?.role === "PG_USER") {
-      dispatch(fetchMyTenantThunk());
-    }
-  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -132,15 +124,6 @@ export default function UserProfileSection() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={handleRefresh}
-            disabled={isLoading}
-            className="h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-[#17251D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-            title="Refresh profile data"
-          >
-            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
           <button
             onClick={() => setIsEditModalOpen(true)}
             className="h-10 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#28513D]/20 transition cursor-pointer"

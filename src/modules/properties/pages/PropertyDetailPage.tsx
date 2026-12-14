@@ -49,7 +49,6 @@ import {
 import {
   showToastSuccess,
   showToastError,
-  showToastInfo,
   showConfirmDialog,
 } from "../../../lib/sweetalert";
 import PropertyDashboardModal from "../components/PropertyDashboardModal";
@@ -67,7 +66,6 @@ export const PropertyDetailPage: React.FC = () => {
 
   // UI & Loading states
   const [isLoading, setIsLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isStatusChanging, setIsStatusChanging] = useState(false);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
@@ -95,18 +93,14 @@ export const PropertyDetailPage: React.FC = () => {
   };
 
   // Fetch full property information along with facility hierarchy
-  const loadPropertyData = useCallback(async (isRefresh = false) => {
+  const loadPropertyData = useCallback(async () => {
     if (!propertyId) {
       setErrorMessage("No Property ID was provided in the route.");
       setIsLoading(false);
       return;
     }
 
-    if (isRefresh) {
-      setIsRefreshing(true);
-    } else {
-      setIsLoading(true);
-    }
+    setIsLoading(true);
     setErrorMessage(null);
 
     try {
@@ -115,7 +109,6 @@ export const PropertyDetailPage: React.FC = () => {
       if (!propRes.success || !propRes.data) {
         setErrorMessage(propRes.message || "Property could not be found.");
         setIsLoading(false);
-        setIsRefreshing(false);
         return;
       }
 
@@ -188,7 +181,6 @@ export const PropertyDetailPage: React.FC = () => {
       setErrorMessage(msg);
     } finally {
       setIsLoading(false);
-      setIsRefreshing(false);
     }
   }, [propertyId]);
 
@@ -202,13 +194,6 @@ export const PropertyDetailPage: React.FC = () => {
       isMounted = false;
     };
   }, [loadPropertyData]);
-
-  // Handle Refresh
-  const handleRefresh = async () => {
-    showToastInfo("Refreshing property details...");
-    await loadPropertyData(true);
-    showToastSuccess("Property details updated");
-  };
 
   // Toggle Property Status
   const handleToggleStatus = async () => {
@@ -338,7 +323,7 @@ export const PropertyDetailPage: React.FC = () => {
             <span>Back to Properties</span>
           </button>
           <button
-            onClick={() => loadPropertyData(false)}
+            onClick={() => loadPropertyData()}
             className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-2 transition cursor-pointer"
           >
             <RefreshCw size={15} />
@@ -438,16 +423,6 @@ export const PropertyDetailPage: React.FC = () => {
 
         {/* Right: Actions */}
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            className="h-10 px-3 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-            title="Refresh details from backend"
-          >
-            <RefreshCw size={14} className={isRefreshing ? "animate-spin" : ""} />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
-
           <button
             onClick={() => setIsDashboardModalOpen(true)}
             className="h-10 px-3.5 rounded-xl bg-[#F5F1E8] hover:bg-[#EFE2D4] text-[#28513D] border border-[#D9DED7] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"

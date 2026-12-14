@@ -107,7 +107,6 @@ export const FreeListingsTable: React.FC = () => {
   const {
     data: apiResponse,
     isLoading,
-    isFetching,
     error,
     refetch,
   } = useGetListingsQuery(queryParams);
@@ -301,21 +300,6 @@ export const FreeListingsTable: React.FC = () => {
             );
           })}
         </div>
-
-        {/* Refresh / Invalidate Button */}
-        <button
-          type="button"
-          onClick={handleRefresh}
-          disabled={isFetching}
-          title="Refresh listings cache"
-          className="p-2 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-        >
-          <RefreshCw
-            size={14}
-            className={`text-[#28513D] ${isFetching ? "animate-spin" : ""}`}
-          />
-          <span className="font-bold text-[11px] hidden sm:inline">Refresh</span>
-        </button>
       </div>
 
       {/* 2. SEARCH & FILTER TOOLBAR */}

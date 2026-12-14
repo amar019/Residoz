@@ -27,9 +27,6 @@ import {
 } from "../../beds/bedsAPI";
 import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
-import {
-  showToastInfo,
-} from "../../../lib/sweetalert";
 import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";
 import { DepositRefundModal } from "../../deposits/components/DepositRefundModal";
 import { getDepositByIdAPI } from "../../deposits/depositsAPI";
@@ -992,23 +989,6 @@ export const BedAllocationPage: React.FC = () => {
           <p className="text-xs text-slate-500 mt-1.5">
             Select a room and bed, then choose a resident and set rent details.
           </p>
-        </div>
-
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          {/* Refresh Button */}
-          <button
-            type="button"
-            onClick={() => {
-              showToastInfo("Refreshing allocation registry...");
-              loadAllocationData();
-            }}
-            disabled={isLoading}
-            className="h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-            title="Refresh Registry Data"
-          >
-            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
-            <span>Refresh</span>
-          </button>
         </div>
       </header>
 

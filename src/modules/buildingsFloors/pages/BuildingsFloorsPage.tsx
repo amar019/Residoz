@@ -28,7 +28,6 @@ import {
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import {
   showToastSuccess,
-  showToastInfo,
   showConfirmDialog,
   showErrorAlert,
 } from "../../../lib/sweetalert";
@@ -158,16 +157,6 @@ export const BuildingsFloorsPage: React.FC = () => {
     if (bldgId) params.set("buildingId", bldgId);
     else params.delete("buildingId");
     setSearchParams(params);
-  };
-
-  const handleRefreshAll = async () => {
-    showToastInfo("Refreshing buildings & floors...");
-    await Promise.all([
-      loadProperties(),
-      loadBuildings(selectedPropertyId || undefined),
-      loadFloors(selectedPropertyId || undefined, selectedBuildingId || undefined),
-    ]);
-    showToastSuccess("Refreshed successfully");
   };
 
   // Filtered client lists
@@ -338,19 +327,6 @@ export const BuildingsFloorsPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            onClick={handleRefreshAll}
-            disabled={isLoadingBuildings || isLoadingFloors}
-            className="h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-            title="Refresh Catalog"
-          >
-            <RefreshCw
-              size={14}
-              className={isLoadingBuildings || isLoadingFloors ? "animate-spin" : ""}
-            />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
-
           <button
             onClick={() => setIsCreateBuildingOpen(true)}
             className="h-10 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#28513D]/20 transition cursor-pointer"

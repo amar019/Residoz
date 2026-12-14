@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import {
   Receipt,
   Plus,
-  RefreshCw,
   Search,
   Calendar,
   AlertTriangle,
@@ -766,19 +765,6 @@ export const RentManagementPage: React.FC = () => {
               <span className="hidden sm:inline">Security Deposits</span>
               <span className="sm:hidden">Deposits</span>
             </a>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (activeTab === "bills") loadBills();
-              }}
-              disabled={isLoading}
-              className="h-9 px-3 rounded-xl border border-[#EDE8DA] bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs disabled:opacity-50"
-              title="Refresh rent records"
-            >
-              <RefreshCw size={13} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
 
             <button
               type="button"

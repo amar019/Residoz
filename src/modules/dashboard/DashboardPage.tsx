@@ -649,21 +649,6 @@ export const DashboardPage: React.FC = () => {
                 <ChevronRight size={15} />
               </button>
             </div>
-
-            {/* Refresh Button */}
-            <button
-              type="button"
-              onClick={() => refreshAnalytics()}
-              disabled={isRefreshing}
-              className="h-9 px-4 rounded-full bg-white/95 hover:bg-white text-[#19382A] border border-white/30 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-sm disabled:opacity-60 w-full sm:w-auto lg:w-48 xl:w-52 shrink-0"
-              title="Refresh Analytics"
-            >
-              <RefreshCw
-                size={13}
-                className={`text-[#24543F] ${isRefreshing ? "animate-spin" : ""}`}
-              />
-              <span>Refresh</span>
-            </button>
           </div>
         </div>
       </div>

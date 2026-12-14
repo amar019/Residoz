@@ -402,12 +402,6 @@ export const RoomsBedsPage: React.FC = () => {
     setSearchParams(params);
   };
 
-  const handleRefresh = async () => {
-    showToastInfo("Refreshing room & bed data...");
-    await loadRoomsAndBeds();
-    showToastSuccess("Refreshed successfully");
-  };
-
   // Associate beds with rooms
   const bedsByRoomId = useMemo(() => {
     const map: Record<string, Bed[]> = {};
@@ -662,16 +656,6 @@ export const RoomsBedsPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            onClick={handleRefresh}
-            disabled={isLoading}
-            className="h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-            title="Refresh Rooms and Beds"
-          >
-            <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
-
           <button
             onClick={() => setIsCreateRoomOpen(true)}
             className="h-10 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#28513D]/20 transition cursor-pointer"

@@ -289,16 +289,6 @@ export const PropertiesPage: React.FC = () => {
 
         <div className="flex items-center gap-2.5 shrink-0">
           <button
-            onClick={handleRefresh}
-            disabled={isLoading}
-            className="h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8]/50 text-[#17251D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-            title="Refresh Property Catalog"
-          >
-            <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
-
-          <button
             onClick={handleOpenCreateModal}
             className="h-10 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] active:bg-[#19382A] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#28513D]/20 transition cursor-pointer"
           >

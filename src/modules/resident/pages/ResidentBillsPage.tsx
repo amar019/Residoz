@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Receipt,
-  RefreshCw,
   Search,
   Calendar,
   AlertTriangle,
@@ -132,17 +131,6 @@ export const ResidentBillsPage: React.FC = () => {
             <p className="text-xs sm:text-sm text-slate-500 max-w-xl">
               Inspect monthly rent statements, outstanding balances, and download official PDF payment receipts.
             </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={loadRentRecords}
-              disabled={isLoading}
-              className="px-4 py-2.5 rounded-2xl border border-[#D9DED7] text-slate-700 hover:bg-[#F5F1E8] text-xs font-semibold flex items-center gap-2 transition cursor-pointer"
-            >
-              <RefreshCw size={14} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
-              Refresh
-            </button>
           </div>
         </div>
       </div>

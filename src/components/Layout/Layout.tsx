@@ -36,8 +36,7 @@ import { fetchSubscriptionStatusThunk } from "../../modules/subscription/subscri
 import { fetchSubscriptionSummaryThunk } from "../../modules/subscription/superAdminSubscriptionSlice";
 import { BedLimitUpgradeModal } from "../../modules/subscription/components/BedLimitUpgradeModal";
 import { PropertyLimitUpgradeModal } from "../../modules/subscription/components/PropertyLimitUpgradeModal";
-import logoImg from "../../assets/Logo.jpeg";
-import { useProcessedLogo } from "../../utils/useProcessedLogo";
+import residozLogo from "../../assets/logo.png";
 import { useTenantWorkspace } from "../../utils/useTenantWorkspace";
 
 export interface NavItemConfig {
@@ -156,9 +155,6 @@ export const Layout: React.FC<LayoutProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const mainContentRef = useRef<HTMLElement>(null);
-
-  // Processed transparent official brand logo
-  const logoTransparent = useProcessedLogo(logoImg);
 
   const handleBrandClick = () => {
     const destination = user?.role === "SUPER_ADMIN" ? "/admin" : "/dashboard";
@@ -416,134 +412,74 @@ export const Layout: React.FC<LayoutProps> = ({
           } ${isSidebarOpenMobile ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
           }`}
       >
-        {/* Brand Header — Full Width & Height Mint Identity Banner */}
+        {/* Brand Header — Clean Minimal Handwritten Wordmark */}
         <div
           onClick={handleBrandClick}
-          className={`h-16 w-full border-b border-[#BEE8C9] bg-gradient-to-r from-[#EDF9F1] via-[#E4F7EB] to-[#D5F5DF] relative overflow-hidden shrink-0 flex items-center select-none cursor-pointer ${isSidebarCollapsed ? "justify-center px-2" : "justify-between px-3.5 sm:px-4"
-            }`}
-          title="Residoz - Smarter PG Management"
+          className={`h-[78px] w-full border-b border-[#E8EEE7] bg-[#FBF9F3] relative overflow-hidden shrink-0 flex items-center justify-center select-none cursor-pointer ${
+            isSidebarCollapsed ? "px-2" : "px-4"
+          }`}
+          title="Residoz"
         >
-          {/* Subtle Architectural Illustration (Right Side Background, Full Height) */}
-          {!isSidebarCollapsed && (
-            <svg
-              className="absolute right-0 top-0 bottom-0 h-full w-[140px] pointer-events-none select-none z-0 overflow-hidden"
-              viewBox="0 0 140 70"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              preserveAspectRatio="xMaxYMid meet"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="brandHillFade" x1="0%" y1="100%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#C9F3D8" stopOpacity="0" />
-                  <stop offset="35%" stopColor="#C9F3D8" stopOpacity="0.6" />
-                  <stop offset="100%" stopColor="#B5ECCB" stopOpacity="0.9" />
-                </linearGradient>
-                <linearGradient id="brandForeHill" x1="20%" y1="100%" x2="100%" y2="60%">
-                  <stop offset="0%" stopColor="#A8E8BE" stopOpacity="0" />
-                  <stop offset="40%" stopColor="#A8E8BE" stopOpacity="0.8" />
-                  <stop offset="100%" stopColor="#96E2AF" stopOpacity="1" />
-                </linearGradient>
-              </defs>
+          {/* Subtle Sage Abstract Organic Wash (Top-Right Corner) */}
+          <svg
+            className="absolute inset-0 w-full h-full pointer-events-none select-none z-0"
+            viewBox="0 0 256 78"
+            fill="none"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="sidebarHeaderSageWash" x1="40%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#E8EEE7" stopOpacity="0" />
+                <stop offset="55%" stopColor="#E8EEE7" stopOpacity="0.65" />
+                <stop offset="100%" stopColor="#DCE6DE" stopOpacity="0.85" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M118 0 C142 36, 186 24, 214 48 C230 62, 245 68, 256 72 L256 0 Z"
+              fill="url(#sidebarHeaderSageWash)"
+            />
+          </svg>
 
-              {/* Background Hill 1 */}
-              <path
-                d="M10 70 Q55 42 140 40 L140 70 Z"
-                fill="url(#brandHillFade)"
-              />
-
-              {/* Secondary Background Building (Left) */}
-              <g opacity="0.85">
-                <path d="M42 46 L53 43 V70 H42 Z" fill="#66D79D" />
-                <path d="M53 43 L60 45 V70 H53 Z" fill="#4ABA82" />
-                <rect x="44.5" y="48" width="2.5" height="3" rx="0.6" fill="#F0FAF4" />
-                <rect x="48.5" y="47" width="2.5" height="3" rx="0.6" fill="#F0FAF4" />
-                <rect x="44.5" y="53" width="2.5" height="3" rx="0.6" fill="#F0FAF4" />
-                <rect x="48.5" y="52" width="2.5" height="3" rx="0.6" fill="#F0FAF4" />
-              </g>
-
-              {/* Mid Building Wing */}
-              <g opacity="0.9">
-                <path d="M58 50 L68 47 V70 H58 Z" fill="#58CE92" />
-                <path d="M68 47 L74 49 V70 H68 Z" fill="#3EAF75" />
-                <rect x="60.5" y="52" width="2.2" height="2.8" rx="0.6" fill="#EDF9F2" />
-                <rect x="64" y="51" width="2.2" height="2.8" rx="0.6" fill="#EDF9F2" />
-                <rect x="60.5" y="57" width="2.2" height="2.8" rx="0.6" fill="#EDF9F2" />
-                <rect x="64" y="56" width="2.2" height="2.8" rx="0.6" fill="#EDF9F2" />
-              </g>
-
-              {/* Main Tower (Right Center, Tall Prominent) */}
-              <g>
-                {/* Tower Roof Cap */}
-                <path d="M80 14 L98 9 L112 14 L94 19 Z" fill="#46C987" />
-                {/* Left Front Facade */}
-                <path d="M80 14 L94 19 V70 H80 Z" fill="#38BA79" />
-                {/* Right Perspective Facade */}
-                <path d="M94 19 L112 14 V70 H94 Z" fill="#24A163" />
-
-                {/* Windows Left Facade (4 rows of 2) */}
-                <rect x="83" y="22" width="3.5" height="4.5" rx="0.8" fill="#E8F8EF" />
-                <rect x="88.5" y="23" width="3.5" height="4.5" rx="0.8" fill="#E8F8EF" />
-                <rect x="83" y="30" width="3.5" height="4.5" rx="0.8" fill="#E8F8EF" />
-                <rect x="88.5" y="31" width="3.5" height="4.5" rx="0.8" fill="#E8F8EF" />
-                <rect x="83" y="38" width="3.5" height="4.5" rx="0.8" fill="#E8F8EF" />
-                <rect x="88.5" y="39" width="3.5" height="4.5" rx="0.8" fill="#E8F8EF" />
-                <rect x="83" y="46" width="3.5" height="4.5" rx="0.8" fill="#E8F8EF" />
-                <rect x="88.5" y="47" width="3.5" height="4.5" rx="0.8" fill="#E8F8EF" />
-
-                {/* Windows Right Facade (4 rows of 1 perspective) */}
-                <path d="M97 22.5 L106 20 V24 L97 26.5 Z" fill="#BFEFCE" />
-                <path d="M97 30.5 L106 28 V32 L97 34.5 Z" fill="#BFEFCE" />
-                <path d="M97 38.5 L106 36 V40 L97 42.5 Z" fill="#BFEFCE" />
-                <path d="M97 46.5 L106 44 V48 L97 50.5 Z" fill="#BFEFCE" />
-              </g>
-
-              {/* Small Right Annex Building */}
-              <g>
-                <path d="M112 40 L124 37 V70 H112 Z" fill="#40BF7E" />
-                <path d="M124 37 L132 39 V70 H124 Z" fill="#2CA867" />
-                <rect x="115" y="43" width="3" height="3.5" rx="0.6" fill="#EDF9F2" />
-                <rect x="119.5" y="42" width="3" height="3.5" rx="0.6" fill="#EDF9F2" />
-                <rect x="115" y="49" width="3" height="3.5" rx="0.6" fill="#EDF9F2" />
-                <rect x="119.5" y="48" width="3" height="3.5" rx="0.6" fill="#EDF9F2" />
-              </g>
-
-              {/* Foreground Rolling Hill */}
-              <path
-                d="M28 70 Q70 48 140 52 L140 70 Z"
-                fill="url(#brandForeHill)"
-              />
-
-              {/* Trees */}
-              <g>
-                <rect x="36" y="58" width="1.5" height="5" rx="0.5" fill="#207B4D" />
-                <ellipse cx="36.75" cy="54" rx="4.5" ry="7" fill="#2FA968" />
-              </g>
-              <g>
-                <rect x="126" y="56" width="1.5" height="6" rx="0.5" fill="#207B4D" />
-                <ellipse cx="126.75" cy="51" rx="4" ry="6.5" fill="#42C682" />
-              </g>
-            </svg>
-          )}
-
-          {/* Brand Content (Foreground Layer, No Hover Animations) */}
-          <div className="relative z-10 flex items-center gap-3 min-w-0">
-            {/* Clean White Rounded-Square Logo Container */}
-            <div className="w-10 h-10 rounded-xl bg-white shadow-xs border border-[#BEE8C9]/70 p-1.5 flex items-center justify-center shrink-0">
-              <img
-                src={logoTransparent}
-                alt="Residoz Logo"
-                className="w-full h-full object-contain filter drop-shadow-[0_1px_2px_rgba(40,95,73,0.18)]"
-              />
-            </div>
+          {/* Centered Logo Mark + Handwritten Wordmark */}
+          <div className="relative z-10 flex items-center justify-center gap-2.5">
+            <img
+              src={residozLogo}
+              alt="Residoz"
+              className={`w-auto object-contain shrink-0 transition-all duration-200 ${
+                isSidebarCollapsed ? "h-9" : "h-9"
+              }`}
+            />
 
             {!isSidebarCollapsed && (
-              /* Prominent Brand Typography with Green Status Dot */
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="font-black text-[18.5px] text-[#085A36] tracking-tight leading-none">
+              <div className="flex flex-col items-center justify-center">
+                <span
+                  className="font-bold text-[32px] text-[#28513D] leading-none tracking-[-0.01em] -rotate-[2deg]"
+                  style={{ fontFamily: "'Caveat', cursive, sans-serif" }}
+                >
                   Residoz
                 </span>
 
+                <svg
+                  className="w-[88px] h-[8px] -mt-0.5 ml-2 pointer-events-none select-none"
+                  viewBox="0 0 110 10"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id="residozSignatureStroke" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#28513D" stopOpacity="0.18" />
+                      <stop offset="55%" stopColor="#28513D" stopOpacity="0.65" />
+                      <stop offset="100%" stopColor="#28513D" stopOpacity="0.85" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M4 8.2 C34 4.2, 72 2.4, 106 2.8"
+                    stroke="url(#residozSignatureStroke)"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </div>
             )}
           </div>
@@ -555,7 +491,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 e.stopPropagation();
                 setIsSidebarOpenMobile(false);
               }}
-              className="relative z-20 p-1.5 rounded-lg text-[#085A36]/70 hover:text-[#085A36] hover:bg-white/60 lg:hidden cursor-pointer shrink-0 ml-1"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 p-1.5 rounded-lg text-[#28513D]/70 hover:text-[#28513D] hover:bg-[#E8EEE7]/70 lg:hidden cursor-pointer"
               aria-label="Close sidebar"
             >
               <X size={18} />

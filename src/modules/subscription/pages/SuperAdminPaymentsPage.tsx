@@ -5,7 +5,6 @@ import {
   Check,
   FileText,
   Eye,
-  RefreshCw,
   Clock,
   ShieldCheck,
   AlertCircle,
@@ -58,14 +57,8 @@ export const SuperAdminPaymentsPage: React.FC = () => {
     pendingPayments,
     summaryLastFetchedAt,
     pendingPaymentsLastFetchedAt,
-    isLoading,
     isProcessing,
   } = useAppSelector((state) => state.superAdminSubscription);
-
-  const loadData = () => {
-    dispatch(fetchSubscriptionSummaryThunk());
-    dispatch(fetchPendingPaymentsThunk({ page: 1, limit: 50 }));
-  };
 
   useEffect(() => {
     const now = Date.now();
@@ -152,15 +145,6 @@ export const SuperAdminPaymentsPage: React.FC = () => {
             Reconcile offline UPI bank payments against official bank statements and activate subscriptions.
           </p>
         </div>
-
-        <button
-          onClick={loadData}
-          disabled={isLoading}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-[#D9DED7] hover:bg-[#F5F1E8] hover:text-[#17251D] transition shadow-2xs cursor-pointer disabled:opacity-60 shrink-0 self-start sm:self-center"
-        >
-          <RefreshCw size={13} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
-          <span>Sync Records</span>
-        </button>
       </div>
 
       {/* 2. Statistics Cards */}

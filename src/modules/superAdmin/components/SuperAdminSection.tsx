@@ -536,16 +536,6 @@ export default function SuperAdminSection() {
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5 shrink-0 w-full xl:w-auto">
             <button
               type="button"
-              onClick={loadTenants}
-              disabled={isLoading}
-              className="h-10 sm:h-auto p-2.5 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] border border-[#D9DED7] hover:border-[#28513D]/30 transition-all shadow-2xs cursor-pointer shrink-0 flex items-center justify-center"
-              title="Refresh tenants"
-              aria-label="Refresh tenants"
-            >
-              <RefreshCw size={16} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
-            </button>
-            <button
-              type="button"
               onClick={() => setIsGlobalStatusModalOpen(true)}
               className="flex-1 sm:flex-none h-10 sm:h-auto px-3 sm:px-4 py-2.5 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] border border-[#D9DED7] hover:border-[#28513D]/30 text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all shadow-2xs cursor-pointer whitespace-nowrap"
             >

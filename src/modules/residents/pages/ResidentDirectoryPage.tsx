@@ -451,11 +451,6 @@ export default function ResidentDirectoryPage() {
     setIsVerifyModalOpen(true);
   };
 
-  const handleRefresh = () => {
-    dispatch(fetchPgUsersThunk(statusFilter === "ALL" ? undefined : statusFilter));
-    loadOccupancyData();
-  };
-
   // Filtered residents based on search query, property filter, and ID proof filter
   const filteredResidents = useMemo(() => {
     let list = residents;
@@ -745,18 +740,6 @@ export default function ResidentDirectoryPage() {
                 <BedDouble size={14} className="text-[#28513D] shrink-0" />
                 <span className="truncate">Beds ({occupiedBeds.length})</span>
                 <ArrowUpRight size={12} className="text-slate-400 shrink-0 hidden sm:inline" />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleRefresh}
-                disabled={isLoading}
-                className="h-9 px-2.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-slate-900 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs shrink-0"
-                title="Refresh residents"
-                aria-label="Refresh residents"
-              >
-                <RefreshCw size={13} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
-                <span className="hidden sm:inline">Refresh</span>
               </button>
             </div>
 

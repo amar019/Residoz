@@ -9,7 +9,6 @@ import {
   Phone,
   Mail,
   MapPin,
-  RefreshCw,
   AlertCircle,
   Receipt,
   ArrowRight,
@@ -240,16 +239,6 @@ export const ResidentDashboardPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            onClick={loadDashboard}
-            disabled={isLoading}
-            className="h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-[#17251D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-            title="Refresh Accommodation Details"
-          >
-            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
-
           <button
             onClick={() => navigate("/resident/bills")}
             className="h-10 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#28513D]/20 transition cursor-pointer"

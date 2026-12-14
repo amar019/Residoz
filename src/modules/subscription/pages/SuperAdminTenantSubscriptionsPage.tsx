@@ -4,7 +4,6 @@ import {
   Eye,
   Calendar,
   Filter,
-  RefreshCw,
   ShieldCheck,
   AlertCircle,
   X,
@@ -36,19 +35,12 @@ export const SuperAdminTenantSubscriptionsPage: React.FC = () => {
     tenants,
     tenantsLastFetchedKey,
     tenantsLastFetchedAt,
-    isLoading: isLoadingTenants,
   } = useAppSelector((state) => state.superAdmin);
   const {
     summary,
     tenantSubscriptions,
     summaryLastFetchedAt,
-    isLoading: isLoadingSummary,
   } = useAppSelector((state) => state.superAdminSubscription);
-
-  const loadData = () => {
-    dispatch(fetchSubscriptionSummaryThunk());
-    dispatch(fetchTenantsThunk());
-  };
 
   useEffect(() => {
     const now = Date.now();
@@ -111,8 +103,6 @@ export const SuperAdminTenantSubscriptionsPage: React.FC = () => {
     });
   }, [tenants, searchQuery, statusFilter, tenantSubscriptions]);
 
-  const isLoading = isLoadingTenants || isLoadingSummary;
-
   return (
     <div className="w-full space-y-4 animate-in fade-in duration-150">
       {/* 1. Header Section */}
@@ -135,16 +125,6 @@ export const SuperAdminTenantSubscriptionsPage: React.FC = () => {
             Inspect tenant organizations&apos; subscription status, trial countdowns, bed quotas, and account health.
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={loadData}
-          disabled={isLoading}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-[#D9DED7] hover:bg-[#F5F1E8] hover:text-[#17251D] transition shadow-2xs cursor-pointer disabled:opacity-60 shrink-0"
-        >
-          <RefreshCw size={13} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
-          <span>Sync Records</span>
-        </button>
       </div>
 
       {/* 2. Tenant Subscription Metrics (3 Equal-Width Cards) */}

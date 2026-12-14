@@ -9,7 +9,6 @@ import {
   History,
   CheckCircle2,
   ArrowRight,
-  RefreshCw,
   FileText,
   ShieldCheck,
   AlertCircle,
@@ -75,12 +74,6 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
     historyLastFetchedAt,
     isLoading,
   } = useAppSelector((state) => state.subscription);
-
-  const loadData = () => {
-    dispatch(fetchSubscriptionStatusThunk());
-    dispatch(fetchSubscriptionPlansThunk());
-    dispatch(fetchPaymentHistoryThunk());
-  };
 
   useEffect(() => {
     const now = Date.now();
@@ -173,17 +166,6 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
           <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl">
             Monitor real-time bed capacity limits, renew platform access via one-tap UPI, and inspect verification records.
           </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={loadData}
-            disabled={isLoading}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-[#D9DED7] hover:bg-[#F5F1E8] hover:text-[#17251D] transition shadow-2xs cursor-pointer disabled:opacity-60"
-          >
-            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
-            <span>Sync Status</span>
-          </button>
         </div>
       </div>
 

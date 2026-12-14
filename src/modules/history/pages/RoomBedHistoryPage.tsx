@@ -36,7 +36,6 @@ import {
   getBedHistoryAPI,
 } from "../historyAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
-import { showToastSuccess, showToastInfo } from "../../../lib/sweetalert";
 
 const ACTION_OPTIONS = [
   { value: "", label: "All Activities" },
@@ -387,12 +386,6 @@ export const RoomBedHistoryPage: React.FC = () => {
     loadHistory();
   }, [loadHistory]);
 
-  const handleRefresh = async () => {
-    showToastInfo("Refreshing history logs...");
-    await loadHistory();
-    showToastSuccess("History updated");
-  };
-
   const handleClearFilters = () => {
     setSelectedPropertyId("");
     setSelectedRoomId("");
@@ -545,14 +538,6 @@ export const RoomBedHistoryPage: React.FC = () => {
                 Clear Filters
               </button>
             )}
-            <button
-              onClick={handleRefresh}
-              disabled={isLoading}
-              className="h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-            >
-              <RefreshCw size={14} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
-              <span>Refresh</span>
-            </button>
           </div>
         </div>
 

@@ -2,7 +2,6 @@ import React, { useEffect, useState, useMemo, useCallback } from "react";
 import {
   Megaphone,
   Plus,
-  RefreshCw,
   AlertTriangle,
   Loader2,
   ChevronLeft,
@@ -234,20 +233,6 @@ export const AnnouncementsPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={loadAnnouncements}
-            disabled={isLoading}
-            title="Refresh Notice Board"
-            className="h-10 px-3.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-[#17251D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-          >
-            <RefreshCw
-              size={14}
-              className={isLoading ? "animate-spin text-[#28513D]" : ""}
-            />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
-
           <button
             type="button"
             onClick={() => setIsCreateOpen(true)}

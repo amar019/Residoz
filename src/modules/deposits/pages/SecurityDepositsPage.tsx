@@ -239,17 +239,6 @@ export const SecurityDepositsPage: React.FC = () => {
             Automated lifecycle: Track tenant security deposits, record payment receipts, and settle move-out refunds.
           </p>
         </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => loadDeposits()}
-            disabled={isLoading}
-            className="px-3.5 py-2 rounded-xl border border-[#D9DED7] bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-2 transition shadow-2xs cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw size={14} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
-            <span>Refresh</span>
-          </button>
-        </div>
       </div>
 
       {/* 2. Executive Financial KPI Cards */}

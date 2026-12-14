@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import {
   Plus,
-  RefreshCw,
   Loader2,
   CheckCircle2,
   PowerOff,
@@ -43,7 +42,7 @@ export const SuperAdminPlansPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
 
   // Redux Subscription State
-  const { plans, plansLastFetchedAt, isLoadingPlans, isProcessing } = useAppSelector(
+  const { plans, plansLastFetchedAt, isProcessing } = useAppSelector(
     (state) => state.superAdminSubscription,
   );
 
@@ -176,19 +175,6 @@ export const SuperAdminPlansPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
-          <button
-            onClick={loadData}
-            disabled={isLoadingPlans}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-[#D9DED7] hover:bg-[#F5F1E8] hover:text-[#17251D] transition shadow-2xs cursor-pointer disabled:opacity-60"
-            title="Sync latest plans from server"
-          >
-            <RefreshCw
-              size={13}
-              className={isLoadingPlans ? "animate-spin text-[#28513D]" : ""}
-            />
-            <span>Sync Catalog</span>
-          </button>
-
           <button
             onClick={() => {
               setEditingPlan(null);

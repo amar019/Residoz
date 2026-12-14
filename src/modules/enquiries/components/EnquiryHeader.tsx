@@ -1,7 +1,6 @@
 import React from "react";
 import {
   Building2,
-  RefreshCw,
   LayoutGrid,
   List,
 } from "lucide-react";
@@ -14,8 +13,6 @@ interface EnquiryHeaderProps {
   onPropertyChange: (propertyId: string) => void;
   viewMode: "cards" | "list";
   onViewModeChange: (mode: "cards" | "list") => void;
-  onRefresh: () => void;
-  isLoading: boolean;
 }
 
 export const EnquiryHeader: React.FC<EnquiryHeaderProps> = ({
@@ -25,8 +22,6 @@ export const EnquiryHeader: React.FC<EnquiryHeaderProps> = ({
   onPropertyChange,
   viewMode,
   onViewModeChange,
-  onRefresh,
-  isLoading,
 }) => {
   return (
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2">
@@ -96,20 +91,6 @@ export const EnquiryHeader: React.FC<EnquiryHeaderProps> = ({
             <span>List</span>
           </button>
         </div>
-
-        {/* Refresh Button */}
-        <button
-          onClick={onRefresh}
-          disabled={isLoading}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-bold shadow-2xs transition cursor-pointer disabled:opacity-50"
-          title="Refresh enquiries"
-        >
-          <RefreshCw
-            size={13}
-            className={isLoading ? "animate-spin text-[#28513D]" : "text-slate-500"}
-          />
-          <span className="hidden sm:inline">Refresh</span>
-        </button>
       </div>
     </div>
   );
