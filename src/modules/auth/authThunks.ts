@@ -2,6 +2,7 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
 import { loginAPI, logoutAllAPI, logoutAPI } from "./authAPI";
+import { extractApiErrorMessage } from "../../utils/apiErrorHandler";
 
 import type {
     LoginCredentials,
@@ -52,22 +53,17 @@ export const loginThunk = createAsyncThunk<
             localStorage.removeItem("residoz_user");
             localStorage.removeItem("residoz_profile");
 
-            if (axios.isAxiosError(error)) {
-                if (error.response?.status === 429) {
-                    return rejectWithValue(
-                        "Too many requests. Rate limit is 20 requests per 15 minutes. Please wait before retrying.",
-                    );
-                }
-                const message =
-                    error.response?.data?.message ??
-                    error.message ??
-                    "Login failed. Please check your credentials.";
-
-                return rejectWithValue(message);
+            if (axios.isAxiosError(error) && error.response?.status === 429) {
+                return rejectWithValue(
+                    "Too many requests. Rate limit is 20 requests per 15 minutes. Please wait before retrying.",
+                );
             }
 
             return rejectWithValue(
-                "An unexpected error occurred. Please try again.",
+                extractApiErrorMessage(
+                    error,
+                    "Login failed. Please check your credentials.",
+                ),
             );
         }
     },
@@ -105,12 +101,9 @@ export const logoutAllThunk = createAsyncThunk<
         try {
             await logoutAllAPI();
         } catch (error: unknown) {
-            if (axios.isAxiosError(error)) {
-                return rejectWithValue(
-                    error.response?.data?.message ?? "Failed to revoke all sessions",
-                );
-            }
-            return rejectWithValue("Failed to revoke all sessions");
+            return rejectWithValue(
+                extractApiErrorMessage(error, "Failed to revoke all sessions"),
+            );
         } finally {
             localStorage.removeItem("residoz_access_token");
             localStorage.removeItem("residoz_refresh_token");

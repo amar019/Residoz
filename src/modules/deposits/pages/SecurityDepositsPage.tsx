@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   ShieldCheck,
@@ -21,7 +21,10 @@ import type {
   DepositSummary,
   DepositPagination,
 } from "../../../types/deposit.types";
-import { getDepositsAPI, getDepositByIdAPI } from "../depositsAPI";
+import {
+  useGetDepositsQuery,
+  useGetDepositByIdQuery,
+} from "../../../Redux/services/residozApi";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { DepositPaymentModal } from "../components/DepositPaymentModal";
@@ -56,12 +59,54 @@ export const SecurityDepositsPage: React.FC = () => {
   const [limit] = useState<number>(20);
 
   // Data states
-  const [deposits, setDeposits] = useState<DepositRecord[]>([]);
-  const [summary, setSummary] = useState<DepositSummary | null>(null);
-  const [pagination, setPagination] = useState<DepositPagination | null>(null);
   const [properties, setProperties] = useState<Property[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const {
+    data: depositsRes,
+    isLoading,
+    error: queryError,
+  } = useGetDepositsQuery({
+    propertyId: selectedPropertyId || undefined,
+    userId: initialUserId || undefined,
+    status: statusFilter !== "ALL" ? statusFilter : undefined,
+    search: searchQuery.trim() || undefined,
+    page,
+    limit,
+  });
+
+  const deposits: DepositRecord[] = useMemo(
+    () => (depositsRes?.success && depositsRes.data?.deposits ? depositsRes.data.deposits : []),
+    [depositsRes],
+  );
+
+  const summary: DepositSummary | null = useMemo(() => {
+    if (!depositsRes?.success || !depositsRes.data) return null;
+    if (depositsRes.data.summary) return depositsRes.data.summary;
+    const list = depositsRes.data.deposits || [];
+    return {
+      totalCount: list.length,
+      totalDepositAmount: list.reduce((acc, d) => acc + (d.depositAmount || 0), 0),
+      totalPaidAmount: list.reduce((acc, d) => acc + (d.paidAmount || 0), 0),
+      totalPendingAmount: list.reduce((acc, d) => acc + (d.pendingAmount || 0), 0),
+      totalRefundedAmount: list.reduce((acc, d) => acc + (d.refundAmount || 0), 0),
+      pendingCount: list.filter((d) => d.status === "PENDING").length,
+      paidCount: list.filter((d) => d.status === "PAID").length,
+      refundedCount: list.filter((d) => d.status === "REFUNDED").length,
+    };
+  }, [depositsRes]);
+
+  const pagination: DepositPagination | null =
+    depositsRes?.success && depositsRes.data?.pagination ? depositsRes.data.pagination : null;
+
+  const errorMessage = useMemo(() => {
+    if (queryError) {
+      return extractApiErrorMessage(queryError, "Failed to retrieve security deposit records");
+    }
+    if (depositsRes && !depositsRes.success) {
+      return depositsRes.message || "Failed to load security deposits.";
+    }
+    return null;
+  }, [queryError, depositsRes]);
 
   // Modals state
   const [paymentModalDeposit, setPaymentModalDeposit] = useState<DepositRecord | null>(null);
@@ -91,102 +136,24 @@ export const SecurityDepositsPage: React.FC = () => {
     fetchProperties();
   }, []);
 
-  // 2. Fetch deposits from API
-  const loadDeposits = useCallback(async () => {
-    setIsLoading(true);
-    setErrorMessage(null);
-
-    try {
-      const res = await getDepositsAPI({
-        propertyId: selectedPropertyId || undefined,
-        userId: initialUserId || undefined,
-        status: statusFilter !== "ALL" ? statusFilter : undefined,
-        search: searchQuery.trim() || undefined,
-        page,
-        limit,
-      });
-
-      if (res.success && res.data) {
-        setDeposits(res.data.deposits || []);
-        if (res.data.summary) {
-          setSummary(res.data.summary);
-        } else {
-          // Compute summary fallback if not provided
-          const totalCount = res.data.deposits.length;
-          const totalDepositAmount = res.data.deposits.reduce((acc, d) => acc + (d.depositAmount || 0), 0);
-          const totalPaidAmount = res.data.deposits.reduce((acc, d) => acc + (d.paidAmount || 0), 0);
-          const totalPendingAmount = res.data.deposits.reduce((acc, d) => acc + (d.pendingAmount || 0), 0);
-          const totalRefundedAmount = res.data.deposits.reduce((acc, d) => acc + (d.refundAmount || 0), 0);
-          const pendingCount = res.data.deposits.filter((d) => d.status === "PENDING").length;
-          const paidCount = res.data.deposits.filter((d) => d.status === "PAID").length;
-          const refundedCount = res.data.deposits.filter((d) => d.status === "REFUNDED").length;
-
-          setSummary({
-            totalCount,
-            totalDepositAmount,
-            totalPaidAmount,
-            totalPendingAmount,
-            totalRefundedAmount,
-            pendingCount,
-            paidCount,
-            refundedCount,
-          });
-        }
-        if (res.data.pagination) {
-          setPagination(res.data.pagination);
-        }
-      } else {
-        setErrorMessage(res.message || "Failed to load security deposits.");
-      }
-    } catch (err: unknown) {
-      setErrorMessage(
-        extractApiErrorMessage(err, "Failed to retrieve security deposit records")
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, [selectedPropertyId, initialUserId, statusFilter, searchQuery, page, limit]);
-
-  useEffect(() => {
-    loadDeposits();
-  }, [loadDeposits]);
-
-  // Listen for cache invalidations from Redux Toolkit Query
-  useEffect(() => {
-    const handleCacheInvalidated = (e: Event) => {
-      const customEvent = e as CustomEvent<{ tags?: string[] }>;
-      if (customEvent.detail?.tags?.some((t) => t === "deposits")) {
-        loadDeposits();
-      }
-    };
-    window.addEventListener("residoz:cache_invalidated", handleCacheInvalidated);
-    return () => {
-      window.removeEventListener("residoz:cache_invalidated", handleCacheInvalidated);
-    };
-  }, [loadDeposits]);
-
   // Deep-linking: auto-open refund modal when depositId is in query params
+  const handledDeepLinkRef = useRef<string | null>(null);
+  const { data: deepLinkDepositRes } = useGetDepositByIdQuery(initialDepositId, {
+    skip: !initialDepositId,
+  });
+
   useEffect(() => {
-    if (!initialDepositId) return;
-
-    let isMounted = true;
-    const fetchDirectDeposit = async () => {
-      try {
-        const res = await getDepositByIdAPI(initialDepositId);
-        if (res.success && res.data && isMounted) {
-          setRefundModalDeposit(res.data);
-          setIsRefundModalOpen(true);
-        }
-      } catch (err) {
-        console.warn("Could not deep-link to deposit refund:", err);
-      }
-    };
-    fetchDirectDeposit();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [initialDepositId]);
+    if (
+      initialDepositId &&
+      handledDeepLinkRef.current !== initialDepositId &&
+      deepLinkDepositRes?.success &&
+      deepLinkDepositRes.data
+    ) {
+      handledDeepLinkRef.current = initialDepositId;
+      setRefundModalDeposit(deepLinkDepositRes.data);
+      setIsRefundModalOpen(true);
+    }
+  }, [initialDepositId, deepLinkDepositRes]);
 
   // Sync state to URL params for deep-linking
   const handleFilterChange = (newPropId: string, newStatus: DepositStatus | "ALL", newSearch: string) => {
@@ -636,9 +603,7 @@ export const SecurityDepositsPage: React.FC = () => {
           setPaymentModalDeposit(null);
         }}
         deposit={paymentModalDeposit}
-        onSuccess={() => {
-          loadDeposits();
-        }}
+        onSuccess={() => {}}
         onViewReceipt={() => {
           if (paymentModalDeposit) {
             setReceiptModalDeposit(paymentModalDeposit);
@@ -654,9 +619,7 @@ export const SecurityDepositsPage: React.FC = () => {
           setRefundModalDeposit(null);
         }}
         deposit={refundModalDeposit}
-        onSuccess={() => {
-          loadDeposits();
-        }}
+        onSuccess={() => {}}
       />
 
       <DepositDetailsModal

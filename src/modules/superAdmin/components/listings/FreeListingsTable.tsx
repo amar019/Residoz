@@ -26,7 +26,6 @@ import type {
 } from "../../../../types/listing.types";
 import {
   useGetListingsQuery,
-  invalidateCacheTags,
 } from "../../../../Redux/services/residozApi";
 import { WhatsAppIcon } from "../../../../components/common/WhatsAppIcon";
 import { ListingWhatsAppModal } from "./ListingWhatsAppModal";
@@ -258,7 +257,6 @@ export const FreeListingsTable: React.FC = () => {
 
   const handleRefresh = () => {
     refetch();
-    invalidateCacheTags(["listings"]);
   };
 
   return (

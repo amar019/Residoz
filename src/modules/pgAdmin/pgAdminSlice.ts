@@ -20,6 +20,7 @@ import type {
   UserStatus,
   VerifyResidentIdProofDTO,
 } from "../../types/management.types";
+import { extractApiErrorMessage } from "../../utils/apiErrorHandler";
 
 export interface PgAdminState {
   pgTenant: TenantDetails | null;
@@ -56,9 +57,9 @@ export const fetchPgMeThunk = createAsyncThunk<
   try {
     const res = await getPgMeAPI();
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to load PG tenant details",
+      extractApiErrorMessage(err, "Failed to load PG tenant details"),
     );
   }
 });
@@ -72,9 +73,9 @@ export const updatePgMeThunk = createAsyncThunk<
   try {
     const res = await updatePgMeAPI(payload);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to update PG tenant details",
+      extractApiErrorMessage(err, "Failed to update PG tenant details"),
     );
   }
 });
@@ -88,9 +89,9 @@ export const fetchPgUsersThunk = createAsyncThunk<
   try {
     const res = await getPgUsersAPI(filter);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to fetch residents",
+      extractApiErrorMessage(err, "Failed to fetch residents"),
     );
   }
 });
@@ -104,8 +105,8 @@ export const createPgUserThunk = createAsyncThunk<
   try {
     const res = await createPgUserAPI(payload);
     return res.data;
-  } catch (err: any) {
-    const resData = err.response?.data;
+  } catch (err: unknown) {
+    const resData = (err as any)?.response?.data;
     if (resData?.code === "RESIDENT_CURRENTLY_OCCUPIED") {
       return rejectWithValue(
         resData.message ||
@@ -113,7 +114,7 @@ export const createPgUserThunk = createAsyncThunk<
       );
     }
     return rejectWithValue(
-      resData?.message || err.message || "Failed to onboard resident",
+      extractApiErrorMessage(err, "Failed to onboard resident"),
     );
   }
 });
@@ -127,9 +128,9 @@ export const fetchPgUserByIdThunk = createAsyncThunk<
   try {
     const res = await getPgUserByIdAPI(userId);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "User not found in tenant",
+      extractApiErrorMessage(err, "User not found in tenant"),
     );
   }
 });
@@ -143,9 +144,9 @@ export const updatePgUserThunk = createAsyncThunk<
   try {
     const res = await updatePgUserAPI(userId, profileData);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to update resident profile",
+      extractApiErrorMessage(err, "Failed to update resident profile"),
     );
   }
 });
@@ -159,9 +160,9 @@ export const updatePgUserStatusThunk = createAsyncThunk<
   try {
     const res = await updatePgUserStatusAPI(userId, status);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to update resident status",
+      extractApiErrorMessage(err, "Failed to update resident status"),
     );
   }
 });
@@ -175,9 +176,9 @@ export const verifyResidentIdProofThunk = createAsyncThunk<
   try {
     const res = await verifyResidentIdProofAPI(userId, payload);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to verify resident ID proof",
+      extractApiErrorMessage(err, "Failed to verify resident ID proof"),
     );
   }
 });

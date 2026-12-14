@@ -20,16 +20,15 @@ import { getFloorsAPI } from "../../floors/floorsAPI";
 import { getRoomsAPI } from "../../rooms/roomsAPI";
 import { getPropertyCode } from "../../properties/propertyUtils";
 import {
-  getAvailableBedsAPI,
-  getBedsAPI,
-  allocateBedAPI,
-  getBedCheckoutSummaryAPI,
-} from "../../beds/bedsAPI";
+  useGetBedsQuery,
+  useAllocateBedMutation,
+  useLazyGetBedCheckoutSummaryQuery,
+  useLazyGetDepositByIdQuery,
+} from "../../../Redux/services/residozApi";
 import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";
 import { DepositRefundModal } from "../../deposits/components/DepositRefundModal";
-import { getDepositByIdAPI } from "../../deposits/depositsAPI";
 import type { DepositRecord } from "../../../types/deposit.types";
 import { LocationBreadcrumb } from "../components/LocationBreadcrumb";
 import { RoomSelectionCards } from "../components/RoomSelectionCards";
@@ -73,10 +72,25 @@ export const BedAllocationPage: React.FC = () => {
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [floors, setFloors] = useState<Floor[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [allBeds, setAllBeds] = useState<Bed[]>([]);
-  const [_availableBeds, setAvailableBeds] = useState<Bed[]>([]);
-  const [occupiedBeds, setOccupiedBeds] = useState<Bed[]>([]);
   const [users, setUsers] = useState<PgResidentUser[]>([]);
+
+  // Beds from RTK Query
+  const { data: allBedsRes } = useGetBedsQuery();
+  const { data: occupiedBedsRes } = useGetBedsQuery({ status: "OCCUPIED" });
+  const allBeds: Bed[] = useMemo(
+    () => (allBedsRes?.success && Array.isArray(allBedsRes.data) ? allBedsRes.data : []),
+    [allBedsRes],
+  );
+  const occupiedBeds: Bed[] = useMemo(
+    () =>
+      occupiedBedsRes?.success && Array.isArray(occupiedBedsRes.data)
+        ? occupiedBedsRes.data
+        : [],
+    [occupiedBedsRes],
+  );
+  const [allocateBed] = useAllocateBedMutation();
+  const [triggerGetBedCheckoutSummary] = useLazyGetBedCheckoutSummaryQuery();
+  const [triggerGetDepositById] = useLazyGetDepositByIdQuery();
 
   // Selection states
   const [selectedPropertyId, setSelectedPropertyId] = useState<string>("");
@@ -327,18 +341,12 @@ export const BedAllocationPage: React.FC = () => {
         buildingsRes,
         floorsRes,
         roomsRes,
-        allBedsRes,
-        availBedsRes,
-        occBedsRes,
         usersRes,
       ] = await Promise.allSettled([
         getPropertiesAPI(),
         getBuildingsAPI(),
         getFloorsAPI(),
         getRoomsAPI(),
-        getBedsAPI(),
-        getAvailableBedsAPI(),
-        getBedsAPI({ status: "OCCUPIED" }),
         getPgUsersAPI(),
       ]);
 
@@ -353,15 +361,6 @@ export const BedAllocationPage: React.FC = () => {
       }
       if (roomsRes.status === "fulfilled" && roomsRes.value?.success && Array.isArray(roomsRes.value.data)) {
         setRooms(roomsRes.value.data);
-      }
-      if (allBedsRes.status === "fulfilled" && allBedsRes.value?.success && Array.isArray(allBedsRes.value.data)) {
-        setAllBeds(allBedsRes.value.data);
-      }
-      if (availBedsRes.status === "fulfilled" && availBedsRes.value?.success && Array.isArray(availBedsRes.value.data)) {
-        setAvailableBeds(availBedsRes.value.data);
-      }
-      if (occBedsRes.status === "fulfilled" && occBedsRes.value?.success && Array.isArray(occBedsRes.value.data)) {
-        setOccupiedBeds(occBedsRes.value.data);
       }
       if (usersRes.status === "fulfilled" && usersRes.value?.success && Array.isArray(usersRes.value.data)) {
         setUsers(usersRes.value.data);
@@ -822,7 +821,10 @@ export const BedAllocationPage: React.FC = () => {
         }
       }
 
-      const res = await allocateBedAPI(selectedBedId, payload);
+      const res = await allocateBed({
+        bedId: selectedBedId,
+        payload,
+      }).unwrap();
 
       if (res.success) {
         const allocatedUserId = selectedUserId;
@@ -919,25 +921,11 @@ export const BedAllocationPage: React.FC = () => {
     return selectedRoom.sharingCount ? `${selectedRoom.sharingCount} Sharing` : "Standard Room";
   }, [selectedRoom]);
 
-  // Listen for cache invalidations from Redux Toolkit Query
-  useEffect(() => {
-    const handleCacheInvalidated = (e: Event) => {
-      const customEvent = e as CustomEvent<{ tags?: string[] }>;
-      if (customEvent.detail?.tags?.some((t) => t === "beds" || t === "deposits")) {
-        loadAllocationData();
-      }
-    };
-    window.addEventListener("residoz:cache_invalidated", handleCacheInvalidated);
-    return () => {
-      window.removeEventListener("residoz:cache_invalidated", handleCacheInvalidated);
-    };
-  }, [loadAllocationData]);
-
   // Release bed button logic with checkout-summary inspection
   const handleInitiateBedRelease = async (bed: Bed) => {
     setCheckingBedId(bed._id);
     try {
-      const summaryRes = await getBedCheckoutSummaryAPI(bed._id);
+      const summaryRes = await triggerGetBedCheckoutSummary(bed._id).unwrap();
       const summary = (summaryRes as any)?.data?.data || summaryRes?.data || summaryRes;
 
       if (summary?.hasActiveDeposit) {
@@ -947,7 +935,7 @@ export const BedAllocationPage: React.FC = () => {
 
         if (!actualDeposit && summary.depositId) {
           try {
-            const depRes = await getDepositByIdAPI(summary.depositId);
+            const depRes = await triggerGetDepositById(summary.depositId).unwrap();
             if (depRes.success && depRes.data) {
               actualDeposit = depRes.data;
             }

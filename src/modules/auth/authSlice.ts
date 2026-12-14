@@ -2,7 +2,6 @@ import { createSlice } from "@reduxjs/toolkit";
 import { loginThunk, logoutThunk, logoutAllThunk } from "./authThunks";
 import type {
     AuthUser,
-    LoginResponseData,
     UserProfile,
 } from "./auth.types";
 
@@ -64,38 +63,6 @@ const authSlice = createSlice({
     reducers: {
         clearAuthError(state) {
             state.error = null;
-        },
-
-        setMockAuth(state, action: { payload?: LoginResponseData }) {
-            const data: LoginResponseData = action.payload || {
-                user: {
-                    _id: "65ab1234567890abcdef",
-                    mobile: "+919876543210",
-                    role: "PG_ADMIN",
-                    status: "ACTIVE",
-                    tenantId: "65ab999888777",
-                    lastLoginAt: new Date().toISOString(),
-                },
-                profile: {
-                    firstName: "John",
-                    lastName: "Doe",
-                },
-                accessToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.demoTokenPayload",
-                refreshToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.demoRefreshTokenPayload",
-            };
-
-            state.user = data.user;
-            state.profile = data.profile;
-            state.accessToken = data.accessToken || null;
-            state.refreshToken = data.refreshToken || null;
-            state.isAuthenticated = true;
-            state.isLoading = false;
-            state.error = null;
-
-            if (data.accessToken) localStorage.setItem("residoz_access_token", data.accessToken);
-            if (data.refreshToken) localStorage.setItem("residoz_refresh_token", data.refreshToken);
-            localStorage.setItem("residoz_user", JSON.stringify(data.user));
-            localStorage.setItem("residoz_profile", JSON.stringify(data.profile));
         },
 
         clearAuth(state) {
@@ -196,6 +163,6 @@ const authSlice = createSlice({
     },
 });
 
-export const { clearAuthError, clearAuth, setMockAuth } = authSlice.actions;
+export const { clearAuthError, clearAuth } = authSlice.actions;
 
 export default authSlice.reducer;

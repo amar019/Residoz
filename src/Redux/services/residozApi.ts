@@ -6,11 +6,17 @@ import type {
   DepositRecord,
   DepositListResponse,
   DepositQueryParams,
+  RecordDepositPaymentDTO,
   ProcessDepositRefundDTO,
 } from "../../types/deposit.types";
 import type {
   Bed,
+  CreateBedDTO,
+  UpdateBedDTO,
+  UpdateBedStatusDTO,
   BedQueryParams,
+  AllocateBedDTO,
+  BedAllocationResponse,
   ReleaseBedDTO,
   ReleaseBedResponseData,
   BedCheckoutSummary,
@@ -64,9 +70,22 @@ const axiosBaseQuery =
     }
   };
 
+const invalidateDashboardAndPropertyCaches = async (
+  _arg: unknown,
+  { dispatch, queryFulfilled }: { dispatch: (action: unknown) => void; queryFulfilled: Promise<unknown> },
+) => {
+  try {
+    await queryFulfilled;
+    dispatch({ type: "dashboard/invalidateDashboardCache" });
+    dispatch({ type: "property/invalidatePropertiesCache" });
+  } catch {
+    // Mutation failed; skip cache invalidation
+  }
+};
+
 /**
  * Residoz RTK Query API Service
- * Centralizes tag invalidation for ['deposits'] and ['beds'].
+ * Centralizes tag invalidation across the application.
  */
 export const residozApi = createApi({
   reducerPath: "residozApi",
@@ -75,11 +94,20 @@ export const residozApi = createApi({
   endpoints: (builder) => ({
     // 1. Deposits list
     getDeposits: builder.query<ApiResponse<DepositListResponse>, DepositQueryParams | void>({
-      query: (params) => ({
-        url: "/api/pg/deposits",
-        method: "GET",
-        params: params || {},
-      }),
+      query: (params) => {
+        const queryParams: Record<string, string | number> = {};
+        if (params?.propertyId) queryParams.propertyId = params.propertyId;
+        if (params?.userId) queryParams.userId = params.userId;
+        if (params?.status && params.status !== "ALL") queryParams.status = params.status;
+        if (params?.search) queryParams.search = params.search;
+        if (params?.page) queryParams.page = params.page;
+        if (params?.limit) queryParams.limit = params.limit;
+        return {
+          url: "/api/pg/deposits",
+          method: "GET",
+          params: queryParams,
+        };
+      },
       providesTags: ["deposits"],
     }),
 
@@ -92,7 +120,24 @@ export const residozApi = createApi({
       providesTags: (_result, _error, id) => [{ type: "deposits", id }, "deposits"],
     }),
 
-    // 3. Refund deposit mutation
+    // 3. Record deposit payment mutation
+    recordDepositPayment: builder.mutation<
+      ApiResponse<{ deposit: DepositRecord; receiptNumber?: string; message?: string }>,
+      { depositId: string; payload: RecordDepositPaymentDTO }
+    >({
+      query: ({ depositId, payload }) => ({
+        url: `/api/pg/deposits/${depositId}/pay`,
+        method: "POST",
+        data: payload,
+      }),
+      invalidatesTags: (_result, _error, { depositId }) => [
+        { type: "deposits", id: depositId },
+        "deposits",
+      ],
+      onQueryStarted: invalidateDashboardAndPropertyCaches,
+    }),
+
+    // 4. Refund deposit mutation
     refundDeposit: builder.mutation<
       ApiResponse<DepositRecord>,
       { depositId: string; payload: ProcessDepositRefundDTO }
@@ -103,19 +148,41 @@ export const residozApi = createApi({
         data: payload,
       }),
       invalidatesTags: ["deposits", "beds"],
+      onQueryStarted: invalidateDashboardAndPropertyCaches,
     }),
 
-    // 4. Beds list
+    // 5. Beds list
     getBeds: builder.query<ApiResponse<Bed[]>, BedQueryParams | void>({
+      query: (params) => {
+        const queryParams: Record<string, string> = {};
+        if (params?.propertyId) queryParams.propertyId = params.propertyId;
+        if (params?.buildingId) queryParams.buildingId = params.buildingId;
+        if (params?.floorId) queryParams.floorId = params.floorId;
+        if (params?.roomId) queryParams.roomId = params.roomId;
+        if (params?.status && params.status !== "ALL") queryParams.status = params.status;
+        return {
+          url: "/api/pg/beds",
+          method: "GET",
+          params: queryParams,
+        };
+      },
+      providesTags: ["beds"],
+    }),
+
+    // 6. Available beds list
+    getAvailableBeds: builder.query<
+      ApiResponse<Bed[]>,
+      { propertyId?: string; buildingId?: string; roomId?: string } | void
+    >({
       query: (params) => ({
-        url: "/api/pg/beds",
+        url: "/api/pg/beds/available",
         method: "GET",
         params: params || {},
       }),
       providesTags: ["beds"],
     }),
 
-    // 5. Bed Checkout Summary
+    // 7. Bed Checkout Summary
     getBedCheckoutSummary: builder.query<ApiResponse<BedCheckoutSummary>, string>({
       query: (bedId) => ({
         url: `/api/pg/beds/${bedId}/checkout-summary`,
@@ -124,7 +191,66 @@ export const residozApi = createApi({
       providesTags: (_result, _error, id) => [{ type: "beds", id }, "beds"],
     }),
 
-    // 6. Release Bed (supports standard release and combined 1-step settlement)
+    // 8. Create Bed
+    createBed: builder.mutation<ApiResponse<Bed>, CreateBedDTO>({
+      query: (payload) => ({
+        url: "/api/pg/beds",
+        method: "POST",
+        data: payload,
+      }),
+      invalidatesTags: ["beds"],
+      onQueryStarted: invalidateDashboardAndPropertyCaches,
+    }),
+
+    // 9. Update Bed
+    updateBed: builder.mutation<ApiResponse<Bed>, { bedId: string; payload: UpdateBedDTO }>({
+      query: ({ bedId, payload }) => ({
+        url: `/api/pg/beds/${bedId}`,
+        method: "PATCH",
+        data: payload,
+      }),
+      invalidatesTags: ["beds"],
+    }),
+
+    // 10. Update Bed Status
+    updateBedStatus: builder.mutation<
+      ApiResponse<Bed>,
+      { bedId: string; payload: UpdateBedStatusDTO }
+    >({
+      query: ({ bedId, payload }) => ({
+        url: `/api/pg/beds/${bedId}/status`,
+        method: "PATCH",
+        data: payload,
+      }),
+      invalidatesTags: ["beds"],
+      onQueryStarted: invalidateDashboardAndPropertyCaches,
+    }),
+
+    // 11. Delete Bed
+    deleteBed: builder.mutation<ApiResponse<{ id: string; message: string }>, string>({
+      query: (bedId) => ({
+        url: `/api/pg/beds/${bedId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["beds"],
+      onQueryStarted: invalidateDashboardAndPropertyCaches,
+    }),
+
+    // 12. Allocate Bed
+    allocateBed: builder.mutation<
+      ApiResponse<BedAllocationResponse>,
+      { bedId: string; payload: AllocateBedDTO }
+    >({
+      query: ({ bedId, payload }) => ({
+        url: `/api/pg/beds/${bedId}/allocate`,
+        method: "POST",
+        data: payload,
+      }),
+      invalidatesTags: ["beds", "deposits"],
+      onQueryStarted: invalidateDashboardAndPropertyCaches,
+    }),
+
+    // 13. Release Bed (supports standard release and combined 1-step settlement)
     releaseBed: builder.mutation<
       ApiResponse<ReleaseBedResponseData & Bed>,
       { bedId: string; payload?: ReleaseBedDTO }
@@ -142,6 +268,7 @@ export const residozApi = createApi({
         }
         return ["beds", "deposits"];
       },
+      onQueryStarted: invalidateDashboardAndPropertyCaches,
     }),
 
     // 7. Free PG Listings list
@@ -254,10 +381,20 @@ export const residozApi = createApi({
 
 export const {
   useGetDepositsQuery,
+  useLazyGetDepositsQuery,
   useGetDepositByIdQuery,
+  useLazyGetDepositByIdQuery,
+  useRecordDepositPaymentMutation,
   useRefundDepositMutation,
   useGetBedsQuery,
+  useGetAvailableBedsQuery,
   useGetBedCheckoutSummaryQuery,
+  useLazyGetBedCheckoutSummaryQuery,
+  useCreateBedMutation,
+  useUpdateBedMutation,
+  useUpdateBedStatusMutation,
+  useDeleteBedMutation,
+  useAllocateBedMutation,
   useReleaseBedMutation,
   useGetListingsQuery,
   useGetListingByIdQuery,
@@ -267,30 +404,3 @@ export const {
   useUpdateListingMutation,
   useClaimListingMutation,
 } = residozApi;
-
-let storeDispatch: ((action: any) => void) | null = null;
-
-export const setStoreDispatch = (dispatch: (action: any) => void) => {
-  storeDispatch = dispatch;
-};
-
-/**
- * Global cache invalidation dispatcher for Redux Toolkit Query tags
- * Invalidates ['deposits'], ['beds'], and ['listings'] across the application.
- */
-export const invalidateCacheTags = (
-  tags: ("deposits" | "beds" | "listings" | string)[]
-) => {
-  if (storeDispatch) {
-    storeDispatch(residozApi.util.invalidateTags(tags as any));
-    if (tags.some((t) => t === "beds" || t === "deposits" || t === "properties")) {
-      storeDispatch({ type: "dashboard/invalidateDashboardCache" });
-      storeDispatch({ type: "property/invalidatePropertiesCache" });
-    }
-  }
-
-  // Also broadcast event so mounted pages re-fetch immediately
-  window.dispatchEvent(
-    new CustomEvent("residoz:cache_invalidated", { detail: { tags } })
-  );
-};

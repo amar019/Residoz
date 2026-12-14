@@ -92,14 +92,89 @@ export const publicPgApi = createApi({
 
     // 4. Submit Free Community PG Listing (Public without login)
     submitFreeListing: builder.mutation<
-      ApiResponse<FreeListingSubmitResponse>,
+      FreeListingSubmitResponse,
       FormData | Record<string, any>
     >({
-      query: (body) => ({
-        url: "/api/pg/listings/submit",
-        method: "POST",
-        body,
-      }),
+      async queryFn(body, _queryApi, _extraOptions, fetchWithBQ) {
+        const endpoints = [
+          "/api/pg/listings/submit",
+          "/api/pgs/submit",
+          "/api/pg/listings/public-submit",
+        ];
+
+        let lastError: any = null;
+
+        for (const url of endpoints) {
+          const result = await fetchWithBQ({
+            url,
+            method: "POST",
+            body,
+          });
+
+          if (!result.error) {
+            const json = (result.data as any) || {};
+            if (json.isExistingOwner) {
+              return {
+                data: {
+                  success: false,
+                  isExistingOwner: true,
+                  message:
+                    json.message ||
+                    "This mobile number matches an existing registered PG owner account.",
+                  data: json.data || json,
+                },
+              };
+            }
+            return {
+              data: {
+                success: true,
+                isExistingOwner: false,
+                message: json.message || "Your PG has been submitted successfully!",
+                listingId: json.data?._id || json.data?.id || json.listingId,
+                data: json.data || json,
+              },
+            };
+          }
+
+          const status = result.error.status;
+          const errData = (result.error.data as any) || {};
+
+          if (status === 409 || errData?.isExistingOwner) {
+            return {
+              data: {
+                success: false,
+                isExistingOwner: true,
+                message:
+                  errData.message ||
+                  "This mobile number matches an existing registered PG owner account.",
+                data: errData.data || errData,
+              },
+            };
+          }
+
+          lastError = result.error;
+          if (status !== 404) {
+            break;
+          }
+        }
+
+        const errData = (lastError?.data as any) || {};
+        const detailMsg =
+          (Array.isArray(errData?.error?.details)
+            ? errData.error.details
+                .map((d: any) => `${d.field ? `${d.field}: ` : ""}${d.message}`)
+                .join(", ")
+            : null) ||
+          errData?.message ||
+          "Failed to submit PG listing. Please try again.";
+
+        return {
+          error: {
+            status: lastError?.status || 500,
+            data: { message: detailMsg },
+          },
+        };
+      },
       invalidatesTags: ["PublicListings", "PublicLocations"],
     }),
 

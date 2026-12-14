@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { BedDouble, Loader2 } from "lucide-react";
 import type { Bed } from "../../../types/roomBed.types";
-import { updateBedAPI } from "../bedsAPI";
+import { useUpdateBedMutation } from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
@@ -22,6 +22,7 @@ export const EditBedModal: React.FC<EditBedModalProps> = ({
   const [bedNumber, setBedNumber] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [updateBed] = useUpdateBedMutation();
 
   useEffect(() => {
     if (isOpen && bed) {
@@ -44,9 +45,12 @@ export const EditBedModal: React.FC<EditBedModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const res = await updateBedAPI(bed._id, {
-        bedNumber: trimmed,
-      });
+      const res = await updateBed({
+        bedId: bed._id,
+        payload: {
+          bedNumber: trimmed,
+        },
+      }).unwrap();
 
       if (res.success) {
         showToastSuccess(`Bed updated to "${res.data.bedNumber}"!`);

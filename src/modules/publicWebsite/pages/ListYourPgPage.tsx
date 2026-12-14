@@ -27,8 +27,10 @@ import {
   Camera,
   Check,
 } from "lucide-react";
-import { useGetPublicLocationsQuery } from "../api/publicPgApi";
-import { publicListingService } from "../services/publicListingService";
+import {
+  useGetPublicLocationsQuery,
+  useSubmitFreeListingMutation,
+} from "../api/publicPgApi";
 
 // Essential amenity chips (8 top essentials + 4 extra)
 const PRIMARY_AMENITIES = [
@@ -125,8 +127,9 @@ export const ListYourPgPage: React.FC = () => {
   const navigate = useNavigate();
   const fileInputId = useId();
 
-  // Dynamic locations from backend API
+  // Dynamic locations from backend API & submission mutation
   const { data: locationsData } = useGetPublicLocationsQuery();
+  const [submitFreeListing] = useSubmitFreeListingMutation();
   const apiCities = useMemo(() => {
     const raw = [
       ...(locationsData?.data?.popularLocations || []).map((p) => p.city),
@@ -575,8 +578,8 @@ export const ListYourPgPage: React.FC = () => {
         formData.append("photos", file);
       });
 
-      // Submit through decoupled service
-      const result = await publicListingService.submitListing(formData);
+      // Submit through RTK Query publicPgApi
+      const result = await submitFreeListing(formData).unwrap();
 
       if (result.isExistingOwner) {
         setIsSubmitting(false);
@@ -611,8 +614,9 @@ export const ListYourPgPage: React.FC = () => {
     } catch (err: any) {
       setIsSubmitting(false);
       setFormError(
-        err.message ||
-        "Could not submit your PG listing. Please verify your details and try again."
+        err?.data?.message ||
+          err?.message ||
+          "Could not submit your PG listing. Please verify your details and try again."
       );
     }
   };

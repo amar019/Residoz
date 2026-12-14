@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import {
   X,
@@ -12,7 +12,7 @@ import {
   Loader2,
 } from "lucide-react";
 import type { DepositRecord } from "../../../types/deposit.types";
-import { getDepositByIdAPI } from "../depositsAPI";
+import { useGetDepositByIdQuery } from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 
 interface DepositDetailsModalProps {
@@ -34,39 +34,23 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
   onRefundSettlement,
   onViewReceipt,
 }) => {
-  const [deposit, setDeposit] = useState<DepositRecord | null>(initialDeposit || null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const {
+    data: depositRes,
+    isFetching: isLoading,
+    error: queryError,
+  } = useGetDepositByIdQuery(depositId || "", {
+    skip: !isOpen || !depositId,
+  });
 
-  useEffect(() => {
-    if (!isOpen || !depositId) return;
+  const deposit: DepositRecord | null =
+    (depositRes?.success && depositRes?.data ? depositRes.data : null) ||
+    initialDeposit ||
+    null;
 
-    if (initialDeposit && initialDeposit._id === depositId) {
-      setDeposit(initialDeposit);
-    }
-
-    const fetchDetails = async () => {
-      setIsLoading(true);
-      setErrorMessage(null);
-      try {
-        const res = await getDepositByIdAPI(depositId);
-        if (res.success && res.data) {
-          setDeposit(res.data);
-        }
-      } catch (err: unknown) {
-        // Fall back to initial deposit if available
-        if (!initialDeposit) {
-          setErrorMessage(
-            extractApiErrorMessage(err, "Failed to load deposit record details")
-          );
-        }
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchDetails();
-  }, [isOpen, depositId, initialDeposit]);
+  const errorMessage =
+    !deposit && queryError
+      ? extractApiErrorMessage(queryError, "Failed to load deposit record details")
+      : null;
 
   // Lock background scroll when modal is active
   useEffect(() => {

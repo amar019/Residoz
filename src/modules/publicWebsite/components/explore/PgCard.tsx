@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import type { PublicPgListing } from "../../types/publicPg.types";
 import { RealTimeBedBadge } from "../common/RealTimeBedBadge";
-import { WhatsAppIcon } from "../common/WhatsAppIcon";
+import { WhatsAppIcon } from "../../../../components/common/WhatsAppIcon";
 import { getWhatsAppInquiryUrl } from "../../utils/whatsappUtils";
 
 interface PgCardProps {

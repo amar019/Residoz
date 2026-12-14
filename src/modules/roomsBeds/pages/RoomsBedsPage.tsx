@@ -34,10 +34,11 @@ import {
   deleteRoomAPI,
 } from "../../rooms/roomsAPI";
 import {
-  getBedsAPI,
-  deleteBedAPI,
-  getBedCheckoutSummaryAPI,
-} from "../../beds/bedsAPI";
+  useGetBedsQuery,
+  useDeleteBedMutation,
+  useLazyGetBedCheckoutSummaryQuery,
+  useLazyGetDepositByIdQuery,
+} from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import {
   showToastSuccess,
@@ -54,7 +55,6 @@ import { EditBedModal } from "../../beds/components/EditBedModal";
 import { UpdateBedStatusModal } from "../../beds/components/UpdateBedStatusModal";
 import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";
 import { DepositRefundModal } from "../../deposits/components/DepositRefundModal";
-import { getDepositByIdAPI } from "../../deposits/depositsAPI";
 import type { DepositRecord } from "../../../types/deposit.types";
 import { RoomCard } from "../../rooms/components/RoomCard";
 
@@ -72,7 +72,6 @@ export const RoomsBedsPage: React.FC = () => {
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [floors, setFloors] = useState<Floor[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [beds, setBeds] = useState<Bed[]>([]);
   const [floorWiseData, setFloorWiseData] = useState<FloorWiseData[]>([]);
   const [users, setUsers] = useState<PgResidentUser[]>([]);
 
@@ -171,6 +170,20 @@ export const RoomsBedsPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  // Beds from RTK Query
+  const { data: bedsRes } = useGetBedsQuery({
+    propertyId: selectedPropertyId || undefined,
+    buildingId: selectedBuildingId || undefined,
+    floorId: selectedFloorId || undefined,
+  });
+  const beds: Bed[] = useMemo(
+    () => (bedsRes?.success && Array.isArray(bedsRes.data) ? bedsRes.data : []),
+    [bedsRes],
+  );
+  const [deleteBed] = useDeleteBedMutation();
+  const [triggerGetBedCheckoutSummary] = useLazyGetBedCheckoutSummaryQuery();
+  const [triggerGetDepositById] = useLazyGetDepositByIdQuery();
+
   // Modals
   const [isCreateRoomOpen, setIsCreateRoomOpen] = useState(false);
   const [isEditRoomOpen, setIsEditRoomOpen] = useState(false);
@@ -241,19 +254,14 @@ export const RoomsBedsPage: React.FC = () => {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      // Parallel fetch: flat rooms, beds, structured floor-wise, and users
-      const [roomsRes, bedsRes, floorWiseRes, usersRes] = await Promise.allSettled([
+      // Parallel fetch: flat rooms, structured floor-wise, and users
+      const [roomsRes, floorWiseRes, usersRes] = await Promise.allSettled([
         getRoomsAPI({
           propertyId: selectedPropertyId || undefined,
           buildingId: selectedBuildingId || undefined,
           floorId: selectedFloorId || undefined,
           status: statusFilter !== "ALL" ? statusFilter : undefined,
           roomType: roomTypeFilter !== "ALL" ? roomTypeFilter : undefined,
-        }),
-        getBedsAPI({
-          propertyId: selectedPropertyId || undefined,
-          buildingId: selectedBuildingId || undefined,
-          floorId: selectedFloorId || undefined,
         }),
         selectedPropertyId
           ? getPropertyRoomsFloorWiseAPI(selectedPropertyId, {
@@ -273,9 +281,6 @@ export const RoomsBedsPage: React.FC = () => {
 
       if (roomsRes.status === "fulfilled" && roomsRes.value?.success && Array.isArray(roomsRes.value.data)) {
         setRooms(roomsRes.value.data);
-      }
-      if (bedsRes.status === "fulfilled" && bedsRes.value?.success && Array.isArray(bedsRes.value.data)) {
-        setBeds(bedsRes.value.data);
       }
       if (floorWiseRes.status === "fulfilled" && floorWiseRes.value?.success && Array.isArray(floorWiseRes.value.data)) {
         setFloorWiseData(floorWiseRes.value.data);
@@ -313,25 +318,11 @@ export const RoomsBedsPage: React.FC = () => {
     loadRoomsAndBeds();
   }, [loadRoomsAndBeds]);
 
-  // Listen for cache invalidations from Redux Toolkit Query
-  useEffect(() => {
-    const handleCacheInvalidated = (e: Event) => {
-      const customEvent = e as CustomEvent<{ tags?: string[] }>;
-      if (customEvent.detail?.tags?.some((t) => t === "beds" || t === "deposits")) {
-        loadRoomsAndBeds();
-      }
-    };
-    window.addEventListener("residoz:cache_invalidated", handleCacheInvalidated);
-    return () => {
-      window.removeEventListener("residoz:cache_invalidated", handleCacheInvalidated);
-    };
-  }, [loadRoomsAndBeds]);
-
   // Release bed button logic with checkout-summary inspection
   const handleInitiateBedRelease = async (bed: Bed) => {
     setCheckingBedId(bed._id);
     try {
-      const summaryRes = await getBedCheckoutSummaryAPI(bed._id);
+      const summaryRes = await triggerGetBedCheckoutSummary(bed._id).unwrap();
       const summary = (summaryRes as any)?.data?.data || summaryRes?.data || summaryRes;
 
       if (summary?.hasActiveDeposit) {
@@ -341,7 +332,7 @@ export const RoomsBedsPage: React.FC = () => {
 
         if (!actualDeposit && summary.depositId) {
           try {
-            const depRes = await getDepositByIdAPI(summary.depositId);
+            const depRes = await triggerGetDepositById(summary.depositId).unwrap();
             if (depRes.success && depRes.data) {
               actualDeposit = depRes.data;
             }
@@ -617,10 +608,9 @@ export const RoomsBedsPage: React.FC = () => {
     if (!confirmed) return;
 
     try {
-      const res = await deleteBedAPI(bed._id);
+      const res = await deleteBed(bed._id).unwrap();
       if (res.success) {
         showToastSuccess(`Bed "${bed.bedNumber}" deleted.`);
-        loadRoomsAndBeds();
       }
     } catch (err: unknown) {
       showErrorAlert("Bed Deletion Failed", extractApiErrorMessage(err));

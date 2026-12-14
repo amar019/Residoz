@@ -12,7 +12,7 @@ import enquiryReducer from "../modules/enquiries/enquirySlice";
 import subscriptionReducer from "../modules/subscription/subscriptionSlice";
 import superAdminSubscriptionReducer from "../modules/subscription/superAdminSubscriptionSlice";
 import announcementReducer from "../modules/announcements/announcementSlice";
-import { residozApi, setStoreDispatch } from "./services/residozApi";
+import { residozApi } from "./services/residozApi";
 import { publicPgApi } from "../modules/publicWebsite/api/publicPgApi";
 
 const appReducer = combineReducers({
@@ -50,8 +50,6 @@ export const store = configureStore({
     middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware().concat(residozApi.middleware, publicPgApi.middleware),
 });
-
-setStoreDispatch(store.dispatch);
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

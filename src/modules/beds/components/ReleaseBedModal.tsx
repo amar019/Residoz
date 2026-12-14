@@ -10,13 +10,13 @@ import {
 } from "lucide-react";
 import type { Bed, BedCheckoutSummary } from "../../../types/roomBed.types";
 import type { DepositRecord, DepositPaymentMethod } from "../../../types/deposit.types";
-import { releaseBedAPI, getBedCheckoutSummaryAPI } from "../bedsAPI";
 import {
-  processDepositRefundAPI,
-  getDepositByIdAPI,
-  getDepositsAPI,
-} from "../../deposits/depositsAPI";
-import { invalidateCacheTags } from "../../../Redux/services/residozApi";
+  useLazyGetBedCheckoutSummaryQuery,
+  useLazyGetDepositByIdQuery,
+  useLazyGetDepositsQuery,
+  useRefundDepositMutation,
+  useReleaseBedMutation,
+} from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
@@ -93,6 +93,12 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
+  const [triggerGetBedCheckoutSummary] = useLazyGetBedCheckoutSummaryQuery();
+  const [triggerGetDepositById] = useLazyGetDepositByIdQuery();
+  const [triggerGetDeposits] = useLazyGetDepositsQuery();
+  const [refundDeposit] = useRefundDepositMutation();
+  const [releaseBed] = useReleaseBedMutation();
+
   // Deposit Settlement states
   const [isLoadingSummary, setIsLoadingSummary] = useState(false);
   const [hasActiveDeposit, setHasActiveDeposit] = useState(false);
@@ -120,7 +126,7 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
     setFormError(null);
 
     try {
-      const summaryRes = await getBedCheckoutSummaryAPI(bedId);
+      const summaryRes = await triggerGetBedCheckoutSummary(bedId).unwrap();
       const summary = (summaryRes as any)?.data?.data || (summaryRes as any)?.data || summaryRes;
       setCheckoutSummary(summary);
 
@@ -148,7 +154,7 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
       // 2. If deposit record isn't full or is missing amounts, fetch by depositId
       if (depositId && (!dep || (!dep.paidAmount && !dep.depositAmount))) {
         try {
-          const depRes = await getDepositByIdAPI(depositId);
+          const depRes = await triggerGetDepositById(depositId).unwrap();
           const fetchedDep = extractDepositRecord(depRes);
           if (fetchedDep) dep = fetchedDep;
         } catch (fetchErr) {
@@ -164,7 +170,7 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
           if (userId) queryParams.userId = userId;
           else if (bed.bedNumber) queryParams.search = bed.bedNumber;
 
-          const listRes = await getDepositsAPI(queryParams);
+          const listRes = await triggerGetDeposits(queryParams).unwrap();
           const depositsList: DepositRecord[] =
             (listRes as any)?.data?.deposits || (listRes as any)?.deposits || [];
 
@@ -382,21 +388,24 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
         // Attempt combined release first (supported by backend)
         let combinedSuccess = false;
         try {
-          const combinedRes = await releaseBedAPI(bedId, {
-            remarks: remarks.trim() || settlementRemarks.trim() || undefined,
-            settleDeposit: true,
-            refundAmount: numRefund,
-            deductionAmount: numDeduction,
-            paymentMethod,
-            referenceNumber: referenceNumber.trim() || undefined,
-            refundReason:
-              numRefund > 0
-                ? refundReason.trim() ||
-                  "Resident checkout - balance security deposit returned"
-                : undefined,
-            deductionReason: numDeduction > 0 ? deductionReason.trim() : undefined,
-            notes: settlementRemarks.trim() || undefined,
-          });
+          const combinedRes = await releaseBed({
+            bedId,
+            payload: {
+              remarks: remarks.trim() || settlementRemarks.trim() || undefined,
+              settleDeposit: true,
+              refundAmount: numRefund,
+              deductionAmount: numDeduction,
+              paymentMethod,
+              referenceNumber: referenceNumber.trim() || undefined,
+              refundReason:
+                numRefund > 0
+                  ? refundReason.trim() ||
+                    "Resident checkout - balance security deposit returned"
+                  : undefined,
+              deductionReason: numDeduction > 0 ? deductionReason.trim() : undefined,
+              notes: settlementRemarks.trim() || undefined,
+            },
+          }).unwrap();
 
           const cData =
             (combinedRes as any)?.data?.data ||
@@ -421,19 +430,22 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
             );
           }
 
-          const refundRes = await processDepositRefundAPI(depId, {
-            refundAmount: numRefund,
-            deductionAmount: numDeduction,
-            refundReason:
-              numRefund > 0
-                ? refundReason.trim() ||
-                  "Resident checkout - balance security deposit returned"
-                : undefined,
-            deductionReason: numDeduction > 0 ? deductionReason.trim() : undefined,
-            paymentMethod,
-            referenceNumber: referenceNumber.trim() || undefined,
-            notes: settlementRemarks.trim() || undefined,
-          });
+          const refundRes = await refundDeposit({
+            depositId: depId,
+            payload: {
+              refundAmount: numRefund,
+              deductionAmount: numDeduction,
+              refundReason:
+                numRefund > 0
+                  ? refundReason.trim() ||
+                    "Resident checkout - balance security deposit returned"
+                  : undefined,
+              deductionReason: numDeduction > 0 ? deductionReason.trim() : undefined,
+              paymentMethod,
+              referenceNumber: referenceNumber.trim() || undefined,
+              notes: settlementRemarks.trim() || undefined,
+            },
+          }).unwrap();
 
           if (!refundRes.success) {
             throw new Error(
@@ -441,9 +453,12 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
             );
           }
 
-          const releaseRes = await releaseBedAPI(bedId, {
-            remarks: remarks.trim() || settlementRemarks.trim() || undefined,
-          });
+          const releaseRes = await releaseBed({
+            bedId,
+            payload: {
+              remarks: remarks.trim() || settlementRemarks.trim() || undefined,
+            },
+          }).unwrap();
 
           if (!releaseRes.success) {
             throw new Error(
@@ -456,23 +471,25 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
         showToastSuccess(
           `Security deposit settled and ${bedLabel} released.`
         );
-        invalidateCacheTags(["deposits", "beds"]);
         onSuccess();
         onClose();
         return;
       }
 
       // Standard Bed Release without active deposit
-      const res = await releaseBedAPI(bedId, {
-        remarks: remarks.trim() || undefined,
-      });
+      const res = await releaseBed({
+        bedId,
+        payload: {
+          remarks: remarks.trim() || undefined,
+        },
+      }).unwrap();
 
       const resData = (res as any)?.data?.data || (res as any)?.data || res;
       if (resData?.requiresDepositSettlement) {
         setHasActiveDeposit(true);
         if (resData.depositId && !activeDeposit) {
           try {
-            const depRes = await getDepositByIdAPI(resData.depositId);
+            const depRes = await triggerGetDepositById(resData.depositId).unwrap();
             const dep = extractDepositRecord(depRes);
             if (dep) {
               setActiveDeposit(dep);
@@ -494,7 +511,6 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
 
       if (res.success) {
         showToastSuccess(`${bedLabel} released and reset to AVAILABLE.`);
-        invalidateCacheTags(["deposits", "beds"]);
         onSuccess();
         onClose();
       } else {

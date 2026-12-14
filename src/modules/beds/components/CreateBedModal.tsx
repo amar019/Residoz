@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { BedDouble, Loader2 } from "lucide-react";
 import type { Room, Bed } from "../../../types/roomBed.types";
-import { createBedAPI } from "../bedsAPI";
+import { useCreateBedMutation } from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
@@ -26,6 +26,7 @@ export const CreateBedModal: React.FC<CreateBedModalProps> = ({
   const [bedNumber, setBedNumber] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [createBed] = useCreateBedMutation();
 
   const existingBedNumbers = providedBedNumbers
     ? providedBedNumbers.map((s) => s.toLowerCase().trim())
@@ -60,10 +61,10 @@ export const CreateBedModal: React.FC<CreateBedModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const res = await createBedAPI({
+      const res = await createBed({
         roomId: room._id,
         bedNumber: trimmed,
-      });
+      }).unwrap();
 
       if (res.success) {
         showToastSuccess(`Bed "${res.data.bedNumber}" created in Room ${room.roomNumber}!`);
@@ -73,7 +74,11 @@ export const CreateBedModal: React.FC<CreateBedModalProps> = ({
         setFormError(res.message || "Failed to create bed.");
       }
     } catch (err: any) {
-      const code = err?.response?.data?.error?.code || err?.response?.data?.code;
+      const code =
+        err?.data?.error?.code ||
+        err?.data?.code ||
+        err?.response?.data?.error?.code ||
+        err?.response?.data?.code;
       if (code === "PLAN_BED_LIMIT_EXCEEDED") {
         onClose();
         return;

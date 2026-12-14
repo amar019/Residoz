@@ -70,16 +70,18 @@ function App() {
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAppSelector((state) => state.auth);
 
-  // Listen for session expiration events dispatched by axios interceptor
+  // Listen for session expiration or account suspension events dispatched by axios interceptor
   useEffect(() => {
-    const handleSessionExpired = () => {
+    const handleAuthReset = () => {
       dispatch(clearAuth());
       navigate("/login", { replace: true });
     };
 
-    window.addEventListener("residoz:session_expired", handleSessionExpired);
+    window.addEventListener("residoz:session_expired", handleAuthReset);
+    window.addEventListener("residoz:account_suspended", handleAuthReset);
     return () => {
-      window.removeEventListener("residoz:session_expired", handleSessionExpired);
+      window.removeEventListener("residoz:session_expired", handleAuthReset);
+      window.removeEventListener("residoz:account_suspended", handleAuthReset);
     };
   }, [dispatch, navigate]);
 

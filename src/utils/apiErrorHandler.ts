@@ -19,6 +19,14 @@ interface AxiosLikeError {
       } | string;
     };
   };
+  status?: number;
+  data?: {
+    message?: string;
+    error?: {
+      code?: string;
+      details?: unknown;
+    } | string;
+  };
   message?: string;
 }
 
@@ -27,7 +35,7 @@ export function extractApiFieldErrors(err: unknown): Record<string, string> {
   if (!err) return fieldErrors;
 
   const axiosError = err as AxiosLikeError;
-  const data = axiosError.response?.data;
+  const data = axiosError.response?.data ?? axiosError.data;
 
   if (data?.error && typeof data.error === "object" && Array.isArray((data.error as any).details)) {
     const details = (data.error as any).details as Array<{ field?: string; message?: string }>;
@@ -45,8 +53,8 @@ export function extractApiErrorMessage(err: unknown, fallbackMessage = "An unexp
   if (!err) return fallbackMessage;
 
   const axiosError = err as AxiosLikeError;
-  const data = axiosError.response?.data;
-  const status = axiosError.response?.status;
+  const data = axiosError.response?.data ?? axiosError.data;
+  const status = axiosError.response?.status ?? axiosError.status;
 
   // Extract structured backend code if provided
   let errorCode = "";

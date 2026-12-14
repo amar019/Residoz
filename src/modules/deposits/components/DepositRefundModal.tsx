@@ -9,9 +9,10 @@ import {
   Zap,
 } from "lucide-react";
 import type { DepositRecord, DepositPaymentMethod } from "../../../types/deposit.types";
-import { processDepositRefundAPI } from "../depositsAPI";
-import { releaseBedAPI } from "../../beds/bedsAPI";
-import { invalidateCacheTags } from "../../../Redux/services/residozApi";
+import {
+  useRefundDepositMutation,
+  useReleaseBedMutation,
+} from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess, showConfirmDialog } from "../../../lib/sweetalert";
 
@@ -60,6 +61,8 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [refundDeposit] = useRefundDepositMutation();
+  const [releaseBed] = useReleaseBedMutation();
 
   // Derive associated room/bed information
   const effectiveBedNumber =
@@ -195,17 +198,20 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
     try {
       // 1. Check if combined 1-step release endpoint is requested
       if (isCombinedReleaseActive && effectiveBedId) {
-        const combinedRes = await releaseBedAPI(effectiveBedId, {
-          remarks: notes.trim() || refundReason.trim() || undefined,
-          settleDeposit: true,
-          refundAmount: numRefund,
-          deductionAmount: numDeduction,
-          paymentMethod,
-          referenceNumber: referenceNumber.trim() || undefined,
-          refundReason: numRefund > 0 ? refundReason.trim() : undefined,
-          deductionReason: numDeduction > 0 ? deductionReason.trim() : undefined,
-          notes: notes.trim() || undefined,
-        });
+        const combinedRes = await releaseBed({
+          bedId: effectiveBedId,
+          payload: {
+            remarks: notes.trim() || refundReason.trim() || undefined,
+            settleDeposit: true,
+            refundAmount: numRefund,
+            deductionAmount: numDeduction,
+            paymentMethod,
+            referenceNumber: referenceNumber.trim() || undefined,
+            refundReason: numRefund > 0 ? refundReason.trim() : undefined,
+            deductionReason: numDeduction > 0 ? deductionReason.trim() : undefined,
+            notes: notes.trim() || undefined,
+          },
+        }).unwrap();
 
         const resData = (combinedRes as any)?.data?.data || (combinedRes as any)?.data || combinedRes;
 
@@ -217,8 +223,6 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
           showToastSuccess(
             `Security deposit settled (${targetStatus}) and bed "${effectiveBedNumber || "assigned"}" was automatically freed.`
           );
-          // Invalidate both Redux Toolkit Query cache tags: ['deposits'] and ['beds']
-          invalidateCacheTags(["deposits", "beds"]);
           onSuccess(resData?.deposit || deposit);
           onBedReleased?.();
           onClose();
@@ -231,23 +235,29 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
 
       // 2. Standard Settlement flow:
       // Call POST /api/pg/deposits/:depositId/refund
-      const res = await processDepositRefundAPI(deposit._id, {
-        refundAmount: numRefund,
-        deductionAmount: numDeduction,
-        refundReason: numRefund > 0 ? refundReason.trim() : undefined,
-        deductionReason: numDeduction > 0 ? deductionReason.trim() : undefined,
-        paymentMethod,
-        referenceNumber: referenceNumber.trim() || undefined,
-        notes: notes.trim() || undefined,
-      });
+      const res = await refundDeposit({
+        depositId: deposit._id,
+        payload: {
+          refundAmount: numRefund,
+          deductionAmount: numDeduction,
+          refundReason: numRefund > 0 ? refundReason.trim() : undefined,
+          deductionReason: numDeduction > 0 ? deductionReason.trim() : undefined,
+          paymentMethod,
+          referenceNumber: referenceNumber.trim() || undefined,
+          notes: notes.trim() || undefined,
+        },
+      }).unwrap();
 
       if (res.success) {
         // Automatically free the associated bed after successful settlement
         if (effectiveBedId) {
           try {
-            await releaseBedAPI(effectiveBedId, {
-              remarks: notes.trim() || undefined,
-            });
+            await releaseBed({
+              bedId: effectiveBedId,
+              payload: {
+                remarks: notes.trim() || undefined,
+              },
+            }).unwrap();
           } catch {
             // Backend may have automatically freed the bed on refund
           }
@@ -261,9 +271,6 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
         showToastSuccess(
           `Security deposit settled (${targetStatus}) for ${residentName}${bedNotice}`
         );
-
-        // Invalidate both Redux Toolkit Query cache tags: ['deposits'] and ['beds']
-        invalidateCacheTags(["deposits", "beds"]);
 
         // Refresh relevant deposit and bed information
         onSuccess(res.data);

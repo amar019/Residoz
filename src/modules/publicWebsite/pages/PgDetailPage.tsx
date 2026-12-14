@@ -39,7 +39,7 @@ import {
 import { useGetPublicPgByIdQuery } from "../api/publicPgApi";
 import { SimilarPgsSection } from "../components/explore/SimilarPgsSection";
 import { RealTimeBedBadge } from "../components/common/RealTimeBedBadge";
-import { WhatsAppIcon } from "../components/common/WhatsAppIcon";
+import { WhatsAppIcon } from "../../../components/common/WhatsAppIcon";
 import { getWhatsAppInquiryUrl } from "../utils/whatsappUtils";
 import { getBedAvailabilityStatus } from "../utils/bedAvailabilityUtils";
 

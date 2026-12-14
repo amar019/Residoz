@@ -33,14 +33,10 @@ export const handleSessionExpired = () => {
   localStorage.removeItem("residoz_refresh_token");
   localStorage.removeItem("residoz_user");
   localStorage.removeItem("residoz_profile");
+  localStorage.removeItem("residoz_tenant");
 
-  // Broadcast event so any active Redux listener can reset state
+  // Broadcast event so App.tsx handles SPA navigation to /login without full reload
   window.dispatchEvent(new CustomEvent("residoz:session_expired"));
-
-  // Navigate to login if not already there
-  if (!window.location.pathname.startsWith("/login")) {
-    window.location.href = "/login";
-  }
 
   setTimeout(() => {
     isRedirectingToLogin = false;
@@ -79,18 +75,16 @@ api.interceptors.response.use(
       ).toLowerCase();
       const url = error.config?.url || "";
 
-      // 1. Account Suspended Check (e.g. resident suspended by PG Admin)
+      // 1. Account Suspended Check
       const errorCode = data?.error?.code || data?.code;
       if (errorCode === "ACCOUNT_SUSPENDED") {
-        console.warn("Account suspended. Clearing session and routing to /suspended");
+        console.warn("Account suspended. Clearing session and routing to /login");
         localStorage.removeItem("residoz_access_token");
         localStorage.removeItem("residoz_refresh_token");
         localStorage.removeItem("residoz_user");
         localStorage.removeItem("residoz_profile");
+        localStorage.removeItem("residoz_tenant");
         window.dispatchEvent(new CustomEvent("residoz:account_suspended"));
-        if (!window.location.pathname.startsWith("/suspended")) {
-          window.location.href = "/suspended";
-        }
         return Promise.reject(error);
       }
 

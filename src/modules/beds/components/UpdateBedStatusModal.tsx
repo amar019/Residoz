@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { BedDouble, Loader2 } from "lucide-react";
 import type { Bed, BedStatus } from "../../../types/roomBed.types";
-import { updateBedStatusAPI } from "../bedsAPI";
+import { useUpdateBedStatusMutation } from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
@@ -23,6 +23,7 @@ export const UpdateBedStatusModal: React.FC<UpdateBedStatusModalProps> = ({
   const [remarks, setRemarks] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [updateBedStatus] = useUpdateBedStatusMutation();
 
   useEffect(() => {
     if (isOpen && bed) {
@@ -40,10 +41,13 @@ export const UpdateBedStatusModal: React.FC<UpdateBedStatusModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const res = await updateBedStatusAPI(bed._id, {
-        status,
-        remarks: remarks.trim() || undefined,
-      });
+      const res = await updateBedStatus({
+        bedId: bed._id,
+        payload: {
+          status,
+          remarks: remarks.trim() || undefined,
+        },
+      }).unwrap();
 
       if (res.success) {
         showToastSuccess(`Bed "${bed.bedNumber}" status changed to ${status}`);

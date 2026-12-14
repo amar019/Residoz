@@ -7,6 +7,7 @@ import type {
   TenantDetails,
 } from "../../types/management.types";
 import type { AuthUser } from "../auth/auth.types";
+import { extractApiErrorMessage } from "../../utils/apiErrorHandler";
 
 export interface ProfileState {
   currentUser: AuthUser | null;
@@ -45,9 +46,9 @@ export const fetchCurrentUserThunk = createAsyncThunk<
   try {
     const res = await getCurrentUserAPI();
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to fetch current user profile",
+      extractApiErrorMessage(err, "Failed to fetch current user profile"),
     );
   }
 });
@@ -60,9 +61,9 @@ export const updateProfileThunk = createAsyncThunk<
   try {
     const res = await updateMyProfileAPI(payload);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to update profile",
+      extractApiErrorMessage(err, "Failed to update profile"),
     );
   }
 });
@@ -75,9 +76,9 @@ export const fetchMyTenantThunk = createAsyncThunk<
   try {
     const res = await getMyTenantAPI();
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to fetch tenant info",
+      extractApiErrorMessage(err, "Failed to fetch tenant info"),
     );
   }
 });

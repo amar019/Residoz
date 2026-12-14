@@ -3,7 +3,6 @@ import { useNavigate, useLocation, Outlet } from "react-router-dom";
 import {
   LayoutGrid,
   Users,
-  BedDouble,
   CreditCard,
   UserCheck,
   Settings,
@@ -929,9 +928,7 @@ export const Layout: React.FC<LayoutProps> = ({
                             <span
                               className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold inline-block ${user.role === "SUPER_ADMIN"
                                 ? "bg-[#F0D8C0]/60 text-[#28513D] border border-[#D9DED7]"
-                                : user.role === "PG_USER"
-                                  ? "bg-[#28513D]/10 text-[#28513D] border border-[#28513D]/20"
-                                  : "bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]"
+                                : "bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]"
                                 }`}
                             >
                               {user.role}
@@ -962,17 +959,6 @@ export const Layout: React.FC<LayoutProps> = ({
                       >
                         <ShieldAlert size={15} className="text-[#28513D]" />
                         <span>Platform Console</span>
-                      </button>
-                    ) : user?.role === "PG_USER" ? (
-                      <button
-                        onClick={() => {
-                          setShowProfileMenu(false);
-                          navigate("/resident");
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#17251D] hover:bg-[#F5F1E8] rounded-xl transition cursor-pointer"
-                      >
-                        <BedDouble size={15} className="text-[#28513D]" />
-                        <span>Resident Portal</span>
                       </button>
                     ) : (
                       <>

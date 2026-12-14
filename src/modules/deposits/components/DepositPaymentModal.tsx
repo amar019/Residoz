@@ -10,7 +10,7 @@ import {
   User,
 } from "lucide-react";
 import type { DepositRecord, DepositPaymentMethod } from "../../../types/deposit.types";
-import { recordDepositPaymentAPI } from "../depositsAPI";
+import { useRecordDepositPaymentMutation } from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess } from "../../../lib/sweetalert";
 
@@ -55,6 +55,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [generatedReceiptNumber, setGeneratedReceiptNumber] = useState<string | null>(null);
+  const [recordDepositPayment] = useRecordDepositPaymentMutation();
 
   // Form initialization
   useEffect(() => {
@@ -131,13 +132,16 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const res = await recordDepositPaymentAPI(deposit._id, {
-        amount: numAmount,
-        paymentMethod,
-        referenceNumber: referenceNumber.trim() || undefined,
-        paymentDate,
-        notes: notes.trim() || undefined,
-      });
+      const res = await recordDepositPayment({
+        depositId: deposit._id,
+        payload: {
+          amount: numAmount,
+          paymentMethod,
+          referenceNumber: referenceNumber.trim() || undefined,
+          paymentDate,
+          notes: notes.trim() || undefined,
+        },
+      }).unwrap();
 
       if (res.success) {
         const receiptNo =
