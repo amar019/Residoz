@@ -23,6 +23,7 @@ import { showErrorAlert } from "../../../lib/sweetalert";
 import { MagicalDoor, type AnimationState } from "../components/MagicalDoor";
 import { LoginSupportModal } from "../components/LoginSupportModal";
 import logoImg from "../../../assets/logo.png";
+import { SeoHead } from "../../../components/common/SeoHead";
 
 /**
  * High-definition Indian Tricolor Flag with Ashoka Chakra
@@ -296,6 +297,11 @@ export default function LoginPage() {
       id="login-scroll-container"
       className="h-full w-full overflow-y-auto overflow-x-hidden bg-[#FAFBF8] text-[#18392C] font-sans custom-scrollbar selection:bg-[#087C48]/20 selection:text-[#087C48]"
     >
+      <SeoHead
+        title="Partner & Admin Login | Residoz"
+        description="Sign in to your Residoz PG management dashboard."
+        noindex
+      />
       <div className="relative min-h-full w-full overflow-x-hidden flex flex-col justify-between">
         {/* ============================================================== */}
         {/* SOFT FLOWING ORGANIC BACKGROUND ACCENTS (Reference Match)      */}

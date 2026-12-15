@@ -1,0 +1,16 @@
+# Residoz
+
+> Residoz is a PG (Paying Guest) and co-living discovery platform and property management software in India. Tenants can find verified Boys, Girls, and Co-Living PGs with transparent rent and real-time bed availability, while PG owners can list properties for free or manage rooms, beds, rent, deposits, and residents.
+
+## Public Pages
+
+- [Home](https://residoz.in/): Discover verified PGs and co-living spaces, search by city or locality, and explore featured properties.
+- [Explore PGs](https://residoz.in/explore): Filter PGs by city, locality, gender/sharing type (Boys, Girls, Co-Living), rent range, and amenities.
+- [List Your PG](https://residoz.in/list-your-pg): Free PG listing submission for property owners and operators.
+- [Manage Your PG](https://residoz.in/manage-your-pg): PG management software for automating rent collection, bed allocation, security deposits, resident directory, and enquiries.
+- [Property Lookup](https://residoz.in/lookup): Verify a Residoz property using its unique property code.
+
+## Key Capabilities
+
+- **For Residents**: Search verified PGs, check real-time bed availability, compare single/double/triple sharing rent, inspect amenities and house rules, and inquire directly.
+- **For PG Owners**: Free public listing, multi-building/floor/room/bed management, automated rent & deposit tracking, and resident enquiry management.
