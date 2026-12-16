@@ -1,0 +1,45 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /dashboard
+Disallow: /properties
+Disallow: /buildings-floors
+Disallow: /rooms-beds
+Disallow: /bed-allocation
+Disallow: /room-bed-history
+Disallow: /rents
+Disallow: /deposits
+Disallow: /residents
+Disallow: /announcements
+Disallow: /enquiries
+Disallow: /settings
+Disallow: /subscription
+Disallow: /admin
+Disallow: /listing-submitted
+
+# Explicitly allow major search & AI crawlers on public pages
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+Sitemap: https://residoz.in/sitemap.xml

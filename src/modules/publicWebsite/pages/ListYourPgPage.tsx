@@ -31,6 +31,7 @@ import {
   useGetPublicLocationsQuery,
   useSubmitFreeListingMutation,
 } from "../api/publicPgApi";
+import { SeoHead } from "../../../components/common/SeoHead";
 
 // Essential amenity chips (8 top essentials + 4 extra)
 const PRIMARY_AMENITIES = [
@@ -623,6 +624,11 @@ export const ListYourPgPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#F9F7F4] via-[#FDFCF8] to-[#F5F2EB] py-5 sm:py-12 selection:bg-[#28513D]/15 selection:text-[#28513D]">
+      <SeoHead
+        title="List Your PG Free | Residoz"
+        description="List your Boys, Girls, or Co-Living PG property for free on Residoz and reach verified tenants looking for accommodation."
+        canonicalPath="/list-your-pg"
+      />
       <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-7">
 
         {/* =========================================================

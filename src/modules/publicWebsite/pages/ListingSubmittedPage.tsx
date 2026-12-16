@@ -14,6 +14,7 @@ import {
   FileText,
 } from "lucide-react";
 import type { SubmissionLocationState } from "../types/publicPg.types";
+import { SeoHead } from "../../../components/common/SeoHead";
 
 export const ListingSubmittedPage: React.FC = () => {
   const location = useLocation();
@@ -29,6 +30,11 @@ export const ListingSubmittedPage: React.FC = () => {
 
   return (
     <div className="min-h-[85vh] bg-[#FDFCF8] py-12 sm:py-16 flex items-center justify-center px-4">
+      <SeoHead
+        title="Listing Submitted | Residoz"
+        description="Your PG listing submission has been received by Residoz."
+        noindex
+      />
       <div className="max-w-xl w-full bg-white rounded-3xl border border-[#D9DED7] p-6 sm:p-10 shadow-sm text-center space-y-6">
         {/* Success Icon */}
         <div className="w-16 h-16 rounded-full bg-[#E7EEE8] text-[#28513D] flex items-center justify-center mx-auto shadow-2xs">

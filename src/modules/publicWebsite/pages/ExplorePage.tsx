@@ -18,6 +18,7 @@ import {
 import { PgSearchBar } from "../components/explore/PgSearchBar";
 import { PgSortDropdown } from "../components/explore/PgSortDropdown";
 import { PgPagination } from "../components/explore/PgPagination";
+import { SeoHead } from "../../../components/common/SeoHead";
 
 export const ExplorePage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -216,6 +217,11 @@ export const ExplorePage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FDFCF8] py-6 sm:py-8">
+      <SeoHead
+        title="Explore Verified PGs & Co-Living Spaces | Residoz"
+        description="Browse verified Boys, Girls, and Co-Living PGs by city, locality, rent range, and amenities with real-time bed availability on Residoz."
+        canonicalPath="/explore"
+      />
       <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* 1. BREADCRUMB & HEADER SECTION */}
         <div className="space-y-3">

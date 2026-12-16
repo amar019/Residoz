@@ -13,6 +13,7 @@ import {
   Info,
 } from "lucide-react";
 import { useLazyLookupPropertyByCodeQuery } from "../api/publicPgApi";
+import { SeoHead } from "../../../components/common/SeoHead";
 
 export const PropertyLookupPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -56,6 +57,11 @@ export const PropertyLookupPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FDFCF8] py-8 sm:py-12">
+      <SeoHead
+        title="Verify PG Property Code | Residoz"
+        description="Verify a registered PG property on Residoz using its unique property code before booking or onboarding."
+        canonicalPath="/lookup"
+      />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         {/* Header */}
         <div className="text-center space-y-3">

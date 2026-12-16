@@ -42,6 +42,7 @@ import { RealTimeBedBadge } from "../components/common/RealTimeBedBadge";
 import { WhatsAppIcon } from "../../../components/common/WhatsAppIcon";
 import { getWhatsAppInquiryUrl } from "../utils/whatsappUtils";
 import { getBedAvailabilityStatus } from "../utils/bedAvailabilityUtils";
+import { SeoHead, SITE_URL } from "../../../components/common/SeoHead";
 
 export const PgDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -336,8 +337,56 @@ export const PgDetailPage: React.FC = () => {
     return { label: amenity, icon: <CheckCircle2 className="w-4 h-4" /> };
   };
 
+  const pgCity = pg.address?.city || "";
+  const pgLocation = pg.address?.location || pg.address?.landmark || "";
+  const pgImages = pg.photos?.length ? pg.photos : pg.images || [];
+  const canonicalId = pg._id || id || "";
+
+  const seoTitle = pgCity
+    ? `${propertyName} in ${pgCity} | Residoz`
+    : `${propertyName} | Residoz`;
+
+  const seoDescription =
+    pg.description?.trim() ||
+    `${propertyName}${pgLocation ? ` near ${pgLocation}` : ""}${pgCity ? `, ${pgCity}` : ""}. ${pg.pgType ? `${pg.pgType.replace("_", "-")} PG` : "PG accommodation"}${startingRent ? ` starting at ₹${startingRent}/month` : ""}. View amenities, room sharing options, and real-time bed availability on Residoz.`;
+
+  const pgJsonLd: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "LodgingBusiness",
+    name: propertyName,
+    description: seoDescription,
+    url: `${SITE_URL}/pgs/${canonicalId}`,
+    ...(pgImages.length > 0 && { image: pgImages }),
+    ...(startingRent !== undefined && { priceRange: `₹${startingRent}+ / month` }),
+    ...(pg.address && {
+      address: {
+        "@type": "PostalAddress",
+        ...(pg.address.street && { streetAddress: pg.address.street }),
+        ...(pg.address.city && { addressLocality: pg.address.city }),
+        ...(pg.address.state && { addressRegion: pg.address.state }),
+        ...(pg.address.zipCode && { postalCode: pg.address.zipCode }),
+        addressCountry: pg.address.country || "IN",
+      },
+    }),
+    ...(pg.amenities?.length > 0 && {
+      amenityFeature: pg.amenities.map((amenity) => ({
+        "@type": "LocationFeatureSpecification",
+        name: amenity,
+        value: true,
+      })),
+    }),
+  };
+
   return (
     <div className="min-h-screen bg-[#FDFCF8] pt-5 pb-24 sm:pt-8 lg:pb-10">
+      <SeoHead
+        title={seoTitle}
+        description={seoDescription}
+        canonicalPath={`/pgs/${canonicalId}`}
+        ogType="place"
+        ogImage={pgImages[0]}
+        jsonLd={pgJsonLd}
+      />
       <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
         {/* 1. TOP BREADCRUMB & HEADER ACTIONS */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

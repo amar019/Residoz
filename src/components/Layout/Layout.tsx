@@ -33,6 +33,7 @@ import { useAppDispatch, useAppSelector } from "../../Redux/store";
 import { logoutThunk } from "../../modules/auth/authThunks";
 import { fetchSubscriptionStatusThunk } from "../../modules/subscription/subscriptionSlice";
 import { fetchSubscriptionSummaryThunk } from "../../modules/subscription/superAdminSubscriptionSlice";
+import { SeoHead } from "../common/SeoHead";
 import { BedLimitUpgradeModal } from "../../modules/subscription/components/BedLimitUpgradeModal";
 import { PropertyLimitUpgradeModal } from "../../modules/subscription/components/PropertyLimitUpgradeModal";
 import residozLogo from "../../assets/logo.png";
@@ -396,6 +397,11 @@ export const Layout: React.FC<LayoutProps> = ({
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-slate-50 font-sans text-slate-800">
+      <SeoHead
+        title={`${currentLabel} | Residoz`}
+        description="Residoz PG Management Dashboard."
+        noindex
+      />
       {/* Mobile Backdrop Overlay */}
       {isSidebarOpenMobile && (
         <div
