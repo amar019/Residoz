@@ -4,9 +4,12 @@ import type {
   TenantDetails,
   UpdatePgTenantDTO,
   CreatePgUserDTO,
+  OnboardPgUserResponseData,
   PgResidentUser,
   UpdateProfileDTO,
   UserStatus,
+  GetPgUsersQueryParams,
+  VerifyResidentIdProofDTO,
 } from "../../types/management.types";
 
 /**
@@ -38,8 +41,8 @@ export const updatePgMeAPI = async (
  */
 export const createPgUserAPI = async (
   userData: CreatePgUserDTO,
-): Promise<ApiResponse<PgResidentUser>> => {
-  const response = await api.post<ApiResponse<PgResidentUser>>("/api/pg/users", userData);
+): Promise<ApiResponse<OnboardPgUserResponseData>> => {
+  const response = await api.post<ApiResponse<OnboardPgUserResponseData>>("/api/pg/users", userData);
   return response.data;
 };
 
@@ -47,12 +50,27 @@ export const createPgUserAPI = async (
  * GET /api/pg/users
  * Required Role: PG_ADMIN
  * List all users belonging to the PG Admin's tenant organization.
- * Optional query parameter: ?status=ACTIVE (ACTIVE, INACTIVE, SUSPENDED, PENDING)
+ * Query parameters: ?status=ACTIVE (ACTIVE, INACTIVE, SUSPENDED, PENDING), ?unallocated=true
  */
 export const getPgUsersAPI = async (
-  status?: UserStatus | string,
+  filterOrStatus?: UserStatus | string | GetPgUsersQueryParams,
 ): Promise<ApiResponse<PgResidentUser[]>> => {
-  const params = status && status !== "ALL" ? { status } : undefined;
+  let params: Record<string, string | boolean> | undefined;
+
+  if (typeof filterOrStatus === "string") {
+    if (filterOrStatus !== "ALL") {
+      params = { status: filterOrStatus };
+    }
+  } else if (filterOrStatus && typeof filterOrStatus === "object") {
+    params = {};
+    if (filterOrStatus.status && filterOrStatus.status !== "ALL") {
+      params.status = filterOrStatus.status;
+    }
+    if (filterOrStatus.unallocated !== undefined) {
+      params.unallocated = filterOrStatus.unallocated;
+    }
+  }
+
   const response = await api.get<ApiResponse<PgResidentUser[]>>("/api/pg/users", { params });
   return response.data;
 };
@@ -97,6 +115,23 @@ export const updatePgUserStatusAPI = async (
   const response = await api.patch<ApiResponse<PgResidentUser>>(
     `/api/pg/users/${userId}/status`,
     { status },
+  );
+  return response.data;
+};
+
+/**
+ * PATCH /api/pg/users/:userId/id-proof/verify
+ * Required Role: PG_ADMIN
+ * Manually verify or reject a resident's uploaded ID proof document.
+ * Body: { status: "VERIFIED" } or { status: "REJECTED", rejectionReason: "..." }
+ */
+export const verifyResidentIdProofAPI = async (
+  userId: string,
+  data: VerifyResidentIdProofDTO,
+): Promise<ApiResponse<PgResidentUser>> => {
+  const response = await api.patch<ApiResponse<PgResidentUser>>(
+    `/api/pg/users/${userId}/id-proof/verify`,
+    data,
   );
   return response.data;
 };

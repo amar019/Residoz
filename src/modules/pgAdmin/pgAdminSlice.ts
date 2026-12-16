@@ -7,21 +7,28 @@ import {
   getPgUserByIdAPI,
   updatePgUserAPI,
   updatePgUserStatusAPI,
+  verifyResidentIdProofAPI,
 } from "./pgAdminAPI";
 import type {
   TenantDetails,
   UpdatePgTenantDTO,
   CreatePgUserDTO,
+  GetPgUsersQueryParams,
+  OnboardPgUserResponseData,
   PgResidentUser,
   UpdateProfileDTO,
   UserStatus,
+  VerifyResidentIdProofDTO,
 } from "../../types/management.types";
+import { extractApiErrorMessage } from "../../utils/apiErrorHandler";
 
 export interface PgAdminState {
   pgTenant: TenantDetails | null;
   residents: PgResidentUser[];
   selectedResident: PgResidentUser | null;
   statusFilter: string;
+  residentsLastFetchedKey: string | null;
+  residentsLastFetchedAt: number | null;
   isLoading: boolean;
   isSubmitting: boolean;
   error: string | null;
@@ -33,6 +40,8 @@ const initialState: PgAdminState = {
   residents: [],
   selectedResident: null,
   statusFilter: "ALL",
+  residentsLastFetchedKey: null,
+  residentsLastFetchedAt: null,
   isLoading: false,
   isSubmitting: false,
   error: null,
@@ -48,9 +57,9 @@ export const fetchPgMeThunk = createAsyncThunk<
   try {
     const res = await getPgMeAPI();
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to load PG tenant details",
+      extractApiErrorMessage(err, "Failed to load PG tenant details"),
     );
   }
 });
@@ -64,9 +73,9 @@ export const updatePgMeThunk = createAsyncThunk<
   try {
     const res = await updatePgMeAPI(payload);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to update PG tenant details",
+      extractApiErrorMessage(err, "Failed to update PG tenant details"),
     );
   }
 });
@@ -74,31 +83,38 @@ export const updatePgMeThunk = createAsyncThunk<
 // 4.3 GET /api/pg/users
 export const fetchPgUsersThunk = createAsyncThunk<
   PgResidentUser[],
-  string | undefined,
+  string | GetPgUsersQueryParams | undefined,
   { rejectValue: string }
->("pgAdmin/fetchPgUsers", async (status, { rejectWithValue }) => {
+>("pgAdmin/fetchPgUsers", async (filter, { rejectWithValue }) => {
   try {
-    const res = await getPgUsersAPI(status);
+    const res = await getPgUsersAPI(filter);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to fetch residents",
+      extractApiErrorMessage(err, "Failed to fetch residents"),
     );
   }
 });
 
 // 4.4 POST /api/pg/users
 export const createPgUserThunk = createAsyncThunk<
-  PgResidentUser,
+  OnboardPgUserResponseData,
   CreatePgUserDTO,
   { rejectValue: string }
 >("pgAdmin/createPgUser", async (payload, { rejectWithValue }) => {
   try {
     const res = await createPgUserAPI(payload);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const resData = (err as any)?.response?.data;
+    if (resData?.code === "RESIDENT_CURRENTLY_OCCUPIED") {
+      return rejectWithValue(
+        resData.message ||
+          "Resident is currently occupying a bed in another PG. The resident must be vacated by their previous PG first."
+      );
+    }
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to onboard resident",
+      extractApiErrorMessage(err, "Failed to onboard resident"),
     );
   }
 });
@@ -112,9 +128,9 @@ export const fetchPgUserByIdThunk = createAsyncThunk<
   try {
     const res = await getPgUserByIdAPI(userId);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "User not found in tenant",
+      extractApiErrorMessage(err, "User not found in tenant"),
     );
   }
 });
@@ -128,9 +144,9 @@ export const updatePgUserThunk = createAsyncThunk<
   try {
     const res = await updatePgUserAPI(userId, profileData);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to update resident profile",
+      extractApiErrorMessage(err, "Failed to update resident profile"),
     );
   }
 });
@@ -144,9 +160,25 @@ export const updatePgUserStatusThunk = createAsyncThunk<
   try {
     const res = await updatePgUserStatusAPI(userId, status);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to update resident status",
+      extractApiErrorMessage(err, "Failed to update resident status"),
+    );
+  }
+});
+
+// 4.8 PATCH /api/pg/users/:userId/id-proof/verify
+export const verifyResidentIdProofThunk = createAsyncThunk<
+  PgResidentUser,
+  { userId: string; payload: VerifyResidentIdProofDTO },
+  { rejectValue: string }
+>("pgAdmin/verifyResidentIdProof", async ({ userId, payload }, { rejectWithValue }) => {
+  try {
+    const res = await verifyResidentIdProofAPI(userId, payload);
+    return res.data;
+  } catch (err: unknown) {
+    return rejectWithValue(
+      extractApiErrorMessage(err, "Failed to verify resident ID proof"),
     );
   }
 });
@@ -207,7 +239,11 @@ const pgAdminSlice = createSlice({
       })
       .addCase(fetchPgUsersThunk.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.residents = action.payload;
+        state.residents = Array.isArray(action.payload) ? action.payload : [];
+        const arg = action.meta.arg;
+        state.residentsLastFetchedKey =
+          typeof arg === "string" ? arg : JSON.stringify(arg || "ALL");
+        state.residentsLastFetchedAt = Date.now();
       })
       .addCase(fetchPgUsersThunk.rejected, (state, action) => {
         state.isLoading = false;
@@ -223,7 +259,38 @@ const pgAdminSlice = createSlice({
       })
       .addCase(createPgUserThunk.fulfilled, (state, action) => {
         state.isSubmitting = false;
-        state.residents.unshift(action.payload);
+        if (action.payload && typeof action.payload === "object") {
+          const userObj = (action.payload as any).user || action.payload;
+          const profileObj =
+            (action.payload as any).profile || userObj.profile || {};
+          const propCode =
+            userObj.propertyCode ||
+            profileObj.propertyCode ||
+            action.meta.arg.propertyCode ||
+            undefined;
+          const propId =
+            userObj.propertyId ||
+            profileObj.propertyId ||
+            action.meta.arg.propertyId ||
+            undefined;
+          const fullResident: PgResidentUser = {
+            ...userObj,
+            joiningDate: userObj.joiningDate || profileObj.joiningDate || action.meta.arg.joiningDate,
+            propertyCode: propCode,
+            propertyId: propId,
+            profile: {
+              ...(userObj.profile || {}),
+              ...profileObj,
+              propertyCode: propCode,
+              propertyId: propId,
+              joiningDate: profileObj.joiningDate || action.meta.arg.joiningDate,
+            },
+          };
+          state.residents = [
+            fullResident,
+            ...state.residents.filter((r) => r._id !== fullResident._id),
+          ];
+        }
         state.successMessage = "New resident onboarded successfully!";
       })
       .addCase(createPgUserThunk.rejected, (state, action) => {
@@ -266,6 +333,57 @@ const pgAdminSlice = createSlice({
           state.selectedResident.status = action.payload.status;
         }
         state.successMessage = `Resident status updated to ${action.payload.status}`;
+      });
+
+    // verifyResidentIdProof
+    builder
+      .addCase(verifyResidentIdProofThunk.pending, (state) => {
+        state.isSubmitting = true;
+        state.error = null;
+        state.successMessage = null;
+      })
+      .addCase(verifyResidentIdProofThunk.fulfilled, (state, action) => {
+        state.isSubmitting = false;
+        const updatedUser = action.payload;
+        const targetUserId = action.meta.arg.userId;
+
+        state.residents = state.residents.map((r) => {
+          if (r._id === updatedUser?._id || r._id === targetUserId) {
+            return {
+              ...r,
+              ...updatedUser,
+              idProof: updatedUser?.idProof || {
+                ...r.idProof,
+                status: action.meta.arg.payload.status,
+                rejectionReason: action.meta.arg.payload.rejectionReason || null,
+                verifiedAt: new Date().toISOString(),
+              },
+            };
+          }
+          return r;
+        });
+
+        if (state.selectedResident?._id === updatedUser?._id || state.selectedResident?._id === targetUserId) {
+          state.selectedResident = {
+            ...state.selectedResident,
+            ...updatedUser,
+            idProof: updatedUser?.idProof || {
+              ...state.selectedResident.idProof,
+              status: action.meta.arg.payload.status,
+              rejectionReason: action.meta.arg.payload.rejectionReason || null,
+              verifiedAt: new Date().toISOString(),
+            },
+          };
+        }
+
+        state.successMessage =
+          action.meta.arg.payload.status === "VERIFIED"
+            ? "Resident ID proof marked as VERIFIED!"
+            : "Resident ID proof marked as REJECTED.";
+      })
+      .addCase(verifyResidentIdProofThunk.rejected, (state, action) => {
+        state.isSubmitting = false;
+        state.error = action.payload || "Failed to update ID proof verification";
       });
   },
 });

@@ -5,6 +5,7 @@ import type {
   CreateTenantDTO,
   UpdateAdminTenantDTO,
   CreateTenantAdminDTO,
+  CreateTenantAdminResponse,
   TenantAdminUser,
   UserStatus,
 } from "../../types/management.types";
@@ -79,8 +80,8 @@ export const updateTenantAPI = async (
 export const createTenantAdminAPI = async (
   tenantId: string,
   adminData: CreateTenantAdminDTO,
-): Promise<ApiResponse<TenantAdminUser>> => {
-  const response = await api.post<ApiResponse<TenantAdminUser>>(
+): Promise<ApiResponse<CreateTenantAdminResponse>> => {
+  const response = await api.post<ApiResponse<CreateTenantAdminResponse>>(
     `/api/admin/tenants/${tenantId}/admins`,
     adminData,
   );

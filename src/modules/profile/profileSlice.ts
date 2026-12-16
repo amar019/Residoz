@@ -7,6 +7,7 @@ import type {
   TenantDetails,
 } from "../../types/management.types";
 import type { AuthUser } from "../auth/auth.types";
+import { extractApiErrorMessage } from "../../utils/apiErrorHandler";
 
 export interface ProfileState {
   currentUser: AuthUser | null;
@@ -18,10 +19,19 @@ export interface ProfileState {
   successMessage: string | null;
 }
 
+const getStoredTenant = (): TenantDetails | null => {
+  try {
+    const item = localStorage.getItem("residoz_tenant");
+    return item ? (JSON.parse(item) as TenantDetails) : null;
+  } catch {
+    return null;
+  }
+};
+
 const initialState: ProfileState = {
   currentUser: null,
   profile: null,
-  tenant: null,
+  tenant: getStoredTenant(),
   isLoading: false,
   isUpdating: false,
   error: null,
@@ -36,9 +46,9 @@ export const fetchCurrentUserThunk = createAsyncThunk<
   try {
     const res = await getCurrentUserAPI();
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to fetch current user profile",
+      extractApiErrorMessage(err, "Failed to fetch current user profile"),
     );
   }
 });
@@ -51,9 +61,9 @@ export const updateProfileThunk = createAsyncThunk<
   try {
     const res = await updateMyProfileAPI(payload);
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to update profile",
+      extractApiErrorMessage(err, "Failed to update profile"),
     );
   }
 });
@@ -66,9 +76,9 @@ export const fetchMyTenantThunk = createAsyncThunk<
   try {
     const res = await getMyTenantAPI();
     return res.data;
-  } catch (err: any) {
+  } catch (err: unknown) {
     return rejectWithValue(
-      err.response?.data?.message || err.message || "Failed to fetch tenant info",
+      extractApiErrorMessage(err, "Failed to fetch tenant info"),
     );
   }
 });
@@ -95,6 +105,11 @@ const profileSlice = createSlice({
         state.profile = action.payload.profile;
         if (action.payload.tenant) {
           state.tenant = action.payload.tenant;
+          try {
+            localStorage.setItem("residoz_tenant", JSON.stringify(action.payload.tenant));
+          } catch {
+            // Ignore storage errors
+          }
         }
       })
       .addCase(fetchCurrentUserThunk.rejected, (state, action) => {
@@ -123,6 +138,11 @@ const profileSlice = createSlice({
     builder
       .addCase(fetchMyTenantThunk.fulfilled, (state, action) => {
         state.tenant = action.payload;
+        try {
+          localStorage.setItem("residoz_tenant", JSON.stringify(action.payload));
+        } catch {
+          // Ignore storage errors
+        }
       });
   },
 });
