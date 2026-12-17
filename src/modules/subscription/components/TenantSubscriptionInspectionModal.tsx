@@ -253,21 +253,29 @@ export const TenantSubscriptionInspectionModal: React.FC<
                       </div>
 
                       <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#F5F1E8]/80 border border-[#D9DED7]">
-                        <span className="font-mono font-bold text-slate-800 text-[11px] truncate">
-                          UTR: {pmt.utrNumber}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyUtr(pmt.utrNumber)}
-                          className="p-1.5 hover:bg-white rounded-lg text-slate-600 transition cursor-pointer shrink-0"
-                          title="Copy UTR"
-                        >
-                          {copiedUtr === pmt.utrNumber ? (
-                            <Check size={13} className="text-emerald-600" />
-                          ) : (
-                            <Copy size={13} />
-                          )}
-                        </button>
+                        {pmt.utrNumber ? (
+                          <>
+                            <span className="font-mono font-bold text-slate-800 text-[11px] truncate">
+                              UTR: {pmt.utrNumber}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyUtr(pmt.utrNumber!)}
+                              className="p-1.5 hover:bg-white rounded-lg text-slate-600 transition cursor-pointer shrink-0"
+                              title="Copy UTR"
+                            >
+                              {copiedUtr === pmt.utrNumber ? (
+                                <Check size={13} className="text-emerald-600" />
+                              ) : (
+                                <Copy size={13} />
+                              )}
+                            </button>
+                          </>
+                        ) : (
+                          <span className="text-[11px] text-slate-400 italic">
+                            UTR: Not provided
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -337,22 +345,26 @@ export const TenantSubscriptionInspectionModal: React.FC<
                           </td>
 
                           <td className="py-3.5 px-4">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-mono font-bold text-slate-800 bg-[#F5F1E8] px-2 py-0.5 rounded-lg border border-[#D9DED7]">
-                                {pmt.utrNumber}
-                              </span>
-                              <button
-                                onClick={() => handleCopyUtr(pmt.utrNumber)}
-                                className="p-1 hover:bg-slate-200 rounded text-slate-500 transition cursor-pointer"
-                                title="Copy UTR"
-                              >
-                                {copiedUtr === pmt.utrNumber ? (
-                                  <Check size={13} className="text-emerald-600" />
-                                ) : (
-                                  <Copy size={13} />
-                                )}
-                              </button>
-                            </div>
+                            {pmt.utrNumber ? (
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-mono font-bold text-slate-800 bg-[#F5F1E8] px-2 py-0.5 rounded-lg border border-[#D9DED7]">
+                                  {pmt.utrNumber}
+                                </span>
+                                <button
+                                  onClick={() => handleCopyUtr(pmt.utrNumber!)}
+                                  className="p-1 hover:bg-slate-200 rounded text-slate-500 transition cursor-pointer"
+                                  title="Copy UTR"
+                                >
+                                  {copiedUtr === pmt.utrNumber ? (
+                                    <Check size={13} className="text-emerald-600" />
+                                  ) : (
+                                    <Copy size={13} />
+                                  )}
+                                </button>
+                              </div>
+                            ) : (
+                              <span className="text-[11px] text-slate-400 italic">Not provided</span>
+                            )}
                           </td>
 
                           <td className="py-3.5 px-4 whitespace-nowrap">

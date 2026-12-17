@@ -34,7 +34,7 @@ export interface SubscriptionUsage {
 export interface PendingPaymentSummary {
   _id: string;
   amount: number;
-  utrNumber: string;
+  utrNumber?: string | null;
   paymentMethod?: string;
   paymentDate?: string;
   paymentScreenshotUrl?: string;
@@ -99,7 +99,7 @@ export interface PaymentIntentData {
 
 export interface SubmitPaymentDTO {
   planId: string;
-  utrNumber: string;
+  utrNumber?: string;
   paymentDate?: string;
   notes?: string;
   screenshot?: File;
@@ -114,7 +114,7 @@ export interface SubmitPaymentResponseData {
   unusedCredit?: number;
   isUpgrade?: boolean;
   paymentMethod: string;
-  utrNumber: string;
+  utrNumber?: string | null;
   paymentScreenshotUrl?: string | null;
   status: SubscriptionPaymentStatus;
   createdAt: string;
@@ -126,7 +126,7 @@ export interface SubscriptionPaymentHistoryItem {
   originalAmount?: number;
   unusedCredit?: number;
   isUpgrade?: boolean;
-  utrNumber: string;
+  utrNumber?: string | null;
   paymentMethod?: string;
   paymentScreenshotUrl?: string;
   paymentDate?: string;
@@ -170,7 +170,7 @@ export interface AdminPendingPaymentItem {
   unusedCredit?: number;
   isUpgrade?: boolean;
   paymentMethod?: string;
-  utrNumber: string;
+  utrNumber?: string | null;
   paymentDate: string;
   paymentScreenshotUrl?: string | null;
   status: SubscriptionPaymentStatus;

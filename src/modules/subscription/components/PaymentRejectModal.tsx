@@ -87,7 +87,11 @@ export const PaymentRejectModal: React.FC<PaymentRejectModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title="Reject Payment Submission"
-      subtitle={`UTR #${payment.utrNumber} • Notify PG Admin of rejection details`}
+      subtitle={
+        payment.utrNumber
+          ? `UTR #${payment.utrNumber} • Notify PG Admin of rejection details`
+          : "Notify PG Admin of rejection details"
+      }
       icon={AlertCircle}
       maxWidth="max-w-md"
       preventClose={isProcessing}

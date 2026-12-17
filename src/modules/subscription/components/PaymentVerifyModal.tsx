@@ -152,9 +152,13 @@ export const PaymentVerifyModal: React.FC<PaymentVerifyModalProps> = ({
 
           <div className="flex justify-between items-center pb-2 border-b border-[#D9DED7]">
             <span className="text-slate-500 font-medium">12-Digit Bank UTR</span>
-            <strong className="font-mono text-xs font-bold text-[#28513D] bg-white px-2 py-0.5 rounded-lg border border-[#D9DED7]">
-              {payment.utrNumber}
-            </strong>
+            {payment.utrNumber ? (
+              <strong className="font-mono text-xs font-bold text-[#28513D] bg-white px-2 py-0.5 rounded-lg border border-[#D9DED7]">
+                {payment.utrNumber}
+              </strong>
+            ) : (
+              <span className="text-xs text-slate-400 italic">Not provided</span>
+            )}
           </div>
 
           <div className="flex justify-between items-center">

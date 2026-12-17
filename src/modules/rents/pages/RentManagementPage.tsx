@@ -21,6 +21,8 @@ import {
   ChevronUp,
   Filter,
   Loader2,
+  Users,
+  History,
 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
 import type { PgResidentUser } from "../../../types/management.types";
@@ -29,6 +31,7 @@ import type {
   RentBillStatus,
   RentBillQueryParams,
   RentReceipt,
+  ResidentGroupedDues,
 } from "../../../types/rent.types";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
 import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
@@ -48,14 +51,23 @@ import { RentRemindersTab } from "../components/RentRemindersTab";
 import { RecordPaymentModal } from "../components/RecordPaymentModal";
 import { ReceiptModal } from "../components/ReceiptModal";
 import { CancelPaymentModal } from "../components/CancelPaymentModal";
+import { ResidentDuesTab } from "../components/ResidentDuesTab";
+import { PaymentHistoryTab } from "../components/PaymentHistoryTab";
+import { ResidentPayModal } from "../components/ResidentPayModal";
+
+type RentTab = "bills" | "by-resident" | "payments" | "reminders";
 
 export const RentManagementPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Active View Tab: 'bills' or 'reminders'
-  const [activeTab, setActiveTab] = useState<"bills" | "reminders">(
-    (searchParams.get("tab") as "bills" | "reminders") || "bills"
+  // Active View Tab: 'bills' | 'by-resident' | 'payments' | 'reminders'
+  const rawTab = searchParams.get("tab") as RentTab | null;
+  const [activeTab, setActiveTab] = useState<RentTab>(
+    rawTab && ["bills", "by-resident", "payments", "reminders"].includes(rawTab)
+      ? rawTab
+      : "bills",
   );
+  const [refreshTick, setRefreshTick] = useState<number>(0);
 
   // Catalogs
   const [properties, setProperties] = useState<Property[]>([]);
@@ -92,11 +104,17 @@ export const RentManagementPage: React.FC = () => {
   const [isOverdueOnly, setIsOverdueOnly] = useState<boolean>(
     searchParams.get("isOverdue") === "true"
   );
+  const [unpaidOnly, setUnpaidOnly] = useState<boolean>(
+    searchParams.get("unpaidOnly") === "true"
+  );
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [showAdvancedFilters, setShowAdvancedFilters] = useState<boolean>(false);
 
   // Modals
   const [isGenerateModalOpen, setIsGenerateModalOpen] = useState<boolean>(false);
+  const [selectedResidentForPay, setSelectedResidentForPay] =
+    useState<ResidentGroupedDues | null>(null);
+  const [isResidentPayOpen, setIsResidentPayOpen] = useState<boolean>(false);
   const [selectedBillForDetails, setSelectedBillForDetails] = useState<RentBill | null>(null);
   const [selectedBillIdForDetails, setSelectedBillIdForDetails] = useState<string | null>(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState<boolean>(false);
@@ -156,6 +174,7 @@ export const RentManagementPage: React.FC = () => {
         monthPeriod: monthPeriod || undefined,
         status: statusFilter,
         isOverdue: isOverdueOnly ? true : undefined,
+        unpaidOnly: unpaidOnly ? true : undefined,
       };
 
       const res = await getRentBillsAPI(params);
@@ -171,7 +190,7 @@ export const RentManagementPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [selectedPropertyId, selectedUserId, monthPeriod, statusFilter, isOverdueOnly]);
+  }, [selectedPropertyId, selectedUserId, monthPeriod, statusFilter, isOverdueOnly, unpaidOnly]);
 
   useEffect(() => {
     if (activeTab === "bills") {
@@ -289,6 +308,7 @@ export const RentManagementPage: React.FC = () => {
     setSelectedUserId("");
     setStatusFilter("ALL");
     setIsOverdueOnly(false);
+    setUnpaidOnly(false);
     setSearchQuery("");
     setMonthPeriod(currentMonthPeriod);
     setSearchParams(new URLSearchParams({ tab: activeTab, monthPeriod: currentMonthPeriod }), { replace: true });
@@ -778,14 +798,14 @@ export const RentManagementPage: React.FC = () => {
         </div>
 
         {/* Tab Navigation Row */}
-        <div className="flex items-center gap-2 pt-2.5 border-t border-[#EDE8DA]">
+        <div className="flex items-center gap-2 pt-2.5 border-t border-[#EDE8DA] overflow-x-auto">
           <button
             type="button"
             onClick={() => {
               setActiveTab("bills");
               updateUrlParams("tab", "bills");
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${activeTab === "bills"
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${activeTab === "bills"
               ? "bg-[#28513D] text-white shadow-2xs"
               : "text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D]"
               }`}
@@ -803,10 +823,40 @@ export const RentManagementPage: React.FC = () => {
           <button
             type="button"
             onClick={() => {
+              setActiveTab("by-resident");
+              updateUrlParams("tab", "by-resident");
+            }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${activeTab === "by-resident"
+              ? "bg-[#28513D] text-white shadow-2xs"
+              : "text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D]"
+              }`}
+          >
+            <Users size={14} />
+            <span>By Resident (Dues)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("payments");
+              updateUrlParams("tab", "payments");
+            }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${activeTab === "payments"
+              ? "bg-[#28513D] text-white shadow-2xs"
+              : "text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D]"
+              }`}
+          >
+            <History size={14} />
+            <span>Payment History</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
               setActiveTab("reminders");
               updateUrlParams("tab", "reminders");
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${activeTab === "reminders"
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${activeTab === "reminders"
               ? "bg-[#28513D] text-white shadow-2xs"
               : "text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D]"
               }`}
@@ -957,6 +1007,38 @@ export const RentManagementPage: React.FC = () => {
           onOpenDetails={handleOpenDetailsById}
           onOpenAdjust={handleOpenAdjust}
         />
+      ) : activeTab === "by-resident" ? (
+        <ResidentDuesTab
+          properties={properties}
+          selectedPropertyId={selectedPropertyId}
+          onPropertyChange={(propId) => {
+            setSelectedPropertyId(propId);
+            updateUrlParams("propertyId", propId);
+          }}
+          onOpenResidentPay={(residentDues) => {
+            setSelectedResidentForPay(residentDues);
+            setIsResidentPayOpen(true);
+          }}
+          onOpenBillDetails={handleOpenDetails}
+          onOpenBillAdjust={handleOpenAdjust}
+          onOpenBillPay={handleOpenRecordPayment}
+          refreshTrigger={refreshTick}
+        />
+      ) : activeTab === "payments" ? (
+        <PaymentHistoryTab
+          properties={properties}
+          residents={residents}
+          selectedPropertyId={selectedPropertyId}
+          onPropertyChange={(propId) => {
+            setSelectedPropertyId(propId);
+            updateUrlParams("propertyId", propId);
+          }}
+          onViewReceipt={(identifier) => handleOpenReceipt(identifier)}
+          onReversePayment={(paymentId, amount, ref, residentName) =>
+            handleOpenCancelPayment(paymentId, amount, ref, residentName)
+          }
+          refreshTrigger={refreshTick}
+        />
       ) : (
         <div className="space-y-3.5 sm:space-y-4">
           {/* Filter Toolbar */}
@@ -1034,6 +1116,23 @@ export const RentManagementPage: React.FC = () => {
                     aria-label="Filter by Billing Month"
                   />
                 </div>
+
+                {/* Unpaid Only Toggle */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !unpaidOnly;
+                    setUnpaidOnly(next);
+                    updateUrlParams("unpaidOnly", next ? "true" : "");
+                  }}
+                  className={`h-9 px-3 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                    unpaidOnly
+                      ? "bg-[#EAF4EF] text-[#28513D] border-[#C5DCCE]"
+                      : "bg-white text-slate-700 hover:bg-[#F5F1E8] border-[#EDE8DA]"
+                  }`}
+                >
+                  {unpaidOnly ? "Unpaid Only" : "All Balances"}
+                </button>
 
                 {/* Advanced Filters Button */}
                 <button
@@ -1649,10 +1748,30 @@ export const RentManagementPage: React.FC = () => {
       <GenerateBillsModal
         isOpen={isGenerateModalOpen}
         onClose={() => setIsGenerateModalOpen(false)}
-        onSuccess={loadBills}
+        onSuccess={() => {
+          loadBills();
+          setRefreshTick((t) => t + 1);
+        }}
         properties={properties}
         residents={residents}
         defaultMonthPeriod={monthPeriod || currentMonthPeriod}
+      />
+
+      <ResidentPayModal
+        isOpen={isResidentPayOpen}
+        onClose={() => {
+          setIsResidentPayOpen(false);
+          setSelectedResidentForPay(null);
+        }}
+        onSuccess={() => {
+          loadBills();
+          setRefreshTick((t) => t + 1);
+        }}
+        residentDues={selectedResidentForPay}
+        propertyId={selectedPropertyId || undefined}
+        onViewReceipt={(identifier, receiptData) => {
+          handleOpenReceipt(identifier, receiptData);
+        }}
       />
 
       <BillDetailsModal
@@ -1688,6 +1807,7 @@ export const RentManagementPage: React.FC = () => {
         }}
         onSuccess={(_updatedBill) => {
           loadBills();
+          setRefreshTick((t) => t + 1);
         }}
         bill={selectedBillForAdjust}
       />
@@ -1700,6 +1820,7 @@ export const RentManagementPage: React.FC = () => {
         }}
         onSuccess={() => {
           loadBills();
+          setRefreshTick((t) => t + 1);
         }}
         bill={selectedBillForPayment}
         onViewReceipt={(identifier, receiptData) => {
@@ -1729,6 +1850,7 @@ export const RentManagementPage: React.FC = () => {
         }}
         onSuccess={() => {
           loadBills();
+          setRefreshTick((t) => t + 1);
         }}
         paymentId={cancelPaymentData?.paymentId || null}
         amount={cancelPaymentData?.amount}

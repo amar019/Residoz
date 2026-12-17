@@ -332,8 +332,8 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                 placeholder={`e.g. ${outstanding}`}
                 required
                 className={`w-full pl-8 pr-3.5 py-2.5 rounded-xl border text-sm font-semibold transition outline-none ${isOverpaying
-                    ? "border-rose-400 bg-rose-50/50 text-rose-700 focus:ring-2 focus:ring-rose-200"
-                    : "border-[#D9DED7] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15 text-slate-900 bg-white"
+                  ? "border-rose-400 bg-rose-50/50 text-rose-700 focus:ring-2 focus:ring-rose-200"
+                  : "border-[#D9DED7] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15 text-slate-900 bg-white"
                   }`}
               />
             </div>
@@ -407,16 +407,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
           </div>
 
           {/* Audit & Receipt Notice */}
-          <div className="p-3 bg-[#F5F1E8] border border-[#D9DED7] rounded-2xl text-[11px] text-slate-800 space-y-1">
-            <p className="font-bold flex items-center gap-1.5 text-[#28513D]">
-              <CheckCircle2 size={13} className="text-[#28513D] shrink-0" />
-              Automated Financial Audit & Receipt Generation
-            </p>
-            <p className="text-slate-600 leading-relaxed">
-              Recording this payment will atomically update the rent record status to{" "}
-              <strong>{numAmount >= outstanding ? "PAID" : "PARTIALLY_PAID"}</strong> and immediately produce a downloadable PDF Payment Receipt.
-            </p>
-          </div>
+
 
           {/* Modal Actions */}
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#D9DED7]">

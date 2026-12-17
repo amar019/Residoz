@@ -67,12 +67,16 @@ export const getPaymentIntentAPI = async (
 export const submitPaymentAPI = async (
   dto: SubmitPaymentDTO,
 ): Promise<ApiResponse<SubmitPaymentResponseData>> => {
+  const cleanUtr = dto.utrNumber?.trim().toUpperCase();
+  const cleanNotes = dto.notes?.trim();
+  const cleanDate = dto.paymentDate?.trim();
+
   if (dto.screenshot) {
     const formData = new FormData();
     formData.append("planId", dto.planId);
-    formData.append("utrNumber", dto.utrNumber.trim().toUpperCase());
-    if (dto.paymentDate) formData.append("paymentDate", dto.paymentDate);
-    if (dto.notes) formData.append("notes", dto.notes);
+    if (cleanUtr) formData.append("utrNumber", cleanUtr);
+    if (cleanDate) formData.append("paymentDate", cleanDate);
+    if (cleanNotes) formData.append("notes", cleanNotes);
     formData.append("screenshot", dto.screenshot);
 
     const response = await api.post<ApiResponse<SubmitPaymentResponseData>>(
@@ -88,14 +92,16 @@ export const submitPaymentAPI = async (
   }
 
   // JSON submission fallback
+  const jsonBody: Record<string, string> = {
+    planId: dto.planId,
+  };
+  if (cleanUtr) jsonBody.utrNumber = cleanUtr;
+  if (cleanDate) jsonBody.paymentDate = cleanDate;
+  if (cleanNotes) jsonBody.notes = cleanNotes;
+
   const response = await api.post<ApiResponse<SubmitPaymentResponseData>>(
     "/api/pg/subscription/submit-payment",
-    {
-      planId: dto.planId,
-      utrNumber: dto.utrNumber.trim().toUpperCase(),
-      paymentDate: dto.paymentDate,
-      notes: dto.notes,
-    },
+    jsonBody,
   );
   return response.data;
 };

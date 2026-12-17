@@ -319,22 +319,26 @@ export const SuperAdminPaymentsPage: React.FC = () => {
                   </td>
 
                   <td className="py-3 px-4 sm:px-5 whitespace-nowrap">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono font-bold text-indigo-900 bg-indigo-50/80 px-2 py-0.5 rounded-lg border border-indigo-200 text-xs tracking-wider">
-                        {payment.utrNumber}
-                      </span>
-                      <button
-                        onClick={() => handleCopyUtr(payment.utrNumber)}
-                        className="p-1 hover:bg-slate-200 rounded-lg text-slate-500 transition cursor-pointer"
-                        title="Copy UTR"
-                      >
-                        {copiedUtr === payment.utrNumber ? (
-                          <Check size={13} className="text-emerald-600" />
-                        ) : (
-                          <Copy size={13} />
-                        )}
-                      </button>
-                    </div>
+                    {payment.utrNumber ? (
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono font-bold text-indigo-900 bg-indigo-50/80 px-2 py-0.5 rounded-lg border border-indigo-200 text-xs tracking-wider">
+                          {payment.utrNumber}
+                        </span>
+                        <button
+                          onClick={() => handleCopyUtr(payment.utrNumber!)}
+                          className="p-1 hover:bg-slate-200 rounded-lg text-slate-500 transition cursor-pointer"
+                          title="Copy UTR"
+                        >
+                          {copiedUtr === payment.utrNumber ? (
+                            <Check size={13} className="text-emerald-600" />
+                          ) : (
+                            <Copy size={13} />
+                          )}
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="text-[11px] text-slate-400 italic">Not provided</span>
+                    )}
                   </td>
 
                   <td className="py-3 px-4 sm:px-5 text-slate-600 whitespace-nowrap text-xs">

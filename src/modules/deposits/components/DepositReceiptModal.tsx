@@ -1,11 +1,16 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   X,
   FileCheck2,
   Printer,
+  Download,
+  Loader2,
 } from "lucide-react";
 import type { DepositRecord } from "../../../types/deposit.types";
+import { downloadReceiptPdfAPI } from "../../rents/rentsAPI";
+import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
+import { showErrorAlert, showToastSuccess } from "../../../lib/sweetalert";
 import logoImg from "../../../assets/Logo.jpeg";
 import { useProcessedLogo } from "../../../utils/useProcessedLogo";
 
@@ -22,6 +27,7 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
 }) => {
   const printableRef = useRef<HTMLDivElement>(null);
   const logoTransparent = useProcessedLogo(logoImg);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
   // Lock background scroll when modal is active
   useEffect(() => {
@@ -90,6 +96,23 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
     window.print();
   };
 
+  const handleDownloadPdf = async () => {
+    const identifier = deposit.receiptNumber || deposit._id;
+    if (!identifier) return;
+    setIsDownloadingPdf(true);
+    try {
+      await downloadReceiptPdfAPI(identifier, `Deposit-Receipt-${receiptNumber}.pdf`);
+      showToastSuccess("Deposit Receipt PDF Downloaded");
+    } catch (err: unknown) {
+      showErrorAlert(
+        "PDF Download Failed",
+        extractApiErrorMessage(err, "Unable to download deposit receipt PDF"),
+      );
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
+
   const modalNode = (
     <div
       style={{
@@ -124,6 +147,19 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              disabled={isDownloadingPdf}
+              className="px-3 py-1.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-1.5 transition shadow-2xs cursor-pointer disabled:opacity-60"
+            >
+              {isDownloadingPdf ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <Download size={14} />
+              )}
+              <span>{isDownloadingPdf ? "Downloading..." : "Download PDF"}</span>
+            </button>
             <button
               onClick={handlePrint}
               className="px-3 py-1.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition shadow-2xs cursor-pointer"

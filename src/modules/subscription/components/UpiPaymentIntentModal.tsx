@@ -50,6 +50,7 @@ export const UpiPaymentIntentModal: React.FC<UpiPaymentIntentModalProps> = ({
 
   // Form states
   const [utrNumber, setUtrNumber] = useState("");
+  const [paymentDate, setPaymentDate] = useState("");
   const [notes, setNotes] = useState("");
   const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
@@ -78,6 +79,7 @@ export const UpiPaymentIntentModal: React.FC<UpiPaymentIntentModalProps> = ({
   useEffect(() => {
     if (isOpen && plan?._id) {
       setUtrNumber("");
+      setPaymentDate("");
       setNotes("");
       setScreenshotFile(null);
       setScreenshotPreview(null);
@@ -88,6 +90,14 @@ export const UpiPaymentIntentModal: React.FC<UpiPaymentIntentModalProps> = ({
       dispatch(resetPaymentIntent());
     }
   }, [isOpen, plan, dispatch]);
+
+  useEffect(() => {
+    return () => {
+      if (screenshotPreview) {
+        URL.revokeObjectURL(screenshotPreview);
+      }
+    };
+  }, [screenshotPreview]);
 
   useEffect(() => {
     // If it's a zero-payable plan switch, automatically populate UTR identifier
@@ -116,6 +126,11 @@ export const UpiPaymentIntentModal: React.FC<UpiPaymentIntentModalProps> = ({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+      if (!allowedTypes.includes(file.type)) {
+        setFormError("Receipt screenshot must be a JPEG, PNG, or WebP image.");
+        return;
+      }
       if (file.size > 5 * 1024 * 1024) {
         setFormError("Receipt file size must be less than 5 MB.");
         return;
@@ -135,22 +150,31 @@ export const UpiPaymentIntentModal: React.FC<UpiPaymentIntentModalProps> = ({
       return;
     }
 
-    const cleanUtr = isZeroPayable ? (utrNumber.trim() || "CREDIT_APPLIED") : utrNumber.trim().toUpperCase();
-    if (!cleanUtr) {
-      setFormError("12-digit UPI reference / bank UTR number is required.");
+    const cleanUtr = isZeroPayable
+      ? utrNumber.trim() || "CREDIT_APPLIED"
+      : utrNumber.trim().toUpperCase();
+
+    if (!isZeroPayable && cleanUtr && (cleanUtr.length < 8 || cleanUtr.length > 40)) {
+      setFormError("UTR number must be between 8 and 40 alphanumeric characters.");
       return;
     }
 
-    if (!isZeroPayable && (cleanUtr.length < 8 || cleanUtr.length > 40)) {
-      setFormError("UTR number must be between 8 and 40 alphanumeric characters.");
-      return;
+    let resolvedPaymentDate: string | undefined;
+    if (paymentDate.trim()) {
+      const parsedDate = new Date(paymentDate);
+      if (isNaN(parsedDate.getTime())) {
+        setFormError("Please enter a valid payment date.");
+        return;
+      }
+      resolvedPaymentDate = parsedDate.toISOString();
     }
 
     try {
       await dispatch(
         submitSubscriptionPaymentThunk({
           planId: plan._id,
-          utrNumber: cleanUtr,
+          utrNumber: cleanUtr || undefined,
+          paymentDate: resolvedPaymentDate,
           notes: notes.trim() || undefined,
           screenshot: screenshotFile || undefined,
         }),
@@ -164,9 +188,9 @@ export const UpiPaymentIntentModal: React.FC<UpiPaymentIntentModalProps> = ({
             </div>
           </div>`
         : `<div class="text-left space-y-2.5 mt-2">
-            <p class="text-slate-800 text-xs">Your UPI payment for <strong>₹${payableAmount}</strong> has been submitted with UTR: <strong class="font-mono text-[#28513D] font-bold">${cleanUtr}</strong>.</p>
+            <p class="text-slate-800 text-xs">Your UPI payment for <strong>₹${payableAmount}</strong> has been submitted${cleanUtr ? ` with UTR: <strong class="font-mono text-[#28513D] font-bold">${cleanUtr}</strong>` : " for Super Admin verification"}.</p>
             <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-blue-900 text-xs">
-              <strong>Rule 5 Protected:</strong> Your management operations remain 100% active while Super Admin reconciles the reference with the bank statement.
+              <strong>Rule 5 Protected:</strong> Your management operations remain 100% active while Super Admin reconciles the payment with the bank statement.
             </div>
           </div>`;
 
@@ -177,7 +201,7 @@ export const UpiPaymentIntentModal: React.FC<UpiPaymentIntentModalProps> = ({
       onClose();
     } catch (err: any) {
       setFormError(err || "Failed to submit payment details.");
-      showToastError("Payment Submission Failed", err || "Please verify your UTR number.");
+      showToastError("Payment Submission Failed", err || "Please verify your payment details.");
     }
   };
 
@@ -185,7 +209,9 @@ export const UpiPaymentIntentModal: React.FC<UpiPaymentIntentModalProps> = ({
     ? `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(paymentDetails.upiUri)}`
     : null;
 
-  const isUtrValid = isZeroPayable || (utrNumber.trim().length >= 8 && utrNumber.trim().length <= 40);
+  const trimmedUtr = utrNumber.trim();
+  const isUtrValid =
+    isZeroPayable || !trimmedUtr || (trimmedUtr.length >= 8 && trimmedUtr.length <= 40);
 
   // Standard modal footer
   const modalFooter = (
@@ -464,15 +490,15 @@ export const UpiPaymentIntentModal: React.FC<UpiPaymentIntentModalProps> = ({
             <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-4">
               <div className="space-y-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                  {isZeroPayable ? "Step 2: Confirm Account Transition" : "Step 2: Submit Reference"}
+                  {isZeroPayable ? "Step 2: Confirm Account Transition" : "Step 2: Confirm & Submit Payment"}
                 </span>
                 <h3 className="text-sm font-extrabold text-[#17251D]">
-                  {isZeroPayable ? "Confirm Plan Switch" : "Enter UTR / Bank Reference Number"}
+                  {isZeroPayable ? "Confirm Plan Switch" : "Submit Payment Verification Details"}
                 </h3>
                 <p className="text-xs text-slate-500">
                   {isZeroPayable
                     ? "Confirm your transition to the new tier. Your credit covers this billing period entirely."
-                    : "After payment, enter your 12-digit UTR from your UPI app receipt to request activation."}
+                    : "After payment, optionally add your 12-digit UTR or receipt screenshot to request activation."}
                 </p>
               </div>
 
@@ -495,22 +521,23 @@ export const UpiPaymentIntentModal: React.FC<UpiPaymentIntentModalProps> = ({
               {/* UTR Input Field */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-slate-700">
-                  {isZeroPayable ? "Reference Identifier" : "12-Digit UPI Transaction Reference (UTR)"}{" "}
-                  <span className="text-rose-500">*</span>
+                  {isZeroPayable
+                    ? "Reference Identifier"
+                    : "12-Digit UPI Transaction Reference (UTR) (Optional)"}
                 </label>
                 <div className="relative">
                   <input
                     type="text"
-                    required
                     readOnly={isZeroPayable}
-                    placeholder="e.g. 432109876543"
+                    maxLength={40}
+                    placeholder="e.g. 432109876543 (optional)"
                     value={utrNumber}
                     onChange={(e) => setUtrNumber(e.target.value.replace(/[^a-zA-Z0-9]/g, ""))}
                     className={`w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] font-mono text-xs uppercase tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] transition shadow-2xs ${
                       isZeroPayable ? "bg-slate-100 cursor-not-allowed text-slate-600 font-bold" : "bg-white"
                     }`}
                   />
-                  {isUtrValid && (
+                  {trimmedUtr.length >= 8 && trimmedUtr.length <= 40 && (
                     <CheckCircle2
                       size={17}
                       className="absolute right-3 top-2.5 text-emerald-600 pointer-events-none"
@@ -520,9 +547,27 @@ export const UpiPaymentIntentModal: React.FC<UpiPaymentIntentModalProps> = ({
                 <span className="text-[11px] text-slate-400 block">
                   {isZeroPayable
                     ? "Recorded as a credit-covered transition for audit reconciliation."
-                    : "Find this 12-digit number on your GPay/PhonePe/Paytm payment receipt screen."}
+                    : "If provided, enter 8–40 alphanumeric characters from your GPay/PhonePe/Paytm receipt."}
                 </span>
               </div>
+
+              {/* Payment Date (Optional) */}
+              {!isZeroPayable && (
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-slate-700">
+                    Transaction Date (Optional)
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={paymentDate}
+                    onChange={(e) => setPaymentDate(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#D9DED7] text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] bg-white transition shadow-2xs"
+                  />
+                  <span className="text-[10px] text-slate-400 block">
+                    Defaults to current date & time if left blank.
+                  </span>
+                </div>
+              )}
 
               {/* Screenshot Upload Dropzone (Optional) */}
               {!isZeroPayable && (

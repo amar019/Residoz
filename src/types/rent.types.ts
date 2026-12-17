@@ -33,8 +33,16 @@ export interface PaymentTransaction {
   _id: string;
   billId?: string | RentBill;
   tenantId?: string;
-  propertyId?: string;
-  userId?: string;
+  propertyId?: string | { _id: string; name: string };
+  userId?:
+    | string
+    | {
+        _id: string;
+        mobile?: string;
+        email?: string;
+        fullName?: string;
+        profile?: { firstName?: string; lastName?: string };
+      };
   amount: number;
   paymentMethod: PaymentMethod;
   referenceNumber?: string;
@@ -283,6 +291,100 @@ export interface RentBillQueryParams {
   monthPeriod?: string;
   status?: RentBillStatus | "ALL";
   isOverdue?: boolean | string;
+  unpaidOnly?: boolean | string;
+  groupBy?: "resident";
+}
+
+export interface ResidentGroupedDuesQueryParams {
+  propertyId?: string;
+  status?: RentBillStatus | "ALL";
+  unpaidOnly?: boolean;
+  search?: string;
+}
+
+export interface ResidentGroupedDues {
+  _id?: string;
+  userId?:
+    | string
+    | {
+        _id: string;
+        mobile?: string;
+        email?: string;
+        fullName?: string;
+        name?: string;
+        profile?: {
+          firstName?: string;
+          lastName?: string;
+          profilePhoto?: string;
+        };
+      };
+  user?: {
+    _id: string;
+    mobile?: string;
+    email?: string;
+    fullName?: string;
+    name?: string;
+    profile?: {
+      firstName?: string;
+      lastName?: string;
+      profilePhoto?: string;
+    };
+  };
+  residentName?: string;
+  residentFullName?: string;
+  mobile?: string;
+  property?: { _id?: string; name?: string };
+  propertyId?: string | { _id?: string; name?: string };
+  room?: { _id?: string; roomNumber?: string };
+  bed?: { _id?: string; bedNumber?: string };
+  totalOutstanding: number;
+  totalInvoiced?: number;
+  totalPaid?: number;
+  unpaidMonthsCount: number;
+  overdueCount: number;
+  oldestDueDate?: string | null;
+  bills: RentBill[];
+}
+
+export interface RecordResidentPaymentDTO {
+  amount: number;
+  paymentMethod: PaymentMethod;
+  propertyId?: string;
+  referenceNumber?: string;
+  paymentDate?: string;
+  notes?: string;
+}
+
+export interface ResidentPaymentSettlement {
+  billId: string;
+  billNumber?: string;
+  monthPeriod?: string;
+  appliedAmount?: number;
+  amountPaid?: number;
+  amount?: number;
+  remainingBalance?: number;
+  outstandingAmount?: number;
+  status?: RentBillStatus;
+  paymentId?: string;
+  payment?: PaymentTransaction;
+  receiptId?: string;
+  receiptNumber?: string;
+  receipt?: PaymentReceipt;
+}
+
+export interface RecordResidentPaymentResponse {
+  totalPaid: number;
+  remainingOutstanding: number;
+  settledCount: number;
+  settlements: ResidentPaymentSettlement[];
+  message?: string;
+}
+
+export interface PaymentHistoryQueryParams {
+  billId?: string;
+  userId?: string;
+  propertyId?: string;
+  status?: PaymentTransactionStatus | "ALL";
 }
 
 export interface UpdateBillChargesDTO {

@@ -6,12 +6,18 @@ import type {
   GenerateRentBillsDTO,
   GenerateRentBillsResponse,
   RentBillQueryParams,
+  ResidentGroupedDues,
+  ResidentGroupedDuesQueryParams,
   UpdateBillChargesDTO,
   RecordPaymentDTO,
   RecordPaymentResponse,
+  RecordResidentPaymentDTO,
+  RecordResidentPaymentResponse,
   CancelPaymentDTO,
   CancelPaymentResponse,
   PaymentReceipt,
+  PaymentTransaction,
+  PaymentHistoryQueryParams,
 } from "../../types/rent.types";
 
 /**
@@ -51,9 +57,40 @@ export const getRentBillsAPI = async (
   if (params?.isOverdue !== undefined && params.isOverdue !== "") {
     queryParams.isOverdue = String(params.isOverdue);
   }
+  if (params?.unpaidOnly !== undefined && params.unpaidOnly !== "") {
+    queryParams.unpaidOnly = String(params.unpaidOnly);
+  }
+  if (params?.groupBy) {
+    queryParams.groupBy = params.groupBy;
+  }
 
   const response = await api.get<ApiResponse<RentBill[]>>(
     "/api/pg/rents/bills",
+    {
+      params: queryParams,
+    },
+  );
+  return response.data;
+};
+
+/**
+ * 2b. GET /api/pg/rents/bills/by-resident
+ * Required Role: PG_ADMIN
+ * Resident-grouped dues view (1 row per resident with chronological bills[]).
+ */
+export const getRentBillsByResidentAPI = async (
+  params?: ResidentGroupedDuesQueryParams,
+): Promise<ApiResponse<ResidentGroupedDues[]>> => {
+  const queryParams: Record<string, string> = {};
+  if (params?.propertyId) queryParams.propertyId = params.propertyId;
+  if (params?.status && params.status !== "ALL") queryParams.status = params.status;
+  if (params?.unpaidOnly !== undefined) {
+    queryParams.unpaidOnly = String(params.unpaidOnly);
+  }
+  if (params?.search?.trim()) queryParams.search = params.search.trim();
+
+  const response = await api.get<ApiResponse<ResidentGroupedDues[]>>(
+    "/api/pg/rents/bills/by-resident",
     {
       params: queryParams,
     },
@@ -121,6 +158,45 @@ export const recordBillPaymentAPI = async (
   const response = await api.post<ApiResponse<RecordPaymentResponse>>(
     `/api/pg/rents/bills/${billId}/pay`,
     payload,
+  );
+  return response.data;
+};
+
+/**
+ * 6b. POST /api/pg/rents/residents/:userId/pay
+ * Required Role: PG_ADMIN
+ * Record a single lump-sum payment for a resident and settle unpaid bills in FIFO order.
+ */
+export const recordResidentPaymentAPI = async (
+  userId: string,
+  payload: RecordResidentPaymentDTO,
+): Promise<ApiResponse<RecordResidentPaymentResponse>> => {
+  const response = await api.post<ApiResponse<RecordResidentPaymentResponse>>(
+    `/api/pg/rents/residents/${userId}/pay`,
+    payload,
+  );
+  return response.data;
+};
+
+/**
+ * 6c. GET /api/pg/rents/payments
+ * Required Role: PG_ADMIN
+ * Retrieve payment transactions history log filtered by billId, userId, propertyId, or status.
+ */
+export const getPaymentTransactionsAPI = async (
+  params?: PaymentHistoryQueryParams,
+): Promise<ApiResponse<PaymentTransaction[]>> => {
+  const queryParams: Record<string, string> = {};
+  if (params?.billId) queryParams.billId = params.billId;
+  if (params?.userId) queryParams.userId = params.userId;
+  if (params?.propertyId) queryParams.propertyId = params.propertyId;
+  if (params?.status && params.status !== "ALL") queryParams.status = params.status;
+
+  const response = await api.get<ApiResponse<PaymentTransaction[]>>(
+    "/api/pg/rents/payments",
+    {
+      params: queryParams,
+    },
   );
   return response.data;
 };

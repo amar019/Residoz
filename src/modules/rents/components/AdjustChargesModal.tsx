@@ -56,7 +56,7 @@ export const AdjustChargesModal: React.FC<AdjustChargesModalProps> = ({
 
   const subtotal =
     (bill.baseRent || 0) +
-    (bill.maintenanceFee || 0) +
+    (bill.maintenanceFee ?? bill.maintenanceAmount ?? 0) +
     (bill.utilityFee || 0);
 
   const projectedTotal = Math.max(0, subtotal + numAdd + numLate - numDisc);

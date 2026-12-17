@@ -183,11 +183,17 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
                 </span>
               </div>
               <p className="text-xs text-[#76521F]/90 leading-relaxed">
-                Your payment of <strong className="text-[#76521F]">₹{statusData.pendingPayment.amount}</strong> (UTR:{" "}
-                <span className="font-mono font-bold bg-white px-2 py-0.5 rounded-md border border-[#F1D9AC] text-[#76521F]">
-                  {statusData.pendingPayment.utrNumber}
-                </span>
-                ) has been submitted successfully and is now awaiting verification by our Super Admin team.{" "}
+                Your payment of <strong className="text-[#76521F]">₹{statusData.pendingPayment.amount}</strong>
+                {statusData.pendingPayment.utrNumber ? (
+                  <>
+                    {" "}(UTR:{" "}
+                    <span className="font-mono font-bold bg-white px-2 py-0.5 rounded-md border border-[#F1D9AC] text-[#76521F]">
+                      {statusData.pendingPayment.utrNumber}
+                    </span>
+                    )
+                  </>
+                ) : null}{" "}
+                has been submitted successfully and is now awaiting verification by our Super Admin team.{" "}
                 <span className="text-[#24543D] font-medium">
                   Your current tier <strong>{currentPlan?.name || "Active Plan"}</strong> ({usage.configuredBeds} beds) and all management operations remain <strong>100% active</strong>.
                 </span>
@@ -784,22 +790,26 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
                     </td>
 
                     <td className="py-4 px-6">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-bold text-slate-900 bg-[#F5F1E8] px-2.5 py-1 rounded-xl border border-[#D9DED7] tracking-wider">
-                          {item.utrNumber}
-                        </span>
-                        <button
-                          onClick={() => handleCopyUtr(item.utrNumber)}
-                          className="p-1 hover:bg-slate-200 rounded-lg text-slate-500 transition cursor-pointer"
-                          title="Copy UTR Number"
-                        >
-                          {copiedUtr === item.utrNumber ? (
-                            <Check size={14} className="text-emerald-600" />
-                          ) : (
-                            <Copy size={14} />
-                          )}
-                        </button>
-                      </div>
+                      {item.utrNumber ? (
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono font-bold text-slate-900 bg-[#F5F1E8] px-2.5 py-1 rounded-xl border border-[#D9DED7] tracking-wider">
+                            {item.utrNumber}
+                          </span>
+                          <button
+                            onClick={() => handleCopyUtr(item.utrNumber!)}
+                            className="p-1 hover:bg-slate-200 rounded-lg text-slate-500 transition cursor-pointer"
+                            title="Copy UTR Number"
+                          >
+                            {copiedUtr === item.utrNumber ? (
+                              <Check size={14} className="text-emerald-600" />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-slate-400 italic">Not provided</span>
+                      )}
                     </td>
 
                     <td className="py-4 px-6 whitespace-nowrap">
