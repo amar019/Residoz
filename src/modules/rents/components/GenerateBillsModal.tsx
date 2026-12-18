@@ -15,6 +15,7 @@ import { generateRentBillsAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showSuccessAlert, showErrorAlert, showToastSuccess } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface GenerateBillsModalProps {
   isOpen: boolean;
@@ -249,7 +250,7 @@ export const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({
                     : "Resident";
                   return (
                     <option key={u._id} value={u._id}>
-                      {fullName} ({u.mobile})
+                      {fullName} ({formatPhoneDisplay(u.mobile)})
                     </option>
                   );
                 })}

@@ -20,6 +20,7 @@ import {
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface ReleaseBedModalProps {
   isOpen: boolean;
@@ -306,10 +307,10 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
         (checkoutSummary.resident as any).name ||
         ((checkoutSummary.resident as any).profile?.firstName
           ? `${(checkoutSummary.resident as any).profile.firstName} ${(checkoutSummary.resident as any).profile.lastName || ""}`.trim()
-          : (checkoutSummary.resident as any).mobile))) ||
+          : formatPhoneDisplay((checkoutSummary.resident as any).mobile)))) ||
     (typeof bed.allocatedTo === "object" && bed.allocatedTo
       ? `${bed.allocatedTo.profile?.firstName || ""} ${bed.allocatedTo.profile?.lastName || ""}`.trim() ||
-        bed.allocatedTo.mobile
+        formatPhoneDisplay(bed.allocatedTo.mobile)
       : "Resident");
 
   const effectiveBaseAmount = paidAmount > 0 ? paidAmount : depositAmount;

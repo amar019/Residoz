@@ -15,6 +15,7 @@ import { getPaymentReceiptAPI, downloadReceiptPdfAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showErrorAlert, showToastSuccess } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface ReceiptModalProps {
   isOpen: boolean;
@@ -132,8 +133,8 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
       : "Resident";
 
   const residentPhone =
-    receipt?.resident?.mobile ||
-    (typeof receipt?.userId === "object" ? receipt.userId?.mobile : "—");
+    formatPhoneDisplay(receipt?.resident?.mobile) ||
+    (typeof receipt?.userId === "object" ? formatPhoneDisplay(receipt.userId?.mobile) || "—" : "—");
 
   const propertyName =
     receipt?.property?.name ||

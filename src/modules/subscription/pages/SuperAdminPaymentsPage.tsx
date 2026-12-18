@@ -23,6 +23,7 @@ import { PaymentVerifyModal } from "../components/PaymentVerifyModal";
 import { PaymentRejectModal } from "../components/PaymentRejectModal";
 import { PaymentDetailsModal } from "../components/PaymentDetailsModal";
 import { TenantSubscriptionInspectionModal } from "../components/TenantSubscriptionInspectionModal";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import type { AdminPendingPaymentItem } from "../../../types/subscription.types";
 import { showToastSuccess, showToastError } from "../../../lib/sweetalert";
 
@@ -289,7 +290,7 @@ export const SuperAdminPaymentsPage: React.FC = () => {
                       </button>
                     </div>
                     <span className="font-mono text-slate-500 text-[11px] block truncate max-w-[220px]">
-                      Code: {payment.tenantId?.code} • {payment.tenantId?.contactMobile || "No Mobile"}
+                      Code: {payment.tenantId?.code} • {formatPhoneDisplay(payment.tenantId?.contactMobile) || "No Mobile"}
                     </span>
                   </td>
 

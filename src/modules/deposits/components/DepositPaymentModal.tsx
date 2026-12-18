@@ -13,6 +13,7 @@ import type { DepositRecord, DepositPaymentMethod } from "../../../types/deposit
 import { useRecordDepositPaymentMutation } from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess } from "../../../lib/sweetalert";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface DepositPaymentModalProps {
   isOpen: boolean;
@@ -102,7 +103,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
     deposit.resident?.fullName ||
     (deposit.resident?.profile?.firstName
       ? `${deposit.resident.profile.firstName} ${deposit.resident.profile.lastName || ""}`.trim()
-      : deposit.resident?.mobile || "Resident");
+      : formatPhoneDisplay(deposit.resident?.mobile) || "Resident");
 
   const roomBedInfo = `${
     typeof deposit.room === "object" && deposit.room?.roomNumber

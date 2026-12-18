@@ -18,6 +18,7 @@ import {
 import type { AdminPendingPaymentItem } from "../../../types/subscription.types";
 import { Modal } from "../../../components/common/Modal";
 import { showToastSuccess } from "../../../lib/sweetalert";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface PaymentDetailsModalProps {
   payment: AdminPendingPaymentItem | null;
@@ -262,7 +263,7 @@ export const PaymentDetailsModal: React.FC<PaymentDetailsModalProps> = ({
                         </span>
                         <span className="font-semibold text-slate-800 text-xs flex items-center gap-1 mt-0.5">
                           <Phone size={11} className="text-slate-400 shrink-0" />
-                          <span className="truncate">{payment.tenantId?.contactMobile || "—"}</span>
+                          <span className="truncate">{formatPhoneDisplay(payment.tenantId?.contactMobile) || "—"}</span>
                         </span>
                       </div>
                     </div>
@@ -464,7 +465,7 @@ export const PaymentDetailsModal: React.FC<PaymentDetailsModalProps> = ({
                   <span className="font-semibold text-slate-800 text-xs flex items-center gap-1 mt-0.5">
                     <User size={12} className="text-slate-400 shrink-0" />
                     <span className="truncate">
-                      {payment.submittedBy?.mobile || payment.submittedBy?._id || "PG Admin"}
+                      {formatPhoneDisplay(payment.submittedBy?.mobile) || payment.submittedBy?._id || "PG Admin"}
                     </span>
                   </span>
                 </div>

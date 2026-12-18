@@ -52,7 +52,7 @@ export const ContactSpecialistSection: React.FC = () => {
 
             {/* Phone */}
             <a
-              href="tel:+919876543210"
+              href="tel:9876543210"
               className="flex items-center gap-3.5 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-white border border-[#D9DED7] hover:border-[#28513D]/40 transition-colors group"
             >
               <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-[#0284C7] to-[#0369A1] text-white flex items-center justify-center shrink-0">
@@ -61,7 +61,7 @@ export const ContactSpecialistSection: React.FC = () => {
                 </svg>
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-bold text-[#17251D]">+91 98765 43210</div>
+                <div className="text-sm font-bold text-[#17251D]">98765 43210</div>
                 <div className="text-xs text-slate-500 mt-0.5 truncate">Mon – Sat, 9:00 AM – 8:00 PM</div>
               </div>
             </a>
@@ -112,21 +112,16 @@ export const ContactSpecialistSection: React.FC = () => {
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Mobile Number
                   </label>
-                  <div className="relative flex items-center">
-                    <span className="absolute left-3 text-xs font-bold text-slate-500">
-                      +91
-                    </span>
-                    <input
-                      type="tel"
-                      inputMode="numeric"
-                      required
-                      maxLength={10}
-                      value={mobile}
-                      onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))}
-                      placeholder="10-digit number"
-                      className="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-[#D9DED7] bg-[#F5F1E8]/40 text-base sm:text-sm text-[#17251D] focus:bg-white focus:border-[#28513D] focus:outline-none transition-colors"
-                    />
-                  </div>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    required
+                    maxLength={10}
+                    value={mobile}
+                    onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))}
+                    placeholder="10-digit number"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] bg-[#F5F1E8]/40 text-base sm:text-sm text-[#17251D] focus:bg-white focus:border-[#28513D] focus:outline-none transition-colors"
+                  />
                 </div>
 
                 <div>
@@ -158,7 +153,7 @@ export const ContactSpecialistSection: React.FC = () => {
                   Thank you, {fullName}!
                 </h4>
                 <p className="text-xs text-slate-600 max-w-xs mx-auto">
-                  We have received your details and will call you back on +91 {mobile} shortly.
+                  We have received your details and will call you back on {mobile} shortly.
                 </p>
               </div>
             )}

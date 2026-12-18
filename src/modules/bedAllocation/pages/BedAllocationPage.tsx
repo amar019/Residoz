@@ -27,6 +27,7 @@ import {
 } from "../../../Redux/services/residozApi";
 import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";
 import { DepositRefundModal } from "../../deposits/components/DepositRefundModal";
 import type { DepositRecord } from "../../../types/deposit.types";
@@ -249,8 +250,8 @@ export const BedAllocationPage: React.FC = () => {
       if (userFromAlloc) {
         const fn = userFromAlloc.profile?.firstName || "";
         const ln = userFromAlloc.profile?.lastName || "";
-        const name = `${fn} ${ln}`.trim() || userFromAlloc.mobile || "Resident";
-        return { name, mobile: userFromAlloc.mobile || "", user: userFromAlloc };
+        const name = `${fn} ${ln}`.trim() || formatPhoneDisplay(userFromAlloc.mobile) || "Resident";
+        return { name, mobile: formatPhoneDisplay(userFromAlloc.mobile), user: userFromAlloc };
       }
 
       // 2. Direct fields from bed (residentFullName or residentName)
@@ -278,8 +279,8 @@ export const BedAllocationPage: React.FC = () => {
           ) {
             const fn = u.profile?.firstName || "";
             const ln = u.profile?.lastName || "";
-            const name = `${fn} ${ln}`.trim() || u.mobile || "Resident";
-            return { name, mobile: u.mobile || "", user: u };
+            const name = `${fn} ${ln}`.trim() || formatPhoneDisplay(u.mobile) || "Resident";
+            return { name, mobile: formatPhoneDisplay(u.mobile), user: u };
           }
         }
       }
@@ -288,8 +289,8 @@ export const BedAllocationPage: React.FC = () => {
       if (typeof bed.userId === "object" && bed.userId) {
         const fn = bed.userId.profile?.firstName || "";
         const ln = bed.userId.profile?.lastName || "";
-        const name = `${fn} ${ln}`.trim() || bed.userId.mobile || "Resident";
-        return { name, mobile: bed.userId.mobile || "", user: bed.userId as any };
+        const name = `${fn} ${ln}`.trim() || formatPhoneDisplay(bed.userId.mobile) || "Resident";
+        return { name, mobile: formatPhoneDisplay(bed.userId.mobile), user: bed.userId as any };
       }
 
       // 5. If populated on bed.allocation.userId
@@ -297,8 +298,8 @@ export const BedAllocationPage: React.FC = () => {
         const u = bed.allocation.userId as any;
         const fn = u.profile?.firstName || "";
         const ln = u.profile?.lastName || "";
-        const name = `${fn} ${ln}`.trim() || u.mobile || "Resident";
-        return { name, mobile: u.mobile || "", user: u };
+        const name = `${fn} ${ln}`.trim() || formatPhoneDisplay(u.mobile) || "Resident";
+        return { name, mobile: formatPhoneDisplay(u.mobile), user: u };
       }
 
       // 6. If raw string ID on userId, allocatedTo, or allocation.userId
@@ -312,8 +313,8 @@ export const BedAllocationPage: React.FC = () => {
         if (matchedUser) {
           const fn = matchedUser.profile?.firstName || "";
           const ln = matchedUser.profile?.lastName || "";
-          const name = `${fn} ${ln}`.trim() || matchedUser.mobile || "Resident";
-          return { name, mobile: matchedUser.mobile || "", user: matchedUser };
+          const name = `${fn} ${ln}`.trim() || formatPhoneDisplay(matchedUser.mobile) || "Resident";
+          return { name, mobile: formatPhoneDisplay(matchedUser.mobile), user: matchedUser };
         }
       }
 
@@ -799,7 +800,7 @@ export const BedAllocationPage: React.FC = () => {
 
     const residentName = selectedUser?.profile?.firstName
       ? `${selectedUser.profile.firstName} ${selectedUser.profile.lastName || ""}`.trim()
-      : selectedUser?.mobile || "Selected Resident";
+      : formatPhoneDisplay(selectedUser?.mobile) || "Selected Resident";
 
     setIsSubmitting(true);
     try {

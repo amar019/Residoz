@@ -15,7 +15,6 @@ import {
   CreditCard,
   ShieldCheck,
   BellRing,
-  Download,
   X,
   ChevronDown,
   ChevronUp,
@@ -38,11 +37,11 @@ import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
 import {
   getRentBillsAPI,
   getRentBillByIdAPI,
-  downloadReceiptPdfAPI,
 } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
-import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
+import { showErrorAlert } from "../../../lib/sweetalert";
 import { formatDueDate, parseCalendarDate } from "../../../utils/dateUtils";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 import { GenerateBillsModal } from "../components/GenerateBillsModal";
 import { BillDetailsModal } from "../components/BillDetailsModal";
@@ -131,7 +130,6 @@ export const RentManagementPage: React.FC = () => {
 
   // Active operation loading trackers for responsive spinners
   const [loadingReceiptBillId, setLoadingReceiptBillId] = useState<string | null>(null);
-  const [downloadingBillId, setDownloadingBillId] = useState<string | null>(null);
   const autoOpenedPaymentRef = useRef<string | null>(null);
 
   const [cancelPaymentData, setCancelPaymentData] = useState<{
@@ -672,7 +670,7 @@ export const RentManagementPage: React.FC = () => {
       if (!resolved || !resolved.identifier) {
         showErrorAlert(
           "No Receipt Found",
-          "No payment transactions have been recorded for this invoice yet. A receipt is generated once a payment is recorded via 'Record Payment'."
+          "No payment transactions have been recorded for this invoice yet. A receipt is generated once a payment is collected via 'Collect'."
         );
         return;
       }
@@ -684,39 +682,6 @@ export const RentManagementPage: React.FC = () => {
       );
     } finally {
       setLoadingReceiptBillId(null);
-    }
-  };
-
-  // Download PDF Receipt directly with interactive loading spinner
-  const handleDownloadPdf = async (bill: RentBill) => {
-    setDownloadingBillId(bill._id);
-    try {
-      const resolved = await resolveBillReceiptInfo(bill);
-      if (!resolved || !resolved.identifier) {
-        showErrorAlert(
-          "No Receipt Found",
-          "No payment transactions have been recorded for this invoice yet. A receipt is generated once a payment is recorded via 'Record Payment'."
-        );
-        return;
-      }
-
-      const receiptNum = resolved.receipt?.receiptNumber || bill.billNumber || resolved.identifier;
-      try {
-        await downloadReceiptPdfAPI(resolved.identifier, `Receipt-${receiptNum}.pdf`);
-        showToastSuccess("Receipt Downloaded", "PDF receipt saved to your device.");
-      } catch (pdfErr) {
-        // If direct PDF download endpoint isn't supported for this identifier,
-        // open the interactive receipt preview modal where the user can view & print/save as PDF
-        handleOpenReceipt(resolved.identifier, resolved.receipt);
-        showToastSuccess("Receipt Preview", "You can print or save as PDF from the receipt preview.");
-      }
-    } catch (err: unknown) {
-      showErrorAlert(
-        "Download Failed",
-        extractApiErrorMessage(err, "Unable to download receipt PDF.")
-      );
-    } finally {
-      setDownloadingBillId(null);
     }
   };
 
@@ -1197,7 +1162,7 @@ export const RentManagementPage: React.FC = () => {
                     {residents.map((r) => {
                       const fullName = r.profile
                         ? `${r.profile.firstName} ${r.profile.lastName}`.trim()
-                        : r.mobile;
+                        : formatPhoneDisplay(r.mobile);
                       return (
                         <option key={r._id} value={r._id}>
                           {fullName}
@@ -1325,7 +1290,9 @@ export const RentManagementPage: React.FC = () => {
                             : "Resident");
 
                         const residentMobile =
-                          typeof b.userId === "object" ? b.userId?.mobile : "—";
+                          typeof b.userId === "object"
+                            ? formatPhoneDisplay(b.userId?.mobile) || "—"
+                            : "—";
 
                         const profilePhoto =
                           typeof b.userId === "object" ? b.userId?.profile?.profilePhoto : undefined;
@@ -1469,7 +1436,10 @@ export const RentManagementPage: React.FC = () => {
                                 </span>
                               )}
 
-                              {b.overdueNotified && (
+                              {b.overdueNotified &&
+                                b.status !== "PAID" &&
+                                b.status !== "CANCELLED" &&
+                                balance > 0 && (
                                 <div
                                   className="inline-flex items-center gap-1 mt-0.5 text-[9px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 px-1 py-0.2 rounded"
                                   title={
@@ -1487,22 +1457,22 @@ export const RentManagementPage: React.FC = () => {
                             {/* Actions */}
                             <td className="px-4 py-3 text-right">
                               <div className="flex items-center justify-end gap-1.5">
-                                {/* Primary Action: Record Payment or View Receipt */}
+                                {/* Primary Action: Collect or View Receipt */}
                                 {balance > 0 ? (
                                   <button
                                     type="button"
                                     onClick={() => handleOpenRecordPayment(b)}
                                     className="h-7 px-2.5 rounded-lg bg-[#28513D] hover:bg-[#19382A] text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs transition cursor-pointer"
-                                    title="Record payment for this bill"
+                                    title="Collect payment for this bill"
                                   >
                                     <CreditCard size={12} />
-                                    <span>Record Payment</span>
+                                    <span>Collect</span>
                                   </button>
                                 ) : (
                                   <button
                                     type="button"
                                     onClick={() => handleOpenReceiptForBill(b)}
-                                    disabled={loadingReceiptBillId === b._id || downloadingBillId === b._id}
+                                    disabled={loadingReceiptBillId === b._id}
                                     className="h-7 px-2 rounded-lg bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#28513D] border border-[#C5DCCE] text-[11px] font-bold flex items-center gap-1 transition cursor-pointer disabled:opacity-60"
                                     title="View receipt"
                                   >
@@ -1536,23 +1506,6 @@ export const RentManagementPage: React.FC = () => {
                                 >
                                   <Sliders size={13} />
                                 </button>
-
-                                {/* Secondary Action: Download PDF Receipt (if payment made) */}
-                                {(b.paidAmount > 0 || b.status === "PAID") && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDownloadPdf(b)}
-                                    disabled={downloadingBillId === b._id || loadingReceiptBillId === b._id}
-                                    className="p-1.5 rounded-lg border border-[#EDE8DA] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-[#28513D] transition cursor-pointer disabled:opacity-60"
-                                    title="Download PDF Receipt"
-                                  >
-                                    {downloadingBillId === b._id ? (
-                                      <Loader2 size={13} className="animate-spin text-[#28513D]" />
-                                    ) : (
-                                      <Download size={13} />
-                                    )}
-                                  </button>
-                                )}
                               </div>
                             </td>
                           </tr>
@@ -1573,7 +1526,10 @@ export const RentManagementPage: React.FC = () => {
                         ? `${b.userId.profile.firstName || ""} ${b.userId.profile.lastName || ""}`.trim()
                         : "Resident");
 
-                    const residentMobile = typeof b.userId === "object" ? b.userId?.mobile : "—";
+                    const residentMobile =
+                      typeof b.userId === "object"
+                        ? formatPhoneDisplay(b.userId?.mobile) || "—"
+                        : "—";
                     const propertyName = typeof b.propertyId === "object" ? b.propertyId?.name : "PG";
                     const roomNumber = typeof b.roomId === "object" ? b.roomId?.roomNumber : "—";
                     const bedNumber = typeof b.bedId === "object" ? b.bedId?.bedNumber : "—";
@@ -1679,13 +1635,13 @@ export const RentManagementPage: React.FC = () => {
                               className="flex-1 h-8 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition"
                             >
                               <CreditCard size={13} />
-                              <span>Record Payment</span>
+                              <span>Collect</span>
                             </button>
                           ) : (
                             <button
                               type="button"
                               onClick={() => handleOpenReceiptForBill(b)}
-                              disabled={loadingReceiptBillId === b._id || downloadingBillId === b._id}
+                              disabled={loadingReceiptBillId === b._id}
                               className="flex-1 h-8 rounded-xl bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#28513D] border border-[#C5DCCE] text-xs font-bold flex items-center justify-center gap-1.5 transition disabled:opacity-60 cursor-pointer"
                             >
                               {loadingReceiptBillId === b._id ? (
@@ -1698,23 +1654,6 @@ export const RentManagementPage: React.FC = () => {
                           )}
 
                           <div className="flex items-center gap-1">
-                            {/* Mobile Download Receipt PDF button */}
-                            {(b.paidAmount > 0 || b.status === "PAID") && (
-                              <button
-                                type="button"
-                                onClick={() => handleDownloadPdf(b)}
-                                disabled={downloadingBillId === b._id || loadingReceiptBillId === b._id}
-                                className="p-2 rounded-xl border border-[#EDE8DA] bg-white text-slate-600 hover:text-[#28513D] transition cursor-pointer disabled:opacity-60"
-                                title="Download PDF Receipt"
-                              >
-                                {downloadingBillId === b._id ? (
-                                  <Loader2 size={14} className="animate-spin text-[#28513D]" />
-                                ) : (
-                                  <Download size={14} />
-                                )}
-                              </button>
-                            )}
-
                             <button
                               type="button"
                               onClick={() => handleOpenDetails(b)}

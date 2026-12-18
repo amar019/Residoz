@@ -8,8 +8,8 @@ interface LoginSupportModalProps {
   reducedMotion?: boolean;
 }
 
-const SUPPORT_PHONE_DISPLAY = "+91 7744949305";
-const SUPPORT_PHONE_HREF = "tel:+917744949305";
+const SUPPORT_PHONE_DISPLAY = "7744949305";
+const SUPPORT_PHONE_HREF = "tel:7744949305";
 
 export const LoginSupportModal: React.FC<LoginSupportModalProps> = ({
   isOpen,

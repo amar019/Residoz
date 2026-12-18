@@ -41,6 +41,7 @@ import { getBedsAPI } from "../../beds/bedsAPI";
 import { getRoomsAPI } from "../../rooms/roomsAPI";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
 import { getPropertyCode } from "../../properties/propertyUtils";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import type { Property } from "../../../types/property.types";
 import type { Bed, Room } from "../../../types/roomBed.types";
 import type {
@@ -532,7 +533,7 @@ export default function ResidentDirectoryPage() {
       window.open(createdCredentials.whatsAppShareLink, "_blank", "noopener,noreferrer");
     } else {
       const rawMobile = createdCredentials.mobile.replace(/\D/g, "");
-      const waUrl = `https://wa.me/${rawMobile}?text=*Welcome%20to%20Sunrise%20PG!*%0A%0AYour%20Residoz%20account%20has%20been%20created.%20Use%20the%20details%20below%20to%20log%20in%3A%0A%0A*Mobile%3A*%20${encodeURIComponent(createdCredentials.mobile)}%0A*Password%3A*%20${encodeURIComponent(createdCredentials.plainPassword)}%0A%0APlease%20change%20your%20password%20after%20your%20first%20login%0A%0A-%20Powered%20by%20*Residoz*`;
+      const waUrl = `https://wa.me/${rawMobile}?text=*Welcome%20to%20Sunrise%20PG!*%0A%0AYour%20Residoz%20account%20has%20been%20created.%20Use%20the%20details%20below%20to%20log%20in%3A%0A%0A*Mobile%3A*%20${encodeURIComponent(formatPhoneDisplay(createdCredentials.mobile))}%0A*Password%3A*%20${encodeURIComponent(createdCredentials.plainPassword)}%0A%0APlease%20change%20your%20password%20after%20your%20first%20login%0A%0A-%20Powered%20by%20*Residoz*`;
       window.open(waUrl, "_blank", "noopener,noreferrer");
     }
   };
@@ -1050,7 +1051,7 @@ export default function ResidentDirectoryPage() {
                                 href={`tel:${resident.mobile}`}
                                 className="font-mono hover:text-[#28513D]"
                               >
-                                {resident.mobile}
+                                {formatPhoneDisplay(resident.mobile)}
                               </a>
                             )}
                             {alloc.propertyName && (
@@ -1372,7 +1373,7 @@ export default function ResidentDirectoryPage() {
 
                       {/* 5. Contact (Mobile) */}
                       <td className="py-3 px-3 whitespace-nowrap font-mono text-xs text-slate-800 font-medium">
-                        {resident.mobile}
+                        {formatPhoneDisplay(resident.mobile)}
                       </td>
 
                       {/* 6. ID Proof / KYC Verification */}
@@ -1651,9 +1652,6 @@ export default function ResidentDirectoryPage() {
               </span>
             </div>
             <div className="relative flex items-center">
-              <div className="absolute left-0 inset-y-0 flex items-center pl-3 pointer-events-none text-slate-500 font-semibold text-xs border-r border-[#D9DED7] pr-2.5">
-                <span>+91</span>
-              </div>
               <input
                 type="tel"
                 inputMode="numeric"
@@ -1673,7 +1671,7 @@ export default function ResidentDirectoryPage() {
                     setOnboardFormErrors((prev) => ({ ...prev, mobile: undefined }));
                   }
                 }}
-                className={`w-full h-10 pl-16 pr-3 rounded-xl bg-slate-50/80 border text-base sm:text-xs text-slate-900 placeholder:text-slate-400 font-mono focus:outline-none focus:bg-white transition ${onboardFormErrors.mobile
+                className={`w-full h-10 px-3 rounded-xl bg-slate-50/80 border text-base sm:text-xs text-slate-900 placeholder:text-slate-400 font-mono focus:outline-none focus:bg-white transition ${onboardFormErrors.mobile
                     ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
                     : "border-[#D9DED7] focus:border-[#28513D]"
                   }`}
@@ -1830,7 +1828,7 @@ export default function ResidentDirectoryPage() {
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-500 font-medium">Mobile Number</span>
-                <span className="font-bold font-mono text-slate-800">{createdCredentials.mobile}</span>
+                <span className="font-bold font-mono text-slate-800">{formatPhoneDisplay(createdCredentials.mobile)}</span>
               </div>
 
               {/* Password row */}
@@ -1925,7 +1923,7 @@ export default function ResidentDirectoryPage() {
           isOpen={true}
           onClose={() => setIsEditUserModalOpen(false)}
           title="Edit Resident Profile"
-          subtitle={selectedResident.mobile || ""}
+          subtitle={formatPhoneDisplay(selectedResident.mobile)}
           icon={Edit}
           maxWidth="max-w-lg"
           preventClose={isSubmitting}
@@ -2079,7 +2077,7 @@ export default function ResidentDirectoryPage() {
           title={
             `${viewingResident.profile?.firstName || ""} ${viewingResident.profile?.lastName || ""}`.trim() || "Resident Profile"
           }
-          subtitle={viewingResident.mobile || ""}
+          subtitle={formatPhoneDisplay(viewingResident.mobile)}
           icon={User}
           maxWidth="max-w-md"
         >

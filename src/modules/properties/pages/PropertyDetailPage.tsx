@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import {
   ArrowLeft,
   Building2,
@@ -882,7 +883,7 @@ export const PropertyDetailPage: React.FC = () => {
                   title={`Call ${property.contact.phone}`}
                 >
                   <Phone size={15} className="text-[#28513D] shrink-0" />
-                  <span className="font-semibold">{property.contact.phone}</span>
+                  <span className="font-semibold">{formatPhoneDisplay(property.contact.phone)}</span>
                 </a>
               ) : (
                 <div className="p-3 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-slate-400 italic">

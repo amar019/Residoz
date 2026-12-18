@@ -16,6 +16,7 @@ import { getTenantsAPI } from "../../superAdminAPI";
 import { showToastSuccess, showToastError } from "../../../../lib/sweetalert";
 import { extractApiErrorMessage } from "../../../../utils/apiErrorHandler";
 import { getListingMobile } from "./listingUtils";
+import { formatPhoneDisplay } from "../../../../utils/phoneUtils";
 
 interface ListingClaimModalProps {
   isOpen: boolean;
@@ -223,7 +224,7 @@ export const ListingClaimModal: React.FC<ListingClaimModalProps> = ({
                     {tenant.contactMobile && (
                       <div className="text-[11px] text-slate-500 flex items-center gap-1">
                         <Phone size={11} />
-                        <span>{tenant.contactMobile}</span>
+                        <span>{formatPhoneDisplay(tenant.contactMobile)}</span>
                       </div>
                     )}
                   </div>

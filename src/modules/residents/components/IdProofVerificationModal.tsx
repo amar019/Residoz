@@ -20,6 +20,7 @@ import { useAppDispatch } from "../../../Redux/store";
 import { verifyResidentIdProofThunk } from "../../pgAdmin/pgAdminSlice";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface IdProofVerificationModalProps {
   resident: PgResidentUser | null;
@@ -166,7 +167,7 @@ export const IdProofVerificationModal: React.FC<IdProofVerificationModalProps> =
       isOpen={isOpen}
       onClose={onClose}
       title="Verify Resident ID Proof"
-      subtitle={`${fullName} • ${resident.mobile || "No phone"}`}
+      subtitle={`${fullName} • ${formatPhoneDisplay(resident.mobile) || "No phone"}`}
       icon={ShieldCheck}
       maxWidth="max-w-4xl"
       preventClose={isSubmitting}
@@ -190,7 +191,7 @@ export const IdProofVerificationModal: React.FC<IdProofVerificationModalProps> =
               <div>
                 <h3 className="font-bold text-slate-900 text-sm">{fullName}</h3>
                 <p className="text-xs text-slate-500 flex items-center gap-2">
-                  <span>{resident.mobile}</span>
+                  <span>{formatPhoneDisplay(resident.mobile)}</span>
                   {resident.currentAllocation?.bed ? (
                     <>
                       <span>•</span>

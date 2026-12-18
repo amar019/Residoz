@@ -17,6 +17,7 @@ import { getRentRemindersAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess } from "../../../lib/sweetalert";
 import { formatDueDate } from "../../../utils/dateUtils";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface RentRemindersTabProps {
   onOpenDetails: (billId: string, initialBill?: RentBill) => void;
@@ -269,7 +270,7 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
                     </div>
                     <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 font-mono">
                       <Phone size={12} className="text-slate-400" />
-                      {item.user?.mobile || "—"}
+                      {formatPhoneDisplay(item.user?.mobile) || "—"}
                     </p>
                   </div>
                   <div className="text-right">

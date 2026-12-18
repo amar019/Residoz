@@ -22,6 +22,7 @@ import type { Bed } from "../../../types/roomBed.types";
 import type { PgResidentUser } from "../../../types/management.types";
 import { createPgUserAPI } from "../../pgAdmin/pgAdminAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import { Modal } from "../../../components/common/Modal";
 
 interface AssignResidentModalProps {
@@ -495,20 +496,15 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                   <label className="text-[10px] font-bold text-slate-700">
                     10-digit Mobile <span className="text-rose-500">*</span>
                   </label>
-                  <div className="relative">
-                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-[11px]">
-                      +91
-                    </span>
-                    <input
-                      type="tel"
-                      maxLength={10}
-                      placeholder="9876543210"
-                      value={quickMobile}
-                      onChange={(e) => setQuickMobile(e.target.value.replace(/\D/g, ""))}
-                      required
-                      className="w-full h-8 pl-9 pr-2 rounded-xl bg-white border border-[#D9DED7] text-xs font-mono text-slate-800 focus:outline-none focus:border-[#28513D]"
-                    />
-                  </div>
+                  <input
+                    type="tel"
+                    maxLength={10}
+                    placeholder="9876543210"
+                    value={quickMobile}
+                    onChange={(e) => setQuickMobile(e.target.value.replace(/\D/g, ""))}
+                    required
+                    className="w-full h-8 px-2.5 rounded-xl bg-white border border-[#D9DED7] text-xs font-mono text-slate-800 focus:outline-none focus:border-[#28513D]"
+                  />
                 </div>
 
                 <div className="space-y-1">
@@ -568,7 +564,7 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
               <div className="p-3.5 rounded-2xl bg-white border-2 border-[#28513D]/40 bg-[#EAF4EF]/30 flex items-center justify-between gap-3 shadow-2xs animate-in fade-in duration-150">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-xl bg-[#28513D] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                    {selectedUser.profile?.firstName?.[0] || selectedUser.mobile[0] || "U"}
+                    {selectedUser.profile?.firstName?.[0] || formatPhoneDisplay(selectedUser.mobile)[0] || "U"}
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -593,7 +589,7 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                     </div>
                     <div className="flex items-center gap-1 text-[11px] text-slate-500 font-mono mt-0.5">
                       <Phone size={11} className="text-slate-400" />
-                      <span>{selectedUser.mobile}</span>
+                      <span>{formatPhoneDisplay(selectedUser.mobile)}</span>
                     </div>
                   </div>
                 </div>
@@ -713,7 +709,7 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                                 : "bg-[#F5F1E8] text-[#28513D]"
                                 }`}
                             >
-                              {u.profile?.firstName?.[0] || u.mobile[0] || "U"}
+                              {u.profile?.firstName?.[0] || formatPhoneDisplay(u.mobile)[0] || "U"}
                             </div>
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5 truncate text-xs">
@@ -730,7 +726,7 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                                 )}
                               </div>
                               <span className="text-[10px] text-slate-500 font-mono block">
-                                {u.mobile}
+                                {formatPhoneDisplay(u.mobile)}
                               </span>
                             </div>
                           </div>
@@ -760,7 +756,7 @@ export const AssignResidentModal: React.FC<AssignResidentModalProps> = ({
                     onClick={() => setIsChangingResident(false)}
                     className="text-[11px] text-slate-500 hover:text-slate-800 font-medium"
                   >
-                    Keep currently selected: <b>{selectedUser.profile?.firstName || selectedUser.mobile}</b>
+                    Keep currently selected: <b>{selectedUser.profile?.firstName || formatPhoneDisplay(selectedUser.mobile)}</b>
                   </button>
                 </div>
               )}

@@ -275,7 +275,7 @@ export const EditPgModal: React.FC<EditPgModalProps> = ({
           <input
             type="tel"
             required
-            placeholder="+919876543210"
+            placeholder="9876543210"
             value={formData.contactMobile || ""}
             onChange={(e) => onChange({ ...formData, contactMobile: e.target.value })}
             className={INPUT_CLASS}

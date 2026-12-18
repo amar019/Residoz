@@ -11,6 +11,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import type { TenantDetails } from "../../../types/management.types";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface OrganizationTabViewProps {
   effectiveTenant: TenantDetails | null;
@@ -54,7 +55,7 @@ export const OrganizationTabView: React.FC<OrganizationTabViewProps> = ({
   onEditPg,
   onNavigate,
 }) => {
-  const contactMobile = effectiveTenant?.contactMobile || "+919876543210";
+  const contactMobile = formatPhoneDisplay(effectiveTenant?.contactMobile) || "9876543210";
 
   return (
     <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-200">

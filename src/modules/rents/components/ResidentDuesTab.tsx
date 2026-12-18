@@ -18,6 +18,7 @@ import type { ResidentGroupedDues, RentBill } from "../../../types/rent.types";
 import { getRentBillsByResidentAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { formatDueDate } from "../../../utils/dateUtils";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface ResidentDuesTabProps {
   properties: Property[];
@@ -90,10 +91,10 @@ export const ResidentDuesTab: React.FC<ResidentDuesTabProps> = ({
       userObj?.name ||
       row.residentFullName ||
       row.residentName ||
-      userObj?.mobile ||
-      row.mobile ||
+      formatPhoneDisplay(userObj?.mobile) ||
+      formatPhoneDisplay(row.mobile) ||
       "Resident";
-    const mobile = userObj?.mobile || row.mobile || "";
+    const mobile = formatPhoneDisplay(userObj?.mobile || row.mobile);
 
     const firstBill = row.bills?.[0];
     const propName =

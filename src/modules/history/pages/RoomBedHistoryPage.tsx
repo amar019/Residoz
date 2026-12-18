@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import type {
   Room,
   Bed,
@@ -829,7 +830,7 @@ export const RoomBedHistoryPage: React.FC = () => {
                               </span>
                               {details.residentMobile && (
                                 <span className="text-[10px] text-slate-400 font-mono block">
-                                  {details.residentMobile}
+                                  {formatPhoneDisplay(details.residentMobile)}
                                 </span>
                               )}
                             </div>

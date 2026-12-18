@@ -25,6 +25,7 @@ import {
   useGetDepositsQuery,
   useGetDepositByIdQuery,
 } from "../../../Redux/services/residozApi";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { DepositPaymentModal } from "../components/DepositPaymentModal";
@@ -402,7 +403,7 @@ export const SecurityDepositsPage: React.FC = () => {
                     item.resident?.fullName ||
                     (item.resident?.profile?.firstName
                       ? `${item.resident.profile.firstName} ${item.resident.profile.lastName || ""}`.trim()
-                      : item.resident?.mobile || "Resident");
+                      : formatPhoneDisplay(item.resident?.mobile) || "Resident");
 
                   const propName =
                     typeof item.property === "object" && item.property?.name
@@ -433,7 +434,7 @@ export const SecurityDepositsPage: React.FC = () => {
                           <div>
                             <p className="font-bold text-[#17251D]">{residentName}</p>
                             <p className="text-[11px] text-slate-400 font-mono">
-                              {item.resident?.mobile || "—"}
+                              {formatPhoneDisplay(item.resident?.mobile) || "—"}
                             </p>
                           </div>
                         </div>

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { Bed } from "../../../types/roomBed.types";
 import type { PgResidentUser } from "../../../types/management.types";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface BedLocationDetails {
   propertyName: string;
@@ -222,7 +223,7 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
                       </span>
                       {occupantDetails?.mobile && (
                         <span className="font-mono text-[11px] text-slate-500 block">
-                          {occupantDetails.mobile}
+                          {formatPhoneDisplay(occupantDetails.mobile)}
                         </span>
                       )}
                     </div>

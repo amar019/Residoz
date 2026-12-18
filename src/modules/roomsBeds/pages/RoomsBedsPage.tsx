@@ -23,6 +23,7 @@ import type {
 } from "../../../types/roomBed.types";
 import { COMMON_ROOM_TYPES } from "../../../types/roomBed.types";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import { getBuildingsAPI } from "../../buildings/buildingsAPI";
 import { getFloorsAPI } from "../../floors/floorsAPI";
 import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
@@ -102,7 +103,7 @@ export const RoomsBedsPage: React.FC = () => {
         const pLn = alloc.profile?.lastName || "";
         const profileName = `${pFn} ${pLn}`.trim();
         if (profileName) return profileName;
-        if (alloc.mobile) return alloc.mobile;
+        if (alloc.mobile) return formatPhoneDisplay(alloc.mobile);
       }
 
       // 3. bed.userId as an object
@@ -116,7 +117,7 @@ export const RoomsBedsPage: React.FC = () => {
         const pLn = u.profile?.lastName || "";
         const profileName = `${pFn} ${pLn}`.trim();
         if (profileName) return profileName;
-        if (u.mobile) return u.mobile;
+        if (u.mobile) return formatPhoneDisplay(u.mobile);
       }
 
       // 4. bed.allocation?.userId as an object
@@ -130,7 +131,7 @@ export const RoomsBedsPage: React.FC = () => {
         const pLn = u.profile?.lastName || "";
         const profileName = `${pFn} ${pLn}`.trim();
         if (profileName) return profileName;
-        if (u.mobile) return u.mobile;
+        if (u.mobile) return formatPhoneDisplay(u.mobile);
       }
 
       // 5. Look up by user ID in userMap
@@ -146,7 +147,7 @@ export const RoomsBedsPage: React.FC = () => {
           if (fn && typeof fn === "string" && fn.trim()) return fn.trim();
           const pFn = matched.profile?.firstName || "";
           const pLn = matched.profile?.lastName || "";
-          return `${pFn} ${pLn}`.trim() || matched.mobile || "Resident";
+          return `${pFn} ${pLn}`.trim() || formatPhoneDisplay(matched.mobile) || "Resident";
         }
       }
       return "";

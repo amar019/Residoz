@@ -3,7 +3,6 @@ import {
   Search,
   RefreshCw,
   FileCheck2,
-  Download,
   RotateCcw,
   AlertTriangle,
   Loader2,
@@ -16,10 +15,10 @@ import type {
   PaymentTransaction,
   PaymentTransactionStatus,
 } from "../../../types/rent.types";
-import { getPaymentTransactionsAPI, downloadReceiptPdfAPI } from "../rentsAPI";
+import { getPaymentTransactionsAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
-import { showErrorAlert, showToastSuccess } from "../../../lib/sweetalert";
 import { formatDueDate } from "../../../utils/dateUtils";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface PaymentHistoryTabProps {
   properties: Property[];
@@ -51,7 +50,6 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
   const [statusFilter, setStatusFilter] = useState<PaymentTransactionStatus | "ALL">("ALL");
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   const loadPayments = useCallback(async () => {
     setIsLoading(true);
@@ -88,7 +86,7 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
         ? `${userObj.profile.firstName || ""} ${userObj.profile.lastName || ""}`.trim()
         : "") ||
       userObj?.fullName ||
-      userObj?.mobile ||
+      formatPhoneDisplay(userObj?.mobile) ||
       "Resident";
 
     const billObj = typeof p.billId === "object" ? p.billId : null;
@@ -104,7 +102,7 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
         : p.receiptId) ||
       p._id;
 
-    return { residentName, billLabel, propName, receiptIdentifier, mobile: userObj?.mobile || "" };
+    return { residentName, billLabel, propName, receiptIdentifier, mobile: formatPhoneDisplay(userObj?.mobile) };
   };
 
   const filteredPayments = useMemo(() => {
@@ -138,21 +136,6 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
     }
     return { completedTotal, reversedTotal, completedCount, reversedCount };
   }, [payments]);
-
-  const handleDownloadPdf = async (identifier: string) => {
-    setDownloadingId(identifier);
-    try {
-      await downloadReceiptPdfAPI(identifier, `Receipt-${identifier}.pdf`);
-      showToastSuccess("Receipt PDF Downloaded");
-    } catch (err: unknown) {
-      showErrorAlert(
-        "PDF Download Failed",
-        extractApiErrorMessage(err, "Unable to download receipt PDF"),
-      );
-    } finally {
-      setDownloadingId(null);
-    }
-  };
 
   return (
     <div className="space-y-4">
@@ -236,7 +219,7 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
             {residents.map((r) => {
               const name = r.profile
                 ? `${r.profile.firstName} ${r.profile.lastName}`.trim()
-                : r.mobile;
+                : formatPhoneDisplay(r.mobile);
               return (
                 <option key={r._id} value={r._id}>
                   {name}
@@ -359,29 +342,14 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
                           {p.amount > 0 && meta.receiptIdentifier && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => onViewReceipt(meta.receiptIdentifier)}
-                                className="p-1.5 rounded-lg border border-[#EDE8DA] text-[#28513D] hover:bg-[#EAF4EF] cursor-pointer"
-                                title="View Receipt"
-                              >
-                                <FileCheck2 size={13} />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDownloadPdf(meta.receiptIdentifier)}
-                                disabled={downloadingId === meta.receiptIdentifier}
-                                className="p-1.5 rounded-lg border border-[#EDE8DA] text-slate-600 hover:text-[#28513D] cursor-pointer disabled:opacity-50"
-                                title="Download PDF Receipt"
-                              >
-                                {downloadingId === meta.receiptIdentifier ? (
-                                  <Loader2 size={13} className="animate-spin text-[#28513D]" />
-                                ) : (
-                                  <Download size={13} />
-                                )}
-                              </button>
-                            </>
+                            <button
+                              type="button"
+                              onClick={() => onViewReceipt(meta.receiptIdentifier)}
+                              className="p-1.5 rounded-lg border border-[#EDE8DA] text-[#28513D] hover:bg-[#EAF4EF] cursor-pointer"
+                              title="View Receipt"
+                            >
+                              <FileCheck2 size={13} />
+                            </button>
                           )}
                           {p.status === "COMPLETED" && p.amount > 0 && (
                             <button

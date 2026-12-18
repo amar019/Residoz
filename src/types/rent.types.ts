@@ -126,6 +126,12 @@ export interface PaymentReceipt {
   };
   roomNumber?: string;
   bedNumber?: string;
+  pdfUrl?: string;
+  receiptPdfUrl?: string;
+  downloadUrl?: string;
+  receiptUrl?: string;
+  shareUrl?: string;
+  fileUrl?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -408,6 +414,11 @@ export interface RecordPaymentResponse {
   payment?: PaymentTransaction;
   receipt?: PaymentReceipt;
   receiptId?: string;
+  pdfUrl?: string;
+  receiptPdfUrl?: string;
+  downloadUrl?: string;
+  receiptUrl?: string;
+  shareUrl?: string;
   bill?: RentBill;
   message?: string;
 }

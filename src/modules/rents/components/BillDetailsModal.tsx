@@ -19,6 +19,7 @@ import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showErrorAlert, showToastSuccess } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
 import { formatDueDate } from "../../../utils/dateUtils";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface BillDetailsModalProps {
   isOpen: boolean;
@@ -106,8 +107,8 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
 
   const residentMobile =
     typeof bill?.userId === "object"
-      ? (bill.userId as any)?.mobile || "—"
-      : (bill as any)?.residentMobile || "—";
+      ? formatPhoneDisplay((bill.userId as any)?.mobile) || "—"
+      : formatPhoneDisplay((bill as any)?.residentMobile) || "—";
 
   const propertyName =
     typeof bill?.propertyId === "object"
@@ -194,7 +195,7 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
             onClick={() => onOpenRecordPayment(bill)}
             className="px-4 py-2 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer shadow-md shadow-[#28513D]/20"
           >
-            <CreditCard size={14} /> Record Payment (₹{outstanding.toLocaleString()})
+            <CreditCard size={14} /> Collect (₹{outstanding.toLocaleString()})
           </button>
         )}
         {bill && (

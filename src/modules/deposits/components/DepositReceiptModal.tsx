@@ -13,6 +13,7 @@ import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showErrorAlert, showToastSuccess } from "../../../lib/sweetalert";
 import logoImg from "../../../assets/Logo.jpeg";
 import { useProcessedLogo } from "../../../utils/useProcessedLogo";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface DepositReceiptModalProps {
   isOpen: boolean;
@@ -54,7 +55,7 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
     deposit.resident?.fullName ||
     (deposit.resident?.profile?.firstName
       ? `${deposit.resident.profile.firstName} ${deposit.resident.profile.lastName || ""}`.trim()
-      : deposit.resident?.mobile || "Resident");
+      : formatPhoneDisplay(deposit.resident?.mobile) || "Resident");
 
   const propertyName =
     typeof deposit.property === "object" && deposit.property?.name
@@ -205,7 +206,7 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
               <p className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Resident Details</p>
               <p className="text-sm font-bold text-[#17251D]">{residentName}</p>
               {deposit.resident?.mobile && (
-                <p className="text-slate-600 font-medium">Phone: {deposit.resident.mobile}</p>
+                <p className="text-slate-600 font-medium">Phone: {formatPhoneDisplay(deposit.resident.mobile)}</p>
               )}
               {deposit.resident?.email && (
                 <p className="text-slate-600">Email: {deposit.resident.email}</p>

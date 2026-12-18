@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   KeyRound,
   Phone,
-  ChevronDown,
   Shield,
   Headset,
 } from "lucide-react";
@@ -467,13 +466,9 @@ export default function LoginPage() {
                       : "border-[#DDE4E0] hover:border-[#BED0C5] focus-within:border-[#087C48] focus-within:ring-2 focus-within:ring-[#087C48]/15"
                       }`}
                   >
-                    {/* Flag & Country Code */}
-                    <div className="flex items-center gap-1.5 shrink-0 select-none pr-3 border-r border-[#E5EAE7]">
+                    {/* Country Flag */}
+                    <div className="flex items-center shrink-0 select-none pr-3 border-r border-[#E5EAE7]">
                       <IndiaFlag />
-                      <span className="text-xs sm:text-sm font-semibold text-[#18392C]">
-                        +91
-                      </span>
-                      <ChevronDown size={13} className="text-[#849C90]" />
                     </div>
 
                     {/* Input Field */}

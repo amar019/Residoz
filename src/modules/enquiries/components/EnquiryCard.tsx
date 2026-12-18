@@ -11,6 +11,7 @@ import {
 import type { Enquiry } from "../../../types/enquiry.types";
 import EnquiryPriorityBadge from "./EnquiryPriorityBadge";
 import EnquiryCategoryBadge from "./EnquiryCategoryBadge";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface EnquiryCardProps {
   enquiry: Enquiry;
@@ -37,7 +38,7 @@ export const EnquiryCard: React.FC<EnquiryCardProps> = ({
       return (enquiry.userId as any).name;
     }
     if (typeof enquiry.userId === "object" && enquiry.userId?.mobile) {
-      return `Resident (${enquiry.userId.mobile})`;
+      return `Resident (${formatPhoneDisplay(enquiry.userId.mobile)})`;
     }
     return "Resident";
   };
@@ -217,7 +218,7 @@ export const EnquiryCard: React.FC<EnquiryCardProps> = ({
 
             {enquiry.mobileNumber && (
               <span className="text-[11px] font-mono text-slate-400 shrink-0">
-                {enquiry.mobileNumber}
+                {formatPhoneDisplay(enquiry.mobileNumber)}
               </span>
             )}
           </div>

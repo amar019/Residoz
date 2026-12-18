@@ -25,6 +25,7 @@ import type { UpdateProfileDTO, UpdatePgTenantDTO } from "../../../types/managem
 import { ProfileTabView } from "../components/ProfileTabView";
 import { OrganizationTabView } from "../components/OrganizationTabView";
 import { EditPgModal, EditProfileModal } from "../components/SettingsModals";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 export default function SettingsPage() {
   const dispatch = useAppDispatch();
@@ -113,7 +114,7 @@ export default function SettingsPage() {
     const activeTenant = pgTenant || tenant;
     setPgFormData({
       name: activeTenant?.name || "",
-      contactMobile: activeTenant?.contactMobile || "",
+      contactMobile: formatPhoneDisplay(activeTenant?.contactMobile),
     });
     setIsEditPgModalOpen(true);
   };
@@ -145,7 +146,7 @@ export default function SettingsPage() {
   const displayedUser = currentUser || authUser;
   const fullName = profile?.firstName
     ? `${profile.firstName} ${profile.lastName || ""}`.trim()
-    : displayedUser?.mobile || "Administrator";
+    : formatPhoneDisplay(displayedUser?.mobile) || "Administrator";
 
   const effectiveTenant = pgTenant || tenant;
   const successAlert = profileSuccess || pgSuccess;

@@ -5,18 +5,39 @@ import {
   Loader2,
   CheckCircle2,
   Download,
-  Eye,
   FileCheck2,
+  Smartphone,
+  Banknote,
+  Landmark,
+  Wallet,
+  Building2,
 } from "lucide-react";
 import type {
   RentBill,
   PaymentMethod,
   RecordPaymentDTO,
+  RecordPaymentResponse,
+  PaymentReceipt,
 } from "../../../types/rent.types";
-import { recordBillPaymentAPI, downloadReceiptPdfAPI } from "../rentsAPI";
+import {
+  recordBillPaymentAPI,
+  downloadReceiptPdfAPI,
+  getReceiptByIdentifierAPI,
+} from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
-import { showErrorAlert, showToastSuccess } from "../../../lib/sweetalert";
+import {
+  showErrorAlert,
+  showToastInfo,
+  showToastSuccess,
+} from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
+import { WhatsAppIcon } from "../../../components/common/WhatsAppIcon";
+import { useAppSelector } from "../../../Redux/store";
+import { useTenantWorkspace } from "../../../utils/useTenantWorkspace";
+import {
+  buildWhatsAppChatUrl,
+  openWhatsAppShareLink,
+} from "../../../utils/whatsappShare";
 
 interface RecordPaymentModalProps {
   isOpen: boolean;
@@ -26,13 +47,18 @@ interface RecordPaymentModalProps {
   onViewReceipt?: (receiptIdentifier: string, receiptData?: any) => void;
 }
 
-const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
-  { value: "UPI", label: "UPI (GPay / PhonePe / Paytm)" },
-  { value: "CASH", label: "Cash" },
-  { value: "BANK_TRANSFER", label: "Bank Transfer (NEFT / IMPS / RTGS)" },
-  { value: "CARD", label: "Debit / Credit Card" },
-  { value: "CHEQUE", label: "Cheque" },
-  { value: "NET_BANKING", label: "Net Banking" },
+const PAYMENT_METHODS: {
+  value: PaymentMethod;
+  label: string;
+  shortLabel: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+}[] = [
+  { value: "UPI", label: "UPI (GPay / PhonePe / Paytm)", shortLabel: "UPI", icon: Smartphone },
+  { value: "CASH", label: "Cash", shortLabel: "Cash", icon: Banknote },
+  { value: "BANK_TRANSFER", label: "Bank Transfer (NEFT / IMPS / RTGS)", shortLabel: "Bank Transfer", icon: Landmark },
+  { value: "CARD", label: "Debit / Credit Card", shortLabel: "Card", icon: CreditCard },
+  { value: "CHEQUE", label: "Cheque", shortLabel: "Cheque", icon: FileCheck2 },
+  { value: "NET_BANKING", label: "Net Banking", shortLabel: "Net Banking", icon: Wallet },
 ];
 
 export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
@@ -60,8 +86,14 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successReceiptId, setSuccessReceiptId] = useState<string | null>(null);
-  const [successReceiptObject, setSuccessReceiptObject] = useState<any | null>(null);
+  const [successReceiptObject, setSuccessReceiptObject] = useState<PaymentReceipt | null>(null);
+  const [paymentResponse, setPaymentResponse] = useState<RecordPaymentResponse | null>(null);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState<boolean>(false);
+  const [isSharingWhatsApp, setIsSharingWhatsApp] = useState<boolean>(false);
+
+  const residents = useAppSelector((state) => state.pgAdmin.residents);
+  const properties = useAppSelector((state) => state.property.properties);
+  const { tenantName } = useTenantWorkspace();
 
   // Initialize form when bill changes
   useEffect(() => {
@@ -74,6 +106,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
       setErrorMessage(null);
       setSuccessReceiptId(null);
       setSuccessReceiptObject(null);
+      setPaymentResponse(null);
     }
   }, [bill, isOpen, outstanding]);
 
@@ -82,10 +115,33 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   const numAmount = typeof amount === "number" ? amount : 0;
   const isOverpaying = numAmount > outstanding;
 
+  const billUserId = typeof bill.userId === "object" ? bill.userId?._id : bill.userId;
+  const matchedResidentFromStore = billUserId
+    ? residents.find((r) => r._id === billUserId)
+    : undefined;
+
   const residentName =
-    typeof bill.userId === "object" && bill.userId?.profile
+    (successReceiptObject?.resident?.firstName
+      ? `${successReceiptObject.resident.firstName} ${successReceiptObject.resident.lastName || ""}`.trim()
+      : "") ||
+    (typeof bill.userId === "object" && bill.userId?.profile
       ? `${bill.userId.profile.firstName || ""} ${bill.userId.profile.lastName || ""}`.trim()
-      : "Resident";
+      : "") ||
+    bill.residentFullName ||
+    bill.residentName ||
+    (matchedResidentFromStore?.profile
+      ? `${matchedResidentFromStore.profile.firstName || ""} ${matchedResidentFromStore.profile.lastName || ""}`.trim()
+      : "") ||
+    "Resident";
+
+  const hasSavedReceipt = Boolean(
+    successReceiptObject?._id ||
+      successReceiptObject?.receiptNumber ||
+      paymentResponse?.receipt ||
+      paymentResponse?.receiptId ||
+      paymentResponse?.payment?.receiptId ||
+      paymentResponse?.payment?._id,
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -128,6 +184,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
 
         setSuccessReceiptId(receiptId);
         setSuccessReceiptObject(res.data?.receipt || null);
+        setPaymentResponse(res.data || null);
         showToastSuccess("Payment Recorded", `₹${numAmount.toLocaleString()} via ${paymentMethod}`);
         onSuccess(bill._id);
       } else {
@@ -167,64 +224,269 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
     }
   };
 
+  const remainingBalance =
+    paymentResponse?.bill?.outstandingAmount ??
+    paymentResponse?.bill?.balanceAmount ??
+    successReceiptObject?.bill?.outstandingAmount ??
+    successReceiptObject?.bill?.remainingBalance ??
+    Math.max(0, outstanding - numAmount);
+
+  const extractReceiptDownloadUrl = (
+    receiptObj?: PaymentReceipt | null,
+    payRes?: RecordPaymentResponse | null,
+  ): string | null => {
+    const candidates = [
+      receiptObj?.pdfUrl,
+      receiptObj?.receiptPdfUrl,
+      receiptObj?.downloadUrl,
+      receiptObj?.receiptUrl,
+      receiptObj?.shareUrl,
+      receiptObj?.fileUrl,
+      payRes?.pdfUrl,
+      payRes?.receiptPdfUrl,
+      payRes?.downloadUrl,
+      payRes?.receiptUrl,
+      payRes?.shareUrl,
+    ];
+    const valid = candidates.find(
+      (u): u is string => typeof u === "string" && /^https?:\/\//i.test(u.trim()),
+    );
+    return valid ? valid.trim() : null;
+  };
+
+  const handleShareOnWhatsApp = async () => {
+    if (!successReceiptId) return;
+    setIsSharingWhatsApp(true);
+
+    try {
+      let receiptData = successReceiptObject;
+      let downloadUrl = extractReceiptDownloadUrl(receiptData, paymentResponse);
+
+      // Fetch populated receipt details if URL or resident metadata is missing
+      if (!receiptData || !downloadUrl) {
+        try {
+          const receiptRes = await getReceiptByIdentifierAPI(successReceiptId);
+          if (receiptRes.success && receiptRes.data) {
+            const raw = receiptRes.data as any;
+            const parsed: PaymentReceipt =
+              raw?.receipt ||
+              (Array.isArray(raw?.receipts) ? raw.receipts[0] : null) ||
+              (Array.isArray(raw) ? raw[0] : null) ||
+              raw?.data?.receipt ||
+              raw?.data ||
+              raw;
+            if (parsed && typeof parsed === "object") {
+              receiptData = parsed;
+              setSuccessReceiptObject(parsed);
+              downloadUrl = extractReceiptDownloadUrl(parsed, paymentResponse);
+            }
+          }
+        } catch {
+          // Continue gracefully with available local/Redux data
+        }
+      }
+
+      const billUserId =
+        typeof bill.userId === "object" ? bill.userId?._id : bill.userId;
+      const matchedResident = billUserId
+        ? residents.find((r) => r._id === billUserId)
+        : undefined;
+
+      const residentPhone =
+        receiptData?.resident?.mobile ||
+        (typeof receiptData?.userId === "object" ? receiptData.userId?.mobile : undefined) ||
+        (typeof bill.userId === "object" ? bill.userId?.mobile : undefined) ||
+        (typeof paymentResponse?.bill?.userId === "object"
+          ? paymentResponse.bill.userId?.mobile
+          : undefined) ||
+        matchedResident?.mobile;
+
+      if (!residentPhone) {
+        showErrorAlert(
+          "Resident Phone Unavailable",
+          "No registered mobile number was found for this resident. Please add their mobile number in Resident Directory to share via WhatsApp.",
+        );
+        return;
+      }
+
+      const billPropertyId =
+        typeof bill.propertyId === "object" ? bill.propertyId?._id : bill.propertyId;
+      const matchedProperty = billPropertyId
+        ? properties.find((p) => p._id === billPropertyId)
+        : undefined;
+
+      const propertyName =
+        receiptData?.property?.name ||
+        (typeof receiptData?.propertyId === "object"
+          ? receiptData.propertyId?.name
+          : undefined) ||
+        (typeof bill.propertyId === "object" ? bill.propertyId?.name : undefined) ||
+        matchedProperty?.name ||
+        receiptData?.tenant?.name ||
+        tenantName ||
+        "Residoz PG";
+
+      const resolvedName =
+        (receiptData?.resident?.firstName
+          ? `${receiptData.resident.firstName} ${receiptData.resident.lastName || ""}`.trim()
+          : "") ||
+        residentName;
+
+      const resolvedAmount =
+        paymentResponse?.payment?.amount ?? receiptData?.amount ?? numAmount;
+      const resolvedMethod =
+        paymentResponse?.payment?.paymentMethod || receiptData?.paymentMethod || paymentMethod;
+      const resolvedDate = paymentDate || receiptData?.paymentDate || "";
+      const receiptCode = receiptData?.receiptNumber || successReceiptId;
+
+      if (!downloadUrl) {
+        showToastInfo(
+          "Receipt Download Link Unavailable",
+          "Server did not return a public PDF URL. Sharing complete payment receipt details via WhatsApp.",
+        );
+      }
+
+      const messageLines = [
+        `Hello ${resolvedName},`,
+        "",
+        `Thank you for your rent payment at *${propertyName}*. Your official payment receipt is ready:`,
+        "",
+        `*Receipt ID:* #${receiptCode}`,
+        `*Invoice Month:* ${bill.monthPeriod}`,
+        `*Amount Paid:* ₹${resolvedAmount.toLocaleString("en-IN")}`,
+        `*Payment Method:* ${resolvedMethod}${referenceNumber.trim() ? ` (Ref: ${referenceNumber.trim()})` : ""}`,
+        `*Payment Date:* ${resolvedDate}`,
+        `*Remaining Balance:* ₹${remainingBalance.toLocaleString("en-IN")}`,
+      ];
+
+      if (downloadUrl) {
+        messageLines.push(`*Download Official PDF Receipt:* ${downloadUrl}`);
+      }
+
+      messageLines.push("", `- *${propertyName}* (Powered by Residoz)`);
+
+      const whatsappUrl = buildWhatsAppChatUrl(residentPhone, messageLines.join("\n"));
+      if (!whatsappUrl) {
+        showErrorAlert(
+          "Invalid Phone Number",
+          "The resident's registered mobile number is invalid for WhatsApp. Please verify it in Resident Directory.",
+        );
+        return;
+      }
+
+      openWhatsAppShareLink(whatsappUrl);
+    } finally {
+      setIsSharingWhatsApp(false);
+    }
+  };
+
+  const projectedRemaining = Math.max(0, outstanding - numAmount);
+  const roomNum = typeof bill.roomId === "object" ? bill.roomId?.roomNumber : undefined;
+  const bedNum = typeof bill.bedId === "object" ? bill.bedId?.bedNumber : undefined;
+  const propNameFromBill = typeof bill.propertyId === "object" ? bill.propertyId?.name : undefined;
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={successReceiptId ? "Payment Settled & Receipt Ready" : "Record Rent Payment"}
-      subtitle={`${bill.monthPeriod} • ${residentName}`}
+      title={successReceiptId ? "Payment Settled & Receipt Ready" : "Collect Rent Payment"}
+      subtitle={`${bill.monthPeriod} • ${residentName}${roomNum ? ` • Rm ${roomNum}` : ""}${bedNum ? ` (${bedNum})` : ""}`}
       icon={successReceiptId ? FileCheck2 : CreditCard}
-      maxWidth="max-w-lg"
+      maxWidth="max-w-xl"
       preventClose={isSubmitting}
     >
       {successReceiptId ? (
-        /* Post-Payment Success Screen with Prominent Download Options */
-        <div className="p-6 sm:p-8 space-y-6 text-center animate-in fade-in zoom-in-95 duration-200">
-          <div className="w-16 h-16 rounded-3xl bg-[#F5F1E8] text-[#28513D] flex items-center justify-center mx-auto border border-[#D9DED7] shadow-md shadow-[#28513D]/10">
-            <CheckCircle2 size={36} />
-          </div>
+        /* Post-Payment Success Screen */
+        <div className="p-5 sm:p-7 space-y-5 text-center animate-in fade-in zoom-in-95 duration-200">
+          <div className="space-y-2.5">
+            <div className="w-14 h-14 rounded-2xl bg-[#EAF4EF] text-[#28513D] flex items-center justify-center mx-auto border border-[#C5DCCE] shadow-sm shadow-[#28513D]/10">
+              <CheckCircle2 size={30} />
+            </div>
 
-          <div>
-            <h3 className="text-lg font-black text-[#17251D] tracking-tight">
-              Payment Recorded Successfully!
-            </h3>
-            <p className="text-xs text-slate-500 mt-1">
-              Official payment receipt has been generated. You can download the PDF directly below.
-            </p>
+            <div>
+              <h3 className="text-lg font-black text-[#17251D] tracking-tight">
+                Payment Recorded Successfully!
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Official payment receipt has been generated and saved to the ledger.
+              </p>
+            </div>
           </div>
 
           {/* Receipt Summary Card */}
-          <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-left space-y-2 text-xs">
-            <div className="flex justify-between items-center pb-2 border-b border-[#D9DED7]">
-              <span className="text-slate-600 font-medium">Receipt Identifier:</span>
-              <span className="font-mono font-bold text-[#28513D] bg-white px-2 py-0.5 rounded border border-[#D9DED7]">
+          <div className="rounded-2xl bg-gradient-to-b from-[#FAF8F3] to-[#F5F1E8] border border-[#D9DED7] overflow-hidden text-left shadow-2xs">
+            <div className="px-4 py-3 bg-white/80 border-b border-[#D9DED7] flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                Receipt Identifier
+              </span>
+              <span className="font-mono font-bold text-xs text-[#28513D] bg-[#EAF4EF] px-2.5 py-1 rounded-lg border border-[#C5DCCE]">
                 #{successReceiptId}
               </span>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-slate-600 font-medium">Amount Paid:</span>
-              <span className="font-extrabold text-[#17251D] text-sm">
-                ₹{numAmount.toLocaleString()}
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-slate-600 font-medium">Method / Mode:</span>
-              <span className="font-semibold text-slate-800">{paymentMethod}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-slate-600 font-medium">Payment Date:</span>
-              <span className="font-semibold text-slate-800">{paymentDate}</span>
-            </div>
-            <div className="flex justify-between items-center pt-2 border-t border-[#D9DED7]">
-              <span className="text-slate-600 font-medium">Remaining Outstanding:</span>
-              <span className="font-bold text-amber-700">
-                ₹{Math.max(0, outstanding - numAmount).toLocaleString()}
-              </span>
+
+            <div className="p-4 grid grid-cols-2 gap-3 text-xs">
+              <div className="p-2.5 rounded-xl bg-white/90 border border-[#D9DED7]/80">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Amount Paid
+                </span>
+                <span className="font-black text-[#28513D] text-base mt-0.5 block">
+                  ₹{numAmount.toLocaleString("en-IN")}
+                </span>
+              </div>
+
+              <div className="p-2.5 rounded-xl bg-white/90 border border-[#D9DED7]/80">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Remaining Balance
+                </span>
+                <span
+                  className={`font-black text-base mt-0.5 block ${
+                    remainingBalance > 0 ? "text-amber-700" : "text-emerald-700"
+                  }`}
+                >
+                  ₹{remainingBalance.toLocaleString("en-IN")}
+                </span>
+              </div>
+
+              <div className="px-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Method / Mode
+                </span>
+                <span className="font-bold text-slate-800 mt-0.5 block">
+                  {paymentMethod}
+                  {referenceNumber.trim() ? (
+                    <span className="font-mono text-[10.5px] text-slate-500 font-medium block truncate">
+                      Ref: {referenceNumber.trim()}
+                    </span>
+                  ) : null}
+                </span>
+              </div>
+
+              <div className="px-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Payment Date
+                </span>
+                <span className="font-bold text-slate-800 mt-0.5 block">{paymentDate}</span>
+              </div>
             </div>
           </div>
 
+          {/* Informational Resident App Availability Banner */}
+          {hasSavedReceipt && (
+            <div className="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-900 text-left flex items-start gap-2.5">
+              <Smartphone size={16} className="text-emerald-700 shrink-0 mt-0.5" />
+              <div className="space-y-0.5 min-w-0">
+                <p className="text-[11px] font-bold text-emerald-950 leading-tight">
+                  Resident App Notification
+                </p>
+                <p className="text-[11px] text-emerald-800 leading-relaxed">
+                  This payment receipt is automatically available in {residentName}&apos;s Residoz application. The resident can view and download it anytime from their payment history.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Action Buttons */}
-          <div className="space-y-3 pt-2">
+          <div className="space-y-2.5 pt-1">
             <button
               type="button"
               onClick={handleDownloadPdf}
@@ -234,30 +496,35 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
               {isDownloadingPdf ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
-                  Generating A4 PDF Receipt...
+                  <span>Generating A4 PDF Receipt...</span>
                 </>
               ) : (
                 <>
                   <Download size={16} />
-                  Download Official PDF Receipt
+                  <span>Download Official PDF Receipt</span>
                 </>
               )}
             </button>
 
-            <div className="flex items-center gap-3">
-              {onViewReceipt && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onViewReceipt(successReceiptId, successReceiptObject);
-                  }}
-                  className="flex-1 py-2.5 px-4 rounded-xl border border-[#28513D] text-[#28513D] hover:bg-[#28513D]/10 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
-                >
-                  <Eye size={15} />
-                  <span>View On Screen</span>
-                </button>
-              )}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleShareOnWhatsApp}
+                disabled={isSharingWhatsApp}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-[#25D366]/12 hover:bg-[#25D366]/20 text-[#128C7E] border border-[#25D366]/40 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60"
+              >
+                {isSharingWhatsApp ? (
+                  <>
+                    <Loader2 size={15} className="animate-spin text-[#128C7E]" />
+                    <span>Preparing WhatsApp...</span>
+                  </>
+                ) : (
+                  <>
+                    <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+                    <span>Share on WhatsApp</span>
+                  </>
+                )}
+              </button>
               <button
                 type="button"
                 onClick={onClose}
@@ -269,55 +536,79 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
           </div>
         </div>
       ) : (
-        /* Form View */
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        /* Collect Rent Payment Form View */
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
           {errorMessage && (
-            <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs flex items-center gap-2">
-              <AlertCircle size={16} className="text-rose-600 shrink-0" />
+            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs font-medium flex items-center gap-2">
+              <AlertCircle size={15} className="text-rose-600 shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          {/* Balance Overview Card */}
-          <div className="p-4 bg-[#F5F1E8] border border-[#D9DED7] rounded-2xl space-y-2 text-xs">
-            <div className="flex justify-between items-center">
-              <span className="text-slate-600 font-medium">Total Bill Amount:</span>
-              <span className="font-bold text-[#17251D]">
-                ₹{bill.totalAmount.toLocaleString()}
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-slate-600 font-medium">Already Paid:</span>
-              <span className="font-semibold text-emerald-700">
-                ₹{(bill.paidAmount || 0).toLocaleString()}
-              </span>
-            </div>
-            <div className="pt-2 border-t border-[#D9DED7] flex justify-between items-center">
-              <span className="font-bold text-slate-800">Outstanding Balance:</span>
-              <span className="font-extrabold text-amber-700 text-sm">
-                ₹{outstanding.toLocaleString()}
-              </span>
+          {/* 3-Tile Financial Summary Strip */}
+          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#F5F1E8] via-[#FAF7F1] to-white border border-[#D9DED7] space-y-2.5">
+            {(propNameFromBill || bill.billNumber) && (
+              <div className="flex items-center justify-between text-[11px] text-slate-500 pb-2 border-b border-[#D9DED7]/80">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 truncate">
+                  <Building2 size={12} className="text-[#28513D] shrink-0" />
+                  <span className="truncate">{propNameFromBill || "PG Property"}</span>
+                </span>
+                {bill.billNumber && (
+                  <span className="font-mono text-[10.5px] font-bold text-slate-600 bg-white px-2 py-0.5 rounded-md border border-[#D9DED7]">
+                    {bill.billNumber}
+                  </span>
+                )}
+              </div>
+            )}
+
+            <div className="grid grid-cols-3 gap-2.5 text-center sm:text-left">
+              <div className="p-2.5 rounded-xl bg-white/80 border border-[#D9DED7]/70">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Bill Total
+                </span>
+                <span className="font-bold text-[#17251D] text-xs sm:text-sm mt-0.5 block">
+                  ₹{bill.totalAmount.toLocaleString("en-IN")}
+                </span>
+              </div>
+
+              <div className="p-2.5 rounded-xl bg-white/80 border border-[#D9DED7]/70">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
+                  Already Paid
+                </span>
+                <span className="font-bold text-emerald-700 text-xs sm:text-sm mt-0.5 block">
+                  ₹{(bill.paidAmount || 0).toLocaleString("en-IN")}
+                </span>
+              </div>
+
+              <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">
+                  Due Balance
+                </span>
+                <span className="font-black text-amber-800 text-xs sm:text-sm mt-0.5 block">
+                  ₹{outstanding.toLocaleString("en-IN")}
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* Amount to Pay */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+          {/* Hero Amount Input */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                 Amount to Collect (INR) <span className="text-rose-500">*</span>
               </label>
               {outstanding > 0 && (
                 <button
                   type="button"
                   onClick={() => setAmount(outstanding)}
-                  className="text-xs font-bold text-[#28513D] hover:underline cursor-pointer"
+                  className="px-2.5 py-0.5 rounded-full bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#28513D] border border-[#C5DCCE] text-[11px] font-bold transition cursor-pointer"
                 >
-                  Pay Full Balance (₹{outstanding.toLocaleString()})
+                  Collect Full (₹{outstanding.toLocaleString("en-IN")})
                 </button>
               )}
             </div>
             <div className="relative">
-              <span className="absolute left-3.5 top-2.5 text-slate-400 font-bold text-sm">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-black text-base">
                 ₹
               </span>
               <input
@@ -331,42 +622,70 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                 }}
                 placeholder={`e.g. ${outstanding}`}
                 required
-                className={`w-full pl-8 pr-3.5 py-2.5 rounded-xl border text-sm font-semibold transition outline-none ${isOverpaying
-                  ? "border-rose-400 bg-rose-50/50 text-rose-700 focus:ring-2 focus:ring-rose-200"
-                  : "border-[#D9DED7] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15 text-slate-900 bg-white"
-                  }`}
+                className={`w-full pl-8 pr-4 py-2.5 rounded-xl border text-base font-black tracking-tight transition outline-none ${
+                  isOverpaying
+                    ? "border-rose-400 bg-rose-50/50 text-rose-700 focus:ring-2 focus:ring-rose-200"
+                    : "border-[#D9DED7] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15 text-[#17251D] bg-white"
+                }`}
               />
             </div>
-            {isOverpaying && (
-              <p className="text-xs text-rose-600 font-medium mt-1">
-                Exceeds outstanding balance of ₹{outstanding.toLocaleString()}
+
+            {isOverpaying ? (
+              <p className="text-[11px] text-rose-600 font-semibold">
+                Exceeds outstanding balance of ₹{outstanding.toLocaleString("en-IN")}
               </p>
-            )}
+            ) : numAmount > 0 ? (
+              <div className="flex items-center justify-between text-[11px] pt-0.5">
+                <span className="text-slate-500">Projected status after collection:</span>
+                {projectedRemaining === 0 ? (
+                  <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                    Fully Settled (PAID)
+                  </span>
+                ) : (
+                  <span className="font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
+                    Partial • ₹{projectedRemaining.toLocaleString("en-IN")} left
+                  </span>
+                )}
+              </div>
+            ) : null}
           </div>
 
-          {/* Payment Method Selector */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+          {/* Interactive Payment Method Selector */}
+          <div className="space-y-1.5">
+            <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
               Payment Method <span className="text-rose-500">*</span>
             </label>
-            <select
-              value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-              required
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-semibold text-slate-800 bg-white"
-            >
-              {PAYMENT_METHODS.map((pm) => (
-                <option key={pm.value} value={pm.value}>
-                  {pm.label}
-                </option>
-              ))}
-            </select>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {PAYMENT_METHODS.map((pm) => {
+                const Icon = pm.icon;
+                const isSelected = paymentMethod === pm.value;
+                return (
+                  <button
+                    key={pm.value}
+                    type="button"
+                    onClick={() => setPaymentMethod(pm.value)}
+                    title={pm.label}
+                    className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
+                      isSelected
+                        ? "bg-[#28513D] text-white border-[#28513D] shadow-sm shadow-[#28513D]/20"
+                        : "bg-white text-slate-700 border-[#D9DED7] hover:bg-[#F5F1E8]"
+                    }`}
+                  >
+                    <Icon
+                      size={14}
+                      className={isSelected ? "text-white shrink-0" : "text-[#28513D] shrink-0"}
+                    />
+                    <span className="truncate">{pm.shortLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Reference Number & Payment Date */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <div className="space-y-1">
+              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                 Reference / Txn ID
               </label>
               <input
@@ -374,27 +693,26 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                 value={referenceNumber}
                 onChange={(e) => setReferenceNumber(e.target.value)}
                 placeholder="e.g. UPI Ref / UTR / Cheque #"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-slate-800"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-slate-800 bg-white"
               />
             </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <div className="space-y-1">
+              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                 Payment Date <span className="text-rose-500">*</span>
               </label>
-              <div className="relative">
-                <input
-                  type="date"
-                  value={paymentDate}
-                  onChange={(e) => setPaymentDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-slate-800"
-                />
-              </div>
+              <input
+                type="date"
+                value={paymentDate}
+                onChange={(e) => setPaymentDate(e.target.value)}
+                required
+                className="w-full px-3.5 py-2 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-slate-800 bg-white"
+              />
             </div>
           </div>
 
           {/* Notes */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+          <div className="space-y-1">
+            <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
               Payment Remarks / Notes
             </label>
             <textarea
@@ -402,15 +720,12 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Optional payment notes or payee details"
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-slate-800 bg-white"
             />
           </div>
 
-          {/* Audit & Receipt Notice */}
-
-
           {/* Modal Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#D9DED7]">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#D9DED7]">
             <button
               type="button"
               onClick={onClose}
@@ -422,17 +737,19 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || isOverpaying || numAmount <= 0}
-              className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
                   <Loader2 size={15} className="animate-spin" />
-                  Recording Payment...
+                  <span>Collecting Payment...</span>
                 </>
               ) : (
                 <>
                   <CheckCircle2 size={15} />
-                  Confirm & Generate Receipt
+                  <span>
+                    Confirm & Collect {numAmount > 0 ? `₹${numAmount.toLocaleString("en-IN")}` : ""}
+                  </span>
                 </>
               )}
             </button>

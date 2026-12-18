@@ -708,9 +708,8 @@ export const EditPropertyPage: React.FC = () => {
                     </span>
                   </div>
                   <div className="relative">
-                    <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 pointer-events-none select-none text-slate-400 text-xs font-semibold border-r border-[#D9DED7] pr-2">
-                      <Phone size={12} className="text-slate-400" />
-                      <span>+91</span>
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center pointer-events-none select-none text-slate-400">
+                      <Phone size={13} className="text-slate-400" />
                     </div>
                     <input
                       type="tel"
@@ -749,7 +748,7 @@ export const EditPropertyPage: React.FC = () => {
                         setPhone(onlyDigits);
                       }}
                       placeholder="9876543210"
-                      className="w-full h-10 pl-16 pr-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:ring-1 focus:ring-[#28513D]/20 transition"
+                      className="w-full h-10 pl-9 pr-3.5 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:ring-1 focus:ring-[#28513D]/20 transition"
                     />
                   </div>
                 </div>

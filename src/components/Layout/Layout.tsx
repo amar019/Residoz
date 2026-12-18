@@ -38,6 +38,7 @@ import { BedLimitUpgradeModal } from "../../modules/subscription/components/BedL
 import { PropertyLimitUpgradeModal } from "../../modules/subscription/components/PropertyLimitUpgradeModal";
 import residozLogo from "../../assets/logo.png";
 import { useTenantWorkspace } from "../../utils/useTenantWorkspace";
+import { formatPhoneDisplay } from "../../utils/phoneUtils";
 
 export interface NavItemConfig {
   id: string;
@@ -380,7 +381,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
   const userFullName = profile?.firstName
     ? `${profile.firstName} ${profile.lastName || ""}`.trim()
-    : user?.mobile || "";
+    : formatPhoneDisplay(user?.mobile) || "";
 
   const getActiveLabel = () => {
     if (title) return title;
@@ -926,7 +927,7 @@ export const Layout: React.FC<LayoutProps> = ({
                         )}
                         {user?.mobile && (
                           <p className="text-[11px] text-slate-400 truncate">
-                            {user.mobile}
+                            {formatPhoneDisplay(user.mobile)}
                           </p>
                         )}
                         {user?.role && (

@@ -19,6 +19,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import {
   fetchEnquiryDetailThunk,
   respondToEnquiryThunk,
@@ -142,7 +143,7 @@ export const EnquiryDetailsModal: React.FC<EnquiryDetailsModalProps> = ({
       if (combined) return combined;
     }
     if (typeof enquiry?.userId === "object" && enquiry.userId?.mobile) {
-      return `Resident (${enquiry.userId.mobile})`;
+      return `Resident (${formatPhoneDisplay(enquiry.userId.mobile)})`;
     }
     return "Resident";
   };
@@ -532,10 +533,10 @@ export const EnquiryDetailsModal: React.FC<EnquiryDetailsModalProps> = ({
                               className="inline-flex items-center gap-1 text-xs text-[#28513D] hover:underline font-mono font-medium"
                             >
                               <Phone size={10} />
-                              <span>{residentMobile}</span>
+                              <span>{formatPhoneDisplay(residentMobile)}</span>
                             </a>
                             <button
-                              onClick={() => copyMobileToClipboard(residentMobile)}
+                              onClick={() => copyMobileToClipboard(formatPhoneDisplay(residentMobile))}
                               className="text-slate-400 hover:text-slate-600 transition p-0.5 cursor-pointer"
                               title="Copy phone"
                             >

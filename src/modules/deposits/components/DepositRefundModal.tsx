@@ -15,6 +15,7 @@ import {
 } from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess, showConfirmDialog } from "../../../lib/sweetalert";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 export interface DepositRefundModalProps {
   isOpen: boolean;
@@ -128,7 +129,7 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
     deposit.resident?.fullName ||
     (deposit.resident?.profile?.firstName
       ? `${deposit.resident.profile.firstName} ${deposit.resident.profile.lastName || ""}`.trim()
-      : deposit.resident?.mobile || "Resident");
+      : formatPhoneDisplay(deposit.resident?.mobile) || "Resident");
 
   const handleRefundChange = (val: string) => {
     if (val === "") {

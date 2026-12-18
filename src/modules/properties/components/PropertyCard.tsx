@@ -22,6 +22,7 @@ import {
   buildWhatsAppShareUrl,
 } from "../propertyUtils";
 import { showToastSuccess } from "../../../lib/sweetalert";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface PropertyCardProps {
   property: Property;
@@ -209,7 +210,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                   title={`Call ${property.contact.phone}`}
                 >
                   <Phone size={12} className="text-[#28513D] shrink-0" />
-                  <span>{property.contact.phone}</span>
+                  <span>{formatPhoneDisplay(property.contact.phone)}</span>
                 </a>
               )}
               {property.contact?.email && (

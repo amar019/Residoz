@@ -14,6 +14,7 @@ import {
 import type { DepositRecord } from "../../../types/deposit.types";
 import { useGetDepositByIdQuery } from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface DepositDetailsModalProps {
   isOpen: boolean;
@@ -77,7 +78,7 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
     deposit?.resident?.fullName ||
     (deposit?.resident?.profile?.firstName
       ? `${deposit.resident.profile.firstName} ${deposit.resident.profile.lastName || ""}`.trim()
-      : deposit?.resident?.mobile || "Resident");
+      : formatPhoneDisplay(deposit?.resident?.mobile) || "Resident");
 
   const propertyName =
     typeof deposit?.property === "object" && deposit?.property?.name
@@ -190,7 +191,7 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
                   </div>
                   <p className="font-bold text-sm text-[#17251D]">{residentName}</p>
                   {deposit.resident?.mobile && (
-                    <p className="text-xs text-slate-500">{deposit.resident.mobile}</p>
+                    <p className="text-xs text-slate-500">{formatPhoneDisplay(deposit.resident.mobile)}</p>
                   )}
                   {deposit.resident?.email && (
                     <p className="text-xs text-slate-500">{deposit.resident.email}</p>

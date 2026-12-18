@@ -21,6 +21,7 @@ import { EnquiryStatusBadge } from "./EnquiryStatusBadge";
 import { EnquiryPriorityBadge } from "./EnquiryPriorityBadge";
 import { EnquiryCategoryBadge } from "./EnquiryCategoryBadge";
 import { EnquiryImageLightbox } from "./EnquiryImageLightbox";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import {
   showToastSuccess,
   showConfirmDialog,
@@ -112,7 +113,7 @@ export const EnquiryDetailDrawer: React.FC<EnquiryDetailDrawerProps> = ({
       if (combined) return combined;
     }
     if (typeof enquiry?.userId === "object" && enquiry.userId?.mobile) {
-      return `Resident (${enquiry.userId.mobile})`;
+      return `Resident (${formatPhoneDisplay(enquiry.userId.mobile)})`;
     }
     return "Resident";
   };
@@ -371,7 +372,7 @@ export const EnquiryDetailDrawer: React.FC<EnquiryDetailDrawerProps> = ({
                               className="inline-flex items-center gap-1 text-xs text-[#28513D] hover:underline font-medium mt-0.5"
                             >
                               <Phone size={11} />
-                              <span>{residentMobile}</span>
+                              <span>{formatPhoneDisplay(residentMobile)}</span>
                             </a>
                           ) : (
                             <span className="text-xs text-slate-400">No mobile provided</span>

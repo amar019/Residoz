@@ -16,6 +16,7 @@ import { fetchSubscriptionSummaryThunk } from "../superAdminSubscriptionSlice";
 import { SubscriptionStatusBadge } from "../components/SubscriptionStatusBadge";
 import { TenantSubscriptionInspectionModal } from "../components/TenantSubscriptionInspectionModal";
 import { formatDueDate, getSubscriptionDaysRemaining } from "../../../utils/dateUtils";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 export const SuperAdminTenantSubscriptionsPage: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -303,7 +304,7 @@ export const SuperAdminTenantSubscriptionsPage: React.FC = () => {
                         href={`tel:${tenant.contactMobile}`}
                         className="text-slate-800 font-semibold block truncate mt-0.5 hover:text-[#28513D]"
                       >
-                        {tenant.contactMobile}
+                        {formatPhoneDisplay(tenant.contactMobile)}
                       </a>
                     ) : (
                       <span className="text-slate-400 block mt-0.5">—</span>
@@ -405,7 +406,7 @@ export const SuperAdminTenantSubscriptionsPage: React.FC = () => {
                     </td>
 
                     <td className="py-2.5 px-3.5 sm:px-4 text-slate-600 font-medium whitespace-nowrap">
-                      {tenant.contactMobile || "—"}
+                      {formatPhoneDisplay(tenant.contactMobile) || "—"}
                     </td>
 
                     <td className="py-2.5 px-3.5 sm:px-4 text-slate-700 whitespace-nowrap">

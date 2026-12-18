@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { AuthUser } from "../../auth/auth.types";
 import type { TenantDetails, UserProfileDetails } from "../../../types/management.types";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface ProfileTabViewProps {
   displayedUser: AuthUser | null;
@@ -92,7 +93,7 @@ export const ProfileTabView: React.FC<ProfileTabViewProps> = ({
             <div className="text-xs text-slate-500 mt-2 flex items-center gap-x-2 gap-y-1 flex-wrap">
               <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
                 <Phone size={12} className="text-[#28513D] shrink-0" />
-                <span>{displayedUser?.mobile || "Not specified"}</span>
+                <span>{formatPhoneDisplay(displayedUser?.mobile) || "Not specified"}</span>
               </span>
               {effectiveTenant?.name && (
                 <>
@@ -156,7 +157,7 @@ export const ProfileTabView: React.FC<ProfileTabViewProps> = ({
                   className="font-semibold text-[#17251D] hover:text-[#28513D] inline-flex items-center gap-1.5 transition"
                 >
                   <Phone size={12} className="text-[#28513D] shrink-0" />
-                  <span>{displayedUser.mobile}</span>
+                  <span>{formatPhoneDisplay(displayedUser.mobile)}</span>
                 </a>
               ) : (
                 <span className="font-medium text-slate-400 italic">Not specified</span>
@@ -252,7 +253,7 @@ export const ProfileTabView: React.FC<ProfileTabViewProps> = ({
                       className="font-semibold text-[#28513D] hover:underline inline-flex items-center gap-1"
                     >
                       <Phone size={11} className="shrink-0" />
-                      <span>{profile.emergencyContact.phone}</span>
+                      <span>{formatPhoneDisplay(profile.emergencyContact.phone)}</span>
                     </a>
                   ) : (
                     <span className="font-semibold text-slate-400">—</span>

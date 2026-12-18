@@ -144,8 +144,12 @@ export const PublicFooter: React.FC = () => {
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
-                <a href="tel:+919876543210" className="hover:text-white transition-colors">
-                  +91 98765 43210
+                <a href="tel:9876543210" className="hover:text-white transition-colors">
+                  9373031080
+                </a>
+                <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
+                <a href="tel:9876543210" className="hover:text-white transition-colors">
+                  9021140033
                 </a>
               </li>
               <li className="pt-0.5">

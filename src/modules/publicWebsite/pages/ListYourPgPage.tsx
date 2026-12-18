@@ -1,5 +1,5 @@
 import React, { useState, useId, useMemo } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Building2,
   User,
@@ -31,6 +31,7 @@ import {
   useGetPublicLocationsQuery,
   useSubmitFreeListingMutation,
 } from "../api/publicPgApi";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import { SeoHead } from "../../../components/common/SeoHead";
 
 // Essential amenity chips (8 top essentials + 4 extra)
@@ -616,8 +617,8 @@ export const ListYourPgPage: React.FC = () => {
       setIsSubmitting(false);
       setFormError(
         err?.data?.message ||
-          err?.message ||
-          "Could not submit your PG listing. Please verify your details and try again."
+        err?.message ||
+        "Could not submit your PG listing. Please verify your details and try again."
       );
     }
   };
@@ -691,7 +692,7 @@ export const ListYourPgPage: React.FC = () => {
                   Owner Account Already Registered
                 </h3>
                 <p className="text-xs text-amber-900/90 mt-0.5 leading-relaxed">
-                  The mobile number <span className="font-bold">+91 {existingOwnerMatch.mobile}</span> already has an active Residoz Owner dashboard. Log in to manage all your properties together.
+                  The mobile number <span className="font-bold">{formatPhoneDisplay(existingOwnerMatch.mobile)}</span> already has an active Residoz Owner dashboard. Log in to manage all your properties together.
                 </p>
               </div>
             </div>
@@ -822,11 +823,10 @@ export const ListYourPgPage: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <label
                         htmlFor="field-startingRent"
-                        className={`text-xs font-bold transition-colors ${
-                          errors.startingRent && touched.startingRent
+                        className={`text-xs font-bold transition-colors ${errors.startingRent && touched.startingRent
                             ? "text-rose-600"
                             : "text-stone-700"
-                        }`}
+                          }`}
                       >
                         Starting Monthly Rent <span className="text-rose-500">*</span>
                       </label>
@@ -835,11 +835,10 @@ export const ListYourPgPage: React.FC = () => {
 
                     <div className="relative">
                       <span
-                        className={`absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold ${
-                          errors.startingRent && touched.startingRent
+                        className={`absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold ${errors.startingRent && touched.startingRent
                             ? "text-rose-500"
                             : "text-stone-500"
-                        }`}
+                          }`}
                       >
                         ₹
                       </span>
@@ -876,11 +875,10 @@ export const ListYourPgPage: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <label
                         htmlFor="field-maxRent"
-                        className={`text-xs font-bold transition-colors ${
-                          errors.maxRent && touched.maxRent
+                        className={`text-xs font-bold transition-colors ${errors.maxRent && touched.maxRent
                             ? "text-rose-600"
                             : "text-stone-700"
-                        }`}
+                          }`}
                       >
                         Maximum Rent <span className="text-[11px] font-normal text-stone-400">(Optional)</span>
                       </label>
@@ -889,11 +887,10 @@ export const ListYourPgPage: React.FC = () => {
 
                     <div className="relative">
                       <span
-                        className={`absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold ${
-                          errors.maxRent && touched.maxRent
+                        className={`absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold ${errors.maxRent && touched.maxRent
                             ? "text-rose-500"
                             : "text-stone-500"
-                        }`}
+                          }`}
                       >
                         ₹
                       </span>
@@ -934,11 +931,10 @@ export const ListYourPgPage: React.FC = () => {
                       key={b}
                       type="button"
                       onClick={() => handleRentPreset(b)}
-                      className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all duration-200 cursor-pointer ${
-                        startingRent === b
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all duration-200 cursor-pointer ${startingRent === b
                           ? "bg-[#28513D] text-white border-[#28513D] shadow-2xs"
                           : "bg-white text-stone-600 border-[#D9DED7] hover:bg-[#F5F1E8] hover:border-[#D5CBC1]"
-                      }`}
+                        }`}
                     >
                       ₹{Number(b).toLocaleString("en-IN")}
                     </button>
@@ -1183,11 +1179,10 @@ export const ListYourPgPage: React.FC = () => {
                         key={rule}
                         type="button"
                         onClick={() => toggleRule(rule)}
-                        className={`p-2.5 rounded-xl border text-left text-xs flex items-center justify-between gap-2 transition-all duration-200 cursor-pointer ${
-                          isSelected
+                        className={`p-2.5 rounded-xl border text-left text-xs flex items-center justify-between gap-2 transition-all duration-200 cursor-pointer ${isSelected
                             ? "bg-gradient-to-r from-[#EBF3EE] to-[#E2EEE6] border-[#28513D]/40 text-[#28513D] font-bold shadow-2xs ring-1 ring-[#28513D]/15"
                             : "bg-[#F5F1E8] border-[#D9DED7] text-stone-700 hover:bg-white hover:border-[#D5CBC1] font-medium"
-                        }`}
+                          }`}
                       >
                         <span className="truncate">{rule}</span>
                         {isSelected ? (
@@ -1254,11 +1249,10 @@ export const ListYourPgPage: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="field-description"
-                    className={`text-xs font-bold transition-colors ${
-                      errors.description && touched.description
+                    className={`text-xs font-bold transition-colors ${errors.description && touched.description
                         ? "text-rose-600"
                         : "text-stone-700"
-                    }`}
+                      }`}
                   >
                     Description & Additional Details <span className="text-[11px] font-normal text-stone-400">(Optional)</span>
                   </label>
@@ -1342,9 +1336,8 @@ export const ListYourPgPage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="field-mobile"
-                      className={`text-xs font-bold transition-colors ${
-                        errors.mobile && touched.mobile ? "text-rose-600" : "text-stone-700"
-                      }`}
+                      className={`text-xs font-bold transition-colors ${errors.mobile && touched.mobile ? "text-rose-600" : "text-stone-700"
+                        }`}
                     >
                       10-Digit Mobile Number <span className="text-rose-500">*</span>
                     </label>
@@ -1352,51 +1345,42 @@ export const ListYourPgPage: React.FC = () => {
                       {mobile.length}/10 digits
                     </span>
                   </div>
-                  <div className="relative">
-                    <span
-                      className={`absolute left-4 top-1/2 -translate-y-1/2 text-xs font-bold ${
-                        errors.mobile && touched.mobile ? "text-rose-500" : "text-stone-500"
-                      }`}
-                    >
-                      +91
-                    </span>
-                    <input
-                      id="field-mobile"
-                      type="tel"
-                      inputMode="numeric"
-                      pattern="[0-9]{10}"
-                      maxLength={10}
-                      value={mobile}
-                      onBlur={() => handleBlur("mobile")}
-                      onChange={handleMobileChange}
-                      onKeyDown={(e) => {
-                        if (
-                          [
-                            "Backspace",
-                            "Delete",
-                            "ArrowLeft",
-                            "ArrowRight",
-                            "Tab",
-                            "Enter",
-                            "Home",
-                            "End",
-                          ].includes(e.key) ||
-                          ((e.ctrlKey || e.metaKey) &&
-                            ["a", "c", "v", "x", "z"].includes(e.key.toLowerCase()))
-                        ) {
-                          return;
-                        }
-                        if (!/^[0-9]$/.test(e.key)) {
-                          e.preventDefault();
-                        }
-                      }}
-                      placeholder="9876543210"
-                      className={getInputClass(
-                        Boolean(errors.mobile && touched.mobile),
-                        "pl-12 font-semibold"
-                      )}
-                    />
-                  </div>
+                  <input
+                    id="field-mobile"
+                    type="tel"
+                    inputMode="numeric"
+                    pattern="[0-9]{10}"
+                    maxLength={10}
+                    value={mobile}
+                    onBlur={() => handleBlur("mobile")}
+                    onChange={handleMobileChange}
+                    onKeyDown={(e) => {
+                      if (
+                        [
+                          "Backspace",
+                          "Delete",
+                          "ArrowLeft",
+                          "ArrowRight",
+                          "Tab",
+                          "Enter",
+                          "Home",
+                          "End",
+                        ].includes(e.key) ||
+                        ((e.ctrlKey || e.metaKey) &&
+                          ["a", "c", "v", "x", "z"].includes(e.key.toLowerCase()))
+                      ) {
+                        return;
+                      }
+                      if (!/^[0-9]$/.test(e.key)) {
+                        e.preventDefault();
+                      }
+                    }}
+                    placeholder="9876543210"
+                    className={getInputClass(
+                      Boolean(errors.mobile && touched.mobile),
+                      "font-semibold"
+                    )}
+                  />
                   {errors.mobile && touched.mobile && (
                     <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1.5 mt-1.5 animate-in fade-in">
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
@@ -1404,7 +1388,7 @@ export const ListYourPgPage: React.FC = () => {
                     </p>
                   )}
                   <p className="text-[10px] text-stone-400">
-                    Only 10-digit number allowed (without +91 or leading 0)
+                    Only 10-digit number allowed (without country code or leading 0)
                   </p>
                 </div>
               </div>

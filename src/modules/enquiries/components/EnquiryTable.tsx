@@ -12,6 +12,7 @@ import type { Enquiry } from "../../../types/enquiry.types";
 import EnquiryStatusBadge from "./EnquiryStatusBadge";
 import EnquiryPriorityBadge from "./EnquiryPriorityBadge";
 import EnquiryCategoryBadge from "./EnquiryCategoryBadge";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface EnquiryTableProps {
   enquiries: Enquiry[];
@@ -41,7 +42,7 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
       if (combined) return combined;
     }
     if (typeof enquiry.userId === "object" && enquiry.userId?.mobile) {
-      return `Resident (${enquiry.userId.mobile})`;
+      return `Resident (${formatPhoneDisplay(enquiry.userId.mobile)})`;
     }
     return "—";
   };
@@ -182,7 +183,7 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
                           </p>
                           {enquiry.mobileNumber && (
                             <p className="text-[10.5px] text-slate-400 truncate">
-                              {enquiry.mobileNumber}
+                              {formatPhoneDisplay(enquiry.mobileNumber)}
                             </p>
                           )}
                         </div>

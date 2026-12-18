@@ -24,6 +24,7 @@ import {
 import { Modal } from "../../../components/common/Modal";
 import { TenantSubscriptionInspectionModal } from "../../subscription/components/TenantSubscriptionInspectionModal";
 import { formatDueDate } from "../../../utils/dateUtils";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import {
   fetchTenantsThunk,
@@ -798,7 +799,7 @@ export default function SuperAdminSection() {
                           className="inline-flex items-center gap-1 text-slate-800 font-semibold mt-0.5 truncate max-w-full hover:text-[#28513D]"
                         >
                           <Phone size={11} className="text-[#28513D] shrink-0" />
-                          <span className="truncate">{t.contactMobile}</span>
+                          <span className="truncate">{formatPhoneDisplay(t.contactMobile)}</span>
                         </a>
                       ) : (
                         <span className="text-slate-400 italic text-[11px] block mt-0.5">
@@ -946,7 +947,7 @@ export default function SuperAdminSection() {
                           className="inline-flex items-center gap-1.5 text-slate-700 hover:text-[#28513D] transition"
                         >
                           <Phone size={12} className="text-[#28513D]/70 shrink-0" />
-                          <span>{t.contactMobile}</span>
+                          <span>{formatPhoneDisplay(t.contactMobile)}</span>
                         </a>
                       ) : (
                         <span className="text-slate-400 italic text-[11px]">Not provided</span>
@@ -1280,7 +1281,7 @@ export default function SuperAdminSection() {
                   <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-1">
                     <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Contact Phone</span>
                     <span className="text-xs font-semibold text-slate-800 block">
-                      {selectedTenant.contactMobile || "—"}
+                      {formatPhoneDisplay(selectedTenant.contactMobile) || "—"}
                     </span>
                   </div>
 
@@ -1332,7 +1333,7 @@ export default function SuperAdminSection() {
                             <span className="font-bold text-slate-900 block text-sm truncate">
                               {adm.profile ? `${adm.profile.firstName} ${adm.profile.lastName}` : "Admin"}
                             </span>
-                            <span className="text-[11px] text-slate-500 font-medium">{adm.mobile}</span>
+                            <span className="text-[11px] text-slate-500 font-medium">{formatPhoneDisplay(adm.mobile)}</span>
                           </div>
                           <div className="flex items-center gap-2 flex-wrap">
                             <span
@@ -1347,7 +1348,7 @@ export default function SuperAdminSection() {
                                 setIsTenantDetailsOpen(false);
                                 openGlobalStatusModalForUser(
                                   adm._id,
-                                  adm.profile ? `${adm.profile.firstName} ${adm.profile.lastName}` : adm.mobile,
+                                  adm.profile ? `${adm.profile.firstName} ${adm.profile.lastName}` : formatPhoneDisplay(adm.mobile),
                                   adm.status,
                                 );
                               }}
@@ -1695,7 +1696,7 @@ export default function SuperAdminSection() {
                       </span>
                       <span className="text-[11px] text-slate-500 font-medium flex items-center gap-1.5 mt-0.5">
                         <Phone size={11} className="text-[#28513D]" />
-                        {adm.mobile}
+                        {formatPhoneDisplay(adm.mobile)}
                       </span>
                       <span className="text-[10px] font-mono text-slate-400 block mt-0.5 truncate">
                         User ID: {adm._id}
@@ -1715,7 +1716,7 @@ export default function SuperAdminSection() {
                           setIsAdminsListOpen(false);
                           openGlobalStatusModalForUser(
                             adm._id,
-                            adm.profile ? `${adm.profile.firstName} ${adm.profile.lastName}` : adm.mobile,
+                            adm.profile ? `${adm.profile.firstName} ${adm.profile.lastName}` : formatPhoneDisplay(adm.mobile),
                             adm.status,
                           );
                         }}

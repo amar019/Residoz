@@ -14,6 +14,7 @@ import { Modal } from "../../../../components/common/Modal";
 import type { Listing, MatchingRegisteredAdmin } from "../../../../types/listing.types";
 import { PGTypeBadge } from "./ListingStatusBadge";
 import { getListingMobile } from "./listingUtils";
+import { formatPhoneDisplay } from "../../../../utils/phoneUtils";
 
 interface ListingDuplicateCompareModalProps {
   isOpen: boolean;
@@ -56,7 +57,7 @@ export const ListingDuplicateCompareModal: React.FC<ListingDuplicateCompareModal
   const adminName =
     match?.name ||
     (match?.firstName ? `${match.firstName} ${match.lastName || ""}`.trim() : "Registered PG Admin");
-  const adminMobile = match?.mobile || match?.phone || match?.tenant?.contactMobile || listingMobile;
+  const adminMobile = formatPhoneDisplay(match?.mobile || match?.phone || match?.tenant?.contactMobile) || listingMobile;
   const adminTenantName = match?.tenant?.name || "Registered Tenant";
   const adminTenantCode = match?.tenant?.code || "—";
   const registeredProperty = match?.property || match?.properties?.[0];

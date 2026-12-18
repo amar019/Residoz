@@ -730,9 +730,8 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                   </span>
                 </div>
                 <div className="relative">
-                  <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 pointer-events-none select-none text-slate-400 text-xs font-semibold border-r border-[#D9DED7] pr-2">
-                    <Phone size={12} className="text-slate-400" />
-                    <span>+91</span>
+                  <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center pointer-events-none select-none text-slate-400">
+                    <Phone size={13} className="text-slate-400" />
                   </div>
                   <input
                     type="tel"
@@ -774,7 +773,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                       setPhone(onlyDigits);
                       if (formErrors.phone) setFormErrors((prev) => ({ ...prev, phone: undefined }));
                     }}
-                    className={`w-full h-10 pl-16 pr-3.5 rounded-xl border bg-white text-xs text-[#17251D] focus:outline-none transition ${
+                    className={`w-full h-10 pl-9 pr-3.5 rounded-xl border bg-white text-xs text-[#17251D] focus:outline-none transition ${
                       formErrors.phone
                         ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
                         : "border-[#D9DED7] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15"

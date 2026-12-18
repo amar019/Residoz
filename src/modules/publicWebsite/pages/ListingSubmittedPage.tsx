@@ -14,6 +14,7 @@ import {
   FileText,
 } from "lucide-react";
 import type { SubmissionLocationState } from "../types/publicPg.types";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import { SeoHead } from "../../../components/common/SeoHead";
 
 export const ListingSubmittedPage: React.FC = () => {
@@ -87,7 +88,7 @@ export const ListingSubmittedPage: React.FC = () => {
             {(state.mobile || state.contactMobile) && (
               <div className="flex items-center gap-1.5 text-gray-600">
                 <Phone className="w-3.5 h-3.5 text-[#28513D] shrink-0" />
-                <span>+91 {state.mobile || state.contactMobile}</span>
+                <span>{formatPhoneDisplay(state.mobile || state.contactMobile)}</span>
               </div>
             )}
             {hasRent && (

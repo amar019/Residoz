@@ -17,6 +17,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
+import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import {
   fetchPropertiesThunk,
   createPropertyThunk,
@@ -609,7 +610,7 @@ export const PropertiesPage: React.FC = () => {
 
                         {/* Contact */}
                         <td className="py-3 px-4 text-slate-600">
-                          <span>{property.contact?.phone || "—"}</span>
+                          <span>{formatPhoneDisplay(property.contact?.phone) || "—"}</span>
                         </td>
 
                         {/* Photo Count */}
