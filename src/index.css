@@ -260,3 +260,20 @@ body {
 .swal2-container {
   z-index: 100000 !important;
 }
+
+/* Allow full multi-page printing of public legal documents inside scrollable layouts */
+@media print {
+  html,
+  body,
+  #root,
+  #public-scroll-container {
+    height: auto !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+  }
+
+  header,
+  footer {
+    display: none !important;
+  }
+}

@@ -181,7 +181,7 @@ export const PublicFooter: React.FC = () => {
         <div className="pt-8 mt-8 sm:mt-10 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4 text-center sm:text-left">
           <p>© {new Date().getFullYear()} Residoz. All rights reserved.</p>
           <div className="flex items-center flex-wrap justify-center gap-x-4 gap-y-2">
-            <Link to="/explore" className="hover:text-white transition-colors">
+            <Link to="/privacy-policy" className="hover:text-white transition-colors">
               Privacy Policy
             </Link>
             <span>•</span>

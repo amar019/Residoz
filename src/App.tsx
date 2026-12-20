@@ -32,6 +32,7 @@ import PropertyLookupPage from './modules/publicWebsite/pages/PropertyLookupPage
 import ListYourPgPage from './modules/publicWebsite/pages/ListYourPgPage'
 import ListingSubmittedPage from './modules/publicWebsite/pages/ListingSubmittedPage'
 import ManageYourPgPage from './modules/publicWebsite/pages/ManageYourPgPage'
+import PrivacyPolicyPage from './modules/publicWebsite/pages/PrivacyPolicyPage'
 import { useAppDispatch, useAppSelector } from './Redux/store'
 import { clearAuth } from './modules/auth/authSlice'
 
@@ -105,6 +106,8 @@ function App() {
         <Route path="/list-your-pg" element={<ListYourPgPage />} />
         <Route path="/manage-your-pg" element={<ManageYourPgPage />} />
         <Route path="/listing-submitted" element={<ListingSubmittedPage />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
       </Route>
 
       <Route
