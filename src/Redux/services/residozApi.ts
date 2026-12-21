@@ -31,6 +31,12 @@ import type {
   ApproveListingResponseData,
   ListingWhatsAppShareResponseData,
 } from "../../types/listing.types";
+import type {
+  AccountDeletionRequest,
+  AccountDeletionListResponse,
+  AccountDeletionQueryParams,
+  UpdateAccountDeletionStatusDTO,
+} from "../../types/accountDeletion.types";
 
 /**
  * Axios-based BaseQuery for Redux Toolkit Query
@@ -90,7 +96,7 @@ const invalidateDashboardAndPropertyCaches = async (
 export const residozApi = createApi({
   reducerPath: "residozApi",
   baseQuery: axiosBaseQuery(),
-  tagTypes: ["deposits", "beds", "listings"],
+  tagTypes: ["deposits", "beds", "listings", "accountDeletionRequests"],
   endpoints: (builder) => ({
     // 1. Deposits list
     getDeposits: builder.query<ApiResponse<DepositListResponse>, DepositQueryParams | void>({
@@ -376,6 +382,66 @@ export const residozApi = createApi({
         { type: "listings" as const, id: "LIST" },
       ],
     }),
+
+    // 13. Super Admin: List Account Deletion Requests (DPDP)
+    getAccountDeletionRequests: builder.query<
+      ApiResponse<AccountDeletionListResponse>,
+      AccountDeletionQueryParams | void
+    >({
+      query: (params) => {
+        const queryParams: Record<string, string | number> = {};
+        if (params?.status && params.status !== "ALL") queryParams.status = params.status;
+        if (params?.role && params.role !== "ALL") queryParams.role = params.role;
+        if (params?.search?.trim()) queryParams.search = params.search.trim();
+        if (params?.page) queryParams.page = params.page;
+        if (params?.limit) queryParams.limit = params.limit;
+        return {
+          url: "/api/admin/account-deletion-requests",
+          method: "GET",
+          params: queryParams,
+        };
+      },
+      providesTags: (result) => {
+        const items = result?.data?.requests ?? [];
+        return [
+          { type: "accountDeletionRequests" as const, id: "LIST" },
+          ...items.map((item) => ({
+            type: "accountDeletionRequests" as const,
+            id: item._id,
+          })),
+        ];
+      },
+    }),
+
+    // 14. Super Admin: Get Account Deletion Request Details by ID
+    getAccountDeletionRequestById: builder.query<
+      ApiResponse<AccountDeletionRequest>,
+      string
+    >({
+      query: (id) => ({
+        url: `/api/admin/account-deletion-requests/${id}`,
+        method: "GET",
+      }),
+      providesTags: (_result, _error, id) => [
+        { type: "accountDeletionRequests" as const, id },
+      ],
+    }),
+
+    // 15. Super Admin: Update Account Deletion Request Status
+    updateAccountDeletionStatus: builder.mutation<
+      ApiResponse<AccountDeletionRequest>,
+      { id: string; payload: UpdateAccountDeletionStatusDTO }
+    >({
+      query: ({ id, payload }) => ({
+        url: `/api/admin/account-deletion-requests/${id}/status`,
+        method: "PATCH",
+        data: payload,
+      }),
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: "accountDeletionRequests" as const, id },
+        { type: "accountDeletionRequests" as const, id: "LIST" },
+      ],
+    }),
   }),
 });
 
@@ -403,4 +469,7 @@ export const {
   useRejectListingMutation,
   useUpdateListingMutation,
   useClaimListingMutation,
+  useGetAccountDeletionRequestsQuery,
+  useGetAccountDeletionRequestByIdQuery,
+  useUpdateAccountDeletionStatusMutation,
 } = residozApi;

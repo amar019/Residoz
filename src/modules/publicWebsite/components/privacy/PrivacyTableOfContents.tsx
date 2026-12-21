@@ -7,6 +7,8 @@ interface PrivacyTableOfContentsProps {
   activeId: string;
   onSelect: (id: string) => void;
   progress: number;
+  ariaLabel?: string;
+  mobileLabel?: string;
 }
 
 export const PrivacyTableOfContents: React.FC<PrivacyTableOfContentsProps> = ({
@@ -14,6 +16,8 @@ export const PrivacyTableOfContents: React.FC<PrivacyTableOfContentsProps> = ({
   activeId,
   onSelect,
   progress,
+  ariaLabel = "Privacy policy table of contents",
+  mobileLabel = "Privacy policy sections",
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -64,7 +68,7 @@ export const PrivacyTableOfContents: React.FC<PrivacyTableOfContentsProps> = ({
           {mobileOpen && (
             <nav
               id="privacy-mobile-toc-list"
-              aria-label="Privacy policy sections"
+              aria-label={mobileLabel}
               className="border-t border-[#E5EBE7] px-2 py-2 max-h-[60vh] overflow-y-auto custom-scrollbar"
             >
               <ul className="space-y-0.5">
@@ -125,7 +129,7 @@ export const PrivacyTableOfContents: React.FC<PrivacyTableOfContentsProps> = ({
           </div>
 
           <nav
-            aria-label="Privacy policy table of contents"
+            aria-label={ariaLabel}
             className="px-2.5 py-3 max-h-[calc(100vh-14rem)] overflow-y-auto custom-scrollbar"
           >
             <ul className="space-y-0.5">

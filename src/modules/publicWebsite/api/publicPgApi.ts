@@ -8,6 +8,10 @@ import type {
   PropertyLookupResult,
   FreeListingSubmitResponse,
 } from "../types/publicPg.types";
+import type {
+  CreateAccountDeletionRequestDTO,
+  CreateAccountDeletionRequestResponseData,
+} from "../../../types/accountDeletion.types";
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL || "";
 
@@ -187,6 +191,18 @@ export const publicPgApi = createApi({
       }),
       providesTags: (_result, _error, code) => [{ type: "PropertyLookup", id: code }],
     }),
+
+    // 6. Submit Public DPDP Account Deletion Request (No Login Required)
+    submitAccountDeletionRequest: builder.mutation<
+      ApiResponse<CreateAccountDeletionRequestResponseData>,
+      CreateAccountDeletionRequestDTO
+    >({
+      query: (payload) => ({
+        url: "/api/account-deletion-requests",
+        method: "POST",
+        body: payload,
+      }),
+    }),
   }),
 });
 
@@ -197,4 +213,5 @@ export const {
   useSubmitFreeListingMutation,
   useLookupPropertyByCodeQuery,
   useLazyLookupPropertyByCodeQuery,
+  useSubmitAccountDeletionRequestMutation,
 } = publicPgApi;

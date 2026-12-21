@@ -4,6 +4,7 @@ import LoginPage from './modules/auth/pages/LoginPage'
 import DashboardPage from './modules/dashboard/DashboardPage'
 import SuperAdminPage from './modules/superAdmin/pages/SuperAdminPage'
 import FreeListingsPage from './modules/superAdmin/pages/FreeListingsPage'
+import AccountDeletionRequestsPage from './modules/superAdmin/pages/AccountDeletionRequestsPage'
 import PropertiesPage from './modules/properties/pages/PropertiesPage'
 import PropertyDetailPage from './modules/properties/pages/PropertyDetailPage'
 import EditPropertyPage from './modules/properties/pages/EditPropertyPage'
@@ -33,6 +34,8 @@ import ListYourPgPage from './modules/publicWebsite/pages/ListYourPgPage'
 import ListingSubmittedPage from './modules/publicWebsite/pages/ListingSubmittedPage'
 import ManageYourPgPage from './modules/publicWebsite/pages/ManageYourPgPage'
 import PrivacyPolicyPage from './modules/publicWebsite/pages/PrivacyPolicyPage'
+import TermsOfServicePage from './modules/publicWebsite/pages/TermsOfServicePage'
+import DeleteAccountPage from './modules/publicWebsite/pages/DeleteAccountPage'
 import { useAppDispatch, useAppSelector } from './Redux/store'
 import { clearAuth } from './modules/auth/authSlice'
 
@@ -108,6 +111,10 @@ function App() {
         <Route path="/listing-submitted" element={<ListingSubmittedPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
+        <Route path="/terms-of-service" element={<TermsOfServicePage />} />
+        <Route path="/terms" element={<Navigate to="/terms-of-service" replace />} />
+        <Route path="/delete-account" element={<DeleteAccountPage />} />
+        <Route path="/account-deletion" element={<Navigate to="/delete-account" replace />} />
       </Route>
 
       <Route
@@ -154,6 +161,7 @@ function App() {
       >
         <Route path="/admin" element={<SuperAdminPage />} />
         <Route path="/admin/listings" element={<FreeListingsPage />} />
+        <Route path="/admin/account-deletion-requests" element={<AccountDeletionRequestsPage />} />
         <Route path="/admin/subscriptions" element={<SuperAdminPaymentsPage />} />
         <Route path="/admin/subscriptions/pending" element={<Navigate to="/admin/subscriptions" replace />} />
         <Route path="/admin/subscriptions/tenants" element={<SuperAdminTenantSubscriptionsPage />} />

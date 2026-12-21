@@ -28,6 +28,7 @@ import {
   Megaphone,
   Calendar,
   CheckCircle2,
+  UserX,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../Redux/store";
 import { logoutThunk } from "../../modules/auth/authThunks";
@@ -138,6 +139,7 @@ const ROUTE_CONFIG: Record<string, { id: string; label: string }> = {
   "/settings": { id: "settings", label: "Settings & Profile" },
   "/admin": { id: "platform-tenants", label: "Platform Console" },
   "/admin/listings": { id: "platform-listings", label: "Free PG Listings" },
+  "/admin/account-deletion-requests": { id: "platform-deletions", label: "Account Deletion Requests" },
   "/admin/subscriptions": { id: "sub-pending", label: "Payment Verifications" },
   "/admin/subscriptions/pending": { id: "sub-pending", label: "Payment Verifications" },
   "/admin/subscriptions/tenants": { id: "sub-tenants", label: "Tenant Subscriptions" },
@@ -253,6 +255,7 @@ export const Layout: React.FC<LayoutProps> = ({
         items: [
           { id: "platform-tenants", label: "Tenant Organizations", icon: Building2, path: "/admin" },
           { id: "platform-listings", label: "Free PG Listings", icon: ClipboardList, path: "/admin/listings" },
+          { id: "platform-deletions", label: "Account Deletions", icon: UserX, path: "/admin/account-deletion-requests" },
         ],
       },
       {
@@ -285,7 +288,10 @@ export const Layout: React.FC<LayoutProps> = ({
     ROUTE_CONFIG[location.pathname] ||
     (location.pathname.startsWith("/properties") ? ROUTE_CONFIG["/properties"] : undefined) ||
     (location.pathname.startsWith("/enquiries") ? ROUTE_CONFIG["/enquiries"] : undefined) ||
-    (location.pathname.startsWith("/admin/listings") ? ROUTE_CONFIG["/admin/listings"] : undefined);
+    (location.pathname.startsWith("/admin/listings") ? ROUTE_CONFIG["/admin/listings"] : undefined) ||
+    (location.pathname.startsWith("/admin/account-deletion-requests")
+      ? ROUTE_CONFIG["/admin/account-deletion-requests"]
+      : undefined);
   const matchedItem = currentRouteMeta
     ? currentRouteMeta
     : effectiveNavGroups.flatMap((g) => g.items).find((i) => i.path === location.pathname);

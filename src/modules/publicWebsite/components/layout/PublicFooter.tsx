@@ -185,7 +185,11 @@ export const PublicFooter: React.FC = () => {
               Privacy Policy
             </Link>
             <span>•</span>
-            <Link to="/explore" className="hover:text-white transition-colors">
+            <Link to="/delete-account" className="hover:text-white transition-colors">
+              Delete Account
+            </Link>
+            <span>•</span>
+            <Link to="/terms-of-service" className="hover:text-white transition-colors">
               Terms of Service
             </Link>
             <span>•</span>

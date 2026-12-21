@@ -317,7 +317,7 @@ export const USER_RIGHTS: UserRightItem[] = [
     title: "Right to Erasure / Deletion",
     legalRef: "DPDP Act, 2023 — Section 12",
     description: "Request deletion of personal data that is no longer necessary for the purpose collected, subject to legal retention obligations (e.g., accounting or dispute resolution).",
-    howToExercise: "Submit a written request to support@residoz.com. Automated self-service deletion is not yet available in the web portal.",
+    howToExercise: "Submit a request through our Account Deletion Request form (/delete-account) or email support@residoz.com. Requests are manually verified and reviewed before processing.",
   },
   {
     title: "Right to Withdraw Consent",
@@ -469,7 +469,7 @@ export const POLICY_SECTIONS: PrivacyPolicySection[] = [
       },
       {
         type: "paragraph",
-        text: "Note on Exact Schedules & Self-Service Deletion: The current frontend does not provide automated retention countdowns, self-service account deletion buttons, or bulk personal-data erasure tools. Specific retention durations and archival/purge schedules must be confirmed by the Residoz team. To request deletion or deactivation of your data, email support@residoz.com.",
+        text: "Note on Exact Schedules & Deletion Requests: You can submit an account deletion request without logging in via our Account Deletion Request form (/delete-account). Every request is manually verified by our Super Admin team (including checking for active bed allocations or statutory financial retention duties) before completion. Automated retention countdowns and instant self-service purging are not enabled in this web build. Specific archival durations must be confirmed by the Residoz team.",
       },
     ],
   },

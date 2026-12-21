@@ -737,6 +737,23 @@ export const PrivacyPolicyPage: React.FC = () => {
                 ))}
               </div>
 
+              <div className="mb-5 rounded-2xl border border-[#28513D]/25 bg-[#E8EEE7]/50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
+                <div className="space-y-0.5">
+                  <p className="text-sm font-bold text-[#17251D]">
+                    Need to delete your Residoz account?
+                  </p>
+                  <p className="text-xs text-[#4F5D54] leading-relaxed">
+                    Submit a DPDP account deletion request online without signing in and receive a tracking Reference ID.
+                  </p>
+                </div>
+                <Link
+                  to="/delete-account"
+                  className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                >
+                  Request Account Deletion
+                </Link>
+              </div>
+
               <CalloutBlock
                 tone="neutral"
                 title="Residents Whose Records Are Managed by a PG Operator"
