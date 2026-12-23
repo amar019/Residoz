@@ -10,6 +10,7 @@ import {
   Compass,
   Layers,
   Sun,
+  ArrowLeftRight,
 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
 import type { Bed, Room, Floor, Building } from "../../../types/roomBed.types";
@@ -29,6 +30,7 @@ import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";
+import { TransferBedModal } from "../../beds/components/TransferBedModal";
 import { DepositRefundModal } from "../../deposits/components/DepositRefundModal";
 import type { DepositRecord } from "../../../types/deposit.types";
 import { LocationBreadcrumb } from "../components/LocationBreadcrumb";
@@ -125,6 +127,10 @@ export const BedAllocationPage: React.FC = () => {
   // Release modal states
   const [isReleaseModalOpen, setIsReleaseModalOpen] = useState(false);
   const [activeBedToRelease, setActiveBedToRelease] = useState<Bed | null>(null);
+
+  // Transfer modal states
+  const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
+  const [activeBedToTransfer, setActiveBedToTransfer] = useState<Bed | null>(null);
 
   // Deposit refund modal states for Scenario A
   const [isDepositRefundModalOpen, setIsDepositRefundModalOpen] = useState(false);
@@ -1054,8 +1060,25 @@ export const BedAllocationPage: React.FC = () => {
                 isLoading={isLoading}
               />
 
-              {/* Split Interactive Bed Selection & Summary View */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Step 2: Choose a Bed & Summary View */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-7 h-7 rounded-full bg-[#28513D] text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+                    2
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-bold text-[#17251D] tracking-tight">
+                      Choose a Bed
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      {selectedRoom
+                        ? `Room ${selectedRoom.roomNumber} • ${availableBedsInSelectedRoom.length} ${availableBedsInSelectedRoom.length === 1 ? "bed" : "beds"} available`
+                        : "Select a room above to view available beds."}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Left: Dedicated Room Layout Panel (8 cols) */}
                 <div className="lg:col-span-8 bg-white rounded-3xl border border-[#D9DED7] p-5 shadow-2xs space-y-4">
                   {/* Panel Top Header Bar */}
@@ -1132,7 +1155,12 @@ export const BedAllocationPage: React.FC = () => {
                     onOpenReleaseModal={(bed) => {
                       handleInitiateBedRelease(bed);
                     }}
+                    onOpenTransferModal={(bed) => {
+                      setActiveBedToTransfer(bed);
+                      setIsTransferModalOpen(true);
+                    }}
                   />
+                </div>
                 </div>
               </div>
 
@@ -1314,26 +1342,39 @@ export const BedAllocationPage: React.FC = () => {
                           </td>
 
                           <td className="px-5 py-4 text-right">
-                            <button
-                              type="button"
-                              disabled={checkingBedId === bed._id}
-                              onClick={() => {
-                                handleInitiateBedRelease(bed);
-                              }}
-                              className="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5 ml-auto cursor-pointer shadow-2xs disabled:opacity-50"
-                            >
-                              {checkingBedId === bed._id ? (
-                                <>
-                                  <RefreshCw size={13} className="animate-spin text-rose-600" />
-                                  <span>Checking...</span>
-                                </>
-                              ) : (
-                                <>
-                                  <UserMinus size={13} />
-                                  <span>Release Bed</span>
-                                </>
-                              )}
-                            </button>
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveBedToTransfer(bed);
+                                  setIsTransferModalOpen(true);
+                                }}
+                                className="px-3 py-1.5 rounded-xl bg-[#E8EEE7] hover:bg-[#DCE6DE] text-[#19382A] border border-[#C5D3C7] text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                              >
+                                <ArrowLeftRight size={13} />
+                                <span>Transfer</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={checkingBedId === bed._id}
+                                onClick={() => {
+                                  handleInitiateBedRelease(bed);
+                                }}
+                                className="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
+                              >
+                                {checkingBedId === bed._id ? (
+                                  <>
+                                    <RefreshCw size={13} className="animate-spin text-rose-600" />
+                                    <span>Checking...</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <UserMinus size={13} />
+                                    <span>Release Bed</span>
+                                  </>
+                                )}
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -1386,6 +1427,33 @@ export const BedAllocationPage: React.FC = () => {
         onBedReleased={() => {
           loadAllocationData();
         }}
+      />
+
+      {/* Transfer Bed Modal (Same PG or Cross-PG) */}
+      <TransferBedModal
+        key={activeBedToTransfer?._id ?? "transfer-closed"}
+        isOpen={isTransferModalOpen}
+        onClose={() => {
+          setIsTransferModalOpen(false);
+          setActiveBedToTransfer(null);
+        }}
+        sourceBed={activeBedToTransfer}
+        occupantName={
+          activeBedToTransfer ? getOccupantDetails(activeBedToTransfer).name : undefined
+        }
+        occupantMobile={
+          activeBedToTransfer ? getOccupantDetails(activeBedToTransfer).mobile : undefined
+        }
+        occupantUserId={
+          activeBedToTransfer
+            ? getOccupantDetails(activeBedToTransfer).user?._id
+            : undefined
+        }
+        properties={properties}
+        buildings={buildings}
+        floors={floors}
+        rooms={rooms}
+        onSuccess={loadAllocationData}
       />
     </div>
   );

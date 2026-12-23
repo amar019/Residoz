@@ -10,6 +10,7 @@ import { updateBillChargesAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
+import { formatMonthPeriodLabel } from "./RentBillStatusBadge";
 
 interface AdjustChargesModalProps {
   isOpen: boolean;
@@ -104,7 +105,7 @@ export const AdjustChargesModal: React.FC<AdjustChargesModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title="Modify Charges & Discounts"
-      subtitle={`Billing Cycle: ${bill.monthPeriod} • Fine-tune extra fees and concessions`}
+      subtitle={`Billing Month: ${formatMonthPeriodLabel(bill.monthPeriod)} • Fine-tune extra fees and discounts`}
       icon={Sliders}
       maxWidth="max-w-lg"
       preventClose={isSubmitting}
@@ -115,7 +116,7 @@ export const AdjustChargesModal: React.FC<AdjustChargesModalProps> = ({
           <div>
             <p className="font-bold text-[#17251D]">{residentName}</p>
             <p className="text-slate-500">
-              Period: {bill.monthPeriod} • Base Rent: ₹{bill.baseRent.toLocaleString()}
+              {formatMonthPeriodLabel(bill.monthPeriod)} • Base Rent: ₹{bill.baseRent.toLocaleString("en-IN")}
             </p>
           </div>
           <div className="text-right">

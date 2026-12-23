@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   CreditCard,
   AlertCircle,
@@ -17,9 +17,26 @@ import type {
 } from "../../../types/rent.types";
 import { recordResidentPaymentAPI, downloadReceiptPdfAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
+import {
+  describePaymentConflictError,
+  executeWithIdempotency,
+  generateIdempotencyKey,
+  getPaymentErrorCode,
+} from "../../../utils/idempotency";
 import { showErrorAlert, showToastSuccess } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
+import { WhatsAppIcon } from "../../../components/common/WhatsAppIcon";
 import { formatDueDate } from "../../../utils/dateUtils";
+import {
+  buildWhatsAppChatUrl,
+  openWhatsAppShareLink,
+} from "../../../utils/whatsappShare";
+import {
+  RentBillStatusBadge,
+  buildReceiptWhatsAppMessage,
+  extractReceiptDownloadUrl,
+  formatMonthPeriodLabel,
+} from "./RentBillStatusBadge";
 
 interface ResidentPayModalProps {
   isOpen: boolean;
@@ -31,11 +48,11 @@ interface ResidentPayModalProps {
 }
 
 const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
-  { value: "UPI", label: "UPI (GPay / PhonePe / Paytm)" },
+  { value: "UPI", label: "UPI" },
   { value: "CASH", label: "Cash" },
-  { value: "BANK_TRANSFER", label: "Bank Transfer (NEFT / IMPS / RTGS)" },
-  { value: "CARD", label: "Debit / Credit Card" },
+  { value: "BANK_TRANSFER", label: "Bank Transfer" },
   { value: "CHEQUE", label: "Cheque" },
+  { value: "CARD", label: "Card" },
   { value: "NET_BANKING", label: "Net Banking" },
 ];
 
@@ -56,7 +73,10 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
   const [notes, setNotes] = useState<string>("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [processingMessage, setProcessingMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const idempotencyKeyRef = useRef<string>("");
+  const isSubmittingRef = useRef<boolean>(false);
   const [resultData, setResultData] = useState<RecordResidentPaymentResponse | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
@@ -71,6 +91,12 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
       setNotes("");
       setErrorMessage(null);
       setResultData(null);
+      setProcessingMessage(null);
+      idempotencyKeyRef.current = generateIdempotencyKey();
+      isSubmittingRef.current = false;
+    } else if (!isOpen) {
+      idempotencyKeyRef.current = "";
+      isSubmittingRef.current = false;
     }
   }, [residentDues, isOpen, totalOutstanding]);
 
@@ -130,6 +156,7 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
     setErrorMessage(null);
 
     if (!resolvedUserId) {
@@ -154,6 +181,10 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
       return;
     }
 
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current = generateIdempotencyKey();
+    }
+
     const resolvedPropertyId =
       propertyId ||
       residentDues.property?._id ||
@@ -170,9 +201,25 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
       notes: notes.trim() || undefined,
     };
 
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
+    setProcessingMessage(null);
     try {
-      const res = await recordResidentPaymentAPI(resolvedUserId, payload);
+      const res = await executeWithIdempotency(
+        (key) => recordResidentPaymentAPI(resolvedUserId, payload, key),
+        {
+          key: idempotencyKeyRef.current,
+          onProcessingRetry: () => {
+            setProcessingMessage("Processing payment...");
+          },
+          onRotateKey: () => {
+            idempotencyKeyRef.current = generateIdempotencyKey();
+          },
+          onConcurrentConflict: () => {
+            onSuccess();
+          },
+        },
+      );
       if (res.success && res.data) {
         setResultData(res.data);
         showToastSuccess(
@@ -184,8 +231,12 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
         setErrorMessage(res.message || "Failed to record resident payment.");
       }
     } catch (err: unknown) {
-      const code = (err as any)?.response?.data?.error?.code || (err as any)?.response?.data?.code;
-      if (code === "OVERPAYMENT_NOT_ALLOWED") {
+      const conflict = describePaymentConflictError(err);
+      const code = getPaymentErrorCode(err);
+      if (conflict) {
+        setErrorMessage(conflict.message);
+        showErrorAlert(conflict.title, conflict.message);
+      } else if (code === "OVERPAYMENT_NOT_ALLOWED") {
         const msg = "Overpayment is not allowed: amount exceeds total outstanding dues.";
         setErrorMessage(msg);
         showErrorAlert("Overpayment Blocked", msg);
@@ -199,6 +250,8 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
         showErrorAlert("Payment Failed", msg);
       }
     } finally {
+      isSubmittingRef.current = false;
+      setProcessingMessage(null);
       setIsSubmitting(false);
     }
   };
@@ -218,15 +271,54 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
     }
   };
 
+  const residentPhone = userObj?.mobile || residentDues.mobile || "";
+  const propertyName = residentDues.property?.name || "PG Property";
+
+  const handleShareSettlementWhatsApp = (
+    receiptCode: string,
+    appliedAmt: number,
+    monthPeriod?: string,
+    remainingBal?: number,
+    receiptObj?: any,
+  ) => {
+    if (!residentPhone) {
+      showErrorAlert(
+        "Resident Phone Unavailable",
+        "No registered mobile number was found for this resident.",
+      );
+      return;
+    }
+
+    const msg = buildReceiptWhatsAppMessage({
+      residentName,
+      propertyName,
+      receiptCode,
+      monthPeriod,
+      amountPaid: appliedAmt,
+      paymentMethod,
+      referenceNumber: referenceNumber.trim() || undefined,
+      paymentDate,
+      remainingBalance: remainingBal,
+      downloadUrl: extractReceiptDownloadUrl(receiptObj),
+    });
+
+    const url = buildWhatsAppChatUrl(residentPhone, msg);
+    if (!url) {
+      showErrorAlert("Invalid Phone Number", "Resident mobile number is invalid for WhatsApp.");
+      return;
+    }
+    openWhatsAppShareLink(url);
+  };
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={resultData ? "FIFO Settlement Complete" : "Lump-Sum Resident Payment (FIFO)"}
+      title={resultData ? "Payment Complete" : "Collect Total Dues"}
       subtitle={
         resultData
-          ? `Settled ${resultData.settledCount} bill(s) for ${residentName}`
-          : `Auto-settle oldest unpaid dues first for ${residentName}`
+          ? `Applied across ${resultData.settledCount} bill(s) for ${residentName}`
+          : `Oldest unpaid bills are settled first for ${residentName}`
       }
       icon={resultData ? CheckCircle2 : CreditCard}
       maxWidth="max-w-xl"
@@ -263,7 +355,7 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
 
           <div className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-              Settled Invoices Breakdown (FIFO Order)
+              Settled Invoices Breakdown (Oldest First)
             </span>
             {(resultData.settlements || []).map((s, idx) => {
               const appliedAmt = s.appliedAmount ?? s.amountPaid ?? s.amount ?? 0;
@@ -275,6 +367,7 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
                 s.paymentId ||
                 s.payment?._id ||
                 s.billId;
+              const remBal = s.remainingBalance ?? s.outstandingAmount;
 
               return (
                 <div
@@ -282,15 +375,13 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
                   className="p-3 rounded-xl bg-[#F5F1E8]/70 border border-[#D9DED7] flex items-center justify-between gap-3 text-xs"
                 >
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-bold text-[#17251D]">
-                        {s.monthPeriod || s.billNumber || `Bill #${idx + 1}`}
+                        {s.monthPeriod
+                          ? formatMonthPeriodLabel(s.monthPeriod)
+                          : s.billNumber || `Bill #${idx + 1}`}
                       </span>
-                      {s.status && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                          {s.status}
-                        </span>
-                      )}
+                      {s.status && <RentBillStatusBadge status={s.status} size="xs" />}
                     </div>
                     <span className="text-[11px] text-slate-500">
                       Applied: <strong className="text-[#28513D]">₹{appliedAmt.toLocaleString("en-IN")}</strong>
@@ -300,6 +391,24 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
 
                   {rcptId && (
                     <div className="flex items-center gap-1.5 shrink-0">
+                      {residentPhone && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleShareSettlementWhatsApp(
+                              rcptId,
+                              appliedAmt,
+                              s.monthPeriod,
+                              remBal,
+                              s.receipt,
+                            )
+                          }
+                          className="p-1.5 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] text-white cursor-pointer"
+                          title="Send receipt on WhatsApp"
+                        >
+                          <WhatsAppIcon size={13} />
+                        </button>
+                      )}
                       {onViewReceipt && (
                         <button
                           type="button"
@@ -377,7 +486,7 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-slate-700">
-                Lump-Sum Amount (₹) <span className="text-rose-500">*</span>
+                Amount to Collect (₹) <span className="text-rose-500">*</span>
               </label>
               <button
                 type="button"
@@ -413,7 +522,7 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
             <div className="p-3 rounded-2xl bg-slate-50 border border-[#D9DED7] space-y-2">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
                 <Layers size={13} className="text-[#28513D]" />
-                <span>FIFO Settlement Preview (Oldest Due First)</span>
+                <span>How this payment will apply (Oldest Due First)</span>
               </div>
               <div className="space-y-1.5 max-h-36 overflow-y-auto custom-scrollbar">
                 {fifoPreview.map((item) => (
@@ -422,7 +531,9 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
                     className="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-lg bg-white border border-slate-200/80"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-bold text-slate-800">{item.bill.monthPeriod}</span>
+                      <span className="font-bold text-slate-800">
+                        {formatMonthPeriodLabel(item.bill.monthPeriod)}
+                      </span>
                       <span className="text-slate-400 truncate">
                         Due {formatDueDate(item.bill.dueDate)}
                       </span>
@@ -442,7 +553,9 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
                         }`}
                       >
                         {item.applied > 0
-                          ? `₹${item.applied.toLocaleString("en-IN")} (${item.allocationStatus})`
+                          ? `₹${item.applied.toLocaleString("en-IN")} (${
+                              item.allocationStatus === "FULL" ? "Paid" : "Partial"
+                            })`
                           : "Unchanged"}
                       </span>
                     </div>
@@ -452,21 +565,31 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
             </div>
           )}
 
-          {/* Method & Date */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">Payment Method</label>
-              <select
-                value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                className="w-full px-3 py-2 rounded-xl border border-[#D9DED7] text-xs font-semibold text-[#17251D] bg-white focus:outline-none focus:border-[#28513D]"
-              >
-                {PAYMENT_METHODS.map((m) => (
-                  <option key={m.value} value={m.value}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
+          {/* Method & Date (Quick-tap chips ordered by PG frequency) */}
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 block">
+                Payment Method
+              </label>
+              <div className="grid grid-cols-3 gap-1.5">
+                {PAYMENT_METHODS.map((m) => {
+                  const selected = paymentMethod === m.value;
+                  return (
+                    <button
+                      key={m.value}
+                      type="button"
+                      onClick={() => setPaymentMethod(m.value)}
+                      className={`py-2 px-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                        selected
+                          ? "bg-[#28513D] text-white border-[#28513D] shadow-2xs"
+                          : "bg-white text-slate-700 border-[#D9DED7] hover:bg-[#F5F1E8]"
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700">Payment Date</label>
@@ -521,12 +644,12 @@ export const ResidentPayModal: React.FC<ResidentPayModalProps> = ({
               {isSubmitting ? (
                 <>
                   <Loader2 size={14} className="animate-spin" />
-                  <span>Settling...</span>
+                  <span>{processingMessage || "Settling..."}</span>
                 </>
               ) : (
                 <>
                   <CheckCircle2 size={14} />
-                  <span>Pay ₹{numAmount.toLocaleString("en-IN")} (FIFO)</span>
+                  <span>Collect ₹{numAmount.toLocaleString("en-IN")}</span>
                 </>
               )}
             </button>

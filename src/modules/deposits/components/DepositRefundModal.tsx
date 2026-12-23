@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
   X,
@@ -14,6 +14,11 @@ import {
   useReleaseBedMutation,
 } from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
+import {
+  describePaymentConflictError,
+  executeWithIdempotency,
+  generateIdempotencyKey,
+} from "../../../utils/idempotency";
 import { showToastSuccess, showConfirmDialog } from "../../../lib/sweetalert";
 import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
@@ -61,9 +66,12 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
   const [isCombinedReleaseActive, setIsCombinedReleaseActive] = useState<boolean>(preferCombinedRelease);
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [processingMessage, setProcessingMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [refundDeposit] = useRefundDepositMutation();
   const [releaseBed] = useReleaseBedMutation();
+  const idempotencyKeyRef = useRef<string>("");
+  const isSubmittingRef = useRef<boolean>(false);
 
   // Derive associated room/bed information
   const effectiveBedNumber =
@@ -92,6 +100,12 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
       setNotes(deposit.notes || "");
       setErrorMessage(null);
       setIsCombinedReleaseActive(preferCombinedRelease);
+      setProcessingMessage(null);
+      idempotencyKeyRef.current = generateIdempotencyKey();
+      isSubmittingRef.current = false;
+    } else if (!isOpen) {
+      idempotencyKeyRef.current = "";
+      isSubmittingRef.current = false;
     }
   }, [deposit, isOpen, paidAmount, preferCombinedRelease]);
 
@@ -157,6 +171,7 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
     setErrorMessage(null);
 
     if (paidAmount <= 0) {
@@ -191,11 +206,17 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
       cancelButtonText: "Cancel",
     });
 
-    if (!confirmed) {
+    if (!confirmed || isSubmittingRef.current) {
       return;
     }
 
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current = generateIdempotencyKey();
+    }
+
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
+    setProcessingMessage(null);
     try {
       // 1. Check if combined 1-step release endpoint is requested
       if (isCombinedReleaseActive && effectiveBedId) {
@@ -221,6 +242,7 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
         }
 
         if (combinedRes.success) {
+          idempotencyKeyRef.current = generateIdempotencyKey();
           showToastSuccess(
             `Security deposit settled (${targetStatus}) and bed "${effectiveBedNumber || "assigned"}" was automatically freed.`
           );
@@ -235,19 +257,35 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
       }
 
       // 2. Standard Settlement flow:
-      // Call POST /api/pg/deposits/:depositId/refund
-      const res = await refundDeposit({
-        depositId: deposit._id,
-        payload: {
-          refundAmount: numRefund,
-          deductionAmount: numDeduction,
-          refundReason: numRefund > 0 ? refundReason.trim() : undefined,
-          deductionReason: numDeduction > 0 ? deductionReason.trim() : undefined,
-          paymentMethod,
-          referenceNumber: referenceNumber.trim() || undefined,
-          notes: notes.trim() || undefined,
+      // Call POST /api/pg/deposits/:depositId/refund with Idempotency-Key
+      const res = await executeWithIdempotency(
+        (key) =>
+          refundDeposit({
+            depositId: deposit._id,
+            payload: {
+              refundAmount: numRefund,
+              deductionAmount: numDeduction,
+              refundReason: numRefund > 0 ? refundReason.trim() : undefined,
+              deductionReason: numDeduction > 0 ? deductionReason.trim() : undefined,
+              paymentMethod,
+              referenceNumber: referenceNumber.trim() || undefined,
+              notes: notes.trim() || undefined,
+            },
+            idempotencyKey: key,
+          }).unwrap(),
+        {
+          key: idempotencyKeyRef.current,
+          onProcessingRetry: () => {
+            setProcessingMessage("Processing payment...");
+          },
+          onRotateKey: () => {
+            idempotencyKeyRef.current = generateIdempotencyKey();
+          },
+          onConcurrentConflict: () => {
+            onSuccess();
+          },
         },
-      }).unwrap();
+      );
 
       if (res.success) {
         // Automatically free the associated bed after successful settlement
@@ -281,9 +319,15 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
         setErrorMessage(res.message || "Failed to process deposit refund.");
       }
     } catch (err: unknown) {
-      const msg = extractApiErrorMessage(err, "Failed to process deposit refund");
-      setErrorMessage(msg);
+      const conflict = describePaymentConflictError(err);
+      setErrorMessage(
+        conflict
+          ? conflict.message
+          : extractApiErrorMessage(err, "Failed to process deposit refund"),
+      );
     } finally {
+      isSubmittingRef.current = false;
+      setProcessingMessage(null);
       setIsSubmitting(false);
     }
   };
@@ -603,7 +647,7 @@ export const DepositRefundModal: React.FC<DepositRefundModalProps> = ({
               {isSubmitting ? (
                 <>
                   <Loader2 size={14} className="animate-spin" />
-                  <span>Processing Settlement...</span>
+                  <span>{processingMessage || "Processing Settlement..."}</span>
                 </>
               ) : (
                 <>

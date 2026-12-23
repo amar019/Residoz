@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
   X,
@@ -12,6 +12,11 @@ import {
 import type { DepositRecord, DepositPaymentMethod } from "../../../types/deposit.types";
 import { useRecordDepositPaymentMutation } from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
+import {
+  describePaymentConflictError,
+  executeWithIdempotency,
+  generateIdempotencyKey,
+} from "../../../utils/idempotency";
 import { showToastSuccess } from "../../../lib/sweetalert";
 import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
@@ -54,9 +59,12 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
   const [notes, setNotes] = useState<string>("");
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [processingMessage, setProcessingMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [generatedReceiptNumber, setGeneratedReceiptNumber] = useState<string | null>(null);
   const [recordDepositPayment] = useRecordDepositPaymentMutation();
+  const idempotencyKeyRef = useRef<string>("");
+  const isSubmittingRef = useRef<boolean>(false);
 
   // Form initialization
   useEffect(() => {
@@ -68,6 +76,12 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
       setNotes("");
       setErrorMessage(null);
       setGeneratedReceiptNumber(null);
+      setProcessingMessage(null);
+      idempotencyKeyRef.current = generateIdempotencyKey();
+      isSubmittingRef.current = false;
+    } else if (!isOpen) {
+      idempotencyKeyRef.current = "";
+      isSubmittingRef.current = false;
     }
   }, [deposit, isOpen, pending]);
 
@@ -117,6 +131,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
     setErrorMessage(null);
 
     if (numAmount <= 0) {
@@ -131,18 +146,40 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
       return;
     }
 
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current = generateIdempotencyKey();
+    }
+
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
+    setProcessingMessage(null);
     try {
-      const res = await recordDepositPayment({
-        depositId: deposit._id,
-        payload: {
-          amount: numAmount,
-          paymentMethod,
-          referenceNumber: referenceNumber.trim() || undefined,
-          paymentDate,
-          notes: notes.trim() || undefined,
+      const res = await executeWithIdempotency(
+        (key) =>
+          recordDepositPayment({
+            depositId: deposit._id,
+            payload: {
+              amount: numAmount,
+              paymentMethod,
+              referenceNumber: referenceNumber.trim() || undefined,
+              paymentDate,
+              notes: notes.trim() || undefined,
+            },
+            idempotencyKey: key,
+          }).unwrap(),
+        {
+          key: idempotencyKeyRef.current,
+          onProcessingRetry: () => {
+            setProcessingMessage("Processing payment...");
+          },
+          onRotateKey: () => {
+            idempotencyKeyRef.current = generateIdempotencyKey();
+          },
+          onConcurrentConflict: () => {
+            onSuccess();
+          },
         },
-      }).unwrap();
+      );
 
       if (res.success) {
         const receiptNo =
@@ -157,10 +194,15 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
         setErrorMessage(res.message || "Failed to record deposit payment.");
       }
     } catch (err: unknown) {
+      const conflict = describePaymentConflictError(err);
       setErrorMessage(
-        extractApiErrorMessage(err, "Failed to record deposit payment")
+        conflict
+          ? conflict.message
+          : extractApiErrorMessage(err, "Failed to record deposit payment"),
       );
     } finally {
+      isSubmittingRef.current = false;
+      setProcessingMessage(null);
       setIsSubmitting(false);
     }
   };
@@ -460,7 +502,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
                 {isSubmitting ? (
                   <>
                     <Loader2 size={14} className="animate-spin" />
-                    <span>Processing...</span>
+                    <span>{processingMessage || "Processing..."}</span>
                   </>
                 ) : (
                   <span>

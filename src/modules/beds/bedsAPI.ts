@@ -11,6 +11,8 @@ import type {
   ReleaseBedResponseData,
   BedCheckoutSummary,
   BedAllocationResponse,
+  TransferBedDTO,
+  TransferBedResponseData,
 } from "../../types/roomBed.types";
 
 /**
@@ -158,6 +160,23 @@ export const releaseBedAPI = async (
   const response = await api.post<ApiResponse<ReleaseBedResponseData & Bed>>(
     `/api/pg/beds/${bedId}/release`,
     payload || {},
+  );
+  return response.data;
+};
+
+/**
+ * POST /api/pg/beds/:bedId/transfer
+ * Required Role: PG_ADMIN
+ * Transfer an occupied resident from their current bed (:bedId) to another AVAILABLE or RESERVED
+ * bed within the same PG or another PG in the same tenant organization.
+ */
+export const transferBedAPI = async (
+  bedId: string,
+  payload: TransferBedDTO,
+): Promise<ApiResponse<TransferBedResponseData>> => {
+  const response = await api.post<ApiResponse<TransferBedResponseData>>(
+    `/api/pg/beds/${bedId}/transfer`,
+    payload,
   );
   return response.data;
 };

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   RotateCcw,
@@ -7,6 +7,11 @@ import {
 } from "lucide-react";
 import { cancelPaymentAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
+import {
+  describePaymentConflictError,
+  executeWithIdempotency,
+  generateIdempotencyKey,
+} from "../../../utils/idempotency";
 import { showToastSuccess, showErrorAlert } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
 
@@ -20,6 +25,13 @@ interface CancelPaymentModalProps {
   residentName?: string;
 }
 
+const QUICK_REASONS = [
+  "Duplicate entry",
+  "Wrong amount entered",
+  "Wrong payment method",
+  "Cheque bounced / failed",
+];
+
 export const CancelPaymentModal: React.FC<CancelPaymentModalProps> = ({
   isOpen,
   onClose,
@@ -31,12 +43,26 @@ export const CancelPaymentModal: React.FC<CancelPaymentModalProps> = ({
 }) => {
   const [reason, setReason] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [processingMessage, setProcessingMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const idempotencyKeyRef = useRef<string>("");
+  const isSubmittingRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    if (isOpen && paymentId) {
+      idempotencyKeyRef.current = generateIdempotencyKey();
+      isSubmittingRef.current = false;
+    } else if (!isOpen) {
+      idempotencyKeyRef.current = "";
+      isSubmittingRef.current = false;
+    }
+  }, [isOpen, paymentId]);
 
   if (!isOpen || !paymentId) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
     setErrorMessage(null);
 
     if (!reason.trim()) {
@@ -44,9 +70,29 @@ export const CancelPaymentModal: React.FC<CancelPaymentModalProps> = ({
       return;
     }
 
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current = generateIdempotencyKey();
+    }
+
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
+    setProcessingMessage(null);
     try {
-      const res = await cancelPaymentAPI(paymentId, { reason: reason.trim() });
+      const res = await executeWithIdempotency(
+        (key) => cancelPaymentAPI(paymentId, { reason: reason.trim() }, key),
+        {
+          key: idempotencyKeyRef.current,
+          onProcessingRetry: () => {
+            setProcessingMessage("Processing payment...");
+          },
+          onRotateKey: () => {
+            idempotencyKeyRef.current = generateIdempotencyKey();
+          },
+          onConcurrentConflict: () => {
+            onSuccess();
+          },
+        },
+      );
       if (res.success) {
         showToastSuccess("Payment Reversal Completed", "Balance restored to rent record.");
         onSuccess();
@@ -55,10 +101,18 @@ export const CancelPaymentModal: React.FC<CancelPaymentModalProps> = ({
         setErrorMessage(res.message || "Failed to cancel payment transaction.");
       }
     } catch (err: unknown) {
-      const msg = extractApiErrorMessage(err, "Payment cancellation failed");
-      setErrorMessage(msg);
-      showErrorAlert("Reversal Failed", msg);
+      const conflict = describePaymentConflictError(err);
+      if (conflict) {
+        setErrorMessage(conflict.message);
+        showErrorAlert(conflict.title, conflict.message);
+      } else {
+        const msg = extractApiErrorMessage(err, "Payment cancellation failed");
+        setErrorMessage(msg);
+        showErrorAlert("Reversal Failed", msg);
+      }
     } finally {
+      isSubmittingRef.current = false;
+      setProcessingMessage(null);
       setIsSubmitting(false);
     }
   };
@@ -108,8 +162,24 @@ export const CancelPaymentModal: React.FC<CancelPaymentModalProps> = ({
         {/* Reversal Reason Field */}
         <div>
           <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Reason for Cancellation / Reversal <span className="text-rose-500">*</span>
+            Reason for Reversal <span className="text-rose-500">*</span>
           </label>
+          <div className="flex flex-wrap gap-1.5 mb-2">
+            {QUICK_REASONS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => setReason(preset)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                  reason === preset
+                    ? "bg-rose-600 text-white border-rose-600"
+                    : "bg-white text-slate-600 border-[#D9DED7] hover:border-rose-300 hover:text-rose-700"
+                }`}
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
           <textarea
             rows={3}
             value={reason}
@@ -138,7 +208,7 @@ export const CancelPaymentModal: React.FC<CancelPaymentModalProps> = ({
             {isSubmitting ? (
               <>
                 <Loader2 size={15} className="animate-spin" />
-                Reversing...
+                {processingMessage || "Reversing..."}
               </>
             ) : (
               <>

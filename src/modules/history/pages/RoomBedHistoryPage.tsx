@@ -8,6 +8,7 @@ import {
   Clock,
   AlertCircle,
   ArrowRight,
+  ArrowLeftRight,
   BedDouble,
   DoorOpen,
   UserCheck,
@@ -41,6 +42,7 @@ import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 const ACTION_OPTIONS = [
   { value: "", label: "All Activities" },
   { value: "BED_ALLOCATION", label: "Bed Allocation" },
+  { value: "BED_TRANSFER", label: "Bed Transfer" },
   { value: "BED_RELEASE", label: "Bed Release" },
   { value: "BED_STATUS_CHANGE", label: "Bed Status Change" },
   { value: "BED_DEACTIVATION", label: "Bed Deactivation" },
@@ -109,6 +111,14 @@ const getActionDisplay = (action: string) => {
       icon: UserCheck,
       color: "bg-emerald-50 text-emerald-700 border-emerald-200",
       iconColor: "text-emerald-600",
+    };
+  }
+  if (act === "BED_TRANSFER" || act.includes("TRANSFER")) {
+    return {
+      label: "Bed Transferred",
+      icon: ArrowLeftRight,
+      color: "bg-teal-50 text-teal-800 border-teal-200",
+      iconColor: "text-teal-600",
     };
   }
   if (act.includes("RELEASE")) {

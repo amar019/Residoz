@@ -374,6 +374,30 @@ export interface BedAllocationResponse {
   initialBillGenerated?: boolean;
 }
 
+export type BedTransferType = "SAME_PROPERTY" | "CROSS_PG" | string;
+
+export interface TransferBedDTO {
+  targetBedId: string;
+  userId?: string;
+  rentAmount?: number;
+  maintenanceAmount?: number;
+  depositAmount?: number;
+  dueDayOfMonth?: number;
+  updateCurrentMonthRent?: boolean;
+  remarks?: string;
+}
+
+export interface TransferBedResponseData {
+  transferType?: BedTransferType;
+  sourceBed?: Bed;
+  targetBed?: Bed;
+  depositCarriedForward?: boolean;
+  rentBillRelinked?: boolean;
+  rentBillUpdated?: boolean;
+  message?: string;
+  [key: string]: unknown;
+}
+
 // ==========================================
 // 6. ROOM & BED HISTORY
 // ==========================================

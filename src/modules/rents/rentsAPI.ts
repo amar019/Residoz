@@ -1,5 +1,9 @@
 import { api } from "../../lib/axios";
 import type { ApiResponse } from "../../types/api.types";
+import {
+  PAYMENT_TIMEOUT_MS,
+  buildIdempotencyHeaders,
+} from "../../utils/idempotency";
 import type {
   RentBill,
   RentReminderItem,
@@ -154,10 +158,15 @@ export const updateBillChargesAPI = async (
 export const recordBillPaymentAPI = async (
   billId: string,
   payload: RecordPaymentDTO,
+  idempotencyKey?: string,
 ): Promise<ApiResponse<RecordPaymentResponse>> => {
   const response = await api.post<ApiResponse<RecordPaymentResponse>>(
     `/api/pg/rents/bills/${billId}/pay`,
     payload,
+    {
+      headers: buildIdempotencyHeaders(idempotencyKey),
+      timeout: PAYMENT_TIMEOUT_MS,
+    },
   );
   return response.data;
 };
@@ -170,10 +179,15 @@ export const recordBillPaymentAPI = async (
 export const recordResidentPaymentAPI = async (
   userId: string,
   payload: RecordResidentPaymentDTO,
+  idempotencyKey?: string,
 ): Promise<ApiResponse<RecordResidentPaymentResponse>> => {
   const response = await api.post<ApiResponse<RecordResidentPaymentResponse>>(
     `/api/pg/rents/residents/${userId}/pay`,
     payload,
+    {
+      headers: buildIdempotencyHeaders(idempotencyKey),
+      timeout: PAYMENT_TIMEOUT_MS,
+    },
   );
   return response.data;
 };
@@ -211,10 +225,15 @@ export const getPaymentTransactionsAPI = async (
 export const cancelPaymentAPI = async (
   paymentId: string,
   payload: CancelPaymentDTO,
+  idempotencyKey?: string,
 ): Promise<ApiResponse<CancelPaymentResponse>> => {
   const response = await api.post<ApiResponse<CancelPaymentResponse>>(
     `/api/pg/rents/payments/${paymentId}/cancel`,
     payload,
+    {
+      headers: buildIdempotencyHeaders(idempotencyKey),
+      timeout: PAYMENT_TIMEOUT_MS,
+    },
   );
   return response.data;
 };

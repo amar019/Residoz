@@ -2,6 +2,10 @@ import { createApi, type BaseQueryFn } from "@reduxjs/toolkit/query/react";
 import type { AxiosRequestConfig, AxiosError } from "axios";
 import { api } from "../../lib/axios";
 import type { ApiResponse } from "../../types/api.types";
+import {
+  PAYMENT_TIMEOUT_MS,
+  buildIdempotencyHeaders,
+} from "../../utils/idempotency";
 import type {
   DepositRecord,
   DepositListResponse,
@@ -20,6 +24,8 @@ import type {
   ReleaseBedDTO,
   ReleaseBedResponseData,
   BedCheckoutSummary,
+  TransferBedDTO,
+  TransferBedResponseData,
 } from "../../types/roomBed.types";
 import type {
   Listing,
@@ -51,11 +57,12 @@ const axiosBaseQuery =
       data?: AxiosRequestConfig["data"];
       params?: AxiosRequestConfig["params"];
       headers?: AxiosRequestConfig["headers"];
+      timeout?: AxiosRequestConfig["timeout"];
     },
     unknown,
     unknown
   > =>
-  async ({ url, method = "GET", data, params, headers }) => {
+  async ({ url, method = "GET", data, params, headers, timeout }) => {
     try {
       const result = await api({
         url,
@@ -63,6 +70,7 @@ const axiosBaseQuery =
         data,
         params,
         headers,
+        timeout,
       });
       return { data: result.data };
     } catch (axiosError) {
@@ -129,12 +137,14 @@ export const residozApi = createApi({
     // 3. Record deposit payment mutation
     recordDepositPayment: builder.mutation<
       ApiResponse<{ deposit: DepositRecord; receiptNumber?: string; message?: string }>,
-      { depositId: string; payload: RecordDepositPaymentDTO }
+      { depositId: string; payload: RecordDepositPaymentDTO; idempotencyKey?: string }
     >({
-      query: ({ depositId, payload }) => ({
+      query: ({ depositId, payload, idempotencyKey }) => ({
         url: `/api/pg/deposits/${depositId}/pay`,
         method: "POST",
         data: payload,
+        headers: buildIdempotencyHeaders(idempotencyKey),
+        timeout: PAYMENT_TIMEOUT_MS,
       }),
       invalidatesTags: (_result, _error, { depositId }) => [
         { type: "deposits", id: depositId },
@@ -146,12 +156,14 @@ export const residozApi = createApi({
     // 4. Refund deposit mutation
     refundDeposit: builder.mutation<
       ApiResponse<DepositRecord>,
-      { depositId: string; payload: ProcessDepositRefundDTO }
+      { depositId: string; payload: ProcessDepositRefundDTO; idempotencyKey?: string }
     >({
-      query: ({ depositId, payload }) => ({
+      query: ({ depositId, payload, idempotencyKey }) => ({
         url: `/api/pg/deposits/${depositId}/refund`,
         method: "POST",
         data: payload,
+        headers: buildIdempotencyHeaders(idempotencyKey),
+        timeout: PAYMENT_TIMEOUT_MS,
       }),
       invalidatesTags: ["deposits", "beds"],
       onQueryStarted: invalidateDashboardAndPropertyCaches,
@@ -274,6 +286,20 @@ export const residozApi = createApi({
         }
         return ["beds", "deposits"];
       },
+      onQueryStarted: invalidateDashboardAndPropertyCaches,
+    }),
+
+    // 13b. Transfer Bed (within same PG or across PGs in same tenant)
+    transferBed: builder.mutation<
+      ApiResponse<TransferBedResponseData>,
+      { bedId: string; payload: TransferBedDTO }
+    >({
+      query: ({ bedId, payload }) => ({
+        url: `/api/pg/beds/${bedId}/transfer`,
+        method: "POST",
+        data: payload,
+      }),
+      invalidatesTags: ["beds", "deposits"],
       onQueryStarted: invalidateDashboardAndPropertyCaches,
     }),
 
@@ -462,6 +488,7 @@ export const {
   useDeleteBedMutation,
   useAllocateBedMutation,
   useReleaseBedMutation,
+  useTransferBedMutation,
   useGetListingsQuery,
   useGetListingByIdQuery,
   useApproveListingMutation,

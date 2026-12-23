@@ -19,6 +19,7 @@ import { getPaymentTransactionsAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { formatDueDate } from "../../../utils/dateUtils";
 import { formatPhoneDisplay } from "../../../utils/phoneUtils";
+import { formatMonthPeriodLabel } from "./RentBillStatusBadge";
 
 interface PaymentHistoryTabProps {
   properties: Property[];
@@ -90,7 +91,11 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
       "Resident";
 
     const billObj = typeof p.billId === "object" ? p.billId : null;
-    const billLabel = billObj?.billNumber || billObj?.monthPeriod || "Rent Bill";
+    const billLabel = billObj?.billNumber
+      ? `${billObj.billNumber}${billObj.monthPeriod ? ` (${formatMonthPeriodLabel(billObj.monthPeriod)})` : ""}`
+      : billObj?.monthPeriod
+        ? formatMonthPeriodLabel(billObj.monthPeriod)
+        : "Rent Bill";
 
     const propObj = typeof p.propertyId === "object" ? p.propertyId : null;
     const propName = propObj?.name || "";
@@ -220,9 +225,11 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
               const name = r.profile
                 ? `${r.profile.firstName} ${r.profile.lastName}`.trim()
                 : formatPhoneDisplay(r.mobile);
+              const roomNum = r.currentAllocation?.room?.roomNumber;
               return (
                 <option key={r._id} value={r._id}>
                   {name}
+                  {roomNum ? ` — Rm ${roomNum}` : ""} ({formatPhoneDisplay(r.mobile)})
                 </option>
               );
             })}
@@ -336,7 +343,13 @@ export const PaymentHistoryTab: React.FC<PaymentHistoryTabProps> = ({
                                 : "bg-amber-50 text-amber-700 border-amber-200"
                           }`}
                         >
-                          {p.status}
+                          {p.status === "COMPLETED"
+                            ? "Completed"
+                            : p.status === "REVERSED"
+                              ? "Reversed"
+                              : p.status === "FAILED"
+                                ? "Failed"
+                                : "Pending"}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">

@@ -7,11 +7,10 @@ import {
   Receipt,
   Download,
   AlertTriangle,
-  Clock,
-  CheckCircle2,
   FileCheck2,
   Loader2,
   Eye,
+  RotateCcw,
 } from "lucide-react";
 import type { RentBill, PaymentTransaction } from "../../../types/rent.types";
 import { getRentBillByIdAPI, downloadReceiptPdfAPI } from "../rentsAPI";
@@ -20,6 +19,10 @@ import { showErrorAlert, showToastSuccess } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
 import { formatDueDate } from "../../../utils/dateUtils";
 import { formatPhoneDisplay } from "../../../utils/phoneUtils";
+import {
+  RentBillStatusBadge,
+  formatMonthPeriodLabel,
+} from "./RentBillStatusBadge";
 
 interface BillDetailsModalProps {
   isOpen: boolean;
@@ -40,6 +43,7 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
   onOpenRecordPayment,
   onOpenAdjustModal,
   onOpenReceiptModal,
+  onOpenCancelPayment,
 }) => {
   const [bill, setBill] = useState<RentBill | null>(initialBill || null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -140,35 +144,6 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
     bill?.outstandingAmount ??
     Math.max(0, (bill?.totalAmount || 0) - (bill?.paidAmount || 0));
 
-  const getStatusBadge = (status?: string) => {
-    if (status === "PAID") {
-      return (
-        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-          <CheckCircle2 size={12} /> PAID IN FULL
-        </span>
-      );
-    }
-    if (status === "PARTIALLY_PAID") {
-      return (
-        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
-          <Clock size={12} /> PARTIALLY PAID
-        </span>
-      );
-    }
-    if (status === "OVERDUE") {
-      return (
-        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200 animate-pulse">
-          <AlertTriangle size={12} /> OVERDUE
-        </span>
-      );
-    }
-    return (
-      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
-        <Clock size={12} /> PENDING
-      </span>
-    );
-  };
-
   const handleDownloadPdfReceipt = async (identifier: string) => {
     setDownloadingReceiptId(identifier);
     try {
@@ -253,14 +228,19 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                   Bill #{bill.billNumber || bill._id.slice(-8).toUpperCase()}
                 </h1>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Month Period:{" "}
-                  <strong className="text-slate-800 font-mono font-bold">
-                    {bill.monthPeriod}
+                  Billing Month:{" "}
+                  <strong className="text-slate-800 font-bold">
+                    {formatMonthPeriodLabel(bill.monthPeriod)}
                   </strong>
                 </p>
               </div>
               <div className="sm:text-right">
-                <div className="mb-1">{getStatusBadge(bill.status)}</div>
+                <div className="mb-1">
+                  <RentBillStatusBadge
+                    status={bill.status}
+                    isOverdue={bill.isOverdue}
+                  />
+                </div>
                 <p className="text-xs text-slate-500">
                   Due Date:{" "}
                   <strong className="text-slate-800">
@@ -475,9 +455,9 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                           </div>
                         </div>
 
-                        {/* Receipt Actions */}
+                        {/* Receipt & Reversal Actions */}
                         {!isReversed && (
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5 flex-wrap justify-end">
                             {onOpenReceiptModal && (
                               <button
                                 type="button"
@@ -496,7 +476,7 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                               type="button"
                               onClick={() => handleDownloadPdfReceipt(receiptIdentifier)}
                               disabled={downloadingReceiptId === receiptIdentifier}
-                              className="px-3 py-1.5 rounded-xl border border-[#28513D] text-[#28513D] hover:bg-[#28513D]/10 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                              className="px-2.5 py-1.5 rounded-xl border border-[#28513D] text-[#28513D] hover:bg-[#28513D]/10 text-xs font-bold flex items-center gap-1 transition cursor-pointer"
                               title="Download official branded A4 PDF receipt"
                             >
                               {downloadingReceiptId === receiptIdentifier ? (
@@ -504,8 +484,26 @@ export const BillDetailsModal: React.FC<BillDetailsModalProps> = ({
                               ) : (
                                 <Download size={13} />
                               )}
-                              <span>PDF Receipt</span>
+                              <span>PDF</span>
                             </button>
+                            {onOpenCancelPayment && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onClose();
+                                  onOpenCancelPayment(
+                                    pmt._id,
+                                    pmt.amount || 0,
+                                    pmt.referenceNumber,
+                                  );
+                                }}
+                                className="px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+                                title="Reverse this payment entry"
+                              >
+                                <RotateCcw size={12} />
+                                <span>Reverse</span>
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>

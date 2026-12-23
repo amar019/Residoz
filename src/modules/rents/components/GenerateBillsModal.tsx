@@ -118,8 +118,8 @@ export const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Generate Monthly Rent Bills"
-      subtitle="Auto-calculate dues and issue invoices for active residents"
+      title="Generate Missing Rent Bills"
+      subtitle="Catch-up tool for any active beds not yet invoiced this month"
       icon={FileCheck2}
       maxWidth="max-w-lg"
       preventClose={isSubmitting}
@@ -129,9 +129,9 @@ export const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({
         <div className="p-3.5 bg-[#F5F1E8] border border-[#D9DED7] rounded-2xl flex items-start gap-3">
           <ShieldCheck className="text-[#28513D] shrink-0 mt-0.5" size={18} />
           <div className="text-xs text-slate-800 space-y-1">
-            <p className="font-bold text-[#17251D]">Automated Bed Financials & Duplicate Protection</p>
+            <p className="font-bold text-[#17251D]">Bills Auto-Generate on Each Bed&apos;s Due Day</p>
             <p className="text-slate-600 leading-relaxed">
-              Rent, maintenance, and due dates are automatically drawn from occupied bed agreement terms. Residents who already have an invoice for this period are safely protected against duplicate billing.
+              Use this only if you need to generate missing bills early or catch up after onboarding. Existing invoices for this period are safely skipped to prevent duplicates.
             </p>
           </div>
         </div>
@@ -283,7 +283,7 @@ export const GenerateBillsModal: React.FC<GenerateBillsModalProps> = ({
             ) : (
               <>
                 <FileCheck2 size={15} />
-                Run Generation
+                Generate Missing Bills
               </>
             )}
           </button>

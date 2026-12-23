@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   ArrowUpRight,
   UserCheck,
+  ArrowLeftRight,
 } from "lucide-react";
 import type { Bed } from "../../../types/roomBed.types";
 import type { PgResidentUser } from "../../../types/management.types";
@@ -37,6 +38,7 @@ interface SelectedBedSummaryPanelProps {
   occupantDetails?: OccupantDetails | null;
   onProceedToResident: () => void;
   onOpenReleaseModal: (bed: Bed) => void;
+  onOpenTransferModal?: (bed: Bed) => void;
 }
 
 const getOrdinalSuffix = (day?: number | string | null): string => {
@@ -72,6 +74,7 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
   occupantDetails,
   onProceedToResident,
   onOpenReleaseModal,
+  onOpenTransferModal,
 }) => {
   const navigate = useNavigate();
 
@@ -353,14 +356,26 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
       {/* Dynamic Context-Aware Action Button */}
       <div className="pt-2">
         {isOccupied ? (
-          <button
-            type="button"
-            onClick={() => onOpenReleaseModal(selectedBed!)}
-            className="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-rose-50 hover:bg-rose-100 active:bg-rose-200 text-rose-700 border border-rose-300 shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99]"
-          >
-            <UserMinus size={15} className="text-rose-600" />
-            <span>Release Bed (End Allocation)</span>
-          </button>
+          <div className="space-y-2">
+            {onOpenTransferModal && (
+              <button
+                type="button"
+                onClick={() => onOpenTransferModal(selectedBed!)}
+                className="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-[#28513D] hover:bg-[#19382A] text-white shadow-md shadow-[#28513D]/20 flex items-center justify-center gap-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99]"
+              >
+                <ArrowLeftRight size={15} />
+                <span>Transfer Bed (Room / PG)</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onOpenReleaseModal(selectedBed!)}
+              className="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-rose-50 hover:bg-rose-100 active:bg-rose-200 text-rose-700 border border-rose-300 shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99]"
+            >
+              <UserMinus size={15} className="text-rose-600" />
+              <span>Release Bed (End Allocation)</span>
+            </button>
+          </div>
         ) : isAvailable ? (
           <button
             type="button"

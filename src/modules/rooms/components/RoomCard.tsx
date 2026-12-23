@@ -9,6 +9,7 @@ import {
   History,
   UserCheck,
   UserMinus,
+  ArrowLeftRight,
   SlidersHorizontal,
   Sparkles,
   Wifi,
@@ -28,6 +29,7 @@ interface RoomCardProps {
   getBedOccupantName: (bed: Bed) => string | null;
   onAllocateBed: (bed: Bed) => void;
   onReleaseBed: (bed: Bed) => void;
+  onTransferBed?: (bed: Bed) => void;
   onUpdateBedStatus: (bed: Bed) => void;
   onEditBed?: (bed: Bed) => void;
   onDeleteBed?: (bed: Bed) => void;
@@ -48,6 +50,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
   getBedOccupantName,
   onAllocateBed,
   onReleaseBed,
+  onTransferBed,
   onUpdateBedStatus,
   onEditBed,
   onDeleteBed,
@@ -453,15 +456,28 @@ export const RoomCard: React.FC<RoomCardProps> = ({
                     )}
 
                     {isOccupied && (
-                      <button
-                        type="button"
-                        onClick={() => onReleaseBed(bed)}
-                        title="Release Bed"
-                        className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-[11px] flex items-center gap-1 transition cursor-pointer shrink-0"
-                      >
-                        <UserMinus size={12} />
-                        <span>Release</span>
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {onTransferBed && (
+                          <button
+                            type="button"
+                            onClick={() => onTransferBed(bed)}
+                            title="Transfer Bed (Same PG or Cross-PG)"
+                            className="px-2 py-1 rounded-lg bg-[#E8EEE7] hover:bg-[#DCE6DE] text-[#19382A] border border-[#C5D3C7] font-semibold text-[11px] flex items-center gap-1 transition cursor-pointer shrink-0"
+                          >
+                            <ArrowLeftRight size={12} />
+                            <span>Transfer</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => onReleaseBed(bed)}
+                          title="Release Bed"
+                          className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-[11px] flex items-center gap-1 transition cursor-pointer shrink-0"
+                        >
+                          <UserMinus size={12} />
+                          <span>Release</span>
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>

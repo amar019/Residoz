@@ -15,7 +15,17 @@ import { getPaymentReceiptAPI, downloadReceiptPdfAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showErrorAlert, showToastSuccess } from "../../../lib/sweetalert";
 import { Modal } from "../../../components/common/Modal";
+import { WhatsAppIcon } from "../../../components/common/WhatsAppIcon";
 import { formatPhoneDisplay } from "../../../utils/phoneUtils";
+import {
+  buildWhatsAppChatUrl,
+  openWhatsAppShareLink,
+} from "../../../utils/whatsappShare";
+import {
+  buildReceiptWhatsAppMessage,
+  extractReceiptDownloadUrl,
+  formatMonthPeriodLabel,
+} from "./RentBillStatusBadge";
 
 interface ReceiptModalProps {
   isOpen: boolean;
@@ -136,9 +146,73 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     formatPhoneDisplay(receipt?.resident?.mobile) ||
     (typeof receipt?.userId === "object" ? formatPhoneDisplay(receipt.userId?.mobile) || "—" : "—");
 
+  const rawResidentPhone =
+    receipt?.resident?.mobile ||
+    (typeof receipt?.userId === "object" ? receipt.userId?.mobile : undefined);
+
   const propertyName =
     receipt?.property?.name ||
     (typeof receipt?.propertyId === "object" ? receipt.propertyId?.name : "PG Property");
+
+  const receiptMonthPeriod =
+    typeof receipt?.billId === "object"
+      ? receipt.billId.monthPeriod
+      : typeof (receipt as any)?.bill === "object"
+        ? (receipt as any).bill.monthPeriod
+        : undefined;
+
+  const receiptRemainingBalance =
+    typeof receipt?.billId === "object"
+      ? receipt.billId.outstandingAmount
+      : typeof (receipt as any)?.bill === "object"
+        ? (receipt as any).bill.outstandingAmount ?? (receipt as any).bill.remainingBalance
+        : undefined;
+
+  const handleShareWhatsApp = () => {
+    if (!receipt || !rawResidentPhone) {
+      showErrorAlert(
+        "Resident Phone Unavailable",
+        "No registered mobile number was found on this receipt to share via WhatsApp.",
+      );
+      return;
+    }
+
+    const receiptCode =
+      receipt.receiptNumber || receipt._id.slice(-8).toUpperCase();
+    const downloadUrl = extractReceiptDownloadUrl(receipt);
+    const paymentDateLabel = receipt.paymentDate
+      ? new Date(receipt.paymentDate).toLocaleDateString("en-IN")
+      : receipt.createdAt
+        ? new Date(receipt.createdAt).toLocaleDateString("en-IN")
+        : "";
+
+    const msg = buildReceiptWhatsAppMessage({
+      residentName,
+      propertyName,
+      receiptCode,
+      monthPeriod: receiptMonthPeriod,
+      amountPaid: receipt.amount || 0,
+      paymentMethod: receipt.paymentMethod,
+      referenceNumber: receipt.referenceNumber,
+      paymentDate: paymentDateLabel,
+      remainingBalance:
+        typeof receiptRemainingBalance === "number"
+          ? receiptRemainingBalance
+          : undefined,
+      downloadUrl,
+    });
+
+    const whatsappUrl = buildWhatsAppChatUrl(rawResidentPhone, msg);
+    if (!whatsappUrl) {
+      showErrorAlert(
+        "Invalid Phone Number",
+        "The resident's registered mobile number is invalid for WhatsApp.",
+      );
+      return;
+    }
+
+    openWhatsAppShareLink(whatsappUrl);
+  };
 
   const paymentIdStr =
     typeof receipt?.paymentId === "object"
@@ -175,26 +249,38 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   );
 
   const modalFooter = (
-    <div className="w-full flex items-center justify-between print:hidden">
+    <div className="w-full flex items-center justify-between gap-2 flex-wrap print:hidden">
       {!isReversed && receipt && onOpenCancelModal ? (
         <button
           onClick={() => {
             onClose();
             onOpenCancelModal(paymentIdStr || "", receipt.amount, receipt.referenceNumber);
           }}
-          className="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+          className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
         >
-          <RotateCcw size={14} /> Cancel / Reverse Payment
+          <RotateCcw size={14} /> Reverse Payment
         </button>
       ) : (
         <div />
       )}
-      <button
-        onClick={onClose}
-        className="px-5 py-2 rounded-xl border border-[#D9DED7] text-slate-700 hover:bg-[#F5F1E8] text-xs font-semibold transition cursor-pointer"
-      >
-        Close
-      </button>
+      <div className="flex items-center gap-2 ml-auto">
+        {!isReversed && receipt && rawResidentPhone && (
+          <button
+            type="button"
+            onClick={handleShareWhatsApp}
+            className="px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+          >
+            <WhatsAppIcon size={14} />
+            <span>Send on WhatsApp</span>
+          </button>
+        )}
+        <button
+          onClick={onClose}
+          className="px-4 py-2 rounded-xl border border-[#D9DED7] text-slate-700 hover:bg-[#F5F1E8] text-xs font-semibold transition cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
     </div>
   );
 
@@ -312,12 +398,8 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <div>
                     <span className="text-slate-500 text-[11px]">Period:</span>
-                    <p className="font-bold font-mono text-slate-900">
-                      {typeof receipt.billId === "object"
-                        ? receipt.billId.monthPeriod
-                        : typeof (receipt as any).bill === "object"
-                        ? (receipt as any).bill.monthPeriod
-                        : "—"}
+                    <p className="font-bold text-slate-900">
+                      {formatMonthPeriodLabel(receiptMonthPeriod)}
                     </p>
                   </div>
                   <div>

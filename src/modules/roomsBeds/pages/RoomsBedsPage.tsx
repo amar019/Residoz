@@ -55,6 +55,7 @@ import { CreateBedModal } from "../../beds/components/CreateBedModal";
 import { EditBedModal } from "../../beds/components/EditBedModal";
 import { UpdateBedStatusModal } from "../../beds/components/UpdateBedStatusModal";
 import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";
+import { TransferBedModal } from "../../beds/components/TransferBedModal";
 import { DepositRefundModal } from "../../deposits/components/DepositRefundModal";
 import type { DepositRecord } from "../../../types/deposit.types";
 import { RoomCard } from "../../rooms/components/RoomCard";
@@ -204,6 +205,9 @@ export const RoomsBedsPage: React.FC = () => {
 
   const [isReleaseBedOpen, setIsReleaseBedOpen] = useState(false);
   const [activeBedToRelease, setActiveBedToRelease] = useState<Bed | null>(null);
+
+  const [isTransferBedOpen, setIsTransferBedOpen] = useState(false);
+  const [activeBedToTransfer, setActiveBedToTransfer] = useState<Bed | null>(null);
 
   // Deposit refund modal states for Scenario A
   const [isDepositRefundModalOpen, setIsDepositRefundModalOpen] = useState(false);
@@ -942,6 +946,10 @@ export const RoomsBedsPage: React.FC = () => {
                         onReleaseBed={(bed) => {
                           handleInitiateBedRelease(bed);
                         }}
+                        onTransferBed={(bed) => {
+                          setActiveBedToTransfer(bed);
+                          setIsTransferBedOpen(true);
+                        }}
                         onUpdateBedStatus={(bed) => {
                           setActiveBedForStatus(bed);
                           setIsUpdateBedStatusOpen(true);
@@ -1017,6 +1025,10 @@ export const RoomsBedsPage: React.FC = () => {
                     onAllocateBed={(bed) => navigate(`/bed-allocation?bedId=${bed._id}`)}
                     onReleaseBed={(bed) => {
                       handleInitiateBedRelease(bed);
+                    }}
+                    onTransferBed={(bed) => {
+                      setActiveBedToTransfer(bed);
+                      setIsTransferBedOpen(true);
                     }}
                     onUpdateBedStatus={(bed) => {
                       setActiveBedForStatus(bed);
@@ -1140,6 +1152,24 @@ export const RoomsBedsPage: React.FC = () => {
             handleInitiateBedRelease(activeBedToRelease);
           }
         }}
+      />
+
+      <TransferBedModal
+        key={activeBedToTransfer?._id ?? "rooms-transfer-closed"}
+        isOpen={isTransferBedOpen}
+        onClose={() => {
+          setIsTransferBedOpen(false);
+          setActiveBedToTransfer(null);
+        }}
+        sourceBed={activeBedToTransfer}
+        occupantName={
+          activeBedToTransfer ? getBedOccupantName(activeBedToTransfer) || undefined : undefined
+        }
+        properties={properties}
+        buildings={buildings}
+        floors={floors}
+        rooms={rooms}
+        onSuccess={loadRoomsAndBeds}
       />
 
       {/* Deposit Refund & Move-Out Settlement Modal (Scenario A) */}

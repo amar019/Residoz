@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Receipt,
   Plus,
@@ -37,6 +37,7 @@ import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
 import {
   getRentBillsAPI,
   getRentBillByIdAPI,
+  getRentRemindersAPI,
 } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showErrorAlert } from "../../../lib/sweetalert";
@@ -53,6 +54,11 @@ import { CancelPaymentModal } from "../components/CancelPaymentModal";
 import { ResidentDuesTab } from "../components/ResidentDuesTab";
 import { PaymentHistoryTab } from "../components/PaymentHistoryTab";
 import { ResidentPayModal } from "../components/ResidentPayModal";
+import {
+  RentBillStatusBadge,
+  formatMonthPeriodLabel,
+  getRentBillSortRank,
+} from "../components/RentBillStatusBadge";
 
 type RentTab = "bills" | "by-resident" | "payments" | "reminders";
 
@@ -67,6 +73,7 @@ export const RentManagementPage: React.FC = () => {
       : "bills",
   );
   const [refreshTick, setRefreshTick] = useState<number>(0);
+  const [overdueRemindersList, setOverdueRemindersList] = useState<Array<{ property?: { _id?: string } }>>([]);
 
   // Catalogs
   const [properties, setProperties] = useState<Property[]>([]);
@@ -196,6 +203,33 @@ export const RentManagementPage: React.FC = () => {
     }
   }, [loadBills, activeTab]);
 
+  // Fetch true overdue reminders count independent of active Bills filters
+  useEffect(() => {
+    let isMounted = true;
+    const fetchOverdueCount = async () => {
+      try {
+        const res = await getRentRemindersAPI();
+        if (isMounted && res.success && Array.isArray(res.data)) {
+          setOverdueRemindersList(res.data);
+        }
+      } catch {
+        // Non-blocking badge fetch; reminders tab surfaces errors directly
+      }
+    };
+    fetchOverdueCount();
+    return () => {
+      isMounted = false;
+    };
+  }, [refreshTick]);
+
+  const realOverdueCount = useMemo(() => {
+    if (!selectedPropertyId) return overdueRemindersList.length;
+    return overdueRemindersList.filter((item) => {
+      const propId = item.property?._id;
+      return !propId || propId === selectedPropertyId;
+    }).length;
+  }, [overdueRemindersList, selectedPropertyId]);
+
   // Auto-open Record Payment modal if redirected from bed allocation or URL action
   useEffect(() => {
     const action = searchParams.get("action");
@@ -236,30 +270,40 @@ export const RentManagementPage: React.FC = () => {
     setSearchParams(newParams, { replace: true });
   };
 
-  // Filter bills client-side by search query (resident name, mobile, billNumber, roomNumber)
+  // Filter bills client-side by search query and sort unpaid/overdue first
   const filteredBills = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    if (!q) return bills;
+    const list = !q
+      ? [...bills]
+      : bills.filter((b) => {
+          const resName =
+            typeof b.userId === "object" && b.userId?.profile
+              ? `${b.userId.profile.firstName || ""} ${b.userId.profile.lastName || ""}`.toLowerCase()
+              : (b.residentFullName || b.residentName || "").toLowerCase();
+          const mobile = typeof b.userId === "object" ? b.userId?.mobile?.toLowerCase() || "" : "";
+          const billNum = b.billNumber ? b.billNumber.toLowerCase() : "";
+          const roomNum = typeof b.roomId === "object" ? b.roomId?.roomNumber?.toLowerCase() || "" : "";
+          const bedNum = typeof b.bedId === "object" ? b.bedId?.bedNumber?.toLowerCase() || "" : "";
+          const propName = typeof b.propertyId === "object" ? b.propertyId?.name?.toLowerCase() || "" : "";
 
-    return bills.filter((b) => {
-      const resName =
-        typeof b.userId === "object" && b.userId?.profile
-          ? `${b.userId.profile.firstName || ""} ${b.userId.profile.lastName || ""}`.toLowerCase()
-          : (b.residentFullName || b.residentName || "").toLowerCase();
-      const mobile = typeof b.userId === "object" ? b.userId?.mobile?.toLowerCase() || "" : "";
-      const billNum = b.billNumber ? b.billNumber.toLowerCase() : "";
-      const roomNum = typeof b.roomId === "object" ? b.roomId?.roomNumber?.toLowerCase() || "" : "";
-      const bedNum = typeof b.bedId === "object" ? b.bedId?.bedNumber?.toLowerCase() || "" : "";
-      const propName = typeof b.propertyId === "object" ? b.propertyId?.name?.toLowerCase() || "" : "";
+          return (
+            resName.includes(q) ||
+            mobile.includes(q) ||
+            billNum.includes(q) ||
+            roomNum.includes(q) ||
+            bedNum.includes(q) ||
+            propName.includes(q)
+          );
+        });
 
-      return (
-        resName.includes(q) ||
-        mobile.includes(q) ||
-        billNum.includes(q) ||
-        roomNum.includes(q) ||
-        bedNum.includes(q) ||
-        propName.includes(q)
-      );
+    return list.sort((a, b) => {
+      const balA = a.balanceAmount ?? a.outstandingAmount ?? Math.max(0, (a.totalAmount || 0) - (a.paidAmount || 0));
+      const balB = b.balanceAmount ?? b.outstandingAmount ?? Math.max(0, (b.totalAmount || 0) - (b.paidAmount || 0));
+      const rankDiff =
+        getRentBillSortRank(a.status, a.isOverdue, balA) -
+        getRentBillSortRank(b.status, b.isOverdue, balB);
+      if (rankDiff !== 0) return rankDiff;
+      return balB - balA;
     });
   }, [bills, searchQuery]);
 
@@ -728,36 +772,55 @@ export const RentManagementPage: React.FC = () => {
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-lg sm:text-xl font-black text-[#17251D] tracking-tight leading-none">
-                  Rent & Invoices
+                  Rent &amp; Collections
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EAF4EF] text-[#28513D] border border-[#C5DCCE]">
-                  {monthPeriod ? `Period: ${monthPeriod}` : "All Cycles"}
+                  {monthPeriod ? formatMonthPeriodLabel(monthPeriod) : "All Months"}
                 </span>
               </div>
               <p className="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5 truncate">
-                Manage monthly rent, payments and outstanding balances.
+                Track rent dues, collect payments, and send WhatsApp receipts.
               </p>
             </div>
           </div>
 
-          {/* Right Header Actions */}
+          {/* Right Header Actions (Global Property Switcher + Deposits + Fallback Bill Gen) */}
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
-            <a
-              href="/deposits"
-              className="h-9 px-3 rounded-xl border border-[#EDE8DA] bg-[#F5F1E8] hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+            <select
+              aria-label="Filter all rent views by property"
+              value={selectedPropertyId}
+              onChange={(e) => {
+                setSelectedPropertyId(e.target.value);
+                updateUrlParams("propertyId", e.target.value);
+              }}
+              className="h-9 px-3 rounded-xl border border-[#D9DED7] bg-white text-xs font-bold text-[#17251D] focus:outline-none focus:border-[#28513D] shadow-2xs max-w-[190px]"
+            >
+              <option value="">All PGs ({properties.length})</option>
+              {properties.map((p) => (
+                <option key={p._id} value={p._id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+
+            <Link
+              to="/deposits"
+              className="h-9 px-3 rounded-xl border border-[#EDE8DA] bg-[#F5F1E8] hover:bg-[#EDE8DA] text-slate-700 hover:text-[#28513D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
             >
               <ShieldCheck size={14} className="text-[#28513D]" />
               <span className="hidden sm:inline">Security Deposits</span>
               <span className="sm:hidden">Deposits</span>
-            </a>
+            </Link>
 
             <button
               type="button"
               onClick={() => setIsGenerateModalOpen(true)}
-              className="h-9 px-3.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-1.5 transition cursor-pointer shrink-0"
+              title="Monthly bills auto-generate on each bed's due day. Use this to generate any missing bills."
+              className="h-9 px-3 rounded-xl border border-[#28513D]/30 bg-white hover:bg-[#EAF4EF] text-[#28513D] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-2xs"
             >
-              <Plus size={15} />
-              <span>Generate Monthly Bills</span>
+              <Plus size={14} />
+              <span className="hidden md:inline">Generate Missing Bills</span>
+              <span className="md:hidden">Generate</span>
             </button>
           </div>
         </div>
@@ -776,7 +839,7 @@ export const RentManagementPage: React.FC = () => {
               }`}
           >
             <Receipt size={14} />
-            <span>Rent Invoices & Bills</span>
+            <span>Monthly Bills</span>
             <span
               className={`px-1.5 py-0.2 rounded-full text-[10px] ${activeTab === "bills" ? "bg-white/20 text-white font-black" : "bg-[#F5F1E8] text-slate-700 border border-[#EDE8DA]"
                 }`}
@@ -797,7 +860,7 @@ export const RentManagementPage: React.FC = () => {
               }`}
           >
             <Users size={14} />
-            <span>By Resident (Dues)</span>
+            <span>Total Dues</span>
           </button>
 
           <button
@@ -812,7 +875,7 @@ export const RentManagementPage: React.FC = () => {
               }`}
           >
             <History size={14} />
-            <span>Payment History</span>
+            <span>Payments &amp; Receipts</span>
           </button>
 
           <button
@@ -827,28 +890,53 @@ export const RentManagementPage: React.FC = () => {
               }`}
           >
             <Bell size={14} className={activeTab === "reminders" ? "text-white" : "text-[#28513D]"} />
-            <span>Overdue Reminders Tracker</span>
-            {stats.overdueCount > 0 && (
+            <span>Overdue Follow-up</span>
+            {realOverdueCount > 0 && (
               <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-rose-500 text-white font-black animate-pulse">
-                {stats.overdueCount}
+                {realOverdueCount}
               </span>
             )}
           </button>
         </div>
       </div>
 
-      {/* 2. Four Compact Clickable Metric Cards (Visible on Bills Tab) */}
+      {/* 2. Collection Progress Strip + Clickable Metric Cards (Visible on Bills Tab) */}
       {activeTab === "bills" && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {/* Card 1: Total Invoiced */}
+        <div className="space-y-3">
+          {stats.totalInvoiced > 0 && (
+            <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+              <div className="flex items-center justify-between gap-2 text-xs mb-2 flex-wrap">
+                <span className="font-bold text-[#17251D]">
+                  ₹{stats.totalCollected.toLocaleString("en-IN")}{" "}
+                  <span className="font-medium text-slate-500">
+                    collected of ₹{stats.totalInvoiced.toLocaleString("en-IN")}
+                  </span>
+                </span>
+                <span className="font-black text-[#28513D] font-mono">
+                  {stats.collectionRate}% collected
+                </span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-[#F5F1E8] overflow-hidden border border-[#EDE8DA]/80">
+                <div
+                  className="h-full rounded-full bg-[#28513D] transition-all duration-300"
+                  style={{ width: `${Math.min(100, Math.max(0, stats.collectionRate))}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {/* Card 1: Total Billed */}
           <div
             onClick={() => {
               setStatusFilter("ALL");
               setIsOverdueOnly(false);
+              setUnpaidOnly(false);
               updateUrlParams("status", "ALL");
               updateUrlParams("isOverdue", "");
+              updateUrlParams("unpaidOnly", "");
             }}
-            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${statusFilter === "ALL" && !isOverdueOnly
+            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${statusFilter === "ALL" && !isOverdueOnly && !unpaidOnly
               ? "bg-white border-[#28513D] ring-1 ring-[#28513D]/15"
               : "bg-white border-[#EDE8DA] hover:border-slate-300"
               }`}
@@ -856,7 +944,7 @@ export const RentManagementPage: React.FC = () => {
           >
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                Total Invoiced
+                Total Billed
               </span>
               <Receipt size={14} className="text-slate-400" />
             </div>
@@ -864,7 +952,7 @@ export const RentManagementPage: React.FC = () => {
               ₹{stats.totalInvoiced.toLocaleString("en-IN")}
             </p>
             <p className="text-[11px] text-slate-500 mt-0.5 truncate">
-              {stats.billsCount} invoices generated
+              {stats.billsCount} bill(s) this view
             </p>
           </div>
 
@@ -873,8 +961,10 @@ export const RentManagementPage: React.FC = () => {
             onClick={() => {
               setStatusFilter("PAID");
               setIsOverdueOnly(false);
+              setUnpaidOnly(false);
               updateUrlParams("status", "PAID");
               updateUrlParams("isOverdue", "");
+              updateUrlParams("unpaidOnly", "");
             }}
             className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${statusFilter === "PAID"
               ? "bg-emerald-50/70 border-emerald-500 ring-1 ring-emerald-500/20"
@@ -884,7 +974,7 @@ export const RentManagementPage: React.FC = () => {
           >
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">
-                Total Collected
+                Collected
               </span>
               <CheckCircle2 size={14} className="text-emerald-600" />
             </div>
@@ -892,27 +982,29 @@ export const RentManagementPage: React.FC = () => {
               ₹{stats.totalCollected.toLocaleString("en-IN")}
             </p>
             <p className="text-[11px] text-emerald-700 font-semibold mt-0.5 truncate">
-              {stats.collectionRate}% realization rate
+              {stats.collectionRate}% collected
             </p>
           </div>
 
-          {/* Card 3: Outstanding Dues */}
+          {/* Card 3: Outstanding Dues (Unpaid = Pending + Partial + Overdue) */}
           <div
             onClick={() => {
-              setStatusFilter("PENDING");
+              setStatusFilter("ALL");
               setIsOverdueOnly(false);
-              updateUrlParams("status", "PENDING");
+              setUnpaidOnly(true);
+              updateUrlParams("status", "ALL");
               updateUrlParams("isOverdue", "");
+              updateUrlParams("unpaidOnly", "true");
             }}
-            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${statusFilter === "PENDING"
+            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${unpaidOnly && !isOverdueOnly
               ? "bg-amber-50/70 border-amber-500 ring-1 ring-amber-500/20"
               : "bg-white border-[#EDE8DA] hover:border-amber-300"
               }`}
-            title="Click to filter Pending dues"
+            title="Click to view all unpaid bills (Pending, Partially Paid & Overdue)"
           >
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">
-                Outstanding Dues
+                Unpaid Dues
               </span>
               <Clock size={14} className="text-amber-600" />
             </div>
@@ -920,7 +1012,7 @@ export const RentManagementPage: React.FC = () => {
               ₹{stats.totalOutstanding.toLocaleString("en-IN")}
             </p>
             <p className="text-[11px] text-amber-700 font-semibold mt-0.5 truncate">
-              Pending & partial receivables
+              Pending, partial &amp; overdue
             </p>
           </div>
 
@@ -929,8 +1021,10 @@ export const RentManagementPage: React.FC = () => {
             onClick={() => {
               setIsOverdueOnly(true);
               setStatusFilter("OVERDUE");
+              setUnpaidOnly(false);
               updateUrlParams("isOverdue", "true");
               updateUrlParams("status", "OVERDUE");
+              updateUrlParams("unpaidOnly", "");
             }}
             className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${isOverdueOnly || statusFilter === "OVERDUE"
               ? "bg-rose-50/70 border-rose-500 ring-1 ring-rose-500/20"
@@ -943,7 +1037,7 @@ export const RentManagementPage: React.FC = () => {
                 className={`text-[10px] font-bold uppercase tracking-wider block ${stats.overdueCount > 0 ? "text-rose-700" : "text-emerald-700"
                   }`}
               >
-                Overdue Invoices
+                Overdue Bills
               </span>
               <AlertTriangle
                 size={14}
@@ -960,8 +1054,9 @@ export const RentManagementPage: React.FC = () => {
               className={`text-[11px] font-semibold mt-0.5 truncate ${stats.overdueCount > 0 ? "text-rose-700" : "text-emerald-700"
                 }`}
             >
-              {stats.overdueCount > 0 ? "Requires reminder follow-up" : "All cleared on schedule"}
+              {stats.overdueCount > 0 ? "Needs follow-up" : "All cleared on schedule"}
             </p>
+          </div>
           </div>
         </div>
       )}
@@ -971,6 +1066,9 @@ export const RentManagementPage: React.FC = () => {
         <RentRemindersTab
           onOpenDetails={handleOpenDetailsById}
           onOpenAdjust={handleOpenAdjust}
+          onOpenRecordPayment={handleOpenRecordPayment}
+          selectedPropertyId={selectedPropertyId}
+          refreshTrigger={refreshTick}
         />
       ) : activeTab === "by-resident" ? (
         <ResidentDuesTab
@@ -1418,23 +1516,11 @@ export const RentManagementPage: React.FC = () => {
 
                             {/* Status Indicator */}
                             <td className="px-4 py-3 text-center">
-                              {b.status === "PAID" ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                  <CheckCircle2 size={10} /> PAID
-                                </span>
-                              ) : b.status === "OVERDUE" || b.isOverdue ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-50 text-rose-800 border border-rose-200">
-                                  <AlertTriangle size={10} /> OVERDUE
-                                </span>
-                              ) : b.status === "PARTIAL" || b.status === "PARTIALLY_PAID" ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-800 border border-blue-200">
-                                  <Clock size={10} /> PARTIAL
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-50 text-amber-800 border border-amber-200">
-                                  <Clock size={10} /> PENDING
-                                </span>
-                              )}
+                              <RentBillStatusBadge
+                                status={b.status}
+                                isOverdue={b.isOverdue}
+                                size="xs"
+                              />
 
                               {b.overdueNotified &&
                                 b.status !== "PAID" &&
@@ -1457,8 +1543,8 @@ export const RentManagementPage: React.FC = () => {
                             {/* Actions */}
                             <td className="px-4 py-3 text-right">
                               <div className="flex items-center justify-end gap-1.5">
-                                {/* Primary Action: Collect or View Receipt */}
-                                {balance > 0 ? (
+                                {/* Primary Action: Collect */}
+                                {balance > 0 && (
                                   <button
                                     type="button"
                                     onClick={() => handleOpenRecordPayment(b)}
@@ -1468,20 +1554,23 @@ export const RentManagementPage: React.FC = () => {
                                     <CreditCard size={12} />
                                     <span>Collect</span>
                                   </button>
-                                ) : (
+                                )}
+
+                                {/* Receipt Action: Shown for both Paid AND Partially Paid bills */}
+                                {(b.paidAmount || 0) > 0 && (
                                   <button
                                     type="button"
                                     onClick={() => handleOpenReceiptForBill(b)}
                                     disabled={loadingReceiptBillId === b._id}
                                     className="h-7 px-2 rounded-lg bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#28513D] border border-[#C5DCCE] text-[11px] font-bold flex items-center gap-1 transition cursor-pointer disabled:opacity-60"
-                                    title="View receipt"
+                                    title="View, download or share receipt on WhatsApp"
                                   >
                                     {loadingReceiptBillId === b._id ? (
                                       <Loader2 size={12} className="animate-spin text-[#28513D]" />
                                     ) : (
                                       <FileCheck2 size={12} />
                                     )}
-                                    <span>{loadingReceiptBillId === b._id ? "Loading..." : "Receipt"}</span>
+                                    <span>{loadingReceiptBillId === b._id ? "..." : "Receipt"}</span>
                                   </button>
                                 )}
 
@@ -1551,7 +1640,7 @@ export const RentManagementPage: React.FC = () => {
                             <span className="font-mono font-bold text-xs text-[#17251D]">
                               #{b.billNumber || b._id.slice(-6)}
                             </span>
-                            <span className="text-[11px] text-slate-500">• {b.monthPeriod}</span>
+                            <span className="text-[11px] text-slate-500">• {formatMonthPeriodLabel(b.monthPeriod)}</span>
                             {b.dueDate && (
                               <span className="text-[11px] text-slate-500 font-medium">
                                 • Due: {formatDueDate(b.dueDate)}
@@ -1573,19 +1662,11 @@ export const RentManagementPage: React.FC = () => {
                               </span>
                             )}
 
-                            {b.status === "PAID" ? (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                PAID
-                              </span>
-                            ) : b.status === "OVERDUE" || b.isOverdue ? (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-50 text-rose-800 border border-rose-200">
-                                OVERDUE
-                              </span>
-                            ) : (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-50 text-amber-800 border border-amber-200">
-                                {b.status}
-                              </span>
-                            )}
+                            <RentBillStatusBadge
+                              status={b.status}
+                              isOverdue={b.isOverdue}
+                              size="xs"
+                            />
                           </div>
                         </div>
 
@@ -1628,30 +1709,33 @@ export const RentManagementPage: React.FC = () => {
 
                         {/* Action Toolbar */}
                         <div className="flex items-center justify-between gap-2 pt-1">
-                          {balance > 0 ? (
-                            <button
-                              type="button"
-                              onClick={() => handleOpenRecordPayment(b)}
-                              className="flex-1 h-8 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition"
-                            >
-                              <CreditCard size={13} />
-                              <span>Collect</span>
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => handleOpenReceiptForBill(b)}
-                              disabled={loadingReceiptBillId === b._id}
-                              className="flex-1 h-8 rounded-xl bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#28513D] border border-[#C5DCCE] text-xs font-bold flex items-center justify-center gap-1.5 transition disabled:opacity-60 cursor-pointer"
-                            >
-                              {loadingReceiptBillId === b._id ? (
-                                <Loader2 size={13} className="animate-spin text-[#28513D]" />
-                              ) : (
-                                <FileCheck2 size={13} />
-                              )}
-                              <span>{loadingReceiptBillId === b._id ? "Loading..." : "View Receipt"}</span>
-                            </button>
-                          )}
+                          <div className="flex items-center gap-1.5 flex-1">
+                            {balance > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenRecordPayment(b)}
+                                className="flex-1 h-9 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer"
+                              >
+                                <CreditCard size={13} />
+                                <span>Collect</span>
+                              </button>
+                            )}
+                            {(b.paidAmount || 0) > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenReceiptForBill(b)}
+                                disabled={loadingReceiptBillId === b._id}
+                                className={`${balance > 0 ? "px-3" : "flex-1"} h-9 rounded-xl bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#28513D] border border-[#C5DCCE] text-xs font-bold flex items-center justify-center gap-1.5 transition disabled:opacity-60 cursor-pointer`}
+                              >
+                                {loadingReceiptBillId === b._id ? (
+                                  <Loader2 size={13} className="animate-spin text-[#28513D]" />
+                                ) : (
+                                  <FileCheck2 size={13} />
+                                )}
+                                <span>{loadingReceiptBillId === b._id ? "..." : "Receipt"}</span>
+                              </button>
+                            )}
+                          </div>
 
                           <div className="flex items-center gap-1">
                             <button

@@ -105,32 +105,50 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
     return true;
   });
 
+  const neutralChipClass = (isOpen: boolean) =>
+    `group flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer select-none whitespace-nowrap border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28513D]/30 ${
+      isOpen
+        ? "bg-[#E6EAE3] text-[#17251D] border-[#28513D]/40"
+        : "bg-[#EFECE4] text-[#17251D] border-transparent hover:bg-[#E5E1D6] hover:border-[#D4CFC2]"
+    }`;
+
+  const roomChipClass = (isOpen: boolean) =>
+    selectedRoom
+      ? `group flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer select-none whitespace-nowrap border border-[#28513D] bg-[#28513D] hover:bg-[#19382A] text-white shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28513D]/40 focus-visible:ring-offset-1 ${
+          isOpen ? "bg-[#19382A] ring-2 ring-[#28513D]/25" : ""
+        }`
+      : neutralChipClass(isOpen);
+
   return (
-    <div
+    <nav
       ref={containerRef}
-      className="bg-[#F5F1E8] border border-[#D9DED7] rounded-2xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-2xs"
+      aria-label="Property location breadcrumb"
+      className="bg-[#FAF8F4] border border-[#E2DDD0] rounded-2xl px-3.5 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5"
     >
       {/* Breadcrumb path items */}
-      <div className="flex items-center flex-wrap gap-1.5 text-xs">
+      <div className="flex items-center flex-wrap md:flex-nowrap gap-1.5 text-xs min-w-0">
         {/* 1. Property */}
-        <div className="relative">
+        <div className="relative shrink-0">
           <button
             type="button"
+            aria-haspopup="listbox"
+            aria-expanded={openDropdown === "property"}
             onClick={() =>
               setOpenDropdown(openDropdown === "property" ? null : "property")
             }
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl font-bold transition cursor-pointer select-none ${
-              openDropdown === "property"
-                ? "bg-[#28513D] text-white shadow-xs"
-                : "text-slate-800 hover:bg-[#F5F1E8] hover:text-[#28513D]"
-            }`}
+            className={neutralChipClass(openDropdown === "property")}
             title="Switch Property"
           >
-            <PropertyIcon size={14} className={openDropdown === "property" ? "text-white" : "text-[#28513D]"} />
-            <span className="truncate max-w-[140px]">
+            <PropertyIcon size={14} className="text-[#28513D] shrink-0" />
+            <span className="truncate max-w-[130px] sm:max-w-[160px]">
               {selectedProperty ? selectedProperty.name : "Select Property"}
             </span>
-            <ChevronDown size={12} className="opacity-70" />
+            <ChevronDown
+              size={13}
+              className={`text-slate-400 group-hover:text-[#28513D] transition-transform duration-150 shrink-0 ${
+                openDropdown === "property" ? "rotate-180 text-[#28513D]" : ""
+              }`}
+            />
           </button>
 
           {openDropdown === "property" && (
@@ -154,7 +172,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition cursor-pointer ${
                         isSelected
-                          ? "bg-[#F5F1E8] text-[#28513D] font-bold"
+                          ? "bg-[#EAF4EF] text-[#28513D] font-bold"
                           : "text-slate-700 hover:bg-[#F5F1E8]"
                       }`}
                     >
@@ -175,27 +193,30 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
           )}
         </div>
 
-        <ChevronRight size={13} className="text-slate-400 shrink-0" />
+        <ChevronRight size={13} className="text-[#B8B4A8] shrink-0" aria-hidden="true" />
 
         {/* 2. Building */}
-        <div className="relative">
+        <div className="relative shrink-0">
           <button
             type="button"
+            aria-haspopup="listbox"
+            aria-expanded={openDropdown === "building"}
             onClick={() =>
               setOpenDropdown(openDropdown === "building" ? null : "building")
             }
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl font-bold transition cursor-pointer select-none ${
-              openDropdown === "building"
-                ? "bg-[#28513D] text-white shadow-xs"
-                : "text-slate-800 hover:bg-[#F5F1E8] hover:text-[#28513D]"
-            }`}
+            className={neutralChipClass(openDropdown === "building")}
             title="Switch Building"
           >
-            <Building2 size={14} className={openDropdown === "building" ? "text-white" : "text-[#28513D]"} />
-            <span className="truncate max-w-[130px]">
+            <Building2 size={14} className="text-[#28513D] shrink-0" />
+            <span className="truncate max-w-[120px] sm:max-w-[140px]">
               {selectedBuilding ? selectedBuilding.name : "Select Building"}
             </span>
-            <ChevronDown size={12} className="opacity-70" />
+            <ChevronDown
+              size={13}
+              className={`text-slate-400 group-hover:text-[#28513D] transition-transform duration-150 shrink-0 ${
+                openDropdown === "building" ? "rotate-180 text-[#28513D]" : ""
+              }`}
+            />
           </button>
 
           {openDropdown === "building" && (
@@ -218,7 +239,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition cursor-pointer ${
                         isSelected
-                          ? "bg-[#F5F1E8] text-[#28513D] font-bold"
+                          ? "bg-[#EAF4EF] text-[#28513D] font-bold"
                           : "text-slate-700 hover:bg-[#F5F1E8]"
                       }`}
                     >
@@ -232,29 +253,32 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
           )}
         </div>
 
-        <ChevronRight size={13} className="text-slate-400 shrink-0" />
+        <ChevronRight size={13} className="text-[#B8B4A8] shrink-0" aria-hidden="true" />
 
         {/* 3. Floor */}
-        <div className="relative">
+        <div className="relative shrink-0">
           <button
             type="button"
+            aria-haspopup="listbox"
+            aria-expanded={openDropdown === "floor"}
             onClick={() =>
               setOpenDropdown(openDropdown === "floor" ? null : "floor")
             }
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl font-bold transition cursor-pointer select-none ${
-              openDropdown === "floor"
-                ? "bg-[#28513D] text-white shadow-xs"
-                : "text-slate-800 hover:bg-[#F5F1E8] hover:text-[#28513D]"
-            }`}
+            className={neutralChipClass(openDropdown === "floor")}
             title="Switch Floor"
           >
-            <Layers size={14} className={openDropdown === "floor" ? "text-white" : "text-[#28513D]"} />
-            <span className="truncate max-w-[120px]">
+            <Layers size={14} className="text-[#28513D] shrink-0" />
+            <span className="truncate max-w-[110px] sm:max-w-[130px]">
               {selectedFloor
                 ? selectedFloor.name || `Floor ${selectedFloor.floorNumber}`
                 : "Select Floor"}
             </span>
-            <ChevronDown size={12} className="opacity-70" />
+            <ChevronDown
+              size={13}
+              className={`text-slate-400 group-hover:text-[#28513D] transition-transform duration-150 shrink-0 ${
+                openDropdown === "floor" ? "rotate-180 text-[#28513D]" : ""
+              }`}
+            />
           </button>
 
           {openDropdown === "floor" && (
@@ -278,7 +302,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition cursor-pointer ${
                         isSelected
-                          ? "bg-[#F5F1E8] text-[#28513D] font-bold"
+                          ? "bg-[#EAF4EF] text-[#28513D] font-bold"
                           : "text-slate-700 hover:bg-[#F5F1E8]"
                       }`}
                     >
@@ -292,31 +316,39 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
           )}
         </div>
 
-        <ChevronRight size={13} className="text-slate-400 shrink-0" />
+        <ChevronRight size={13} className="text-[#B8B4A8] shrink-0" aria-hidden="true" />
 
-        {/* 4. Room */}
-        <div className="relative">
+        {/* 4. Room (Highlighted Active Step) */}
+        <div className="relative shrink-0">
           <button
             type="button"
+            aria-haspopup="listbox"
+            aria-expanded={openDropdown === "room"}
             onClick={() =>
               setOpenDropdown(openDropdown === "room" ? null : "room")
             }
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl font-bold transition cursor-pointer select-none ${
-              openDropdown === "room"
-                ? "bg-[#28513D] text-white shadow-xs"
-                : "text-slate-800 hover:bg-[#F5F1E8] hover:text-[#28513D]"
-            }`}
+            className={roomChipClass(openDropdown === "room")}
             title="Switch Room"
           >
-            <DoorOpen size={14} className={openDropdown === "room" ? "text-white" : "text-[#28513D]"} />
-            <span className="truncate max-w-[120px]">
+            <DoorOpen
+              size={14}
+              className={`shrink-0 ${selectedRoom ? "text-white" : "text-[#28513D]"}`}
+            />
+            <span className="truncate max-w-[115px] sm:max-w-[140px]">
               {selectedRoom ? `Room ${selectedRoom.roomNumber}` : "Select Room"}
             </span>
-            <ChevronDown size={12} className="opacity-70" />
+            <ChevronDown
+              size={13}
+              className={`transition-transform duration-150 shrink-0 ${
+                selectedRoom
+                  ? "text-white/80 group-hover:text-white"
+                  : "text-slate-400 group-hover:text-[#28513D]"
+              } ${openDropdown === "room" ? "rotate-180" : ""}`}
+            />
           </button>
 
           {openDropdown === "room" && (
-            <div className="absolute left-0 top-full mt-1.5 w-56 max-h-60 overflow-y-auto bg-white border border-[#D9DED7] rounded-2xl shadow-lg z-50 py-1.5 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 sm:left-0 sm:right-auto top-full mt-1.5 w-56 max-h-60 overflow-y-auto bg-white border border-[#D9DED7] rounded-2xl shadow-lg z-50 py-1.5 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Switch Room
               </div>
@@ -335,7 +367,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left transition cursor-pointer ${
                         isSelected
-                          ? "bg-[#F5F1E8] text-[#28513D] font-bold"
+                          ? "bg-[#EAF4EF] text-[#28513D] font-bold"
                           : "text-slate-700 hover:bg-[#F5F1E8]"
                       }`}
                     >
@@ -353,29 +385,29 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
       </div>
 
       {/* Right side: Available Beds Badge */}
-      <div className="flex items-center shrink-0">
+      <div className="flex items-center shrink-0 pt-2 border-t border-[#E6E1D5] md:pt-0 md:border-t-0 md:pl-3">
         {selectedRoom ? (
           availableBedsCount > 0 ? (
-            <div className="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/90 flex items-center gap-2 font-bold text-xs shadow-2xs">
-              <BedDouble size={14} className="text-emerald-600 shrink-0" />
+            <div className="px-3.5 py-1.5 rounded-full bg-[#EAF4EF] text-[#1E563B] border border-[#B8D8C6] flex items-center gap-1.5 font-bold text-xs whitespace-nowrap">
+              <BedDouble size={14} className="text-[#28513D] shrink-0" />
               <span>
                 {availableBedsCount} {availableBedsCount === 1 ? "bed" : "beds"} available
               </span>
             </div>
           ) : (
-            <div className="px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-2 font-bold text-xs shadow-2xs">
+            <div className="px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1.5 font-bold text-xs whitespace-nowrap">
               <BedDouble size={14} className="text-rose-500 shrink-0" />
               <span>Fully occupied</span>
             </div>
           )
         ) : (
-          <div className="px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 flex items-center gap-2 font-semibold text-xs">
+          <div className="px-3.5 py-1.5 rounded-full bg-[#EFECE4] text-slate-600 border border-[#DDD8CC] flex items-center gap-1.5 font-semibold text-xs whitespace-nowrap">
             <BedDouble size={14} className="text-slate-500 shrink-0" />
             <span>Select a room</span>
           </div>
         )}
       </div>
-    </div>
+    </nav>
   );
 };
 

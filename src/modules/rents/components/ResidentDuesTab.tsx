@@ -19,6 +19,10 @@ import { getRentBillsByResidentAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { formatDueDate } from "../../../utils/dateUtils";
 import { formatPhoneDisplay } from "../../../utils/phoneUtils";
+import {
+  RentBillStatusBadge,
+  formatMonthPeriodLabel,
+} from "./RentBillStatusBadge";
 
 interface ResidentDuesTabProps {
   properties: Property[];
@@ -122,16 +126,24 @@ export const ResidentDuesTab: React.FC<ResidentDuesTabProps> = ({
 
   const filteredRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((r, idx) => {
-      const meta = getResidentMeta(r, idx);
-      return (
-        meta.name.toLowerCase().includes(q) ||
-        meta.mobile.toLowerCase().includes(q) ||
-        meta.propName.toLowerCase().includes(q) ||
-        meta.roomNum.toLowerCase().includes(q) ||
-        meta.bedNum.toLowerCase().includes(q)
-      );
+    const list = !q
+      ? [...rows]
+      : rows.filter((r, idx) => {
+          const meta = getResidentMeta(r, idx);
+          return (
+            meta.name.toLowerCase().includes(q) ||
+            meta.mobile.toLowerCase().includes(q) ||
+            meta.propName.toLowerCase().includes(q) ||
+            meta.roomNum.toLowerCase().includes(q) ||
+            meta.bedNum.toLowerCase().includes(q)
+          );
+        });
+    // Sort overdue first, then highest outstanding due
+    return list.sort((a, b) => {
+      if ((b.overdueCount || 0) !== (a.overdueCount || 0)) {
+        return (b.overdueCount || 0) - (a.overdueCount || 0);
+      }
+      return (b.totalOutstanding || 0) - (a.totalOutstanding || 0);
     });
   }, [rows, searchQuery]);
 
@@ -359,7 +371,7 @@ export const ResidentDuesTab: React.FC<ResidentDuesTabProps> = ({
                             className="px-3.5 py-1.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
                           >
                             <CreditCard size={13} />
-                            <span>Pay Lump Sum (FIFO)</span>
+                            <span>Collect Total</span>
                           </button>
                         )}
                       </div>
@@ -396,7 +408,7 @@ export const ResidentDuesTab: React.FC<ResidentDuesTabProps> = ({
                               return (
                                 <tr key={bill._id} className="hover:bg-slate-50/70">
                                   <td className="py-2 px-3 font-bold text-[#17251D]">
-                                    {bill.monthPeriod}
+                                    {formatMonthPeriodLabel(bill.monthPeriod)}
                                   </td>
                                   <td className="py-2 px-3 font-mono text-[11px] text-slate-600">
                                     {bill.billNumber || bill._id.slice(-6).toUpperCase()}
@@ -414,9 +426,11 @@ export const ResidentDuesTab: React.FC<ResidentDuesTabProps> = ({
                                     ₹{billOut.toLocaleString("en-IN")}
                                   </td>
                                   <td className="py-2 px-3">
-                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
-                                      {bill.status}
-                                    </span>
+                                    <RentBillStatusBadge
+                                      status={bill.status}
+                                      isOverdue={bill.isOverdue}
+                                      size="xs"
+                                    />
                                   </td>
                                   <td className="py-2 px-3 text-right">
                                     <div className="inline-flex items-center gap-1">

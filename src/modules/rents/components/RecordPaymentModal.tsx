@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   CreditCard,
   AlertCircle,
@@ -26,6 +26,11 @@ import {
 } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import {
+  describePaymentConflictError,
+  executeWithIdempotency,
+  generateIdempotencyKey,
+} from "../../../utils/idempotency";
+import {
   showErrorAlert,
   showToastInfo,
   showToastSuccess,
@@ -38,6 +43,11 @@ import {
   buildWhatsAppChatUrl,
   openWhatsAppShareLink,
 } from "../../../utils/whatsappShare";
+import {
+  buildReceiptWhatsAppMessage,
+  extractReceiptDownloadUrl,
+  formatMonthPeriodLabel,
+} from "./RentBillStatusBadge";
 
 interface RecordPaymentModalProps {
   isOpen: boolean;
@@ -56,8 +66,8 @@ const PAYMENT_METHODS: {
   { value: "UPI", label: "UPI (GPay / PhonePe / Paytm)", shortLabel: "UPI", icon: Smartphone },
   { value: "CASH", label: "Cash", shortLabel: "Cash", icon: Banknote },
   { value: "BANK_TRANSFER", label: "Bank Transfer (NEFT / IMPS / RTGS)", shortLabel: "Bank Transfer", icon: Landmark },
-  { value: "CARD", label: "Debit / Credit Card", shortLabel: "Card", icon: CreditCard },
   { value: "CHEQUE", label: "Cheque", shortLabel: "Cheque", icon: FileCheck2 },
+  { value: "CARD", label: "Debit / Credit Card", shortLabel: "Card", icon: CreditCard },
   { value: "NET_BANKING", label: "Net Banking", shortLabel: "Net Banking", icon: Wallet },
 ];
 
@@ -84,7 +94,10 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   const [notes, setNotes] = useState<string>("");
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [processingMessage, setProcessingMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const idempotencyKeyRef = useRef<string>("");
+  const isSubmittingRef = useRef<boolean>(false);
   const [successReceiptId, setSuccessReceiptId] = useState<string | null>(null);
   const [successReceiptObject, setSuccessReceiptObject] = useState<PaymentReceipt | null>(null);
   const [paymentResponse, setPaymentResponse] = useState<RecordPaymentResponse | null>(null);
@@ -107,6 +120,12 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
       setSuccessReceiptId(null);
       setSuccessReceiptObject(null);
       setPaymentResponse(null);
+      setProcessingMessage(null);
+      idempotencyKeyRef.current = generateIdempotencyKey();
+      isSubmittingRef.current = false;
+    } else if (!isOpen) {
+      idempotencyKeyRef.current = "";
+      isSubmittingRef.current = false;
     }
   }, [bill, isOpen, outstanding]);
 
@@ -145,6 +164,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
     setErrorMessage(null);
 
     if (numAmount <= 0) {
@@ -159,6 +179,10 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
       return;
     }
 
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current = generateIdempotencyKey();
+    }
+
     const payload: RecordPaymentDTO = {
       amount: numAmount,
       paymentMethod,
@@ -167,9 +191,25 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
       notes: notes.trim() || undefined,
     };
 
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
+    setProcessingMessage(null);
     try {
-      const res = await recordBillPaymentAPI(bill._id, payload);
+      const res = await executeWithIdempotency(
+        (key) => recordBillPaymentAPI(bill._id, payload, key),
+        {
+          key: idempotencyKeyRef.current,
+          onProcessingRetry: () => {
+            setProcessingMessage("Processing payment...");
+          },
+          onRotateKey: () => {
+            idempotencyKeyRef.current = generateIdempotencyKey();
+          },
+          onConcurrentConflict: () => {
+            onSuccess(bill._id);
+          },
+        },
+      );
       if (res.success) {
         const receiptId =
           res.data?.receiptId ||
@@ -191,10 +231,18 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
         setErrorMessage(res.message || "Failed to record payment.");
       }
     } catch (err: unknown) {
-      const msg = extractApiErrorMessage(err, "Failed to record rent payment");
-      setErrorMessage(msg);
-      showErrorAlert("Payment Failed", msg);
+      const conflict = describePaymentConflictError(err);
+      if (conflict) {
+        setErrorMessage(conflict.message);
+        showErrorAlert(conflict.title, conflict.message);
+      } else {
+        const msg = extractApiErrorMessage(err, "Failed to record rent payment");
+        setErrorMessage(msg);
+        showErrorAlert("Payment Failed", msg);
+      }
     } finally {
+      isSubmittingRef.current = false;
+      setProcessingMessage(null);
       setIsSubmitting(false);
     }
   };
@@ -230,29 +278,6 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
     successReceiptObject?.bill?.outstandingAmount ??
     successReceiptObject?.bill?.remainingBalance ??
     Math.max(0, outstanding - numAmount);
-
-  const extractReceiptDownloadUrl = (
-    receiptObj?: PaymentReceipt | null,
-    payRes?: RecordPaymentResponse | null,
-  ): string | null => {
-    const candidates = [
-      receiptObj?.pdfUrl,
-      receiptObj?.receiptPdfUrl,
-      receiptObj?.downloadUrl,
-      receiptObj?.receiptUrl,
-      receiptObj?.shareUrl,
-      receiptObj?.fileUrl,
-      payRes?.pdfUrl,
-      payRes?.receiptPdfUrl,
-      payRes?.downloadUrl,
-      payRes?.receiptUrl,
-      payRes?.shareUrl,
-    ];
-    const valid = candidates.find(
-      (u): u is string => typeof u === "string" && /^https?:\/\//i.test(u.trim()),
-    );
-    return valid ? valid.trim() : null;
-  };
 
   const handleShareOnWhatsApp = async () => {
     if (!successReceiptId) return;
@@ -346,26 +371,20 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
         );
       }
 
-      const messageLines = [
-        `Hello ${resolvedName},`,
-        "",
-        `Thank you for your rent payment at *${propertyName}*. Your official payment receipt is ready:`,
-        "",
-        `*Receipt ID:* #${receiptCode}`,
-        `*Invoice Month:* ${bill.monthPeriod}`,
-        `*Amount Paid:* ₹${resolvedAmount.toLocaleString("en-IN")}`,
-        `*Payment Method:* ${resolvedMethod}${referenceNumber.trim() ? ` (Ref: ${referenceNumber.trim()})` : ""}`,
-        `*Payment Date:* ${resolvedDate}`,
-        `*Remaining Balance:* ₹${remainingBalance.toLocaleString("en-IN")}`,
-      ];
+      const message = buildReceiptWhatsAppMessage({
+        residentName: resolvedName,
+        propertyName,
+        receiptCode,
+        monthPeriod: bill.monthPeriod,
+        amountPaid: resolvedAmount,
+        paymentMethod: resolvedMethod,
+        referenceNumber: referenceNumber.trim() || undefined,
+        paymentDate: resolvedDate,
+        remainingBalance,
+        downloadUrl,
+      });
 
-      if (downloadUrl) {
-        messageLines.push(`*Download Official PDF Receipt:* ${downloadUrl}`);
-      }
-
-      messageLines.push("", `- *${propertyName}* (Powered by Residoz)`);
-
-      const whatsappUrl = buildWhatsAppChatUrl(residentPhone, messageLines.join("\n"));
+      const whatsappUrl = buildWhatsAppChatUrl(residentPhone, message);
       if (!whatsappUrl) {
         showErrorAlert(
           "Invalid Phone Number",
@@ -390,7 +409,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={successReceiptId ? "Payment Settled & Receipt Ready" : "Collect Rent Payment"}
-      subtitle={`${bill.monthPeriod} • ${residentName}${roomNum ? ` • Rm ${roomNum}` : ""}${bedNum ? ` (${bedNum})` : ""}`}
+      subtitle={`${formatMonthPeriodLabel(bill.monthPeriod)} • ${residentName}${roomNum ? ` • Rm ${roomNum}` : ""}${bedNum ? ` (${bedNum})` : ""}`}
       icon={successReceiptId ? FileCheck2 : CreditCard}
       maxWidth="max-w-xl"
       preventClose={isSubmitting}
@@ -639,11 +658,11 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                 <span className="text-slate-500">Projected status after collection:</span>
                 {projectedRemaining === 0 ? (
                   <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                    Fully Settled (PAID)
+                    Fully Paid
                   </span>
                 ) : (
                   <span className="font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
-                    Partial • ₹{projectedRemaining.toLocaleString("en-IN")} left
+                    Partially Paid • ₹{projectedRemaining.toLocaleString("en-IN")} left
                   </span>
                 )}
               </div>
@@ -742,7 +761,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
               {isSubmitting ? (
                 <>
                   <Loader2 size={15} className="animate-spin" />
-                  <span>Collecting Payment...</span>
+                  <span>{processingMessage || "Collecting Payment..."}</span>
                 </>
               ) : (
                 <>
