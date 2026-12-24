@@ -3,6 +3,7 @@ import {
   CreditCard,
   AlertCircle,
   Loader2,
+  Check,
   CheckCircle2,
   Download,
   FileCheck2,
@@ -10,7 +11,9 @@ import {
   Banknote,
   Landmark,
   Wallet,
-  Building2,
+  X,
+  Plus,
+  ShieldCheck,
 } from "lucide-react";
 import type {
   RentBill,
@@ -92,6 +95,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
     new Date().toISOString().split("T")[0]
   );
   const [notes, setNotes] = useState<string>("");
+  const [showNoteInput, setShowNoteInput] = useState<boolean>(false);
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [processingMessage, setProcessingMessage] = useState<string | null>(null);
@@ -116,6 +120,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
       setReferenceNumber("");
       setPaymentDate(new Date().toISOString().split("T")[0]);
       setNotes("");
+      setShowNoteInput(false);
       setErrorMessage(null);
       setSuccessReceiptId(null);
       setSuccessReceiptObject(null);
@@ -403,375 +408,458 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   const roomNum = typeof bill.roomId === "object" ? bill.roomId?.roomNumber : undefined;
   const bedNum = typeof bill.bedId === "object" ? bill.bedId?.bedNumber : undefined;
   const propNameFromBill = typeof bill.propertyId === "object" ? bill.propertyId?.name : undefined;
+  const residentInitial = residentName.trim()[0]?.toUpperCase() || "R";
+  const halfAmount = outstanding >= 200 ? Math.round(outstanding / 2) : 0;
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={successReceiptId ? "Payment Settled & Receipt Ready" : "Collect Rent Payment"}
-      subtitle={`${formatMonthPeriodLabel(bill.monthPeriod)} • ${residentName}${roomNum ? ` • Rm ${roomNum}` : ""}${bedNum ? ` (${bedNum})` : ""}`}
-      icon={successReceiptId ? FileCheck2 : CreditCard}
-      maxWidth="max-w-xl"
+      hideHeader
+      maxWidth="max-w-[460px]"
+      maxHeight="calc(100vh - 24px)"
       preventClose={isSubmitting}
+      className="!rounded-[22px] !border-0 shadow-2xl"
     >
       {successReceiptId ? (
-        /* Post-Payment Success Screen */
-        <div className="p-5 sm:p-7 space-y-5 text-center animate-in fade-in zoom-in-95 duration-200">
-          <div className="space-y-2.5">
-            <div className="w-14 h-14 rounded-2xl bg-[#EAF4EF] text-[#28513D] flex items-center justify-center mx-auto border border-[#C5DCCE] shadow-sm shadow-[#28513D]/10">
-              <CheckCircle2 size={30} />
-            </div>
+        /* Post-Payment Receipt Screen (Paytm / GPay / PhonePe Style) */
+        <div className="animate-in fade-in zoom-in-95 duration-200 bg-white">
+          {/* Celebratory Green Header */}
+          <div className="relative bg-gradient-to-br from-[#1B3D2C] via-[#28513D] to-[#19382A] text-white px-5 pt-5 pb-5 text-center overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-12 -right-12 w-32 h-32 rounded-full bg-white/5"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-10 -left-10 w-24 h-24 rounded-full bg-emerald-300/10"
+            />
 
-            <div>
-              <h3 className="text-lg font-black text-[#17251D] tracking-tight">
-                Payment Recorded Successfully!
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Official payment receipt has been generated and saved to the ledger.
-              </p>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close dialog"
+              className="absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white/90 flex items-center justify-center transition cursor-pointer"
+            >
+              <X size={15} />
+            </button>
+
+            <div className="relative z-10 space-y-2">
+              <div className="w-12 h-12 rounded-full bg-white text-[#28513D] flex items-center justify-center mx-auto shadow-md shadow-black/20 ring-4 ring-white/15">
+                <Check size={26} strokeWidth={3} />
+              </div>
+
+              <div>
+                <p className="text-[10.5px] font-semibold uppercase tracking-widest text-emerald-100/85">
+                  Payment Recorded
+                </p>
+                <p className="text-3xl font-black tracking-tight tabular-nums mt-0.5">
+                  ₹{numAmount.toLocaleString("en-IN")}
+                </p>
+                <p className="text-xs text-emerald-50/85 mt-0.5">
+                  Received from <span className="font-semibold text-white">{residentName}</span>
+                </p>
+              </div>
+
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/12 border border-white/20 text-[10.5px] font-mono font-semibold text-white">
+                <FileCheck2 size={11} className="text-emerald-200" />
+                <span>#{successReceiptId}</span>
+              </div>
             </div>
           </div>
 
-          {/* Receipt Summary Card */}
-          <div className="rounded-2xl bg-gradient-to-b from-[#FAF8F3] to-[#F5F1E8] border border-[#D9DED7] overflow-hidden text-left shadow-2xs">
-            <div className="px-4 py-3 bg-white/80 border-b border-[#D9DED7] flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                Receipt Identifier
-              </span>
-              <span className="font-mono font-bold text-xs text-[#28513D] bg-[#EAF4EF] px-2.5 py-1 rounded-lg border border-[#C5DCCE]">
-                #{successReceiptId}
-              </span>
-            </div>
-
-            <div className="p-4 grid grid-cols-2 gap-3 text-xs">
-              <div className="p-2.5 rounded-xl bg-white/90 border border-[#D9DED7]/80">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                  Amount Paid
-                </span>
-                <span className="font-black text-[#28513D] text-base mt-0.5 block">
-                  ₹{numAmount.toLocaleString("en-IN")}
+          {/* Receipt Ticket Details */}
+          <div className="px-5 pt-3.5 pb-4 space-y-3">
+            <div className="rounded-xl bg-[#FAF8F4] border border-[#E6E1D5] divide-y divide-[#EAE5D9] text-xs">
+              <div className="px-3.5 py-2 flex items-center justify-between gap-3">
+                <span className="text-slate-500">Billing Period</span>
+                <span className="font-semibold text-[#17251D] text-right">
+                  {formatMonthPeriodLabel(bill.monthPeriod)}
+                  {roomNum ? ` • Rm ${roomNum}` : ""}
+                  {bedNum ? ` (${bedNum})` : ""}
                 </span>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-white/90 border border-[#D9DED7]/80">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                  Remaining Balance
-                </span>
+              <div className="px-3.5 py-2 flex items-center justify-between gap-3">
+                <span className="text-slate-500">Payment Mode</span>
+                <span className="font-semibold text-[#17251D]">{paymentMethod}</span>
+              </div>
+
+              {referenceNumber.trim() && (
+                <div className="px-3.5 py-2 flex items-center justify-between gap-3">
+                  <span className="text-slate-500">Ref / UTR</span>
+                  <span className="font-mono font-semibold text-[#17251D] truncate max-w-[200px]">
+                    {referenceNumber.trim()}
+                  </span>
+                </div>
+              )}
+
+              <div className="px-3.5 py-2 flex items-center justify-between gap-3">
+                <span className="text-slate-500">Payment Date</span>
+                <span className="font-semibold text-[#17251D] tabular-nums">{paymentDate}</span>
+              </div>
+
+              <div className="px-3.5 py-2 flex items-center justify-between gap-3 bg-white/70 rounded-b-xl">
+                <span className="text-slate-600 font-medium">Balance Remaining</span>
                 <span
-                  className={`font-black text-base mt-0.5 block ${
+                  className={`font-bold tabular-nums ${
                     remainingBalance > 0 ? "text-amber-700" : "text-emerald-700"
                   }`}
                 >
-                  ₹{remainingBalance.toLocaleString("en-IN")}
+                  {remainingBalance === 0
+                    ? "₹0 • Paid in full"
+                    : `₹${remainingBalance.toLocaleString("en-IN")}`}
                 </span>
-              </div>
-
-              <div className="px-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                  Method / Mode
-                </span>
-                <span className="font-bold text-slate-800 mt-0.5 block">
-                  {paymentMethod}
-                  {referenceNumber.trim() ? (
-                    <span className="font-mono text-[10.5px] text-slate-500 font-medium block truncate">
-                      Ref: {referenceNumber.trim()}
-                    </span>
-                  ) : null}
-                </span>
-              </div>
-
-              <div className="px-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                  Payment Date
-                </span>
-                <span className="font-bold text-slate-800 mt-0.5 block">{paymentDate}</span>
               </div>
             </div>
-          </div>
 
-          {/* Informational Resident App Availability Banner */}
-          {hasSavedReceipt && (
-            <div className="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-900 text-left flex items-start gap-2.5">
-              <Smartphone size={16} className="text-emerald-700 shrink-0 mt-0.5" />
-              <div className="space-y-0.5 min-w-0">
-                <p className="text-[11px] font-bold text-emerald-950 leading-tight">
-                  Resident App Notification
-                </p>
-                <p className="text-[11px] text-emerald-800 leading-relaxed">
-                  This payment receipt is automatically available in {residentName}&apos;s Residoz application. The resident can view and download it anytime from their payment history.
-                </p>
+            {hasSavedReceipt && (
+              <div className="px-3 py-2 rounded-xl bg-[#EAF4EF]/70 border border-[#C5DCCE] text-[#1E4733] flex items-center gap-2 text-[11px]">
+                <Smartphone size={13} className="text-[#28513D] shrink-0" />
+                <span className="leading-snug truncate">
+                  Available in <b className="font-semibold">{residentName}&apos;s</b> Residoz app history.
+                </span>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Action Buttons */}
-          <div className="space-y-2.5 pt-1">
-            <button
-              type="button"
-              onClick={handleDownloadPdf}
-              disabled={isDownloadingPdf}
-              className="w-full py-3 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-[#28513D]/20 transition cursor-pointer disabled:opacity-50"
-            >
-              {isDownloadingPdf ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" />
-                  <span>Generating A4 PDF Receipt...</span>
-                </>
-              ) : (
-                <>
-                  <Download size={16} />
-                  <span>Download Official PDF Receipt</span>
-                </>
-              )}
-            </button>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            {/* Primary Share & Receipt Actions */}
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={handleShareOnWhatsApp}
                 disabled={isSharingWhatsApp}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-[#25D366]/12 hover:bg-[#25D366]/20 text-[#128C7E] border border-[#25D366]/40 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60"
+                className="h-10 px-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm shadow-[#25D366]/20 transition cursor-pointer disabled:opacity-60"
               >
                 {isSharingWhatsApp ? (
-                  <>
-                    <Loader2 size={15} className="animate-spin text-[#128C7E]" />
-                    <span>Preparing WhatsApp...</span>
-                  </>
+                  <Loader2 size={14} className="animate-spin" />
                 ) : (
-                  <>
-                    <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
-                    <span>Share on WhatsApp</span>
-                  </>
+                  <WhatsAppIcon size={14} />
                 )}
+                <span>{isSharingWhatsApp ? "Opening..." : "WhatsApp"}</span>
               </button>
+
               <button
                 type="button"
-                onClick={onClose}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer"
+                onClick={handleDownloadPdf}
+                disabled={isDownloadingPdf}
+                className="h-10 px-3 rounded-xl bg-white hover:bg-[#FAF8F4] text-[#17251D] border border-[#D9DED7] font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
               >
-                Done
+                {isDownloadingPdf ? (
+                  <Loader2 size={14} className="animate-spin text-[#28513D]" />
+                ) : (
+                  <Download size={14} className="text-[#28513D]" />
+                )}
+                <span>{isDownloadingPdf ? "Saving..." : "PDF Receipt"}</span>
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full h-10 rounded-xl bg-[#F2F4F2] hover:bg-[#E5EAE5] text-[#17251D] font-bold text-xs transition cursor-pointer"
+            >
+              Done
+            </button>
           </div>
         </div>
       ) : (
-        /* Collect Rent Payment Form View */
-        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
-          {errorMessage && (
-            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs font-medium flex items-center gap-2">
-              <AlertCircle size={15} className="text-rose-600 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+        /* Collect Rent Payment Form (Paytm / GPay / PhonePe Style — Single-Screen Fit) */
+        <form onSubmit={handleSubmit} className="bg-white">
+          {/* Compact Deep Green Payee Header */}
+          <div className="relative bg-gradient-to-br from-[#1B3D2C] via-[#28513D] to-[#19382A] text-white px-5 pt-3.5 pb-3 overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-white/5"
+            />
 
-          {/* 3-Tile Financial Summary Strip */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#F5F1E8] via-[#FAF7F1] to-white border border-[#D9DED7] space-y-2.5">
-            {(propNameFromBill || bill.billNumber) && (
-              <div className="flex items-center justify-between text-[11px] text-slate-500 pb-2 border-b border-[#D9DED7]/80">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 truncate">
-                  <Building2 size={12} className="text-[#28513D] shrink-0" />
-                  <span className="truncate">{propNameFromBill || "PG Property"}</span>
-                </span>
+            <div className="relative z-10 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-full bg-white/15 border border-white/25 text-white flex items-center justify-center font-black text-sm shrink-0">
+                  {residentInitial}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium text-emerald-100/80 uppercase tracking-wider leading-none">
+                    Collecting rent from
+                  </p>
+                  <h2 className="text-[15px] font-bold tracking-tight truncate leading-tight mt-0.5">
+                    {residentName}
+                  </h2>
+                  <p className="text-[10.5px] text-emerald-50/80 truncate leading-tight mt-0.5">
+                    {formatMonthPeriodLabel(bill.monthPeriod)}
+                    {roomNum ? ` • Rm ${roomNum}` : ""}
+                    {bedNum ? ` (${bedNum})` : ""}
+                    {propNameFromBill ? ` • ${propNameFromBill}` : ""}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isSubmitting}
+                aria-label="Close dialog"
+                className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white/90 flex items-center justify-center transition cursor-pointer shrink-0 disabled:opacity-40"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            {/* Compact Bill Summary Strip */}
+            <div className="relative z-10 mt-2.5 pt-2 border-t border-white/15 flex items-center justify-between gap-2 text-[11px]">
+              <span className="text-emerald-100/80 tabular-nums">
+                Bill <b className="text-white font-semibold">₹{bill.totalAmount.toLocaleString("en-IN")}</b>
+              </span>
+              <span className="text-emerald-100/80 tabular-nums">
+                Paid <b className="text-emerald-200 font-semibold">₹{(bill.paidAmount || 0).toLocaleString("en-IN")}</b>
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-white/15 border border-white/20 font-bold text-white tabular-nums">
+                Due ₹{outstanding.toLocaleString("en-IN")}
+              </span>
+            </div>
+          </div>
+
+          <div className="px-5 pt-3.5 pb-4 space-y-3.5">
+            {errorMessage && (
+              <div className="px-3 py-2 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-[11px] font-medium flex items-center gap-2">
+                <AlertCircle size={14} className="text-rose-600 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            {/* Centered Hero Amount Stage */}
+            <div className="text-center space-y-1.5">
+              <label
+                htmlFor="collect-rent-amount"
+                className="block text-[10.5px] font-semibold uppercase tracking-wider text-slate-400"
+              >
+                Enter Amount Received
+              </label>
+
+              <div className="flex items-center justify-center">
+                <div
+                  className={`inline-flex items-baseline justify-center gap-1 border-b-2 pb-0.5 px-3 transition-colors ${
+                    isOverpaying
+                      ? "border-rose-400"
+                      : "border-[#D9DED7] focus-within:border-[#28513D]"
+                  }`}
+                >
+                  <span
+                    className={`text-xl font-bold select-none ${
+                      isOverpaying ? "text-rose-500" : "text-[#28513D]"
+                    }`}
+                  >
+                    ₹
+                  </span>
+                  <input
+                    id="collect-rent-amount"
+                    type="number"
+                    min="1"
+                    max={outstanding}
+                    value={amount}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setAmount(val === "" ? "" : Number(val));
+                    }}
+                    placeholder={String(outstanding || 0)}
+                    required
+                    autoFocus
+                    className={`w-36 text-center text-3xl font-black tracking-tight tabular-nums bg-transparent outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${
+                      isOverpaying ? "text-rose-600" : "text-[#17251D]"
+                    }`}
+                  />
+                </div>
+              </div>
+
+              {/* Quick Chips + Live Outcome Inline Row */}
+              <div className="flex items-center justify-center gap-1.5 flex-wrap pt-0.5">
+                {outstanding > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setAmount(outstanding)}
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition cursor-pointer tabular-nums ${
+                        numAmount === outstanding
+                          ? "bg-[#28513D] text-white border-[#28513D]"
+                          : "bg-[#EAF4EF] hover:bg-[#dcebe3] text-[#28513D] border-[#C5DCCE]"
+                      }`}
+                    >
+                      Full ₹{outstanding.toLocaleString("en-IN")}
+                    </button>
+
+                    {halfAmount > 0 && halfAmount < outstanding && (
+                      <button
+                        type="button"
+                        onClick={() => setAmount(halfAmount)}
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer tabular-nums ${
+                          numAmount === halfAmount
+                            ? "bg-[#28513D] text-white border-[#28513D]"
+                            : "bg-white hover:bg-[#FAF8F4] text-slate-600 border-[#D9DED7]"
+                        }`}
+                      >
+                        Half ₹{halfAmount.toLocaleString("en-IN")}
+                      </button>
+                    )}
+                  </>
+                )}
+
+                {isOverpaying ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[10.5px] font-semibold text-rose-700">
+                    <AlertCircle size={11} />
+                    <span>Exceeds ₹{outstanding.toLocaleString("en-IN")}</span>
+                  </span>
+                ) : numAmount > 0 ? (
+                  projectedRemaining === 0 ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10.5px] font-semibold text-emerald-700">
+                      <CheckCircle2 size={11} />
+                      <span>Clears full due</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10.5px] font-semibold text-blue-700 tabular-nums">
+                      ₹{projectedRemaining.toLocaleString("en-IN")} left due
+                    </span>
+                  )
+                ) : null}
+              </div>
+            </div>
+
+            {/* Compact Tactile Payment Mode Grid (3x2) */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">
+                  Paid Via
+                </label>
                 {bill.billNumber && (
-                  <span className="font-mono text-[10.5px] font-bold text-slate-600 bg-white px-2 py-0.5 rounded-md border border-[#D9DED7]">
+                  <span className="font-mono text-[10px] font-semibold text-slate-400">
                     {bill.billNumber}
                   </span>
                 )}
               </div>
-            )}
 
-            <div className="grid grid-cols-3 gap-2.5 text-center sm:text-left">
-              <div className="p-2.5 rounded-xl bg-white/80 border border-[#D9DED7]/70">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                  Bill Total
-                </span>
-                <span className="font-bold text-[#17251D] text-xs sm:text-sm mt-0.5 block">
-                  ₹{bill.totalAmount.toLocaleString("en-IN")}
-                </span>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-white/80 border border-[#D9DED7]/70">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
-                  Already Paid
-                </span>
-                <span className="font-bold text-emerald-700 text-xs sm:text-sm mt-0.5 block">
-                  ₹{(bill.paidAmount || 0).toLocaleString("en-IN")}
-                </span>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">
-                  Due Balance
-                </span>
-                <span className="font-black text-amber-800 text-xs sm:text-sm mt-0.5 block">
-                  ₹{outstanding.toLocaleString("en-IN")}
-                </span>
+              <div className="grid grid-cols-3 gap-1.5">
+                {PAYMENT_METHODS.map((pm) => {
+                  const Icon = pm.icon;
+                  const isSelected = paymentMethod === pm.value;
+                  return (
+                    <button
+                      key={pm.value}
+                      type="button"
+                      onClick={() => setPaymentMethod(pm.value)}
+                      title={pm.label}
+                      className={`relative h-10 px-2 rounded-xl border flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                        isSelected
+                          ? "bg-[#EAF4EF] border-[#28513D] ring-1 ring-[#28513D] text-[#17251D]"
+                          : "bg-white border-[#E4E7E4] text-slate-600 hover:bg-[#FAFBF9] hover:border-[#28513D]/50"
+                      }`}
+                    >
+                      <Icon
+                        size={14}
+                        className={isSelected ? "text-[#28513D] shrink-0" : "text-slate-400 shrink-0"}
+                      />
+                      <span className="text-[11px] font-bold leading-none truncate">
+                        {pm.shortLabel}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
-          </div>
 
-          {/* Hero Amount Input */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                Amount to Collect (INR) <span className="text-rose-500">*</span>
-              </label>
-              {outstanding > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setAmount(outstanding)}
-                  className="px-2.5 py-0.5 rounded-full bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#28513D] border border-[#C5DCCE] text-[11px] font-bold transition cursor-pointer"
-                >
-                  Collect Full (₹{outstanding.toLocaleString("en-IN")})
-                </button>
-              )}
-            </div>
-            <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-black text-base">
-                ₹
-              </span>
-              <input
-                type="number"
-                min="1"
-                max={outstanding}
-                value={amount}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setAmount(val === "" ? "" : Number(val));
-                }}
-                placeholder={`e.g. ${outstanding}`}
-                required
-                className={`w-full pl-8 pr-4 py-2.5 rounded-xl border text-base font-black tracking-tight transition outline-none ${
-                  isOverpaying
-                    ? "border-rose-400 bg-rose-50/50 text-rose-700 focus:ring-2 focus:ring-rose-200"
-                    : "border-[#D9DED7] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15 text-[#17251D] bg-white"
-                }`}
-              />
+            {/* Compact Date & Reference Row */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="space-y-1">
+                <label className="block text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">
+                  Date <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  value={paymentDate}
+                  onChange={(e) => setPaymentDate(e.target.value)}
+                  required
+                  className="w-full h-9 px-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-[#17251D] bg-[#FAF8F4]/50 focus:bg-white transition"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">
+                  Ref / UTR ID
+                </label>
+                <input
+                  type="text"
+                  value={referenceNumber}
+                  onChange={(e) => setReferenceNumber(e.target.value)}
+                  placeholder={
+                    paymentMethod === "UPI"
+                      ? "UPI Ref / UTR"
+                      : paymentMethod === "CHEQUE"
+                        ? "Cheque #"
+                        : "Optional ref"
+                  }
+                  className="w-full h-9 px-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-mono text-[#17251D] bg-[#FAF8F4]/50 focus:bg-white transition placeholder:font-sans placeholder:text-slate-400"
+                />
+              </div>
             </div>
 
-            {isOverpaying ? (
-              <p className="text-[11px] text-rose-600 font-semibold">
-                Exceeds outstanding balance of ₹{outstanding.toLocaleString("en-IN")}
-              </p>
-            ) : numAmount > 0 ? (
-              <div className="flex items-center justify-between text-[11px] pt-0.5">
-                <span className="text-slate-500">Projected status after collection:</span>
-                {projectedRemaining === 0 ? (
-                  <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                    Fully Paid
-                  </span>
-                ) : (
-                  <span className="font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
-                    Partially Paid • ₹{projectedRemaining.toLocaleString("en-IN")} left
-                  </span>
+            {/* Optional Note (expands cleanly only when needed) */}
+            {showNoteInput || notes ? (
+              <div className="relative">
+                <input
+                  type="text"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Add payment note or remark (optional)"
+                  autoFocus
+                  className="w-full h-9 pl-3 pr-12 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs text-[#17251D] bg-[#FAF8F4]/50 focus:bg-white transition"
+                />
+                {!notes && (
+                  <button
+                    type="button"
+                    onClick={() => setShowNoteInput(false)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10.5px] font-medium text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    Hide
+                  </button>
                 )}
               </div>
             ) : null}
-          </div>
 
-          {/* Interactive Payment Method Selector */}
-          <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-              Payment Method <span className="text-rose-500">*</span>
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {PAYMENT_METHODS.map((pm) => {
-                const Icon = pm.icon;
-                const isSelected = paymentMethod === pm.value;
-                return (
+            {/* Primary Payment CTA + Inline Note Trigger */}
+            <div className="space-y-1.5 pt-0.5">
+              <button
+                type="submit"
+                disabled={isSubmitting || isOverpaying || numAmount <= 0}
+                className="w-full h-11 rounded-xl bg-[#28513D] hover:bg-[#19382A] active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-[#28513D]/25 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    <span>{processingMessage || "Recording payment..."}</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck size={16} />
+                    <span>
+                      Record {numAmount > 0 ? `₹${numAmount.toLocaleString("en-IN")}` : "Payment"} Received
+                    </span>
+                  </>
+                )}
+              </button>
+
+              <div className="flex items-center justify-between text-[10.5px] px-0.5">
+                {!(showNoteInput || notes) ? (
                   <button
-                    key={pm.value}
                     type="button"
-                    onClick={() => setPaymentMethod(pm.value)}
-                    title={pm.label}
-                    className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-2 transition cursor-pointer ${
-                      isSelected
-                        ? "bg-[#28513D] text-white border-[#28513D] shadow-sm shadow-[#28513D]/20"
-                        : "bg-white text-slate-700 border-[#D9DED7] hover:bg-[#F5F1E8]"
-                    }`}
+                    onClick={() => setShowNoteInput(true)}
+                    className="inline-flex items-center gap-1 font-semibold text-[#28513D] hover:text-[#19382A] cursor-pointer"
                   >
-                    <Icon
-                      size={14}
-                      className={isSelected ? "text-white shrink-0" : "text-[#28513D] shrink-0"}
-                    />
-                    <span className="truncate">{pm.shortLabel}</span>
+                    <Plus size={12} />
+                    <span>Add note</span>
                   </button>
-                );
-              })}
+                ) : (
+                  <span />
+                )}
+                <span className="text-slate-400">Generates instant shareable receipt</span>
+              </div>
             </div>
-          </div>
-
-          {/* Reference Number & Payment Date */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                Reference / Txn ID
-              </label>
-              <input
-                type="text"
-                value={referenceNumber}
-                onChange={(e) => setReferenceNumber(e.target.value)}
-                placeholder="e.g. UPI Ref / UTR / Cheque #"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-slate-800 bg-white"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                Payment Date <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="date"
-                value={paymentDate}
-                onChange={(e) => setPaymentDate(e.target.value)}
-                required
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-slate-800 bg-white"
-              />
-            </div>
-          </div>
-
-          {/* Notes */}
-          <div className="space-y-1">
-            <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-              Payment Remarks / Notes
-            </label>
-            <textarea
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Optional payment notes or payee details"
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-slate-800 bg-white"
-            />
-          </div>
-
-          {/* Modal Actions */}
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#D9DED7]">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="px-4 py-2.5 rounded-xl border border-[#D9DED7] text-slate-700 hover:bg-[#F5F1E8] text-xs font-semibold transition cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting || isOverpaying || numAmount <= 0}
-              className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 size={15} className="animate-spin" />
-                  <span>{processingMessage || "Collecting Payment..."}</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 size={15} />
-                  <span>
-                    Confirm & Collect {numAmount > 0 ? `₹${numAmount.toLocaleString("en-IN")}` : ""}
-                  </span>
-                </>
-              )}
-            </button>
           </div>
         </form>
       )}

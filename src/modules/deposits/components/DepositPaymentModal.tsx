@@ -1,13 +1,18 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { createPortal } from "react-dom";
 import {
   X,
   AlertCircle,
   Loader2,
+  Check,
   CheckCircle2,
   FileCheck2,
-  Building2,
-  User,
+  Smartphone,
+  Banknote,
+  Landmark,
+  CreditCard,
+  Wallet,
+  Plus,
+  ShieldCheck,
 } from "lucide-react";
 import type { DepositRecord, DepositPaymentMethod } from "../../../types/deposit.types";
 import { useRecordDepositPaymentMutation } from "../../../Redux/services/residozApi";
@@ -19,6 +24,7 @@ import {
 } from "../../../utils/idempotency";
 import { showToastSuccess } from "../../../lib/sweetalert";
 import { formatPhoneDisplay } from "../../../utils/phoneUtils";
+import { Modal } from "../../../components/common/Modal";
 
 interface DepositPaymentModalProps {
   isOpen: boolean;
@@ -28,13 +34,18 @@ interface DepositPaymentModalProps {
   onViewReceipt?: (receiptNumber: string) => void;
 }
 
-const PAYMENT_METHODS: { value: DepositPaymentMethod; label: string }[] = [
-  { value: "UPI", label: "UPI (Google Pay / PhonePe / Paytm)" },
-  { value: "BANK_TRANSFER", label: "Bank Transfer (NEFT / IMPS / RTGS)" },
-  { value: "CASH", label: "Cash" },
-  { value: "CARD", label: "Debit / Credit Card" },
-  { value: "CHEQUE", label: "Cheque" },
-  { value: "NET_BANKING", label: "Net Banking" },
+const PAYMENT_METHODS: {
+  value: DepositPaymentMethod;
+  label: string;
+  shortLabel: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+}[] = [
+  { value: "UPI", label: "UPI (Google Pay / PhonePe / Paytm)", shortLabel: "UPI", icon: Smartphone },
+  { value: "CASH", label: "Cash", shortLabel: "Cash", icon: Banknote },
+  { value: "BANK_TRANSFER", label: "Bank Transfer (NEFT / IMPS / RTGS)", shortLabel: "Bank Transfer", icon: Landmark },
+  { value: "CARD", label: "Debit / Credit Card", shortLabel: "Card", icon: CreditCard },
+  { value: "CHEQUE", label: "Cheque", shortLabel: "Cheque", icon: FileCheck2 },
+  { value: "NET_BANKING", label: "Net Banking", shortLabel: "Net Banking", icon: Wallet },
 ];
 
 export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
@@ -57,6 +68,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
     new Date().toISOString().split("T")[0]
   );
   const [notes, setNotes] = useState<string>("");
+  const [showNoteInput, setShowNoteInput] = useState<boolean>(false);
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [processingMessage, setProcessingMessage] = useState<string | null>(null);
@@ -74,6 +86,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
       setReferenceNumber("");
       setPaymentDate(new Date().toISOString().split("T")[0]);
       setNotes("");
+      setShowNoteInput(false);
       setErrorMessage(null);
       setGeneratedReceiptNumber(null);
       setProcessingMessage(null);
@@ -85,25 +98,6 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
     }
   }, [deposit, isOpen, pending]);
 
-  // Lock background scroll when modal is active
-  useEffect(() => {
-    if (!isOpen) return;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !isSubmitting) {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, isSubmitting, onClose]);
-
   if (!isOpen || !deposit) return null;
 
   const numAmount = typeof amount === "number" ? amount : 0;
@@ -112,20 +106,24 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
   // Compute status transition preview
   const nextPaidTotal = (deposit.paidAmount || 0) + numAmount;
   const willBeFullyPaid = nextPaidTotal >= deposit.depositAmount;
+  const remainingAfter = Math.max(0, pending - numAmount);
+  const halfAmount = pending >= 200 ? Math.round(pending / 2) : 0;
+  const todayDateStr = new Date().toISOString().split("T")[0];
 
   const residentName =
     deposit.resident?.fullName ||
     (deposit.resident?.profile?.firstName
       ? `${deposit.resident.profile.firstName} ${deposit.resident.profile.lastName || ""}`.trim()
       : formatPhoneDisplay(deposit.resident?.mobile) || "Resident");
+  const residentInitial = residentName.trim()[0]?.toUpperCase() || "R";
 
   const roomBedInfo = `${
     typeof deposit.room === "object" && deposit.room?.roomNumber
-      ? `Room ${deposit.room.roomNumber}`
+      ? `Rm ${deposit.room.roomNumber}`
       : ""
   }${
     typeof deposit.bed === "object" && deposit.bed?.bedNumber
-      ? ` • ${deposit.bed.bedNumber}`
+      ? ` (${deposit.bed.bedNumber})`
       : ""
   }`.trim();
 
@@ -141,7 +139,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
 
     if (isOverpaying) {
       setErrorMessage(
-        `Overpayment prevented: Entered amount (₹${numAmount.toLocaleString()}) cannot exceed pending balance of ₹${pending.toLocaleString()}.`
+        `Overpayment prevented: Entered amount (₹${numAmount.toLocaleString("en-IN")}) cannot exceed pending balance of ₹${pending.toLocaleString("en-IN")}.`
       );
       return;
     }
@@ -207,110 +205,105 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
     }
   };
 
-  const modalNode = (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 9999,
-        backgroundColor: "rgba(15, 23, 42, 0.45)",
-        backdropFilter: "blur(4px)",
-        WebkitBackdropFilter: "blur(4px)",
-      }}
-      className="flex items-center justify-center p-4 sm:p-6"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isSubmitting) onClose();
-      }}
-      aria-modal="true"
-      role="dialog"
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      hideHeader
+      maxWidth="max-w-[460px]"
+      maxHeight="calc(100vh - 24px)"
+      preventClose={isSubmitting}
+      className="!rounded-[22px] !border-0 shadow-2xl"
     >
-      <div
-        className="relative w-full bg-white rounded-[20px] shadow-2xl shadow-slate-900/25 border border-slate-100 overflow-hidden flex flex-col"
-        style={{
-          width: "min(540px, calc(100vw - 32px))",
-          maxHeight: "calc(100dvh - 32px)",
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header - Clean, seamless matching the reference design */}
-        <div className="flex items-center justify-between px-6 pt-6 pb-2 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#28513D] flex items-center justify-center shrink-0">
-              <Building2 size={18} />
-            </div>
-            <h2 className="text-[17px] font-bold text-[#17251D] tracking-tight">
-              Record Deposit Payment
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition cursor-pointer"
-            aria-label="Close dialog"
-          >
-            <X size={18} />
-          </button>
-        </div>
+      {generatedReceiptNumber ? (
+        /* Post-Payment Receipt Screen (Paytm / GPay / PhonePe Style) */
+        <div className="animate-in fade-in zoom-in-95 duration-200 bg-white">
+          <div className="relative bg-gradient-to-br from-[#1B3D2C] via-[#28513D] to-[#19382A] text-white px-5 pt-5 pb-5 text-center overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-12 -right-12 w-32 h-32 rounded-full bg-white/5"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-10 -left-10 w-24 h-24 rounded-full bg-emerald-300/10"
+            />
 
-        {/* Content Body */}
-        {generatedReceiptNumber ? (
-          /* Post-Payment Receipt State */
-          <div className="p-6 space-y-5 text-center flex-1 overflow-y-auto custom-scrollbar">
-            <div className="w-13 h-13 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto border border-emerald-200">
-              <CheckCircle2 size={28} />
-            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close dialog"
+              className="absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white/90 flex items-center justify-center transition cursor-pointer"
+            >
+              <X size={15} />
+            </button>
 
-            <div>
-              <h3 className="text-base font-bold text-[#17251D]">
-                Deposit Payment Recorded!
-              </h3>
-              <p className="text-xs text-slate-500 mt-1">
-                Receipt Number:{" "}
-                <span className="font-mono font-bold text-[#28513D]">
-                  {generatedReceiptNumber}
-                </span>
-              </p>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-left space-y-2">
-              <div className="flex justify-between items-center">
-                <span className="text-slate-500">Resident:</span>
-                <span className="font-bold text-[#17251D]">{residentName}</span>
+            <div className="relative z-10 space-y-2">
+              <div className="w-12 h-12 rounded-full bg-white text-[#28513D] flex items-center justify-center mx-auto shadow-md shadow-black/20 ring-4 ring-white/15">
+                <Check size={26} strokeWidth={3} />
               </div>
+
+              <div>
+                <p className="text-[10.5px] font-semibold uppercase tracking-widest text-emerald-100/85">
+                  Deposit Recorded
+                </p>
+                <p className="text-3xl font-black tracking-tight tabular-nums mt-0.5">
+                  ₹{numAmount.toLocaleString("en-IN")}
+                </p>
+                <p className="text-xs text-emerald-50/85 mt-0.5">
+                  Received from <span className="font-semibold text-white">{residentName}</span>
+                </p>
+              </div>
+
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/12 border border-white/20 text-[10.5px] font-mono font-semibold text-white">
+                <FileCheck2 size={11} className="text-emerald-200" />
+                <span>#{generatedReceiptNumber}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="px-5 pt-3.5 pb-4 space-y-3">
+            <div className="rounded-xl bg-[#FAF8F4] border border-[#E6E1D5] divide-y divide-[#EAE5D9] text-xs">
               {roomBedInfo && (
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Location:</span>
-                  <span className="font-semibold text-slate-700">{roomBedInfo}</span>
+                <div className="px-3.5 py-2 flex items-center justify-between gap-3">
+                  <span className="text-slate-500">Location</span>
+                  <span className="font-semibold text-[#17251D]">{roomBedInfo}</span>
                 </div>
               )}
-              <div className="flex justify-between items-center">
-                <span className="text-slate-500">Amount Collected:</span>
-                <span className="font-bold text-emerald-700">
-                  ₹{numAmount.toLocaleString()}
-                </span>
+
+              <div className="px-3.5 py-2 flex items-center justify-between gap-3">
+                <span className="text-slate-500">Payment Mode</span>
+                <span className="font-semibold text-[#17251D]">{paymentMethod}</span>
               </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-500">Remaining Balance:</span>
-                <span className="font-bold text-slate-700">
-                  ₹{Math.max(0, pending - numAmount).toLocaleString()}
-                </span>
+
+              {referenceNumber.trim() && (
+                <div className="px-3.5 py-2 flex items-center justify-between gap-3">
+                  <span className="text-slate-500">Ref / UTR</span>
+                  <span className="font-mono font-semibold text-[#17251D] truncate max-w-[200px]">
+                    {referenceNumber.trim()}
+                  </span>
+                </div>
+              )}
+
+              <div className="px-3.5 py-2 flex items-center justify-between gap-3">
+                <span className="text-slate-500">Payment Date</span>
+                <span className="font-semibold text-[#17251D] tabular-nums">{paymentDate}</span>
               </div>
-              <div className="flex justify-between items-center pt-1 border-t border-slate-200">
-                <span className="text-slate-500">Updated Status:</span>
+
+              <div className="px-3.5 py-2 flex items-center justify-between gap-3 bg-white/70 rounded-b-xl">
+                <span className="text-slate-600 font-medium">Deposit Pending</span>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    willBeFullyPaid
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-blue-100 text-blue-800"
+                  className={`font-bold tabular-nums ${
+                    willBeFullyPaid ? "text-emerald-700" : "text-amber-700"
                   }`}
                 >
-                  {willBeFullyPaid ? "PAID" : "PARTIALLY_PAID"}
+                  {willBeFullyPaid
+                    ? "₹0 • Paid in full"
+                    : `₹${remainingAfter.toLocaleString("en-IN")}`}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className={`grid gap-2 ${onViewReceipt ? "grid-cols-2" : "grid-cols-1"}`}>
               {onViewReceipt && (
                 <button
                   type="button"
@@ -318,7 +311,7 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
                     onClose();
                     onViewReceipt(generatedReceiptNumber);
                   }}
-                  className="py-2.5 px-4 rounded-xl border border-[#28513D] text-[#28513D] hover:bg-[#28513D]/10 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+                  className="h-10 px-3 rounded-xl bg-white hover:bg-[#FAF8F4] text-[#28513D] border border-[#28513D]/40 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
                 >
                   <FileCheck2 size={14} />
                   <span>View Receipt</span>
@@ -327,68 +320,100 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="py-2.5 px-5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white font-bold text-xs shadow-sm transition cursor-pointer"
+                className="h-10 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white font-bold text-xs shadow-sm transition cursor-pointer"
               >
                 Done
               </button>
             </div>
           </div>
-        ) : (
-          /* Form Layout matching Reference Structure */
-          <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
-            <div className="px-6 py-4 space-y-4 overflow-y-auto custom-scrollbar flex-1">
-              {errorMessage && (
-                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-start gap-2">
-                  <AlertCircle size={15} className="shrink-0 mt-0.5" />
-                  <span>{errorMessage}</span>
-                </div>
-              )}
+        </div>
+      ) : (
+        /* Collect Security Deposit Form (Paytm / GPay / PhonePe Style — Single-Screen Fit) */
+        <form onSubmit={handleSubmit} className="bg-white">
+          {/* Compact Deep Green Payee Header */}
+          <div className="relative bg-gradient-to-br from-[#1B3D2C] via-[#28513D] to-[#19382A] text-white px-5 pt-3.5 pb-3 overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-white/5"
+            />
 
-              {/* Field 1: Resident & Deposit Context (Mirrors "SELECT MEMO" from reference) */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-slate-600 tracking-wider uppercase">
-                    Resident & Deposit Record
-                  </label>
-                  <span className="text-[11px] font-bold text-amber-700">
-                    Pending: ₹{pending.toLocaleString()}
-                  </span>
+            <div className="relative z-10 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-full bg-white/15 border border-white/25 text-white flex items-center justify-center font-black text-sm shrink-0">
+                  {residentInitial}
                 </div>
-                <div className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-800 flex items-center justify-between">
-                  <div className="flex items-center gap-2 truncate">
-                    <User size={14} className="text-[#28513D] shrink-0" />
-                    <span className="font-bold text-slate-900 truncate">{residentName}</span>
-                    {roomBedInfo && (
-                      <span className="text-slate-500 font-normal truncate">
-                        • {roomBedInfo}
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-[11px] font-medium text-slate-500 shrink-0">
-                    Total: ₹{deposit.depositAmount.toLocaleString()}
-                  </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-medium text-emerald-100/80 uppercase tracking-wider leading-none">
+                    Collecting deposit from
+                  </p>
+                  <h2 className="text-[15px] font-bold tracking-tight truncate leading-tight mt-0.5">
+                    {residentName}
+                  </h2>
+                  <p className="text-[10.5px] text-emerald-50/80 truncate leading-tight mt-0.5">
+                    Security Deposit{roomBedInfo ? ` • ${roomBedInfo}` : ""}
+                  </p>
                 </div>
               </div>
 
-              {/* Fields 2 & 3: Two-Column Row - Amount to Collect & Payment Mode */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {/* Settlement Amount */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-slate-600 tracking-wider uppercase">
-                      Settlement Amount (₹) <span className="text-rose-500">*</span>
-                    </label>
-                    {pending > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setAmount(pending)}
-                        className="text-[10px] font-bold text-[#28513D] hover:underline cursor-pointer"
-                      >
-                        Full Pending
-                      </button>
-                    )}
-                  </div>
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isSubmitting}
+                aria-label="Close dialog"
+                className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white/90 flex items-center justify-center transition cursor-pointer shrink-0 disabled:opacity-40"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            {/* Compact Deposit Summary Strip */}
+            <div className="relative z-10 mt-2.5 pt-2 border-t border-white/15 flex items-center justify-between gap-2 text-[11px]">
+              <span className="text-emerald-100/80 tabular-nums">
+                Total <b className="text-white font-semibold">₹{deposit.depositAmount.toLocaleString("en-IN")}</b>
+              </span>
+              <span className="text-emerald-100/80 tabular-nums">
+                Paid <b className="text-emerald-200 font-semibold">₹{(deposit.paidAmount || 0).toLocaleString("en-IN")}</b>
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-white/15 border border-white/20 font-bold text-white tabular-nums">
+                Pending ₹{pending.toLocaleString("en-IN")}
+              </span>
+            </div>
+          </div>
+
+          <div className="px-5 pt-3.5 pb-4 space-y-3.5">
+            {errorMessage && (
+              <div className="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-medium flex items-center gap-2">
+                <AlertCircle size={14} className="text-rose-600 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            {/* Centered Hero Amount Stage */}
+            <div className="text-center space-y-1.5">
+              <label
+                htmlFor="collect-deposit-amount"
+                className="block text-[10.5px] font-semibold uppercase tracking-wider text-slate-400"
+              >
+                Enter Deposit Received
+              </label>
+
+              <div className="flex items-center justify-center">
+                <div
+                  className={`inline-flex items-baseline justify-center gap-1 border-b-2 pb-0.5 px-3 transition-colors ${
+                    isOverpaying
+                      ? "border-rose-400"
+                      : "border-[#D9DED7] focus-within:border-[#28513D]"
+                  }`}
+                >
+                  <span
+                    className={`text-xl font-bold select-none ${
+                      isOverpaying ? "text-rose-500" : "text-[#28513D]"
+                    }`}
+                  >
+                    ₹
+                  </span>
                   <input
+                    id="collect-deposit-amount"
                     type="number"
                     min="1"
                     max={pending}
@@ -397,127 +422,205 @@ export const DepositPaymentModal: React.FC<DepositPaymentModalProps> = ({
                       const val = e.target.value;
                       setAmount(val === "" ? "" : Number(val));
                     }}
-                    placeholder={`Max ₹${pending.toLocaleString()}`}
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition outline-none ${
-                      isOverpaying
-                        ? "border-rose-300 bg-rose-50/50 text-rose-700 focus:ring-2 focus:ring-rose-200"
-                        : "border-slate-200 bg-white text-slate-900 focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10"
-                    }`}
+                    placeholder={String(pending || 0)}
                     required
+                    autoFocus
+                    className={`w-36 text-center text-3xl font-black tracking-tight tabular-nums bg-transparent outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${
+                      isOverpaying ? "text-rose-600" : "text-[#17251D]"
+                    }`}
                   />
-                  {numAmount > 0 && !isOverpaying && (
-                    <p className="text-[10px] text-slate-500 mt-0.5">
-                      Status transition:{" "}
-                      <span
-                        className={`font-bold ${
-                          willBeFullyPaid ? "text-emerald-700" : "text-blue-700"
+                </div>
+              </div>
+
+              {/* Quick Chips + Live Outcome Inline Row */}
+              <div className="flex items-center justify-center gap-1.5 flex-wrap pt-0.5">
+                {pending > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setAmount(pending)}
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition cursor-pointer tabular-nums ${
+                        numAmount === pending
+                          ? "bg-[#28513D] text-white border-[#28513D]"
+                          : "bg-[#EAF4EF] hover:bg-[#dcebe3] text-[#28513D] border-[#C5DCCE]"
+                      }`}
+                    >
+                      Full ₹{pending.toLocaleString("en-IN")}
+                    </button>
+
+                    {halfAmount > 0 && halfAmount < pending && (
+                      <button
+                        type="button"
+                        onClick={() => setAmount(halfAmount)}
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer tabular-nums ${
+                          numAmount === halfAmount
+                            ? "bg-[#28513D] text-white border-[#28513D]"
+                            : "bg-white hover:bg-[#FAF8F4] text-slate-600 border-[#D9DED7]"
                         }`}
                       >
-                        {willBeFullyPaid ? "PAID (Full)" : "PARTIALLY_PAID"}
+                        Half ₹{halfAmount.toLocaleString("en-IN")}
+                      </button>
+                    )}
+                  </>
+                )}
+
+                {isOverpaying ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[10.5px] font-semibold text-rose-700">
+                    <AlertCircle size={11} />
+                    <span>Exceeds ₹{pending.toLocaleString("en-IN")}</span>
+                  </span>
+                ) : numAmount > 0 ? (
+                  willBeFullyPaid ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10.5px] font-semibold text-emerald-700">
+                      <CheckCircle2 size={11} />
+                      <span>Clears full deposit</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10.5px] font-semibold text-blue-700 tabular-nums">
+                      ₹{remainingAfter.toLocaleString("en-IN")} left pending
+                    </span>
+                  )
+                ) : null}
+              </div>
+            </div>
+
+            {/* Compact Tactile Payment Mode Grid (3x2) */}
+            <div className="space-y-1.5">
+              <label className="block text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">
+                Paid Via
+              </label>
+
+              <div className="grid grid-cols-3 gap-1.5">
+                {PAYMENT_METHODS.map((pm) => {
+                  const Icon = pm.icon;
+                  const isSelected = paymentMethod === pm.value;
+                  return (
+                    <button
+                      key={pm.value}
+                      type="button"
+                      onClick={() => setPaymentMethod(pm.value)}
+                      title={pm.label}
+                      className={`h-10 px-2 rounded-xl border flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                        isSelected
+                          ? "bg-[#EAF4EF] border-[#28513D] ring-1 ring-[#28513D] text-[#17251D]"
+                          : "bg-white border-[#E4E7E4] text-slate-600 hover:bg-[#FAFBF9] hover:border-[#28513D]/50"
+                      }`}
+                    >
+                      <Icon
+                        size={14}
+                        className={isSelected ? "text-[#28513D] shrink-0" : "text-slate-400 shrink-0"}
+                      />
+                      <span className="text-[11px] font-bold leading-none truncate">
+                        {pm.shortLabel}
                       </span>
-                    </p>
-                  )}
-                </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-                {/* Payment Mode */}
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-slate-600 tracking-wider uppercase">
-                    Payment Mode <span className="text-rose-500">*</span>
-                  </label>
-                  <select
-                    value={paymentMethod}
-                    onChange={(e) => setPaymentMethod(e.target.value as DepositPaymentMethod)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-900 focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10 outline-none cursor-pointer"
-                    required
-                  >
-                    {PAYMENT_METHODS.map((m) => (
-                      <option key={m.value} value={m.value}>
-                        {m.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            {/* Compact Date & Reference Row */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="space-y-1">
+                <label className="block text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">
+                  Date <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  value={paymentDate}
+                  onChange={(e) => setPaymentDate(e.target.value)}
+                  max={todayDateStr}
+                  required
+                  className="w-full h-9 px-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-medium text-[#17251D] bg-[#FAF8F4]/50 focus:bg-white transition"
+                />
               </div>
 
-              {/* Payment Date & Reference / UTR Number */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-slate-600 tracking-wider uppercase">
-                    Payment Date <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    value={paymentDate}
-                    onChange={(e) => setPaymentDate(e.target.value)}
-                    max={new Date().toISOString().split("T")[0]}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-900 focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10 outline-none"
-                    required
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold text-slate-600 tracking-wider uppercase">
-                    Reference Number / UTR (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={referenceNumber}
-                    onChange={(e) => setReferenceNumber(e.target.value)}
-                    placeholder="e.g. UTR123456789"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10 outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Remarks / Notes */}
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-slate-600 tracking-wider uppercase">
-                  Remarks (Optional)
+              <div className="space-y-1">
+                <label className="block text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">
+                  Ref / UTR ID
                 </label>
                 <input
                   type="text"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Settlement notes..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/10 outline-none"
+                  value={referenceNumber}
+                  onChange={(e) => setReferenceNumber(e.target.value)}
+                  placeholder={
+                    paymentMethod === "UPI"
+                      ? "UPI Ref / UTR"
+                      : paymentMethod === "CHEQUE"
+                        ? "Cheque #"
+                        : "Optional ref"
+                  }
+                  className="w-full h-9 px-2.5 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs font-mono text-[#17251D] bg-[#FAF8F4]/50 focus:bg-white transition placeholder:font-sans placeholder:text-slate-400"
                 />
               </div>
             </div>
 
-            {/* Seamless Footer matching Reference Design (No dividing line, clean right alignment) */}
-            <div className="px-6 pt-2 pb-6 flex items-center justify-end gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={isSubmitting}
-                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
-              >
-                Cancel
-              </button>
+            {/* Optional Note (expands cleanly only when needed) */}
+            {(showNoteInput || notes) && (
+              <div className="relative">
+                <input
+                  type="text"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Settlement notes (optional)"
+                  autoFocus
+                  className="w-full h-9 pl-3 pr-12 rounded-xl border border-[#D9DED7] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] text-xs text-[#17251D] bg-[#FAF8F4]/50 focus:bg-white transition"
+                />
+                {!notes && (
+                  <button
+                    type="button"
+                    onClick={() => setShowNoteInput(false)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10.5px] font-medium text-slate-400 hover:text-slate-600 cursor-pointer"
+                  >
+                    Hide
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Primary Payment CTA + Inline Note Trigger */}
+            <div className="space-y-1.5 pt-0.5">
               <button
                 type="submit"
                 disabled={isSubmitting || isOverpaying || numAmount <= 0}
-                className="px-6 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-sm flex items-center gap-2 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-11 rounded-xl bg-[#28513D] hover:bg-[#19382A] active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-[#28513D]/25 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 size={14} className="animate-spin" />
-                    <span>{processingMessage || "Processing..."}</span>
+                    <Loader2 size={16} className="animate-spin" />
+                    <span>{processingMessage || "Recording payment..."}</span>
                   </>
                 ) : (
-                  <span>
-                    Record Payment{numAmount > 0 ? ` (₹${numAmount.toLocaleString()})` : ""}
-                  </span>
+                  <>
+                    <ShieldCheck size={16} />
+                    <span>
+                      Record {numAmount > 0 ? `₹${numAmount.toLocaleString("en-IN")}` : "Deposit"} Received
+                    </span>
+                  </>
                 )}
               </button>
-            </div>
-          </form>
-        )}
-      </div>
-    </div>
-  );
 
-  return createPortal(modalNode, document.body);
+              <div className="flex items-center justify-between text-[10.5px] px-0.5">
+                {!(showNoteInput || notes) ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowNoteInput(true)}
+                    className="inline-flex items-center gap-1 font-semibold text-[#28513D] hover:text-[#19382A] cursor-pointer"
+                  >
+                    <Plus size={12} />
+                    <span>Add note</span>
+                  </button>
+                ) : (
+                  <span />
+                )}
+                <span className="text-slate-400">Saves to deposit ledger &amp; creates receipt</span>
+              </div>
+            </div>
+          </div>
+        </form>
+      )}
+    </Modal>
+  );
 };
 
 export default DepositPaymentModal;

@@ -100,35 +100,49 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
     (selectedBed as any)?.allocatedAt;
 
   return (
-    <div className="bg-[#F5F1E8] rounded-3xl border border-[#D9DED7] p-5 shadow-xs flex flex-col justify-between space-y-5 h-full">
-      {/* Top Header */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between pb-3.5 border-b border-[#D9DED7]">
-          <div className="flex items-center gap-3">
+    <div className="bg-white rounded-3xl border border-[#DCE4DE] shadow-2xs flex flex-col justify-between overflow-hidden h-full">
+      {/* Top Header (Deep Forest Hero Band when Available Bed is Selected) */}
+      <div>
+        <div
+          className={`px-5 py-4 flex items-center justify-between gap-3 ${
+            isAvailable
+              ? "bg-gradient-to-br from-[#1B3D2C] via-[#28513D] to-[#142F22] text-white"
+              : "border-b border-[#E8EFEA] bg-[#F7FAF8]"
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
             <div
-              className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-sm shadow-2xs transition-colors shrink-0 ${
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                 !selectedBed
-                  ? "bg-white text-slate-400 border border-[#D9DED7]"
+                  ? "bg-white text-slate-400 border border-[#DCE4DE]"
                   : isAvailable
-                  ? "bg-[#28513D] text-white"
+                  ? "bg-white/15 text-white border border-white/20"
                   : isOccupied
-                  ? "bg-rose-100 text-rose-700 border border-rose-200"
-                  : "bg-slate-200 text-slate-600"
+                  ? "bg-[#FAF0EF] text-[#8F3434] border border-[#E5C2BE]"
+                  : "bg-[#E9ECEF] text-slate-600"
               }`}
             >
-              <BedDouble size={22} />
+              <BedDouble size={20} />
             </div>
-            <div>
-              <h3 className="text-base font-bold text-[#17251D] tracking-tight leading-none">
+            <div className="min-w-0">
+              <h3
+                className={`text-base font-bold tracking-tight leading-none truncate ${
+                  isAvailable ? "text-white" : "text-[#17251D]"
+                }`}
+              >
                 {selectedBed ? `Bed ${selectedBed.bedNumber}` : "Bed Details"}
               </h3>
               {selectedBed && bedDetails ? (
-                <p className="text-xs text-slate-500 font-medium mt-1 truncate">
+                <p
+                  className={`text-xs font-medium mt-1 truncate ${
+                    isAvailable ? "text-emerald-100/80" : "text-[#52635A]"
+                  }`}
+                >
                   Room {bedDetails.roomNumber}
                   {bedDetails.roomType ? ` • ${bedDetails.roomType}` : ""}
                 </p>
               ) : (
-                <p className="text-xs text-slate-500 mt-1">No bed chosen yet</p>
+                <p className="text-xs text-[#52635A] mt-1">No bed chosen yet</p>
               )}
             </div>
           </div>
@@ -136,12 +150,12 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
           {/* Status Badge */}
           {selectedBed && (
             <span
-              className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold border shrink-0 ${
+              className={`px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 uppercase tracking-wide ${
                 isAvailable
-                  ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+                  ? "bg-white/15 text-emerald-50 border-white/25"
                   : isOccupied
-                  ? "bg-rose-100 text-rose-800 border-rose-200"
-                  : "bg-slate-100 text-slate-700 border-slate-200"
+                  ? "bg-[#FDF2F2] text-[#9B2C2C] border-[#EBCACA]"
+                  : "bg-[#E9ECEF] text-slate-700 border-slate-300"
               }`}
             >
               {selectedBed.status}
@@ -149,219 +163,221 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
           )}
         </div>
 
-        {/* Selected Bed Details or Empty State */}
-        {selectedBed && bedDetails ? (
-          <div className="space-y-3.5 animate-in fade-in duration-200">
-            {/* 1. Hierarchy Location List */}
-            <div className="space-y-2 bg-white p-3.5 rounded-2xl border border-[#D9DED7]">
-              {/* Property & Building */}
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500 flex items-center gap-1.5 font-medium">
-                  <PropertyIcon size={13} className="text-[#28513D]" />
-                  <span>Property</span>
-                </span>
-                <span className="font-bold text-[#17251D] truncate max-w-[160px]">
-                  {bedDetails.propertyName}
-                </span>
+        {/* Body Content */}
+        <div className="p-5 space-y-3.5">
+          {selectedBed && bedDetails ? (
+            <div className="space-y-3.5 animate-in fade-in duration-200">
+              {/* 1. Hierarchy Location List */}
+              <div className="space-y-2 bg-[#F3F6F4] p-3.5 rounded-2xl border border-[#DCE5DF]">
+                {/* Property & Building */}
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[#52635A] flex items-center gap-1.5 font-medium">
+                    <PropertyIcon size={13} className="text-[#28513D]" />
+                    <span>Property</span>
+                  </span>
+                  <span className="font-bold text-[#17251D] truncate max-w-[160px]">
+                    {bedDetails.propertyName}
+                  </span>
+                </div>
+
+                {/* Building & Floor */}
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[#52635A] flex items-center gap-1.5 font-medium">
+                    <Layers size={13} className="text-[#28513D]" />
+                    <span>Floor & Building</span>
+                  </span>
+                  <span className="font-bold text-[#17251D] truncate max-w-[160px]">
+                    {bedDetails.floorName} • {bedDetails.buildingName}
+                  </span>
+                </div>
+
+                {/* Room & Bed */}
+                <div className="flex items-center justify-between text-xs pt-1.5 border-t border-[#DDE5DF]">
+                  <span className="text-[#52635A] flex items-center gap-1.5 font-medium">
+                    <DoorOpen size={13} className="text-[#28513D]" />
+                    <span>Room & Bed</span>
+                  </span>
+                  <span className="font-black text-[#1F4A34] text-xs truncate max-w-[160px]">
+                    Room {bedDetails.roomNumber} • Bed {selectedBed.bedNumber}
+                  </span>
+                </div>
               </div>
 
-              {/* Building & Floor */}
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500 flex items-center gap-1.5 font-medium">
-                  <Layers size={13} className="text-[#28513D]" />
-                  <span>Floor & Building</span>
-                </span>
-                <span className="font-bold text-[#17251D] truncate max-w-[160px]">
-                  {bedDetails.floorName} • {bedDetails.buildingName}
-                </span>
-              </div>
-
-              {/* Room & Bed */}
-              <div className="flex items-center justify-between text-xs pt-1 border-t border-[#F5F1E8]">
-                <span className="text-slate-500 flex items-center gap-1.5 font-medium">
-                  <DoorOpen size={13} className="text-[#28513D]" />
-                  <span>Room & Bed</span>
-                </span>
-                <span className="font-black text-[#28513D] text-xs truncate max-w-[160px]">
-                  Room {bedDetails.roomNumber} • Bed {selectedBed.bedNumber}
-                </span>
-              </div>
-            </div>
-
-            {/* 2. CONTEXT-AWARE: OCCUPIED BED DETAILS */}
-            {isOccupied && (
-              <div className="space-y-3">
-                {/* Assigned Resident Dossier */}
-                <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
-                      Assigned Resident
-                    </span>
-                    {occupantDetails?.name && occupantDetails.name !== "Resident" && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          navigate(
-                            `/residents?search=${encodeURIComponent(
-                              occupantDetails.name.split(" ")[0] || occupantDetails.name
-                            )}`
-                          )
-                        }
-                        className="text-[10.5px] text-[#28513D] hover:underline font-bold inline-flex items-center gap-0.5 cursor-pointer"
-                        title="View in Resident Directory"
-                      >
-                        <span>Resident Profile</span>
-                        <ArrowUpRight size={11} />
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                      {occupantDetails?.name?.[0] || "R"}
-                    </div>
-                    <div className="min-w-0">
-                      <span className="font-bold text-slate-900 block text-xs truncate">
-                        {occupantDetails?.name || "Resident Occupied"}
+              {/* 2. CONTEXT-AWARE: OCCUPIED BED DETAILS */}
+              {isOccupied && (
+                <div className="space-y-3">
+                  {/* Assigned Resident Dossier */}
+                  <div className="p-3.5 rounded-2xl bg-[#F3F6F4] border border-[#DCE5DF] space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#52635A]">
+                        Assigned Resident
                       </span>
-                      {occupantDetails?.mobile && (
-                        <span className="font-mono text-[11px] text-slate-500 block">
-                          {formatPhoneDisplay(occupantDetails.mobile)}
-                        </span>
+                      {occupantDetails?.name && occupantDetails.name !== "Resident" && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(
+                              `/residents?search=${encodeURIComponent(
+                                occupantDetails.name.split(" ")[0] || occupantDetails.name
+                              )}`
+                            )
+                          }
+                          className="text-[10.5px] text-[#28513D] hover:underline font-bold inline-flex items-center gap-0.5 cursor-pointer"
+                          title="View in Resident Directory"
+                        >
+                          <span>Resident Profile</span>
+                          <ArrowUpRight size={11} />
+                        </button>
                       )}
                     </div>
+
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-white text-[#28513D] border border-[#DCE4DE] flex items-center justify-center font-bold text-xs shrink-0">
+                        {occupantDetails?.name?.[0] || "R"}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="font-bold text-[#17251D] block text-xs truncate">
+                          {occupantDetails?.name || "Resident Occupied"}
+                        </span>
+                        {occupantDetails?.mobile && (
+                          <span className="font-mono text-[11px] text-[#52635A] block">
+                            {formatPhoneDisplay(occupantDetails.mobile)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Financial Terms Details */}
+                  <div className="p-3.5 rounded-2xl bg-[#F3F6F4] border border-[#DCE5DF] space-y-2">
+                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#52635A] block">
+                      Agreement Financial Terms
+                    </span>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <span className="text-[10px] text-[#6B7D73] block">Monthly Rent</span>
+                        <span className="font-bold text-[#1F4A34]">
+                          {rent !== undefined && rent !== null
+                            ? `₹${Number(rent).toLocaleString()} / mo`
+                            : "—"}
+                        </span>
+                      </div>
+
+                      <div>
+                        <span className="text-[10px] text-[#6B7D73] block">Security Deposit</span>
+                        <span className="font-semibold text-[#17251D]">
+                          {deposit !== undefined && deposit !== null
+                            ? `₹${Number(deposit).toLocaleString()}`
+                            : "—"}
+                        </span>
+                      </div>
+
+                      <div>
+                        <span className="text-[10px] text-[#6B7D73] block">Rent Due Day</span>
+                        <span className="font-semibold text-[#8A5A12]">
+                          {dueDay !== undefined && dueDay !== null ? `${getOrdinalSuffix(Number(dueDay))} of month` : "—"}
+                        </span>
+                      </div>
+
+                      <div>
+                        <span className="text-[10px] text-[#6B7D73] block">Allocated Date</span>
+                        <span className="font-semibold text-[#17251D]">
+                          {allocatedAt ? formatDate(allocatedAt) : "—"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Deposit Audit Note */}
+                  <div className="p-3 rounded-xl bg-[#FFF9ED] border border-[#EED6A1] text-[#7A4F10] text-[11px] leading-relaxed space-y-1">
+                    <div className="flex items-center gap-1.5 font-bold text-[#7A4F10]">
+                      <ShieldCheck size={14} className="text-[#A46A13] shrink-0" />
+                      <span>Deposit Audit Preservation</span>
+                    </div>
+                    <p className="text-[10.5px] text-[#7A4F10]/90">
+                      Releasing this bed resets its status to Available. Historical security deposit records are preserved for move-out checkout under <b>Finance &rarr; Security Deposits</b>.
+                    </p>
                   </div>
                 </div>
+              )}
 
-                {/* Financial Terms Details */}
-                <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] space-y-2">
-                  <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">
-                    Agreement Financial Terms
-                  </span>
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <span className="text-[10px] text-slate-400 block">Monthly Rent</span>
-                      <span className="font-bold text-emerald-700">
-                        {rent !== undefined && rent !== null
-                          ? `₹${Number(rent).toLocaleString()} / mo`
-                          : "—"}
-                      </span>
+              {/* 3. CONTEXT-AWARE: AVAILABLE BED DETAILS */}
+              {isAvailable && (
+                <div className="space-y-3">
+                  {/* Baseline Terms Card */}
+                  <div className="p-3.5 bg-[#F3F6F4] rounded-2xl border border-[#DCE5DF] space-y-2">
+                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#52635A] block">
+                      Room Baseline Terms
+                    </span>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <span className="text-[10px] text-[#6B7D73] block">Default Rent</span>
+                        <span className="font-bold text-[#1F4A34]">
+                          {selectedBed.rentAmount && selectedBed.rentAmount > 0
+                            ? `₹${selectedBed.rentAmount.toLocaleString()} / mo`
+                            : "Customizable"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-[#6B7D73] block">Default Deposit</span>
+                        <span className="font-semibold text-[#17251D]">
+                          {selectedBed.depositAmount && selectedBed.depositAmount > 0
+                            ? `₹${selectedBed.depositAmount.toLocaleString()}`
+                            : "Customizable"}
+                        </span>
+                      </div>
                     </div>
+                  </div>
 
-                    <div>
-                      <span className="text-[10px] text-slate-400 block">Security Deposit</span>
-                      <span className="font-semibold text-slate-800">
-                        {deposit !== undefined && deposit !== null
-                          ? `₹${Number(deposit).toLocaleString()}`
-                          : "—"}
-                      </span>
+                  {/* Next Step Callout Box */}
+                  <div className="p-3.5 bg-[#EAF4EF] rounded-2xl border border-[#C3DCCD] text-[#1F4A34] space-y-1">
+                    <div className="flex items-center gap-2 font-bold text-xs text-[#173A29]">
+                      <CheckCircle2 size={15} className="text-[#28513D] shrink-0" />
+                      <span>Ready for Assignment</span>
                     </div>
-
-                    <div>
-                      <span className="text-[10px] text-slate-400 block">Rent Due Day</span>
-                      <span className="font-semibold text-amber-800">
-                        {dueDay !== undefined && dueDay !== null ? `${getOrdinalSuffix(Number(dueDay))} of month` : "—"}
-                      </span>
-                    </div>
-
-                    <div>
-                      <span className="text-[10px] text-slate-400 block">Allocated Date</span>
-                      <span className="font-semibold text-slate-700">
-                        {allocatedAt ? formatDate(allocatedAt) : "—"}
-                      </span>
-                    </div>
+                    <p className="text-[11px] text-[#2F5943] leading-relaxed pl-5">
+                      Click below to select a resident, confirm lease rent terms, and initialize automated monthly invoicing.
+                    </p>
                   </div>
                 </div>
+              )}
 
-                {/* Deposit Audit Note */}
-                <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200/90 text-amber-950 text-[11px] leading-relaxed space-y-1">
-                  <div className="flex items-center gap-1.5 font-bold text-amber-900">
-                    <ShieldCheck size={14} className="text-amber-700 shrink-0" />
-                    <span>Deposit Audit Preservation</span>
-                  </div>
-                  <p className="text-[10.5px] text-amber-800/90">
-                    Releasing this bed resets its status to Available. Historical security deposit records are preserved for move-out checkout under <b>Finance &rarr; Security Deposits</b>.
+              {/* 4. CONTEXT-AWARE: MAINTENANCE / RESERVED */}
+              {!isAvailable && !isOccupied && (
+                <div className="p-4 bg-[#F4F5F4] rounded-2xl border border-[#DFE2DF] text-slate-700 text-xs space-y-1">
+                  <p className="font-bold">Bed Under {selectedBed.status}</p>
+                  <p className="text-[11px] text-slate-500">
+                    This bed is currently marked as {selectedBed.status}. Clear maintenance status in Rooms & Beds to make it available for resident allocation.
                   </p>
                 </div>
+              )}
+            </div>
+          ) : (
+            /* Empty State */
+            <div className="p-8 bg-[#F7FAF8] rounded-2xl border border-dashed border-[#C3D3C9] text-center space-y-3 my-2">
+              <div className="w-12 h-12 rounded-2xl bg-white text-[#28513D] flex items-center justify-center mx-auto border border-[#DCE4DE]">
+                <MousePointerClick size={22} />
               </div>
-            )}
-
-            {/* 3. CONTEXT-AWARE: AVAILABLE BED DETAILS */}
-            {isAvailable && (
-              <div className="space-y-3">
-                {/* Baseline Terms Card */}
-                <div className="p-3.5 bg-white rounded-2xl border border-[#D9DED7] space-y-2">
-                  <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">
-                    Room Baseline Terms
-                  </span>
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <span className="text-[10px] text-slate-400 block">Default Rent</span>
-                      <span className="font-bold text-emerald-800">
-                        {selectedBed.rentAmount && selectedBed.rentAmount > 0
-                          ? `₹${selectedBed.rentAmount.toLocaleString()} / mo`
-                          : "Customizable"}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-slate-400 block">Default Deposit</span>
-                      <span className="font-semibold text-slate-800">
-                        {selectedBed.depositAmount && selectedBed.depositAmount > 0
-                          ? `₹${selectedBed.depositAmount.toLocaleString()}`
-                          : "Customizable"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Next Step Callout Box */}
-                <div className="p-3.5 bg-emerald-50/80 rounded-2xl border border-emerald-200/90 text-emerald-950 space-y-1 shadow-2xs">
-                  <div className="flex items-center gap-2 font-bold text-xs text-emerald-900">
-                    <CheckCircle2 size={15} className="text-emerald-700 shrink-0" />
-                    <span>Ready for Assignment</span>
-                  </div>
-                  <p className="text-[11px] text-emerald-800/90 leading-relaxed pl-5">
-                    Click below to select a resident, confirm lease rent terms, and initialize automated monthly invoicing.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* 4. CONTEXT-AWARE: MAINTENANCE / RESERVED */}
-            {!isAvailable && !isOccupied && (
-              <div className="p-4 bg-slate-100 rounded-2xl border border-slate-200 text-slate-700 text-xs space-y-1">
-                <p className="font-bold">Bed Under {selectedBed.status}</p>
-                <p className="text-[11px] text-slate-500">
-                  This bed is currently marked as {selectedBed.status}. Clear maintenance status in Rooms & Beds to make it available for resident allocation.
+              <div>
+                <p className="text-xs font-bold text-[#17251D]">Select a bed to view or manage</p>
+                <p className="text-[11px] text-[#52635A] mt-1 max-w-[220px] mx-auto">
+                  Click any available (green) bed to assign a resident, or any occupied bed to inspect terms and release.
                 </p>
               </div>
-            )}
-          </div>
-        ) : (
-          /* Empty State */
-          <div className="p-8 bg-white rounded-2xl border border-dashed border-[#D6CEBF] text-center space-y-3 my-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#F5F1E8] text-slate-400 flex items-center justify-center mx-auto border border-[#D9DED7]">
-              <MousePointerClick size={22} className="text-[#28513D]" />
             </div>
-            <div>
-              <p className="text-xs font-bold text-slate-700">Select a bed to view or manage</p>
-              <p className="text-[11px] text-slate-400 mt-1 max-w-[220px] mx-auto">
-                Click any available (green) bed to assign a resident, or any occupied (red) bed to inspect terms and release.
-              </p>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Dynamic Context-Aware Action Button */}
-      <div className="pt-2">
+      <div className="px-5 pb-5 pt-1">
         {isOccupied ? (
           <div className="space-y-2">
             {onOpenTransferModal && (
               <button
                 type="button"
                 onClick={() => onOpenTransferModal(selectedBed!)}
-                className="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-[#28513D] hover:bg-[#19382A] text-white shadow-md shadow-[#28513D]/20 flex items-center justify-center gap-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99]"
+                className="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-[#28513D] hover:bg-[#1B3B2B] text-white shadow-sm shadow-[#28513D]/20 flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 <ArrowLeftRight size={15} />
                 <span>Transfer Bed (Room / PG)</span>
@@ -370,9 +386,9 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
             <button
               type="button"
               onClick={() => onOpenReleaseModal(selectedBed!)}
-              className="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-rose-50 hover:bg-rose-100 active:bg-rose-200 text-rose-700 border border-rose-300 shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99]"
+              className="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-white hover:bg-[#FDF2F2] text-[#9B2C2C] border border-[#E7BABA] flex items-center justify-center gap-2 transition cursor-pointer"
             >
-              <UserMinus size={15} className="text-rose-600" />
+              <UserMinus size={15} className="text-[#9B2C2C]" />
               <span>Release Bed (End Allocation)</span>
             </button>
           </div>
@@ -380,7 +396,7 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
           <button
             type="button"
             onClick={onProceedToResident}
-            className="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-[#28513D] hover:bg-[#19382A] active:bg-[#19382A] text-white shadow-md shadow-[#28513D]/25 flex items-center justify-center gap-2 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99]"
+            className="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-[#28513D] hover:bg-[#1B3B2B] text-white shadow-sm shadow-[#28513D]/25 flex items-center justify-center gap-2 transition cursor-pointer"
           >
             <UserCheck size={15} />
             <span>Assign Bed to Resident</span>
@@ -389,7 +405,7 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
           <button
             type="button"
             disabled
-            className="w-full py-3 px-4 rounded-2xl text-xs font-semibold bg-slate-200 text-slate-400 shadow-none cursor-not-allowed opacity-70 flex items-center justify-center gap-2"
+            className="w-full py-3 px-4 rounded-2xl text-xs font-semibold bg-[#EEF1EF] text-slate-400 cursor-not-allowed flex items-center justify-center gap-2"
           >
             <span>Select a Bed</span>
             <ArrowRight size={15} />

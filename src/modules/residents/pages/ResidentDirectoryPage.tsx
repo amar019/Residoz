@@ -1601,168 +1601,183 @@ export default function ResidentDirectoryPage() {
         isOpen={isOnboardUserModalOpen}
         onClose={closeOnboardModal}
         title="Onboard New Resident"
-        subtitle="Add and invite a new resident to your PG"
+        subtitle="Add a resident and generate their login details automatically."
         icon={UserPlus}
-        maxWidth="max-w-md"
+        maxWidth="max-w-lg"
+        maxHeight="calc(100vh - 24px)"
         preventClose={isSubmitting}
       >
-        <form onSubmit={handleOnboardUser} className="p-4 sm:p-6 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-slate-700">First Name</label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Rahul"
-                value={onboardFormData.firstName}
-                onChange={(e) =>
-                  setOnboardFormData({ ...onboardFormData, firstName: e.target.value })
-                }
-                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-base sm:text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:bg-white"
-              />
+        <form onSubmit={handleOnboardUser} className="p-5 space-y-4">
+          {error && (
+            <div className="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2 animate-in fade-in">
+              <AlertCircle size={15} className="text-rose-600 shrink-0 mt-0.5" />
+              <div className="flex-1 text-[11px] leading-snug">
+                <strong className="font-semibold text-rose-900 mr-1">
+                  {error.includes("occupying a bed") || error.includes("RESIDENT_CURRENTLY_OCCUPIED")
+                    ? "Resident Occupied Elsewhere:"
+                    : "Could not onboard:"}
+                </strong>
+                <span>{error}</span>
+              </div>
             </div>
-            <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-slate-700">Last Name</label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Sharma"
-                value={onboardFormData.lastName}
-                onChange={(e) =>
-                  setOnboardFormData({ ...onboardFormData, lastName: e.target.value })
-                }
-                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-base sm:text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:bg-white"
-              />
-            </div>
-          </div>
+          )}
 
-          {/* Mobile Number with 10-Digit Validation */}
-          <div className="space-y-1">
-            <div className="flex items-center justify-between">
-              <label className="text-[11px] font-semibold text-slate-700">
-                Mobile Number <span className="text-rose-500">*</span>
-              </label>
-              <span
-                className={`text-[10px] font-mono font-medium ${onboardFormData.mobile.length === 10
-                    ? "text-emerald-600 font-bold"
-                    : "text-slate-400"
-                  }`}
-              >
-                {onboardFormData.mobile.length}/10 digits
-              </span>
-            </div>
-            <div className="relative flex items-center">
-              <input
-                type="tel"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={10}
-                required
-                placeholder="9876543210"
-                value={onboardFormData.mobile}
-                onChange={(e) => {
-                  const numeric = e.target.value.replace(/\D/g, "");
-                  const digits =
-                    numeric.length > 10 && numeric.startsWith("91")
-                      ? numeric.slice(2, 12)
-                      : numeric.slice(0, 10);
-                  setOnboardFormData({ ...onboardFormData, mobile: digits });
-                  if (onboardFormErrors.mobile) {
-                    setOnboardFormErrors((prev) => ({ ...prev, mobile: undefined }));
+          {/* Section 1: Basic Details */}
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#17251D] block">
+                  First Name <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Rahul"
+                  value={onboardFormData.firstName}
+                  onChange={(e) =>
+                    setOnboardFormData({ ...onboardFormData, firstName: e.target.value })
                   }
-                }}
-                className={`w-full h-10 px-3 rounded-xl bg-slate-50/80 border text-base sm:text-xs text-slate-900 placeholder:text-slate-400 font-mono focus:outline-none focus:bg-white transition ${onboardFormErrors.mobile
-                    ? "border-rose-400 ring-2 ring-rose-100 focus:border-rose-500"
-                    : "border-[#D9DED7] focus:border-[#28513D]"
-                  }`}
-              />
+                  className="w-full h-10 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-[#17251D] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] transition"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#17251D] block">
+                  Last Name <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Sharma"
+                  value={onboardFormData.lastName}
+                  onChange={(e) =>
+                    setOnboardFormData({ ...onboardFormData, lastName: e.target.value })
+                  }
+                  className="w-full h-10 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs text-[#17251D] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] transition"
+                />
+              </div>
             </div>
-            {onboardFormErrors.mobile ? (
-              <p className="text-[10px] font-medium text-rose-600 flex items-center gap-1 mt-1 animate-in fade-in">
-                <AlertCircle size={11} className="shrink-0" />
-                <span>{onboardFormErrors.mobile}</span>
-              </p>
-            ) : (
-              <p className="text-[10px] text-slate-400 mt-0.5">
-                Enter only 10-digit mobile number without country code
-              </p>
-            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              {/* Mobile Number */}
+              <div className="sm:col-span-8 space-y-1">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-[#17251D]">
+                    Mobile Number <span className="text-rose-500">*</span>
+                  </label>
+                  <span
+                    className={`text-[10.5px] font-mono ${
+                      onboardFormData.mobile.length === 10
+                        ? "text-emerald-600 font-bold"
+                        : "text-slate-400"
+                    }`}
+                  >
+                    {onboardFormData.mobile.length}/10
+                  </span>
+                </div>
+                <div className="relative flex items-center">
+                  <span className="absolute left-3 text-xs font-semibold text-slate-400 select-none">
+                    +91
+                  </span>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={10}
+                    required
+                    placeholder="9876543210"
+                    value={onboardFormData.mobile}
+                    onChange={(e) => {
+                      const numeric = e.target.value.replace(/\D/g, "");
+                      const digits =
+                        numeric.length > 10 && numeric.startsWith("91")
+                          ? numeric.slice(2, 12)
+                          : numeric.slice(0, 10);
+                      setOnboardFormData({ ...onboardFormData, mobile: digits });
+                      if (onboardFormErrors.mobile) {
+                        setOnboardFormErrors((prev) => ({ ...prev, mobile: undefined }));
+                      }
+                    }}
+                    className={`w-full h-10 pl-10 pr-3 rounded-xl bg-white border text-xs text-[#17251D] placeholder:text-slate-400 font-mono tabular-nums focus:outline-none focus:ring-2 transition ${
+                      onboardFormErrors.mobile
+                        ? "border-rose-400 focus:ring-rose-100 focus:border-rose-500"
+                        : "border-[#D9DED7] focus:ring-[#28513D]/15 focus:border-[#28513D]"
+                    }`}
+                  />
+                </div>
+                {onboardFormErrors.mobile && (
+                  <p className="text-[10.5px] font-medium text-rose-600 flex items-center gap-1 animate-in fade-in">
+                    <AlertCircle size={11} className="shrink-0" />
+                    <span>{onboardFormErrors.mobile}</span>
+                  </p>
+                )}
+              </div>
+
+              {/* Gender */}
+              <div className="sm:col-span-4 space-y-1">
+                <label className="text-xs font-semibold text-[#17251D] block">Gender</label>
+                <select
+                  value={onboardFormData.gender}
+                  onChange={(e) =>
+                    setOnboardFormData({ ...onboardFormData, gender: e.target.value as any })
+                  }
+                  className="w-full h-10 px-3 rounded-xl bg-white border border-[#D9DED7] text-xs font-medium text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] cursor-pointer transition"
+                >
+                  <option value="MALE">Male</option>
+                  <option value="FEMALE">Female</option>
+                  <option value="OTHER">Other</option>
+                </select>
+              </div>
+            </div>
           </div>
 
-          {/* Backend Auto-generated Credentials Notice */}
-          <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
-              <Sparkles size={16} />
+          {/* Section 2: Optional Details */}
+          <div className="pt-3.5 border-t border-[#EAE5D9] space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                Additional Details
+              </span>
+              <span className="text-[10.5px] text-slate-400">Optional</span>
             </div>
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-slate-800">Auto-Generated Password & Credentials</p>
-              <p className="text-[11px] text-slate-500">
-                The backend automatically generates a secure password and prepares a WhatsApp share link upon onboarding.
-              </p>
-            </div>
-          </div>
 
-          {/* Gender and Optional DOB */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-slate-700">Gender</label>
-              <select
-                value={onboardFormData.gender}
-                onChange={(e) =>
-                  setOnboardFormData({ ...onboardFormData, gender: e.target.value as any })
-                }
-                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-base sm:text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
-              >
-                <option value="MALE">MALE</option>
-                <option value="FEMALE">FEMALE</option>
-                <option value="OTHER">OTHER</option>
-              </select>
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <label className="text-[11px] font-semibold text-slate-700">Date of Birth</label>
-                <span className="text-[10px] text-slate-400">Optional</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#17251D] block">Date of Birth</label>
+                <input
+                  type="date"
+                  value={onboardFormData.dateOfBirth || ""}
+                  onChange={(e) =>
+                    setOnboardFormData({ ...onboardFormData, dateOfBirth: e.target.value })
+                  }
+                  className="w-full h-10 px-3 rounded-xl bg-[#FAF8F4]/60 focus:bg-white border border-[#D9DED7] text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] transition"
+                />
               </div>
-              <input
-                type="date"
-                value={onboardFormData.dateOfBirth || ""}
-                onChange={(e) =>
-                  setOnboardFormData({ ...onboardFormData, dateOfBirth: e.target.value })
-                }
-                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-base sm:text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
-              />
-            </div>
-          </div>
 
-          {/* Joining Date and Optional Property Pre-assignment */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <label className="text-[11px] font-semibold text-slate-700">Joining Date</label>
-                <span className="text-[10px] text-slate-400">Optional</span>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#17251D] block">Joining Date</label>
+                <input
+                  type="date"
+                  value={onboardFormData.joiningDate || ""}
+                  onChange={(e) =>
+                    setOnboardFormData({ ...onboardFormData, joiningDate: e.target.value })
+                  }
+                  className="w-full h-10 px-3 rounded-xl bg-[#FAF8F4]/60 focus:bg-white border border-[#D9DED7] text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] transition"
+                />
               </div>
-              <input
-                type="date"
-                value={onboardFormData.joiningDate || ""}
-                onChange={(e) =>
-                  setOnboardFormData({ ...onboardFormData, joiningDate: e.target.value })
-                }
-                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-base sm:text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
-              />
             </div>
+
             <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <label className="text-[11px] font-semibold text-slate-700">Pre-assign Property</label>
-                <span className="text-[10px] text-slate-400">Optional</span>
-              </div>
+              <label className="text-xs font-semibold text-[#17251D] block">
+                Pre-assign Property
+              </label>
               <select
                 value={onboardFormData.propertyCode || ""}
                 onChange={(e) =>
                   setOnboardFormData({ ...onboardFormData, propertyCode: e.target.value })
                 }
-                className="w-full h-10 px-3 rounded-xl bg-slate-50/80 border border-[#D9DED7] text-base sm:text-xs text-slate-900 focus:outline-none focus:border-[#28513D] focus:bg-white"
+                className="w-full h-10 px-3 rounded-xl bg-[#FAF8F4]/60 focus:bg-white border border-[#D9DED7] text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] cursor-pointer transition"
               >
-                <option value="">None (Link to tenant)</option>
+                <option value="">None (Assign later)</option>
                 {properties.map((prop) => {
                   const code = getPropertyCode(prop);
                   return (
@@ -1775,34 +1790,29 @@ export default function ResidentDirectoryPage() {
             </div>
           </div>
 
-          {error && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2 animate-in fade-in">
-              <AlertCircle size={15} className="text-rose-600 shrink-0 mt-0.5" />
-              <div className="flex-1 text-[11px] leading-relaxed">
-                <strong className="block font-semibold text-rose-900">
-                  {error.includes("occupying a bed") || error.includes("RESIDENT_CURRENTLY_OCCUPIED")
-                    ? "Resident Occupied Elsewhere"
-                    : "Onboarding Notice"}
-                </strong>
-                <span>{error}</span>
-              </div>
-            </div>
-          )}
+          {/* Subtle auto-credentials note */}
+          <p className="px-3 py-2 rounded-xl bg-[#FAF8F4] border border-[#E5E0D5] text-[11px] text-slate-600 flex items-center gap-2">
+            <Sparkles size={13} className="text-[#28513D] shrink-0" />
+            <span>A login password and WhatsApp invite link are created automatically.</span>
+          </p>
 
-          <div className="flex gap-3 pt-2">
+          {/* Footer Actions */}
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#EAE5D9]">
             <button
               type="button"
               onClick={closeOnboardModal}
-              className="flex-1 h-10 rounded-xl bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#D9DED7]"
+              disabled={isSubmitting}
+              className="h-10 px-4 rounded-xl bg-white hover:bg-[#FAF8F4] text-slate-700 text-xs font-semibold transition cursor-pointer border border-[#D9DED7] disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 h-10 rounded-xl bg-[#28513D] hover:bg-[#19382A] disabled:opacity-50 text-white text-xs font-bold shadow-md shadow-[#28513D]/20 transition cursor-pointer"
+              className="h-10 px-5 rounded-xl bg-[#28513D] hover:bg-[#19382A] disabled:opacity-50 text-white text-xs font-bold shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5"
             >
-              {isSubmitting ? "Onboarding..." : "Onboard Resident"}
+              <UserPlus size={14} />
+              <span>{isSubmitting ? "Onboarding..." : "Onboard Resident"}</span>
             </button>
           </div>
         </form>

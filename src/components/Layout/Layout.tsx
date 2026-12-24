@@ -157,7 +157,6 @@ export const Layout: React.FC<LayoutProps> = ({
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const mainContentRef = useRef<HTMLElement>(null);
 
   const handleBrandClick = () => {
     const destination = user?.role === "SUPER_ADMIN" ? "/admin" : "/dashboard";
@@ -325,12 +324,20 @@ export const Layout: React.FC<LayoutProps> = ({
 
   const unreadCount = notifications.filter((n) => n.unread).length;
 
-  // Smooth scroll reset to top whenever tab or navigation changes
+  // Scroll reset to top whenever route changes
   useEffect(() => {
-    if (mainContentRef.current) {
-      mainContentRef.current.scrollTo({ top: 0, behavior: "instant" });
-    }
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, [location.pathname]);
+
+  // Lock background page scroll while mobile sidebar drawer is open
+  useEffect(() => {
+    if (!isSidebarOpenMobile) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isSidebarOpenMobile]);
 
   // Close popovers when clicking outside
   useEffect(() => {
@@ -403,7 +410,7 @@ export const Layout: React.FC<LayoutProps> = ({
   const currentLabel = getActiveLabel();
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-slate-50 font-sans text-slate-800">
+    <div className="flex min-h-dvh w-full bg-[#F5F1E8] font-sans text-slate-800">
       <SeoHead
         title={`${currentLabel} | Residoz`}
         description="Residoz PG Management Dashboard."
@@ -420,7 +427,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
       {/* Side Navbar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-[#D9DED7] shadow-sm transition-all duration-300 ease-in-out lg:static lg:z-auto ${isSidebarCollapsed ? "w-20" : "w-64"
+        className={`fixed inset-y-0 left-0 z-50 flex h-dvh flex-col bg-white border-r border-[#D9DED7] shadow-sm transition-all duration-300 ease-in-out lg:sticky lg:top-0 lg:self-start lg:shrink-0 lg:z-auto ${isSidebarCollapsed ? "w-20" : "w-64"
           } ${isSidebarOpenMobile ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
           }`}
       >
@@ -512,7 +519,7 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
 
         {/* Scrollable Navigation Menu */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-4 custom-scrollbar">
+        <div className="flex-1 min-h-0 overflow-y-auto px-3 py-4 space-y-4 custom-scrollbar">
           {/* Top Standalone Dashboard Item (Only for PG Admin) */}
           {user?.role === "PG_ADMIN" && (
             <div className="space-y-1">
@@ -786,9 +793,9 @@ export const Layout: React.FC<LayoutProps> = ({
       </aside>
 
       {/* Main Layout Container */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 overflow-x-clip">
         {/* Top Navbar */}
-        <header className="h-16 bg-white border-b border-[#D9DED7] px-4 sm:px-6 flex items-center justify-between gap-3 z-30 shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+        <header className="sticky top-0 h-16 bg-white border-b border-[#D9DED7] px-4 sm:px-6 flex items-center justify-between gap-3 z-30 shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
           {/* Left section: Hamburger button & Search bar & Breadcrumb */}
           <div className="flex items-center gap-3 sm:gap-4 flex-1 max-w-2xl">
             {/* Hamburger Toggle Button */}
@@ -1079,11 +1086,8 @@ export const Layout: React.FC<LayoutProps> = ({
         <PropertyLimitUpgradeModal />
 
         {/* Content Area */}
-        <main
-          ref={mainContentRef}
-          className="flex-1 overflow-y-auto bg-[#F5F1E8] px-4 sm:px-6 lg:px-7 py-4 sm:py-5 lg:py-6 custom-scrollbar"
-        >
-          <div className="animate-page-enter min-h-full w-full">
+        <main className="flex-1 w-full bg-[#F5F1E8] px-4 sm:px-6 lg:px-7 pt-4 sm:pt-5 lg:pt-6 pb-[calc(2.5rem+env(safe-area-inset-bottom))] sm:pb-8 lg:pb-10">
+          <div className="animate-page-enter w-full">
             {children ? children : <Outlet />}
           </div>
         </main>

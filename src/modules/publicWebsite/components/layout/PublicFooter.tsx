@@ -138,8 +138,8 @@ export const PublicFooter: React.FC = () => {
             <ul className="space-y-2.5 text-sm text-gray-300">
               <li className="flex items-center gap-2 min-w-0">
                 <Mail className="w-4 h-4 text-emerald-400 shrink-0" />
-                <a href="mailto:support@residoz.com" className="truncate hover:text-white transition-colors">
-                  support@residoz.com
+                <a href="mailto:info@residoz.in" className="truncate hover:text-white transition-colors">
+                  info@residoz.in
                 </a>
               </li>
               <li className="flex items-center gap-2">

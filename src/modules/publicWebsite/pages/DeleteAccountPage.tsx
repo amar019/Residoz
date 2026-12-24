@@ -139,6 +139,7 @@ export const DeleteAccountPage: React.FC = () => {
 
       const scrollContainer = document.getElementById("public-scroll-container");
       scrollContainer?.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err: unknown) {
       const rtkErr = err as {
         status?: number;

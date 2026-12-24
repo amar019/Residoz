@@ -200,28 +200,21 @@ export const TermsOfServicePage: React.FC = () => {
   const [activeId, setActiveId] = useState<string>(TERMS_TOC_ITEMS[0].id);
   const [scrollProgress, setScrollProgress] = useState<number>(0);
 
-  // Smooth scroll inside PublicLayout's #public-scroll-container
+  // Smooth scroll using natural document scrolling
   const scrollToSection = useCallback((id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
 
-    const container = document.getElementById("public-scroll-container");
     setActiveId(id);
 
-    if (container) {
-      const containerRect = container.getBoundingClientRect();
-      const targetRect = target.getBoundingClientRect();
-      const headerOffset = 96;
-      const top =
-        container.scrollTop + (targetRect.top - containerRect.top) - headerOffset;
+    const targetRect = target.getBoundingClientRect();
+    const headerOffset = 96;
+    const top = window.scrollY + targetRect.top - headerOffset;
 
-      container.scrollTo({
-        top: Math.max(0, top),
-        behavior: "smooth",
-      });
-    } else {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    window.scrollTo({
+      top: Math.max(0, top),
+      behavior: "smooth",
+    });
 
     if (window.location.hash !== `#${id}`) {
       window.history.replaceState(null, "", `#${id}`);
@@ -240,20 +233,18 @@ export const TermsOfServicePage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [location.hash, scrollToSection]);
 
-  // Track active section & progress inside #public-scroll-container
+  // Track active section & progress on window scroll
   useEffect(() => {
-    const container = document.getElementById("public-scroll-container");
-    if (!container) return;
-
     let rafId: number | null = null;
 
     const updateScrollState = () => {
-      const { scrollTop, scrollHeight, clientHeight } = container;
+      const scrollTop = window.scrollY;
+      const clientHeight = window.innerHeight;
+      const scrollHeight = document.documentElement.scrollHeight;
       const maxScroll = Math.max(1, scrollHeight - clientHeight);
       setScrollProgress(Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)));
 
-      const containerRect = container.getBoundingClientRect();
-      const threshold = containerRect.top + 140;
+      const threshold = 140;
       let currentId = TERMS_TOC_ITEMS[0].id;
 
       for (const item of TERMS_TOC_ITEMS) {
@@ -280,11 +271,11 @@ export const TermsOfServicePage: React.FC = () => {
     };
 
     updateScrollState();
-    container.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll, { passive: true });
 
     return () => {
-      container.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);

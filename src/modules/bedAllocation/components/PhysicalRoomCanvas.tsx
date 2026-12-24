@@ -131,7 +131,7 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
           height="440"
           rx="6"
           fill="url(#floorTiles)"
-          stroke="#5A534A"
+          stroke="#4E4B46"
           strokeWidth="10"
         />
 
@@ -233,30 +233,30 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
           const occupantName = isOccupied ? getOccupantName(bed) : null;
 
           // Bed color styling
-          let duvetFill = "#D1E7DD"; // soft sage green
-          let duvetStroke = "#659A7C";
-          let frameStroke = "#5A534A";
+          let duvetFill = "#E3F1EA"; // calm botanical sage
+          let duvetStroke = "#69A383";
+          let frameStroke = "#4E4B46";
           let ringStroke = "#28513D";
 
           if (isSelected) {
             if (isOccupied) {
-              duvetFill = "#FFE4E6"; // faint light rose/red for selected occupied bed
-              duvetStroke = "#FDA4AF";
-              frameStroke = "#BE123C";
-              ringStroke = "#FB7185";
+              duvetFill = "#FAF0EF"; // calm muted blush
+              duvetStroke = "#D99E9A";
+              frameStroke = "#8F3434";
+              ringStroke = "#C97B7B";
             } else {
-              duvetFill = "#28513D"; // official Residoz forest green for selected available bed
-              duvetStroke = "#19382A";
-              frameStroke = "#19382A";
+              duvetFill = "#28513D"; // official Residoz forest green
+              duvetStroke = "#1B3B2B";
+              frameStroke = "#1B3B2B";
               ringStroke = "#28513D";
             }
           } else if (isOccupied) {
-            duvetFill = "#FFF1F2"; // ultra-faint soft rose
-            duvetStroke = "#FECDD3";
+            duvetFill = "#FAF0EF"; // calm blush instead of loud pink
+            duvetStroke = "#E5C2BE";
             frameStroke = "#A89F91";
           } else if (isInactive) {
-            duvetFill = "#E2E8F0"; // grey
-            duvetStroke = "#CBD5E1";
+            duvetFill = "#E9ECEF";
+            duvetStroke = "#CED4DA";
             frameStroke = "#94A3B8";
           }
 
@@ -277,7 +277,7 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
                   rx="14"
                   fill="none"
                   stroke={ringStroke}
-                  strokeWidth="3.5"
+                  strokeWidth="2.5"
                   strokeDasharray="6 3"
                 />
               )}
@@ -361,20 +361,20 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
                   fill={
                     isSelected
                       ? isOccupied
-                        ? "#FFE4E6"
+                        ? "#FAF0EF"
                         : "#28513D"
                       : isOccupied
-                      ? "#FFF1F2"
+                      ? "#FFFFFF"
                       : "#FFFFFF"
                   }
                   stroke={
                     isSelected
                       ? isOccupied
-                        ? "#FB7185"
-                        : "#19382A"
+                        ? "#C97B7B"
+                        : "#1B3B2B"
                       : isOccupied
-                      ? "#FECDD3"
-                      : "#28513D"
+                      ? "#E5C2BE"
+                      : "#69A383"
                   }
                   strokeWidth="1.5"
                   filter="url(#bedShadow)"
@@ -385,11 +385,11 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
                   fill={
                     isSelected
                       ? isOccupied
-                        ? "#9F1239"
+                        ? "#8F3434"
                         : "#FFFFFF"
                       : isOccupied
-                      ? "#9F1239"
-                      : "#28513D"
+                      ? "#8F3434"
+                      : "#1F4A34"
                   }
                   fontSize="10"
                   fontWeight="bold"
@@ -407,13 +407,13 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
                     cy="0"
                     r="14"
                     fill="#FFFFFF"
-                    stroke={isOccupied ? "#FB7185" : "#28513D"}
+                    stroke={isOccupied ? "#C97B7B" : "#28513D"}
                     strokeWidth="1.5"
                   />
                   <path
                     d="M -5 -0.5 L -1.5 3.5 L 6 -4"
                     fill="none"
-                    stroke={isOccupied ? "#A64A42" : "#28513D"}
+                    stroke={isOccupied ? "#8F3434" : "#28513D"}
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -421,7 +421,7 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
                   <text
                     x="0"
                     y="24"
-                    fill={isOccupied ? "#9F1239" : "#FFFFFF"}
+                    fill={isOccupied ? "#8F3434" : "#FFFFFF"}
                     fontSize="9"
                     fontWeight="bold"
                     textAnchor="middle"
@@ -431,15 +431,15 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
                 </g>
               ) : isOccupied ? (
                 <g transform={`translate(${slot.x + slot.width / 2}, ${slot.y + slot.height / 2 + 10})`}>
-                  <circle cx="0" cy="0" r="12" fill="#FEE2E2" stroke="#FCA5A5" strokeWidth="1" />
-                  <text x="0" y="4" fill="#991B1B" fontSize="10" fontWeight="bold" textAnchor="middle">
+                  <circle cx="0" cy="0" r="12" fill="#F6E3E1" stroke="#E5C2BE" strokeWidth="1" />
+                  <text x="0" y="4" fill="#8F3434" fontSize="10" fontWeight="bold" textAnchor="middle">
                     OCCUPIED
                   </text>
                   {occupantName && (
                     <text
                       x="0"
                       y="20"
-                      fill="#7F1D1D"
+                      fill="#7A2E2E"
                       fontSize="9"
                       fontWeight="bold"
                       textAnchor="middle"
@@ -453,7 +453,7 @@ export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
                   <text
                     x="0"
                     y="4"
-                    fill="#19382A"
+                    fill="#1B3B2B"
                     fontSize="9"
                     fontWeight="bold"
                     textAnchor="middle"

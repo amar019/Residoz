@@ -108,14 +108,14 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
   const neutralChipClass = (isOpen: boolean) =>
     `group flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer select-none whitespace-nowrap border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28513D]/30 ${
       isOpen
-        ? "bg-[#E6EAE3] text-[#17251D] border-[#28513D]/40"
-        : "bg-[#EFECE4] text-[#17251D] border-transparent hover:bg-[#E5E1D6] hover:border-[#D4CFC2]"
+        ? "bg-[#E2ECE6] text-[#17251D] border-[#28513D]/35"
+        : "bg-[#F2F6F3] text-[#17251D] border-transparent hover:bg-[#E7EFEA] hover:border-[#CFDCD4]"
     }`;
 
   const roomChipClass = (isOpen: boolean) =>
     selectedRoom
-      ? `group flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer select-none whitespace-nowrap border border-[#28513D] bg-[#28513D] hover:bg-[#19382A] text-white shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28513D]/40 focus-visible:ring-offset-1 ${
-          isOpen ? "bg-[#19382A] ring-2 ring-[#28513D]/25" : ""
+      ? `group flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer select-none whitespace-nowrap border border-[#28513D] bg-[#28513D] hover:bg-[#1B3B2B] text-white shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28513D]/40 focus-visible:ring-offset-1 ${
+          isOpen ? "bg-[#1B3B2B] ring-2 ring-[#28513D]/25" : ""
         }`
       : neutralChipClass(isOpen);
 
@@ -123,7 +123,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
     <nav
       ref={containerRef}
       aria-label="Property location breadcrumb"
-      className="bg-[#FAF8F4] border border-[#E2DDD0] rounded-2xl px-3.5 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5"
+      className="bg-white border border-[#DCE4DE] rounded-2xl px-3.5 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 shadow-2xs"
     >
       {/* Breadcrumb path items */}
       <div className="flex items-center flex-wrap md:flex-nowrap gap-1.5 text-xs min-w-0">
@@ -193,7 +193,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
           )}
         </div>
 
-        <ChevronRight size={13} className="text-[#B8B4A8] shrink-0" aria-hidden="true" />
+        <ChevronRight size={13} className="text-[#9FB0A6] shrink-0" aria-hidden="true" />
 
         {/* 2. Building */}
         <div className="relative shrink-0">
@@ -253,7 +253,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
           )}
         </div>
 
-        <ChevronRight size={13} className="text-[#B8B4A8] shrink-0" aria-hidden="true" />
+        <ChevronRight size={13} className="text-[#9FB0A6] shrink-0" aria-hidden="true" />
 
         {/* 3. Floor */}
         <div className="relative shrink-0">
@@ -316,7 +316,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
           )}
         </div>
 
-        <ChevronRight size={13} className="text-[#B8B4A8] shrink-0" aria-hidden="true" />
+        <ChevronRight size={13} className="text-[#9FB0A6] shrink-0" aria-hidden="true" />
 
         {/* 4. Room (Highlighted Active Step) */}
         <div className="relative shrink-0">
@@ -385,24 +385,24 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
       </div>
 
       {/* Right side: Available Beds Badge */}
-      <div className="flex items-center shrink-0 pt-2 border-t border-[#E6E1D5] md:pt-0 md:border-t-0 md:pl-3">
+      <div className="flex items-center shrink-0 pt-2 border-t border-[#E8EFEA] md:pt-0 md:border-t-0 md:pl-3">
         {selectedRoom ? (
           availableBedsCount > 0 ? (
-            <div className="px-3.5 py-1.5 rounded-full bg-[#EAF4EF] text-[#1E563B] border border-[#B8D8C6] flex items-center gap-1.5 font-bold text-xs whitespace-nowrap">
+            <div className="px-3.5 py-1.5 rounded-full bg-[#EAF4EF] text-[#1F4A34] border border-[#C3DCCD] flex items-center gap-1.5 font-bold text-xs whitespace-nowrap">
               <BedDouble size={14} className="text-[#28513D] shrink-0" />
               <span>
                 {availableBedsCount} {availableBedsCount === 1 ? "bed" : "beds"} available
               </span>
             </div>
           ) : (
-            <div className="px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1.5 font-bold text-xs whitespace-nowrap">
-              <BedDouble size={14} className="text-rose-500 shrink-0" />
+            <div className="px-3.5 py-1.5 rounded-full bg-[#FDF2F2] text-[#9B2C2C] border border-[#EBCACA] flex items-center gap-1.5 font-bold text-xs whitespace-nowrap">
+              <BedDouble size={14} className="text-[#9B2C2C] shrink-0" />
               <span>Fully occupied</span>
             </div>
           )
         ) : (
-          <div className="px-3.5 py-1.5 rounded-full bg-[#EFECE4] text-slate-600 border border-[#DDD8CC] flex items-center gap-1.5 font-semibold text-xs whitespace-nowrap">
-            <BedDouble size={14} className="text-slate-500 shrink-0" />
+          <div className="px-3.5 py-1.5 rounded-full bg-[#F2F6F3] text-[#52635A] border border-[#DCE4DE] flex items-center gap-1.5 font-semibold text-xs whitespace-nowrap">
+            <BedDouble size={14} className="text-[#52635A] shrink-0" />
             <span>Select a room</span>
           </div>
         )}

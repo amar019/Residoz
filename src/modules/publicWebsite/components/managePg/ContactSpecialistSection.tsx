@@ -16,7 +16,7 @@ export const ContactSpecialistSection: React.FC = () => {
   return (
     <section id="contact" className="scroll-mt-20 py-12 sm:py-20 bg-[#F5F1E8] border-b border-[#D9DED7]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Header */}
         <div className="text-center max-w-xl mx-auto mb-8 sm:mb-12">
           <h2 className="text-2xl sm:text-4xl font-black text-[#17251D] tracking-tight font-display">
@@ -29,7 +29,7 @@ export const ContactSpecialistSection: React.FC = () => {
 
         {/* Content Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-start">
-          
+
           {/* Left: Direct Channels */}
           <div className="space-y-3.5 sm:space-y-4">
             {/* WhatsApp */}
@@ -52,7 +52,7 @@ export const ContactSpecialistSection: React.FC = () => {
 
             {/* Phone */}
             <a
-              href="tel:9876543210"
+              href="tel:7744949305"
               className="flex items-center gap-3.5 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-white border border-[#D9DED7] hover:border-[#28513D]/40 transition-colors group"
             >
               <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-[#0284C7] to-[#0369A1] text-white flex items-center justify-center shrink-0">
@@ -61,14 +61,14 @@ export const ContactSpecialistSection: React.FC = () => {
                 </svg>
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-bold text-[#17251D]">98765 43210</div>
+                <div className="text-sm font-bold text-[#17251D]">7744949305</div>
                 <div className="text-xs text-slate-500 mt-0.5 truncate">Mon – Sat, 9:00 AM – 8:00 PM</div>
               </div>
             </a>
 
             {/* Email */}
             <a
-              href="mailto:support@residoz.com"
+              href="mailto:info@residoz.in"
               className="flex items-center gap-3.5 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-white border border-[#D9DED7] hover:border-[#28513D]/40 transition-colors group"
             >
               <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
@@ -80,7 +80,7 @@ export const ContactSpecialistSection: React.FC = () => {
                 </svg>
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-bold text-[#17251D] truncate">support@residoz.com</div>
+                <div className="text-sm font-bold text-[#17251D] truncate">info@residoz.in</div>
                 <div className="text-xs text-slate-500 mt-0.5 truncate">Send us an email anytime</div>
               </div>
             </a>

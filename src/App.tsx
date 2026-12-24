@@ -37,7 +37,7 @@ import PrivacyPolicyPage from './modules/publicWebsite/pages/PrivacyPolicyPage'
 import TermsOfServicePage from './modules/publicWebsite/pages/TermsOfServicePage'
 import DeleteAccountPage from './modules/publicWebsite/pages/DeleteAccountPage'
 import { useAppDispatch, useAppSelector } from './Redux/store'
-import { clearAuth } from './modules/auth/authSlice'
+import { clearAuth, setTokens } from './modules/auth/authSlice'
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -74,16 +74,33 @@ function App() {
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAppSelector((state) => state.auth);
 
-  // Listen for session expiration or account suspension events dispatched by axios interceptor
+  // Listen for token refresh, session expiration, or account suspension events dispatched by axios interceptor
   useEffect(() => {
     const handleAuthReset = () => {
       dispatch(clearAuth());
       navigate("/login", { replace: true });
     };
 
+    const handleTokenRefreshed = (event: Event) => {
+      const customEvent = event as CustomEvent<{
+        accessToken?: string;
+        refreshToken?: string;
+      }>;
+      if (customEvent.detail?.accessToken) {
+        dispatch(
+          setTokens({
+            accessToken: customEvent.detail.accessToken,
+            refreshToken: customEvent.detail.refreshToken,
+          }),
+        );
+      }
+    };
+
+    window.addEventListener("residoz:token_refreshed", handleTokenRefreshed);
     window.addEventListener("residoz:session_expired", handleAuthReset);
     window.addEventListener("residoz:account_suspended", handleAuthReset);
     return () => {
+      window.removeEventListener("residoz:token_refreshed", handleTokenRefreshed);
       window.removeEventListener("residoz:session_expired", handleAuthReset);
       window.removeEventListener("residoz:account_suspended", handleAuthReset);
     };

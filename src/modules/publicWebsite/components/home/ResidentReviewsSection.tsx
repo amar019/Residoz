@@ -170,13 +170,8 @@ export const ResidentReviewsSection: React.FC<ResidentReviewsSectionProps> = ({
   return (
     <section
       aria-label="PG Resident Reviews"
-      className="relative w-full bg-[#F8FFFB] overflow-x-clip py-14 sm:py-16 lg:py-20"
+      className="relative w-full bg-[#F5F1E8] overflow-x-clip py-14 sm:py-16 lg:py-20"
     >
-      {/* Subtle Mint Radial Wash */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_50%_at_12%_18%,rgba(221,245,234,0.65),transparent_70%),radial-gradient(ellipse_55%_55%_at_88%_82%,rgba(221,245,234,0.6),transparent_70%)]"
-      />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}

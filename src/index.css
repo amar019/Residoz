@@ -58,17 +58,17 @@
 
 html,
 #root {
-  height: 100%;
+  min-height: 100%;
   margin: 0;
   padding: 0;
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 body {
-  height: 100%;
+  min-height: 100%;
   margin: 0;
   padding: 0;
-  overflow: hidden;
+  overflow-x: clip;
   font-family: var(--font-sans);
   font-size: 0.875rem;
   line-height: 1.5;

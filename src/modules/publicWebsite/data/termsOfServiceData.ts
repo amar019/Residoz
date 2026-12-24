@@ -44,7 +44,7 @@ export const TERMS_META = {
   lastUpdated: "December 21, 2026",
   effectiveDate: "Pending final operator confirmation",
   jurisdiction: "India",
-  supportEmail: "support@residoz.com",
+  supportEmail: "info@residoz.in",
   location: "Pune, Maharashtra, India",
   canonicalPath: "/terms-of-service",
   operatorNote:

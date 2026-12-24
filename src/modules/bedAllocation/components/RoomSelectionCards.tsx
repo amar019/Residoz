@@ -46,35 +46,102 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
     return "Standard Room";
   };
 
+  // Aggregate floor-level stats from the actual room/bed data
+  const floorStats = React.useMemo(() => {
+    let totalBeds = 0;
+    let totalOccupied = 0;
+    let totalAvailable = 0;
+
+    for (const room of rooms) {
+      const bedsInRoom = allBeds.filter((b) => {
+        const rId = typeof b.roomId === "object" ? b.roomId?._id : b.roomId;
+        return rId === room._id;
+      });
+      const rTotal =
+        bedsInRoom.length > 0
+          ? bedsInRoom.length
+          : room.totalBeds || room.sharingCount || 1;
+      const rOcc =
+        bedsInRoom.length > 0
+          ? bedsInRoom.filter((b) => b.status === "OCCUPIED").length
+          : room.occupiedBeds || 0;
+      const rAvail =
+        bedsInRoom.length > 0
+          ? bedsInRoom.filter((b) => b.status === "AVAILABLE").length
+          : room.availableBeds ?? Math.max(0, rTotal - rOcc);
+
+      totalBeds += rTotal;
+      totalOccupied += rOcc;
+      totalAvailable += rAvail;
+    }
+
+    return {
+      roomCount: rooms.length,
+      totalBeds,
+      totalOccupied,
+      totalAvailable,
+    };
+  }, [rooms, allBeds]);
+
+  // Adapt grid columns to room count so small floors never leave empty trailing columns
+  const gridColsClass =
+    rooms.length <= 2
+      ? "grid-cols-1 sm:grid-cols-2"
+      : rooms.length === 3
+        ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+        : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+
   return (
-    <div className="space-y-3">
-      {/* Step Header */}
-      <div className="flex items-center gap-3">
-        <div className="w-7 h-7 rounded-full bg-[#28513D] text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
-          1
+    <div className="bg-white rounded-3xl border border-[#DCE4DE] p-4 sm:p-5 shadow-2xs space-y-3.5">
+      {/* Step Header + Floor Summary */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-center gap-3">
+          <div className="w-7 h-7 rounded-full bg-[#28513D] text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+            1
+          </div>
+          <div>
+            <h2 className="text-sm font-bold text-[#17251D] tracking-tight leading-tight">
+              Choose a Room
+            </h2>
+            <p className="text-xs text-[#52635A]">
+              Select a room below to view and choose an available bed.
+            </p>
+          </div>
         </div>
-        <div>
-          <h2 className="text-sm font-bold text-[#17251D] tracking-tight">
-            Choose a Room
-          </h2>
-          <p className="text-xs text-slate-500">
-            Select a room below to view and choose an available bed.
-          </p>
-        </div>
+
+        {!isLoading && rooms.length > 0 && (
+          <div className="flex items-center flex-wrap gap-2 text-[11px] sm:justify-end">
+            <span className="px-2.5 py-1 rounded-full bg-[#F3F6F4] border border-[#DDE5DF] text-[#52635A] font-semibold tabular-nums">
+              {floorStats.roomCount} {floorStats.roomCount === 1 ? "room" : "rooms"}
+            </span>
+            <span className="px-2.5 py-1 rounded-full bg-[#F3F6F4] border border-[#DDE5DF] text-[#52635A] font-semibold tabular-nums">
+              <strong className="text-[#17251D]">{floorStats.totalOccupied}/{floorStats.totalBeds}</strong> occupied
+            </span>
+            <span
+              className={`px-2.5 py-1 rounded-full border font-bold tabular-nums ${
+                floorStats.totalAvailable > 0
+                  ? "bg-[#EAF4EF] border-[#C3DCCD] text-[#1F4A34]"
+                  : "bg-[#FDF2F2] border-[#EBCACA] text-[#9B2C2C]"
+              }`}
+            >
+              {floorStats.totalAvailable} {floorStats.totalAvailable === 1 ? "bed" : "beds"} available
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Rooms Grid / Empty State */}
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-          {[1, 2, 3, 4].map((i) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-28 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] animate-pulse"
+              className="h-24 rounded-2xl bg-[#F3F6F4] border border-[#DCE4DE] animate-pulse"
             />
           ))}
         </div>
       ) : rooms.length === 0 ? (
-        <div className="p-6 bg-white rounded-2xl border border-[#D9DED7] text-center text-xs text-slate-500">
+        <div className="p-6 bg-[#F7FAF8] rounded-2xl border border-[#DCE4DE] text-center text-xs text-[#52635A]">
           <AlertCircle size={20} className="mx-auto mb-1 text-slate-400" />
           <span>No rooms found for this floor. Please select another floor or building.</span>
         </div>
@@ -82,7 +149,7 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
         <div
           role="radiogroup"
           aria-label="Choose a Room"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"
+          className={`grid ${gridColsClass} gap-3`}
         >
           {rooms.map((room) => {
             const isSelected = room._id === selectedRoomId;
@@ -124,12 +191,12 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
                     onSelectRoom(room._id);
                   }
                 }}
-                className={`group relative w-full text-left p-4 rounded-2xl transition-all duration-150 select-none flex flex-col justify-between gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28513D]/40 focus-visible:ring-offset-2 ${
+                className={`group relative w-full text-left px-4 py-3.5 rounded-2xl transition-all duration-150 select-none flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28513D]/40 focus-visible:ring-offset-2 ${
                   isFullyOccupied
-                    ? "bg-[#F7F5F0] border border-[#E3DFD5] opacity-75 cursor-not-allowed"
+                    ? "bg-[#F4F5F4] border border-[#DFE2DF] opacity-80 cursor-not-allowed"
                     : isSelected
-                      ? "bg-[#EAF4EF]/65 border border-[#28513D] ring-1 ring-[#28513D] shadow-xs cursor-pointer"
-                      : "bg-white border border-[#D9DED7] hover:border-[#28513D]/60 hover:bg-[#FAFBF9] hover:shadow-xs cursor-pointer"
+                      ? "bg-[#EAF4EF] border border-[#28513D] ring-1 ring-[#28513D] shadow-xs cursor-pointer"
+                      : "bg-white border border-[#DCE4DE] hover:border-[#28513D]/55 hover:bg-[#F8FBF9] hover:shadow-xs cursor-pointer"
                 }`}
               >
                 {/* Top Row: Room identity + Radio indicator / Full badge */}
@@ -137,18 +204,18 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
                   <div className="min-w-0">
                     <div
                       className={`text-[15px] font-bold leading-tight truncate ${
-                        isFullyOccupied ? "text-slate-600" : "text-[#17251D]"
+                        isFullyOccupied ? "text-slate-500" : "text-[#17251D]"
                       }`}
                     >
                       Room {room.roomNumber}
                     </div>
-                    <div className="text-xs text-slate-500 font-medium truncate mt-0.5">
+                    <div className="text-xs text-[#52635A] font-medium truncate mt-0.5">
                       {sharingLabel}
                     </div>
                   </div>
 
                   {isFullyOccupied ? (
-                    <span className="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                    <span className="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FDF2F2] text-[#9B2C2C] border border-[#EBCACA]">
                       Full
                     </span>
                   ) : isSelected ? (
@@ -161,20 +228,20 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="shrink-0 w-5 h-5 rounded-full border-2 border-[#C5CCC3] bg-white group-hover:border-[#28513D] transition-colors"
+                      className="shrink-0 w-5 h-5 rounded-full border-2 border-[#C2CEC6] bg-white group-hover:border-[#28513D] transition-colors"
                     />
                   )}
                 </div>
 
                 {/* Bottom Row: Occupancy & Availability */}
                 <div
-                  className={`pt-2.5 border-t flex items-center justify-between gap-2 text-xs ${
+                  className={`pt-2 border-t flex items-center justify-between gap-2 text-xs ${
                     isSelected && !isFullyOccupied
                       ? "border-[#28513D]/15"
-                      : "border-[#EDE8DA]"
+                      : "border-[#E8EFEA]"
                   }`}
                 >
-                  <span className="text-slate-500 tabular-nums">
+                  <span className="text-[#52635A] tabular-nums">
                     <span
                       className={`font-semibold ${
                         isFullyOccupied ? "text-slate-600" : "text-[#17251D]"
@@ -188,10 +255,10 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
                   <span
                     className={`font-semibold whitespace-nowrap ${
                       isFullyOccupied
-                        ? "text-rose-600"
+                        ? "text-[#9B2C2C]"
                         : availableCount > 0
-                          ? "text-[#28513D]"
-                          : "text-slate-500"
+                          ? "text-[#1F4A34]"
+                          : "text-[#52635A]"
                     }`}
                   >
                     {isFullyOccupied

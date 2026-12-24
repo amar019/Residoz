@@ -64,21 +64,21 @@ const CalloutBlock: React.FC<{
   const styles =
     tone === "warning"
       ? {
-          wrap: "bg-[#FDF3E2]/80 border-[#E9D1A1] text-[#5C4115]",
-          title: "text-[#6D4D14]",
-          icon: <AlertTriangle className="w-4 h-4 text-[#9A6B27] shrink-0 mt-0.5" aria-hidden="true" />,
-        }
+        wrap: "bg-[#FDF3E2]/80 border-[#E9D1A1] text-[#5C4115]",
+        title: "text-[#6D4D14]",
+        icon: <AlertTriangle className="w-4 h-4 text-[#9A6B27] shrink-0 mt-0.5" aria-hidden="true" />,
+      }
       : tone === "info"
         ? {
-            wrap: "bg-[#EAF2FA]/80 border-[#C8DCEB] text-[#1F3F5B]",
-            title: "text-[#1D3B57]",
-            icon: <Info className="w-4 h-4 text-[#2B5B84] shrink-0 mt-0.5" aria-hidden="true" />,
-          }
+          wrap: "bg-[#EAF2FA]/80 border-[#C8DCEB] text-[#1F3F5B]",
+          title: "text-[#1D3B57]",
+          icon: <Info className="w-4 h-4 text-[#2B5B84] shrink-0 mt-0.5" aria-hidden="true" />,
+        }
         : {
-            wrap: "bg-[#F5F1E8]/80 border-[#D9DED7] text-[#2F3D34]",
-            title: "text-[#17251D]",
-            icon: <ShieldCheck className="w-4 h-4 text-[#28513D] shrink-0 mt-0.5" aria-hidden="true" />,
-          };
+          wrap: "bg-[#F5F1E8]/80 border-[#D9DED7] text-[#2F3D34]",
+          title: "text-[#17251D]",
+          icon: <ShieldCheck className="w-4 h-4 text-[#28513D] shrink-0 mt-0.5" aria-hidden="true" />,
+        };
 
   return (
     <div className={`rounded-xl border p-4 sm:p-5 flex items-start gap-3 ${styles.wrap}`}>
@@ -212,28 +212,21 @@ export const PrivacyPolicyPage: React.FC = () => {
     };
   }, []);
 
-  // Scroll inside PublicLayout's #public-scroll-container
+  // Smooth scroll using natural document scrolling
   const scrollToSection = useCallback((id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
 
-    const container = document.getElementById("public-scroll-container");
     setActiveId(id);
 
-    if (container) {
-      const containerRect = container.getBoundingClientRect();
-      const targetRect = target.getBoundingClientRect();
-      const headerOffset = 96;
-      const top =
-        container.scrollTop + (targetRect.top - containerRect.top) - headerOffset;
+    const targetRect = target.getBoundingClientRect();
+    const headerOffset = 96;
+    const top = window.scrollY + targetRect.top - headerOffset;
 
-      container.scrollTo({
-        top: Math.max(0, top),
-        behavior: "smooth",
-      });
-    } else {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    window.scrollTo({
+      top: Math.max(0, top),
+      behavior: "smooth",
+    });
 
     if (window.location.hash !== `#${id}`) {
       window.history.replaceState(null, "", `#${id}`);
@@ -252,22 +245,20 @@ export const PrivacyPolicyPage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [location.hash, scrollToSection]);
 
-  // Track active section and reading progress inside #public-scroll-container
+  // Track active section and reading progress on window scroll
   useEffect(() => {
-    const container = document.getElementById("public-scroll-container");
-    if (!container) return;
-
     let rafId: number | null = null;
 
     const updateScrollState = () => {
-      const { scrollTop, scrollHeight, clientHeight } = container;
+      const scrollTop = window.scrollY;
+      const clientHeight = window.innerHeight;
+      const scrollHeight = document.documentElement.scrollHeight;
       const maxScroll = Math.max(1, scrollHeight - clientHeight);
       const pct = (scrollTop / maxScroll) * 100;
       setScrollProgress(Math.min(100, Math.max(0, pct)));
 
       // Determine active section based on scroll position
-      const containerRect = container.getBoundingClientRect();
-      const threshold = containerRect.top + 140;
+      const threshold = 140;
       let currentId = POLICY_TOC_ITEMS[0].id;
 
       for (const item of POLICY_TOC_ITEMS) {
@@ -295,11 +286,11 @@ export const PrivacyPolicyPage: React.FC = () => {
     };
 
     updateScrollState();
-    container.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll, { passive: true });
 
     return () => {
-      container.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
@@ -757,7 +748,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <CalloutBlock
                 tone="neutral"
                 title="Residents Whose Records Are Managed by a PG Operator"
-                text="If you live in a PG that uses Residoz to manage room allocations, ID verification, rent, or deposits, your PG owner/operator is primarily responsible for the accuracy and day-to-day handling of your resident record. Please contact your PG operator first for routine updates; if you need assistance or believe your request was not resolved, contact Residoz at support@residoz.com."
+                text="If you live in a PG that uses Residoz to manage room allocations, ID verification, rent, or deposits, your PG owner/operator is primarily responsible for the accuracy and day-to-day handling of your resident record. Please contact your PG operator first for routine updates; if you need assistance or believe your request was not resolved, contact Residoz at info@residoz.in."
               />
             </section>
 
@@ -901,11 +892,10 @@ export const PrivacyPolicyPage: React.FC = () => {
                           </td>
                           <td className="px-4 py-3.5">
                             <span
-                              className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap ${
-                                row.status === "In Force"
+                              className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap ${row.status === "In Force"
                                   ? "bg-[#E8EEE7] text-[#19382A] border-[#C5D3C7]"
                                   : "bg-[#FDF3E2] text-[#846431] border-[#E9D1A1]"
-                              }`}
+                                }`}
                             >
                               {row.status}
                             </span>

@@ -9,8 +9,6 @@ import {
   AlertCircle,
   X,
   CheckCircle2,
-  KeyRound,
-  Phone,
   Shield,
   Headset,
 } from "lucide-react";
@@ -54,7 +52,7 @@ export default function LoginPage() {
   const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberPassword, setRememberPassword] = useState<boolean>(() => {
+  const [rememberMobile, setRememberMobile] = useState<boolean>(() => {
     try {
       return localStorage.getItem("residoz_remember_me") !== "false";
     } catch {
@@ -65,10 +63,6 @@ export default function LoginPage() {
   const [clientErrors, setClientErrors] = useState<{ mobile?: string; password?: string }>({});
   const [localError, setLocalError] = useState<string | null>(null);
 
-  // Forgot password modal
-  const [showForgotModal, setShowForgotModal] = useState(false);
-  const [forgotSubmitted, setForgotSubmitted] = useState(false);
-  const [forgotMobile, setForgotMobile] = useState("");
   const [showSupportModal, setShowSupportModal] = useState(false);
 
   // Animation Stage Management
@@ -102,15 +96,14 @@ export default function LoginPage() {
     }
   }, []);
 
-  // Pre-fill remembered credentials on initial mount
+  // Pre-fill remembered mobile number on initial mount & clear any legacy saved password
   useEffect(() => {
     try {
+      localStorage.removeItem("residoz_remember_password");
       const isRemembered = localStorage.getItem("residoz_remember_me");
       if (isRemembered !== "false") {
         const savedMobile = localStorage.getItem("residoz_remember_mobile");
-        const savedPassword = localStorage.getItem("residoz_remember_password");
         if (savedMobile) setMobile(savedMobile);
-        if (savedPassword) setPassword(savedPassword);
       }
     } catch {
       // Ignore localStorage access restrictions
@@ -254,15 +247,14 @@ export default function LoginPage() {
           return;
         }
 
-        // Save credentials if Remember is checked
+        // Save only the mobile number if Remember mobile number is checked (never store password)
         try {
-          if (rememberPassword) {
+          localStorage.removeItem("residoz_remember_password");
+          if (rememberMobile) {
             localStorage.setItem("residoz_remember_mobile", mobile.trim());
-            localStorage.setItem("residoz_remember_password", password);
             localStorage.setItem("residoz_remember_me", "true");
           } else {
             localStorage.removeItem("residoz_remember_mobile");
-            localStorage.removeItem("residoz_remember_password");
             localStorage.setItem("residoz_remember_me", "false");
           }
         } catch {
@@ -294,14 +286,14 @@ export default function LoginPage() {
   return (
     <div
       id="login-scroll-container"
-      className="h-full w-full overflow-y-auto overflow-x-hidden bg-[#FAFBF8] text-[#18392C] font-sans custom-scrollbar selection:bg-[#087C48]/20 selection:text-[#087C48]"
+      className="min-h-dvh w-full overflow-x-clip bg-[#FAFBF8] text-[#18392C] font-sans selection:bg-[#087C48]/20 selection:text-[#087C48]"
     >
       <SeoHead
         title="Partner & Admin Login | Residoz"
         description="Sign in to your Residoz PG management dashboard."
         noindex
       />
-      <div className="relative min-h-full w-full overflow-x-hidden flex flex-col justify-between">
+      <div className="relative min-h-dvh w-full overflow-hidden flex flex-col justify-between">
         {/* ============================================================== */}
         {/* SOFT FLOWING ORGANIC BACKGROUND ACCENTS (Reference Match)      */}
         {/* ============================================================== */}
@@ -549,22 +541,22 @@ export default function LoginPage() {
                   )}
                 </div>
 
-                {/* REMEMBER PASSWORD & FORGOT PASSWORD */}
+                {/* REMEMBER MOBILE NUMBER */}
                 <div className="flex items-center justify-between flex-wrap gap-2 px-1 pt-1">
                   <label
-                    htmlFor="remember-password"
+                    htmlFor="remember-mobile"
                     className="flex items-center gap-2.5 cursor-pointer select-none group"
                   >
                     <input
                       type="checkbox"
-                      id="remember-password"
-                      checked={rememberPassword}
-                      onChange={(e) => setRememberPassword(e.target.checked)}
+                      id="remember-mobile"
+                      checked={rememberMobile}
+                      onChange={(e) => setRememberMobile(e.target.checked)}
                       disabled={isFormDisabled}
                       className="w-4 h-4 rounded-[4px] border-[#CBD8D1] text-[#087C48] focus:ring-[#087C48] accent-[#087C48] cursor-pointer"
                     />
                     <span className="text-xs sm:text-[13px] font-medium text-[#385346] group-hover:text-[#18392C] transition">
-                      Remember password
+                      Remember mobile number
                     </span>
                   </label>
                 </div>
@@ -668,103 +660,6 @@ export default function LoginPage() {
           © 2026 Residoz. All rights reserved.
         </footer>
 
-        {/* ============================================================== */}
-        {/* FORGOT PASSWORD MODAL (Preserved for full functionality)        */}
-        {/* ============================================================== */}
-        {showForgotModal && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="forgot-modal-title"
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4"
-          >
-            <div className="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-[#D9DED7] space-y-4 animate-in fade-in zoom-in-95 duration-150">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#E7F6EB] text-[#087C48] flex items-center justify-center">
-                    <KeyRound size={18} />
-                  </div>
-                  <h3 id="forgot-modal-title" className="text-base font-bold text-[#18392C]">
-                    Reset Password
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowForgotModal(false);
-                    setForgotSubmitted(false);
-                  }}
-                  className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
-                  aria-label="Close modal"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              {forgotSubmitted ? (
-                <div className="text-center py-4 space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-[#E7F6EB] text-[#087C48] flex items-center justify-center mx-auto">
-                    <CheckCircle2 size={26} />
-                  </div>
-                  <h4 className="text-sm font-bold text-[#18392C]">OTP Code Sent</h4>
-                  <p className="text-xs text-[#527163] leading-relaxed">
-                    We have dispatched a verification code to{" "}
-                    <strong className="text-[#18392C]">
-                      {forgotMobile || mobile || "your mobile"}
-                    </strong>
-                    .
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowForgotModal(false);
-                      setForgotSubmitted(false);
-                    }}
-                    className="w-full h-11 bg-[#087C48] hover:bg-[#06643A] text-white rounded-xl text-xs font-semibold transition cursor-pointer"
-                  >
-                    Return to Login
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <p className="text-xs text-[#527163] leading-relaxed">
-                    Enter your registered mobile number below to receive an SMS verification code.
-                  </p>
-
-                  <div className="relative flex items-center">
-                    <div className="absolute left-3.5 text-slate-400 pointer-events-none">
-                      <Phone size={16} />
-                    </div>
-                    <input
-                      type="tel"
-                      value={forgotMobile || mobile}
-                      onChange={(e) => setForgotMobile(e.target.value)}
-                      placeholder="Enter your mobile number"
-                      className="w-full h-11 bg-white border border-[#D9DED7] rounded-xl pl-10 pr-3 text-base sm:text-xs text-[#18392C] placeholder:text-slate-400 focus:outline-none focus:border-[#087C48] focus:ring-2 focus:ring-[#087C48]/15"
-                    />
-                  </div>
-
-                  <div className="flex gap-2.5 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setShowForgotModal(false)}
-                      className="flex-1 h-11 bg-[#F5F1E8] hover:bg-[#EDE8DA] text-[#18392C] border border-[#D9DED7] rounded-xl text-xs font-semibold transition cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setForgotSubmitted(true)}
-                      className="flex-1 h-11 bg-[#087C48] hover:bg-[#06643A] text-white rounded-xl text-xs font-semibold transition cursor-pointer shadow-sm shadow-[#087C48]/20"
-                    >
-                      Send OTP
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
         {/* ============================================================== */}
         {/* CUSTOMER SUPPORT MODAL                                         */}
         {/* ============================================================== */}

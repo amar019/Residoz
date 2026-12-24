@@ -138,7 +138,7 @@ export const PublicNavbar: React.FC = () => {
                   <div className="relative inline-flex items-center">
                     <span>{link.label}</span>
                     {link.badge && (
-                      <span className="ml-1.5 -translate-y-2 px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-[#28513D] text-white leading-none shadow-xs">
+                      <span className="absolute -top-3.5 right-0 px-1.5 py-[2px] rounded-full text-[8.5px] font-extrabold uppercase tracking-wider bg-[#087A50] text-white leading-none shadow-2xs">
                         {link.badge}
                       </span>
                     )}
@@ -155,9 +155,9 @@ export const PublicNavbar: React.FC = () => {
           <div className="hidden md:flex items-center">
             <Link
               to="/login"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white bg-[#28513D] hover:bg-[#1E3F2F] transition-colors"
+              className="group inline-flex items-center gap-2 px-5 py-2 rounded-full text-sm font-bold text-[#17251D] bg-white border-[1.5px] border-[#17251D] hover:bg-[#F5F1E8] hover:border-[#28513D] hover:text-[#28513D] active:scale-[0.98] transition-all duration-150"
             >
-              <LogIn className="w-4 h-4" />
+              <LogIn className="w-4 h-4 shrink-0" strokeWidth={2.2} />
               <span>Login</span>
             </Link>
           </div>
@@ -167,9 +167,9 @@ export const PublicNavbar: React.FC = () => {
             <Link
               to="/login"
               onClick={() => setMobileMenuOpen(false)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#245640] bg-[#EAF2EC] hover:bg-[#DCE9DF] border border-[#E5EBE7] active:scale-95 transition-all min-h-[38px]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-[#17251D] bg-white border-[1.5px] border-[#17251D] hover:bg-[#F5F1E8] hover:border-[#28513D] hover:text-[#28513D] active:scale-95 transition-all min-h-[36px]"
             >
-              <LogIn className="w-3.5 h-3.5 shrink-0" />
+              <LogIn className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />
               <span>Login</span>
             </Link>
             <button

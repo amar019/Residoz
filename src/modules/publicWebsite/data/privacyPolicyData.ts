@@ -88,7 +88,7 @@ export const PRIVACY_POLICY_META: PolicyMeta = {
   effectiveDate: "December 20, 2026",
   lastUpdatedDate: "December 20, 2026",
   jurisdiction: "India",
-  supportEmail: "support@residoz.com",
+  supportEmail: "info@residoz.in",
   location: "Pune, Maharashtra, India",
   confirmationNote:
     "This policy reflects the currently observable web platform behavior of Residoz as of December 20, 2026. Legal entity registration details, registered street address, named Grievance Officer details, server hosting region, and automated backend retention schedules are marked for confirmation by the Residoz team and legal counsel prior to final statutory sign-off.",
@@ -112,7 +112,7 @@ export const POLICY_HIGHLIGHTS: PolicyHighlight[] = [
   },
   {
     label: "Grievance Channel",
-    value: "support@residoz.com",
+    value: "info@residoz.in",
     detail: "Pune, Maharashtra — named officer details pending confirmation",
   },
 ];
@@ -305,25 +305,25 @@ export const USER_RIGHTS: UserRightItem[] = [
     title: "Right to Access Information",
     legalRef: "DPDP Act, 2023 — Section 11",
     description: "Request a summary of personal data processed about you, the processing activities, and relevant third-party sharing.",
-    howToExercise: "Email support@residoz.com (or contact your PG operator for resident-level stay records).",
+    howToExercise: "Email info@residoz.in(or contact your PG operator for resident-level stay records).",
   },
   {
     title: "Right to Correction & Updating",
     legalRef: "DPDP Act, 2023 — Section 12",
     description: "Request correction of inaccurate, incomplete, or outdated personal information, including profile, address, and emergency contact details.",
-    howToExercise: "PG Admins may update their profile in Settings; Residents may contact their PG Admin or email support@residoz.com.",
+    howToExercise: "PG Admins may update their profile in Settings; Residents may contact their PG Admin or email info@residoz.in.",
   },
   {
     title: "Right to Erasure / Deletion",
     legalRef: "DPDP Act, 2023 — Section 12",
     description: "Request deletion of personal data that is no longer necessary for the purpose collected, subject to legal retention obligations (e.g., accounting or dispute resolution).",
-    howToExercise: "Submit a request through our Account Deletion Request form (/delete-account) or email support@residoz.com. Requests are manually verified and reviewed before processing.",
+    howToExercise: "Submit a request through our Account Deletion Request form (/delete-account) or email info@residoz.in. Requests are manually verified and reviewed before processing.",
   },
   {
     title: "Right to Withdraw Consent",
     legalRef: "DPDP Act, 2023 — Section 6(4)",
     description: "Where processing relies on your consent, you may withdraw consent at any time. Withdrawal does not affect processing already lawfully completed.",
-    howToExercise: "Email support@residoz.com with your registered mobile number and specific consent withdrawal request.",
+    howToExercise: "Email info@residoz.in with your registered mobile number and specific consent withdrawal request.",
   },
   {
     title: "Right to Grievance Redressal",
@@ -335,7 +335,7 @@ export const USER_RIGHTS: UserRightItem[] = [
     title: "Right to Nominate",
     legalRef: "DPDP Act, 2023 — Section 14",
     description: "Nominate another individual to exercise your data rights in the event of death or incapacity, in accordance with applicable rules once operational.",
-    howToExercise: "Submit a nomination enquiry to support@residoz.com (formal workflow pending Phase 3 commencement).",
+    howToExercise: "Submit a nomination enquiry to info@residoz.in (formal workflow pending Phase 3 commencement).",
   },
 ];
 
@@ -489,7 +489,7 @@ export const POLICY_SECTIONS: PrivacyPolicySection[] = [
       },
       {
         type: "paragraph",
-        text: "If you believe a minor's personal data has been submitted without required parental or guardian authorization, please contact support@residoz.com so we can review and coordinate removal with the relevant PG operator.",
+        text: "If you believe a minor's personal data has been submitted without required parental or guardian authorization, please contact info@residoz.in so we can review and coordinate removal with the relevant PG operator.",
       },
     ],
   },

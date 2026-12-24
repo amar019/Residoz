@@ -150,7 +150,7 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* 1. Page Header & Live Status */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#D9DED7]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#DCE4DE]">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
             <span>Finance & Billing</span>
@@ -171,30 +171,30 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
 
       {/* 2. Review In-Progress Notification (Rule 5 Protected) */}
       {statusData?.pendingPayment && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFF7E8] border border-[#F1D9AC] shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4 animate-in fade-in">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFF9ED] border border-[#EED6A1] shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4 animate-in fade-in">
           <div className="flex items-start sm:items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-[#B7791F]/15 border border-[#F1D9AC] text-[#B7791F] flex items-center justify-center shrink-0 shadow-2xs">
-              <Clock size={22} className="animate-spin text-[#B7791F]" />
+            <div className="w-11 h-11 rounded-2xl bg-[#B7791F]/12 border border-[#EED6A1] text-[#A46A13] flex items-center justify-center shrink-0 shadow-2xs">
+              <Clock size={22} className="animate-spin text-[#A46A13]" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[#76521F] uppercase tracking-wide">
+                <span className="text-xs font-bold text-[#7A4F10] uppercase tracking-wide">
                   Payment Verification In Progress
                 </span>
               </div>
-              <p className="text-xs text-[#76521F]/90 leading-relaxed">
-                Your payment of <strong className="text-[#76521F]">₹{statusData.pendingPayment.amount}</strong>
+              <p className="text-xs text-[#7A4F10]/90 leading-relaxed">
+                Your payment of <strong className="text-[#5C3A09]">₹{statusData.pendingPayment.amount}</strong>
                 {statusData.pendingPayment.utrNumber ? (
                   <>
                     {" "}(UTR:{" "}
-                    <span className="font-mono font-bold bg-white px-2 py-0.5 rounded-md border border-[#F1D9AC] text-[#76521F]">
+                    <span className="font-mono font-bold bg-white px-2 py-0.5 rounded-md border border-[#EED6A1] text-[#7A4F10]">
                       {statusData.pendingPayment.utrNumber}
                     </span>
                     )
                   </>
                 ) : null}{" "}
                 has been submitted successfully and is now awaiting verification by our Super Admin team.{" "}
-                <span className="text-[#24543D] font-medium">
+                <span className="text-[#1F4A34] font-medium">
                   Your current tier <strong>{currentPlan?.name || "Active Plan"}</strong> ({usage.configuredBeds} beds) and all management operations remain <strong>100% active</strong>.
                 </span>
               </p>
@@ -212,13 +212,13 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
       {/* 3. Executive Status Overview Bar (3 Balanced Cards) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {/* Card 1: Current Plan & Expiry Countdown */}
-        <div className="bg-white rounded-3xl p-6 border border-[#D9DED7] shadow-xs flex flex-col justify-between relative overflow-hidden">
+        <div className="bg-white rounded-3xl p-6 border border-[#DCE4DE] shadow-xs flex flex-col justify-between relative overflow-hidden">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Active Organization Plan
               </span>
-              <span className="text-xs font-bold text-[#28513D] bg-[#F5F1E8] px-2.5 py-1 rounded-full border border-[#D9DED7]">
+              <span className="text-xs font-bold text-[#1F4A34] bg-[#EAF4EF] px-2.5 py-1 rounded-full border border-[#C6DDD0]">
                 {statusData?.status === "TRIAL" ? "Free Access" : "Paid Tier"}
               </span>
             </div>
@@ -235,16 +235,16 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
             </div>
 
             {/* Countdown Badge */}
-            <div className="p-3.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-between">
+            <div className="p-3.5 rounded-2xl bg-[#F2F7F4] border border-[#D4E3DA] flex items-center justify-between">
               <div className="space-y-0.5">
-                <span className="text-[10px] font-bold uppercase text-slate-400 block">Validity Remaining</span>
-                <span className="text-lg font-black text-[#28513D]">
+                <span className="text-[10px] font-bold uppercase text-[#567062] block">Validity Remaining</span>
+                <span className="text-lg font-black text-[#1F4A34]">
                   {statusData?.daysRemaining ?? 0} Days Left
                 </span>
               </div>
               <div className="text-right text-[11px] text-slate-500">
                 <span>Renews/Expires on</span>
-                <div className="font-semibold text-slate-800">
+                <div className="font-semibold text-[#17251D]">
                   {statusData?.status === "TRIAL"
                     ? formatDueDate(statusData?.trialEndDate)
                     : formatDueDate(statusData?.currentPeriodEnd)}
@@ -253,7 +253,7 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
             </div>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+          <div className="mt-5 pt-4 border-t border-[#EDF1EE] flex items-center justify-between">
             <span className="text-[11px] text-slate-500 flex items-center gap-1">
               <ShieldCheck size={14} className="text-[#28513D]" />
               <span>Rule 4 Early Stacking</span>
@@ -269,13 +269,13 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
         </div>
 
         {/* Card 2: Capacity Health & Bed Quotas (Rule 1 & Rule 2) */}
-        <div className="bg-white rounded-3xl p-6 border border-[#D9DED7] shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-3xl p-6 border border-[#DCE4DE] shadow-xs flex flex-col justify-between">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Capacity & Resource Health
               </span>
-              <span className="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full border border-emerald-200">
+              <span className="text-[10px] font-bold bg-[#EAF4EF] text-[#1F4A34] px-2.5 py-0.5 rounded-full border border-[#C6DDD0]">
                 Zero Data Loss
               </span>
             </div>
@@ -283,15 +283,15 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
             {/* Rentable Beds Meter */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                <span className="font-bold text-[#17251D] flex items-center gap-1.5">
                   <BedDouble size={16} className="text-[#28513D]" />
                   <span>Configured Beds (Rule 1)</span>
                 </span>
-                <span className="font-extrabold text-slate-900">
+                <span className="font-extrabold text-[#17251D]">
                   {usage.configuredBeds} {maxAllowedBeds ? `/ ${maxAllowedBeds} Beds` : "Beds Configured"}
                 </span>
               </div>
-              <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+              <div className="w-full bg-[#E8EFEA] h-2.5 rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${(bedPercentage ?? 0) >= 90
                     ? "bg-rose-500"
@@ -302,58 +302,58 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
                   style={{ width: `${bedPercentage ?? (usage.configuredBeds > 0 ? 100 : 0)}%` }}
                 />
               </div>
-              <div className="flex justify-between items-center text-[11px] text-slate-400">
+              <div className="flex justify-between items-center text-[11px] text-slate-500">
                 <span>
                   {availableBeds !== null
                     ? `${availableBeds} beds remaining to add`
                     : `${usage.configuredBeds} beds actively configured`}
                 </span>
-                <span className="font-bold text-slate-600">
+                <span className="font-bold text-[#1F4A34]">
                   {bedPercentage !== null ? `${bedPercentage}% capacity` : "Trial Allocation"}
                 </span>
               </div>
             </div>
 
             {/* Properties Meter */}
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+            <div className="pt-2 border-t border-[#EDF1EE] flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
                 <Building2 size={16} className="text-[#28513D]" />
                 <span>Active Properties (Rule 3)</span>
               </span>
-              <span className="text-xs font-bold text-slate-900 bg-[#F5F1E8] px-2.5 py-1 rounded-xl border border-[#D9DED7]">
+              <span className="text-xs font-bold text-[#17251D] bg-[#F2F7F4] px-2.5 py-1 rounded-xl border border-[#D4E3DA]">
                 {usage.activeProperties} {maxAllowedProperties ? `of ${maxAllowedProperties} allowed` : "properties active"}
               </span>
             </div>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-slate-100 text-[11px] text-slate-500 flex items-center gap-1.5">
+          <div className="mt-5 pt-4 border-t border-[#EDF1EE] text-[11px] text-slate-500 flex items-center gap-1.5">
             <CheckCircle size={14} className="text-[#28513D] shrink-0" />
             <span>All rentable beds count (Available, Occupied, Reserved, Maintenance)</span>
           </div>
         </div>
 
         {/* Card 3: Intelligent Plan Matcher Recommendation */}
-        <div className="bg-gradient-to-br from-[#F5F1E8] via-[#FAF2EB] to-white rounded-3xl p-6 border border-[#D9DED7] shadow-xs flex flex-col justify-between relative overflow-hidden">
+        <div className="bg-gradient-to-br from-[#1B3D2C] via-[#28513D] to-[#142F22] rounded-3xl p-6 border border-[#1E4331] shadow-md shadow-[#1B3D2C]/20 flex flex-col justify-between relative overflow-hidden text-white">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold bg-[#28513D] text-white shadow-xs uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold bg-white/15 text-emerald-100 border border-white/20 uppercase tracking-wider">
                 <Sparkles size={12} />
                 <span>Smart Recommendation</span>
               </span>
-              <span className="text-xs font-extrabold text-[#28513D]">
+              <span className="text-xs font-bold text-emerald-200">
                 Save More
               </span>
             </div>
 
             <div>
-              <h4 className="text-lg font-black text-[#17251D]">
+              <h4 className="text-lg font-black text-white">
                 {dynamicRecommended ? dynamicRecommended.name : "Custom Capacity Match"}
               </h4>
-              <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+              <p className="text-xs text-emerald-100/80 mt-1 leading-relaxed">
                 {dynamicRecommended ? (
                   <>
-                    Matched dynamically for your <strong>{usage.configuredBeds} configured beds</strong> and{" "}
-                    <strong>{usage.activeProperties} active {usage.activeProperties === 1 ? "property" : "properties"}</strong>.
+                    Matched dynamically for your <strong className="text-white">{usage.configuredBeds} configured beds</strong> and{" "}
+                    <strong className="text-white">{usage.activeProperties} active {usage.activeProperties === 1 ? "property" : "properties"}</strong>.
                   </>
                 ) : (
                   "Browse available subscription tiers below to pick the perfect plan for your property portfolio."
@@ -362,21 +362,21 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
             </div>
 
             {dynamicRecommended ? (
-              <div className="p-3 bg-white/90 backdrop-blur-xs rounded-2xl border border-[#D9DED7] space-y-1 text-xs">
+              <div className="p-3 bg-white/10 backdrop-blur-xs rounded-2xl border border-white/15 space-y-1 text-xs">
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Tier Pricing:</span>
-                  <strong className="text-base font-extrabold text-[#28513D]">
+                  <span className="text-emerald-100/80">Tier Pricing:</span>
+                  <strong className="text-base font-extrabold text-white">
                     {dynamicRecommended.price}
-                    <span className="text-xs font-normal text-slate-500"> / {dynamicRecommended.durationDays} Days</span>
+                    <span className="text-xs font-normal text-emerald-100/75"> / {dynamicRecommended.durationDays} Days</span>
                   </strong>
                 </div>
-                <div className="flex justify-between items-center text-[11px] text-slate-600">
+                <div className="flex justify-between items-center text-[11px] text-emerald-100/80">
                   <span>Bed Allowance:</span>
-                  <span className="font-bold text-slate-900">Up to {dynamicRecommended.maxBeds} Beds</span>
+                  <span className="font-bold text-white">Up to {dynamicRecommended.maxBeds} Beds</span>
                 </div>
               </div>
             ) : (
-              <div className="p-3 bg-white/90 rounded-2xl border border-[#D9DED7] text-xs text-slate-600">
+              <div className="p-3 bg-white/10 rounded-2xl border border-white/15 text-xs text-emerald-100/85">
                 Explore our catalog of active subscription plans below.
               </div>
             )}
@@ -386,7 +386,7 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
             {dynamicRecommended ? (
               <button
                 onClick={() => handleOpenPayment(dynamicRecommended)}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center justify-center gap-2 transition cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F2F7F4] text-[#17251D] text-xs font-bold shadow-sm flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 <span>Select & Pay via UPI</span>
                 <ArrowRight size={14} />
@@ -394,7 +394,7 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
             ) : (
               <button
                 onClick={() => handleTabChange("plans")}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center justify-center gap-2 transition cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F2F7F4] text-[#17251D] text-xs font-bold shadow-sm flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 <span>Browse All Plans</span>
                 <ArrowRight size={14} />
@@ -406,12 +406,12 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
 
       {/* 4. Tab Navigation (Plans Catalog vs Payment History) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-        <div className="inline-flex p-1.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] gap-1 shadow-2xs">
+        <div className="inline-flex p-1.5 rounded-2xl bg-[#EEF2EF] border border-[#D4E0D8] gap-1 shadow-2xs">
           <button
             onClick={() => handleTabChange("plans")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${activeTab === "plans"
               ? "bg-[#28513D] text-white shadow-xs shadow-[#28513D]/20"
-              : "text-slate-600 hover:text-[#17251D] hover:bg-white/60"
+              : "text-[#495E52] hover:text-[#17251D] hover:bg-white/70"
               }`}
           >
             <CreditCard size={15} />
@@ -422,14 +422,14 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
             onClick={() => handleTabChange("history")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${activeTab === "history"
               ? "bg-[#28513D] text-white shadow-xs shadow-[#28513D]/20"
-              : "text-slate-600 hover:text-[#17251D] hover:bg-white/60"
+              : "text-[#495E52] hover:text-[#17251D] hover:bg-white/70"
               }`}
           >
             <History size={15} />
             <span>Payment & Verification History</span>
             {history.length > 0 && (
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${activeTab === "history" ? "bg-white/20 text-white" : "bg-[#D9DED7] text-slate-700"
+                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${activeTab === "history" ? "bg-white/20 text-white" : "bg-[#D4E0D8] text-[#1F4A34]"
                   }`}
               >
                 {history.length}
@@ -445,7 +445,7 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
             <select
               value={historyStatusFilter}
               onChange={(e) => setHistoryStatusFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-xl border border-[#D9DED7] bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#28513D]"
+              className="px-3 py-1.5 rounded-xl border border-[#D4E0D8] bg-white text-xs font-semibold text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/20"
             >
               <option value="ALL">All Statuses</option>
               <option value="APPROVED">Approved Only</option>
@@ -461,13 +461,13 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
         <div className="space-y-6 animate-in fade-in">
           {/* Centered Modern SaaS Billing Cycle Switch */}
           <div className="flex flex-col items-center justify-center pt-1 pb-3 space-y-2.5">
-            <div className="inline-flex items-center p-1.5 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] shadow-2xs">
+            <div className="inline-flex items-center p-1.5 rounded-2xl bg-[#EEF2EF] border border-[#D4E0D8] shadow-2xs">
               <button
                 type="button"
                 onClick={() => setSelectedCycle("MONTHLY")}
                 className={`px-6 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${selectedCycle === "MONTHLY"
                   ? "bg-[#28513D] text-white shadow-xs shadow-[#28513D]/25"
-                  : "text-slate-600 hover:text-[#17251D] hover:bg-white/60"
+                  : "text-[#495E52] hover:text-[#17251D] hover:bg-white/70"
                   }`}
               >
                 Monthly Plans
@@ -479,7 +479,7 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
                   onClick={() => setSelectedCycle("QUARTERLY")}
                   className={`px-5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${selectedCycle === "QUARTERLY"
                     ? "bg-[#28513D] text-white shadow-xs shadow-[#28513D]/25"
-                    : "text-slate-600 hover:text-[#17251D] hover:bg-white/60"
+                    : "text-[#495E52] hover:text-[#17251D] hover:bg-white/70"
                     }`}
                 >
                   Quarterly
@@ -491,14 +491,14 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
                 onClick={() => setSelectedCycle("ANNUAL")}
                 className={`flex items-center gap-2 px-6 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${selectedCycle === "ANNUAL"
                   ? "bg-[#28513D] text-white shadow-xs shadow-[#28513D]/25"
-                  : "text-slate-600 hover:text-[#17251D] hover:bg-white/60"
+                  : "text-[#495E52] hover:text-[#17251D] hover:bg-white/70"
                   }`}
               >
                 <span>Annual Plans</span>
                 <span
                   className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full transition ${selectedCycle === "ANNUAL"
                     ? "bg-white text-[#28513D]"
-                    : "bg-[#28513D]/10 text-[#28513D]"
+                    : "bg-[#DCEBE3] text-[#1F4A34]"
                     }`}
                 >
                   Save ~17% (2 Mo Free)
@@ -560,13 +560,13 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
               return (
                 <div
                   key={plan._id}
-                  className={`bg-white rounded-3xl p-6 sm:p-7 border flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-xl relative overflow-hidden ${isDowngradeBlocked
-                    ? "border-amber-200 bg-slate-50/50 opacity-90"
+                  className={`rounded-3xl p-6 sm:p-7 border flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-xl relative overflow-hidden ${isDowngradeBlocked
+                    ? "border-amber-200/80 bg-[#F7F8F7] opacity-95"
                     : isRecommended
-                      ? "border-[#28513D] ring-2 ring-[#28513D]/15 shadow-md"
+                      ? "bg-gradient-to-b from-[#F0F7F3] to-white border-[#28513D] ring-1 ring-[#28513D]/25 shadow-md"
                       : isCurrent
-                        ? "border-[#D9DED7] bg-[#FBF6F0]/40"
-                        : "border-[#D9DED7] shadow-xs"
+                        ? "border-[#BDD2C5] bg-[#F7FAF8]"
+                        : "bg-white border-[#DCE4DE] shadow-xs"
                     }`}
                 >
                   {/* Floating Badges */}
@@ -583,7 +583,7 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
                       )}
 
                       {isCurrent && (
-                        <span className="bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] text-[10px] font-bold px-3 py-1 rounded-full uppercase">
+                        <span className="bg-[#EAF4EF] text-[#1F4A34] border border-[#C6DDD0] text-[10px] font-bold px-3 py-1 rounded-full uppercase">
                           Current Plan
                         </span>
                       )}
@@ -595,7 +595,7 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
                       )}
 
                       {isUpgrade && !isRecommended && (
-                        <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase flex items-center gap-1">
+                        <span className="bg-[#EAF4EF] text-[#1F4A34] border border-[#C6DDD0] text-[10px] font-bold px-2.5 py-1 rounded-full uppercase flex items-center gap-1">
                           <Sparkles size={11} /> Prorated Upgrade
                         </span>
                       )}
@@ -609,7 +609,7 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
                     </p>
 
                     {/* Price Header */}
-                    <div className="my-5 pb-5 border-b border-slate-100">
+                    <div className="my-5 pb-5 border-b border-[#E8EFEA]">
                       <div className="flex items-baseline gap-1.5">
                         <span className="text-4xl font-black text-[#17251D] tracking-tight">
                           {plan.price}
@@ -619,7 +619,7 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
                         </span>
                       </div>
                       {monthlyEquivalent && (
-                        <div className="text-[11px] font-bold text-emerald-700 mt-1">
+                        <div className="text-[11px] font-bold text-[#1F4A34] mt-1">
                           Equivalent to ₹{monthlyEquivalent}/month • Billed annually
                         </div>
                       )}
@@ -627,20 +627,20 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
 
                     {/* Capacity Highlights */}
                     <div className="space-y-3 mb-6">
-                      <div className="p-3 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-between text-xs">
-                        <span className="font-semibold text-slate-700 flex items-center gap-2">
+                      <div className={`p-3 rounded-2xl border flex items-center justify-between text-xs ${isRecommended ? "bg-[#E6F1EB]/75 border-[#C5DBCE]" : "bg-[#F3F7F4] border-[#DCE5DF]"}`}>
+                        <span className="font-semibold text-[#33483C] flex items-center gap-2">
                           <BedDouble size={16} className="text-[#28513D]" />
                           Rentable Beds
                         </span>
-                        <strong className="text-slate-900 font-bold">Up to {plan.maxBeds} Beds</strong>
+                        <strong className="text-[#17251D] font-bold">Up to {plan.maxBeds} Beds</strong>
                       </div>
 
-                      <div className="p-3 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-between text-xs">
-                        <span className="font-semibold text-slate-700 flex items-center gap-2">
+                      <div className={`p-3 rounded-2xl border flex items-center justify-between text-xs ${isRecommended ? "bg-[#E6F1EB]/75 border-[#C5DBCE]" : "bg-[#F3F7F4] border-[#DCE5DF]"}`}>
+                        <span className="font-semibold text-[#33483C] flex items-center gap-2">
                           <Building2 size={16} className="text-[#28513D]" />
                           Allowed Properties
                         </span>
-                        <strong className="text-slate-900 font-bold">
+                        <strong className="text-[#17251D] font-bold">
                           {plan.maxProperties} {plan.maxProperties === 1 ? "Property" : "Properties"}
                         </strong>
                       </div>
@@ -678,7 +678,7 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
                       ? "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
                       : isRecommended
                         ? "bg-[#28513D] hover:bg-[#19382A] text-white shadow-md shadow-[#28513D]/20 cursor-pointer"
-                        : "bg-[#17251D] hover:bg-black text-white cursor-pointer"
+                        : "bg-[#172E23] hover:bg-[#0F2119] text-white cursor-pointer"
                       }`}
                   >
                     {isDowngradeBlocked ? (
@@ -714,7 +714,7 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
           </div>
 
           {filteredPlans.length === 0 && !isLoading && (
-            <div className="p-12 text-center bg-white rounded-3xl border border-[#D9DED7] text-slate-500 text-xs">
+            <div className="p-12 text-center bg-white rounded-3xl border border-[#DCE4DE] text-slate-500 text-xs">
               No active subscription plans matching the selected filter.
             </div>
           )}
@@ -723,8 +723,8 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
 
       {/* 6. TAB 2: Payment & Verification History */}
       {activeTab === "history" && (
-        <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-xs overflow-hidden animate-in fade-in">
-          <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="bg-white rounded-3xl border border-[#DCE4DE] shadow-xs overflow-hidden animate-in fade-in">
+          <div className="px-6 py-4 border-b border-[#EDF1EE] flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-[#17251D]">
                 Offline UPI Payment Submissions & Invoices
@@ -740,7 +740,7 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F5F1E8] text-slate-600 uppercase font-bold text-[11px] border-b border-[#D9DED7]">
+              <thead className="bg-[#F2F6F3] text-[#354B3E] uppercase font-bold text-[11px] border-b border-[#DCE4DE]">
                 <tr>
                   <th className="py-4 px-6">Date & Time</th>
                   <th className="py-4 px-6">Plan Tier</th>
@@ -751,9 +751,9 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
                   <th className="py-4 px-6 text-right">Proof Receipt</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
+              <tbody className="divide-y divide-[#EDF1EE] text-slate-700">
                 {filteredHistory.map((item) => (
-                  <tr key={item._id} className="hover:bg-[#F5F1E8]/60 transition-colors">
+                  <tr key={item._id} className="hover:bg-[#F5F9F6] transition-colors">
                     <td className="py-4 px-6 font-medium text-slate-900 whitespace-nowrap">
                       {new Date(item.createdAt).toLocaleDateString("en-IN", {
                         day: "2-digit",
@@ -792,7 +792,7 @@ export const PgSubscriptionPage: React.FC<PgSubscriptionPageProps> = ({
                     <td className="py-4 px-6">
                       {item.utrNumber ? (
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-slate-900 bg-[#F5F1E8] px-2.5 py-1 rounded-xl border border-[#D9DED7] tracking-wider">
+                          <span className="font-mono font-bold text-[#17251D] bg-[#F2F6F3] px-2.5 py-1 rounded-xl border border-[#DCE4DE] tracking-wider">
                             {item.utrNumber}
                           </span>
                           <button

@@ -71,69 +71,49 @@ export const HeroSearchSection: React.FC = () => {
   };
 
   return (
-    <section className="relative w-full bg-[#F8FFFB] pt-5 pb-10 sm:pt-7 sm:pb-12 lg:pt-6 lg:pb-10 overflow-x-clip">
-      {/* Subtle Abstract Gradient & Curved Backdrop */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-br from-[#F8FFFB] via-[#F8FFFB] to-[#DDF5EA]/35"
+    <section className="relative w-full bg-[#F5F1E8] pt-10 sm:pt-14 lg:pt-12 xl:pt-14 overflow-x-clip">
+      {/* One ultra-subtle connecting curve behind the text/image seam (desktop only) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 520"
+        fill="none"
+        preserveAspectRatio="none"
+        className="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-0"
+      >
+        <path
+          d="M -60,28 C 260,12 460,180 420,250 C 375,330 290,260 350,150 C 420,20 760,-10 1040,210 C 1220,350 1380,390 1500,360"
+          stroke="#087A50"
+          strokeOpacity="0.07"
+          strokeWidth="2.5"
+          strokeLinecap="round"
         />
-        <svg
-          className="hidden lg:block absolute inset-0 w-full h-full pointer-events-none"
-          xmlns="http://www.w3.org/2000/svg"
-          preserveAspectRatio="none"
-        >
-          <path
-            d="M -40,120 C 220,10 520,40 680,220 C 820,380 1080,440 1480,260"
-            stroke="#087A50"
-            strokeOpacity="0.08"
-            strokeWidth="1.5"
-            fill="none"
-          />
-          <path
-            d="M 160,520 C 440,360 760,460 1040,340 C 1220,260 1360,290 1480,350"
-            stroke="#124C38"
-            strokeOpacity="0.06"
-            strokeWidth="1.25"
-            fill="none"
-          />
-        </svg>
-      </div>
+      </svg>
 
-      {/* Main Content Container */}
-      <div className="relative z-20 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-6 xl:gap-10 lg:min-h-[480px] xl:min-h-[520px]">
+      <div className="relative z-10 w-full max-w-[1340px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,48fr)_minmax(0,52fr)] items-center lg:items-end gap-6 sm:gap-8 lg:gap-12 xl:gap-16 lg:min-h-[500px] xl:min-h-[540px]">
 
-          {/* ================= LEFT CONTENT COLUMN (~46%) ================= */}
-          <div className="w-full lg:w-[46%] flex flex-col justify-center text-left">
+          {/* Left Content Column (48%) */}
+          <div className="w-full flex flex-col justify-center text-left min-w-0 lg:self-center pb-2 lg:pb-16 xl:pb-20">
 
-            {/* A. Pill Badge: VERIFIED PG & CO-LIVING */}
-            <div className="inline-flex self-start items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-[#DDF5EA] text-[#124C38] border border-[#087A50]/20 shadow-2xs mb-4 sm:mb-5">
-              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#087A50] shrink-0" />
-              <span className="tracking-wider uppercase">VERIFIED PG &amp; CO-LIVING</span>
-            </div>
-
-            {/* B. Main Heading (Stronger hierarchy, clean without underline) */}
-            <h1 className="text-[34px] min-[375px]:text-[38px] min-[414px]:text-[42px] sm:text-5xl lg:text-[54px] xl:text-[62px] font-black tracking-tight font-display text-[#172923] leading-[1.06]">
-              Find Your Perfect <br />
-              <span className="text-[#087A50]">PG Stay</span>
+            {/* Heading (kept strictly on two lines) */}
+            <h1 className="text-[36px] min-[375px]:text-[40px] min-[414px]:text-[44px] sm:text-5xl lg:text-[56px] xl:text-[62px] font-black tracking-tight font-display text-[#1E2E42] leading-[1.06]">
+              <span className="block sm:whitespace-nowrap">Find Your Perfect</span>
+              <span className="block text-[#087A50] sm:whitespace-nowrap">PG Stay</span>
             </h1>
 
-            {/* C. Supporting Description */}
-            <p className="mt-4 sm:mt-5 text-[14.5px] sm:text-base lg:text-[17px] text-[#64748B] leading-[1.6] max-w-md lg:max-w-[460px]">
-              Discover verified PGs with modern amenities, comfortable living and transparent pricing.
+            {/* Single-line clean description (removed duplicate badge above) */}
+            <p className="mt-4 lg:mt-5 text-[14.5px] sm:text-base lg:text-[17px] text-[#52635A] leading-relaxed max-w-[480px]">
+              Verified PGs with transparent pricing and zero brokerage.
             </p>
 
-            {/* D. Compact Wide White Search Bar */}
+            {/* Primary Search Bar (66px height on desktop) */}
             <form
               onSubmit={handleSearch}
               ref={searchFormRef}
-              className="mt-6 sm:mt-7 relative bg-white rounded-full p-1.5 pl-4 sm:pl-5 shadow-[0_10px_28px_rgba(18,76,56,0.08)] border border-[#DDF5EA] hover:border-[#087A50]/35 focus-within:border-[#087A50] focus-within:ring-4 focus-within:ring-[#087A50]/10 transition-all duration-200 flex items-center gap-2.5 w-full max-w-lg lg:max-w-[520px]"
+              className="mt-6 lg:mt-8 relative bg-white rounded-full p-1.5 pl-4 sm:pl-5 lg:p-2 lg:pl-6 h-[54px] sm:h-[58px] lg:h-[66px] border border-[#E2DCCE] hover:border-[#087A50]/45 focus-within:border-[#087A50] focus-within:ring-4 focus-within:ring-[#087A50]/10 shadow-[0_10px_28px_rgba(30,46,66,0.06)] transition-all duration-200 flex items-center gap-3 w-full max-w-[540px]"
             >
-              {/* Green Location Pin Icon */}
-              <MapPin className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-[#087A50] shrink-0" />
+              <MapPin className="w-[18px] h-[18px] lg:w-5 lg:h-5 text-[#087A50] shrink-0" />
 
-              {/* Location Search Input */}
               <input
                 type="text"
                 value={location}
@@ -144,24 +124,20 @@ export const HeroSearchSection: React.FC = () => {
                 onFocus={() => setShowLocationDropdown(true)}
                 placeholder="Search city or locality"
                 aria-label="Search city or locality"
-                className="flex-1 bg-transparent text-sm sm:text-[15px] font-medium text-[#172923] placeholder:text-[#64748B] focus:outline-hidden py-1.5 min-w-0"
+                className="flex-1 bg-transparent text-sm sm:text-[15px] lg:text-base font-medium text-[#1E2E42] placeholder:text-[#7A8899] focus:outline-hidden py-1.5 min-w-0"
               />
 
-              {/* Subtle Divider */}
-              <div className="w-px h-5 bg-[#E2E8F0] shrink-0 hidden sm:block" />
-
-              {/* Circular Emerald Search Button */}
               <button
                 type="submit"
                 aria-label="Search PGs"
-                className="w-10 h-10 rounded-full bg-[#087A50] hover:bg-[#124C38] text-white flex items-center justify-center shrink-0 shadow-xs active:scale-95 transition-all cursor-pointer"
+                className="w-10 h-10 sm:w-11 sm:h-11 lg:w-[50px] lg:h-[50px] rounded-full bg-[#087A50] hover:bg-[#0D5F40] text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
               >
-                <Search className="w-[18px] h-[18px] text-white" />
+                <Search className="w-[18px] h-[18px] lg:w-5 lg:h-5" />
               </button>
 
               {/* Autocomplete Suggestions Dropdown (Deduplicated) */}
               {showLocationDropdown && filteredCities.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-2.5 bg-white rounded-2xl shadow-[0_20px_50px_rgba(18,76,56,0.14)] border border-[#DDF5EA] py-2 z-50 max-h-60 overflow-y-auto overscroll-contain custom-scrollbar animate-page-enter">
+                <div className="absolute top-full left-0 right-0 mt-2.5 bg-white rounded-2xl shadow-[0_16px_40px_rgba(30,46,66,0.12)] border border-[#D5E3DB] py-1.5 z-50 max-h-60 overflow-y-auto overscroll-contain custom-scrollbar">
                   <div className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                     Popular Locations
                   </div>
@@ -170,18 +146,18 @@ export const HeroSearchSection: React.FC = () => {
                       key={`${item.city}-${idx}`}
                       type="button"
                       onClick={() => handleCitySelect(item.city)}
-                      className="w-full text-left px-4 py-3 min-h-[44px] text-xs sm:text-sm font-bold text-[#172923] hover:bg-[#DDF5EA]/65 hover:text-[#124C38] flex items-center justify-between transition-colors"
+                      className="w-full text-left px-4 py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold text-[#1E2E42] hover:bg-[#EAF7F1] hover:text-[#0F5D40] flex items-center justify-between transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
                         <MapPin className="w-3.5 h-3.5 text-[#087A50] shrink-0" />
                         <span className="truncate">{item.city}</span>
                       </span>
                       {item.count !== undefined && item.count > 0 ? (
-                        <span className="text-[10px] font-semibold text-[#124C38] bg-[#DDF5EA] px-2 py-0.5 rounded-full shrink-0 ml-2">
+                        <span className="text-[10px] font-semibold text-[#0F5D40] bg-[#EAF7F1] px-2 py-0.5 rounded-full shrink-0 ml-2">
                           {item.count} PGs
                         </span>
                       ) : (
-                        <span className="text-[10px] font-semibold text-[#64748B] bg-[#F8FFFB] px-2 py-0.5 rounded-md shrink-0 ml-2">
+                        <span className="text-[10px] font-medium text-[#64748B] shrink-0 ml-2">
                           Select
                         </span>
                       )}
@@ -191,66 +167,45 @@ export const HeroSearchSection: React.FC = () => {
               )}
             </form>
 
-            {/* E. Trust Indicators */}
-            <div className="mt-6 sm:mt-7 grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-5 text-xs font-bold text-[#172923]">
-              {/* Item 1: Verified Properties */}
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <ShieldCheck className="w-[18px] h-[18px] text-[#087A50] shrink-0 stroke-[2]" />
-                <div className="flex flex-col leading-[1.2] min-w-0">
-                  <span className="text-[11px] sm:text-[13px] font-bold text-[#172923] truncate">Verified</span>
-                  <span className="text-[11px] sm:text-[13px] font-bold text-[#172923] truncate">Properties</span>
-                </div>
+            {/* Benefits Row (Perfectly aligned on desktop & mobile) */}
+            <div className="mt-6 lg:mt-7 grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-5 lg:gap-6">
+              <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2 min-w-0">
+                <ShieldCheck className="w-[18px] h-[18px] text-[#087A50] shrink-0" strokeWidth={2} />
+                <span className="text-[11px] sm:text-[13px] lg:text-[13.5px] font-semibold text-[#1E2E42] leading-tight sm:whitespace-nowrap">
+                  Verified<br className="sm:hidden" />{" "}Properties
+                </span>
               </div>
 
-              {/* Subtle Separator */}
-              <div className="h-6 w-px bg-[#CBD5E1]/70 hidden sm:block shrink-0" />
+              <div className="h-4 w-px bg-[#D7D1C3] hidden sm:block shrink-0" aria-hidden="true" />
 
-              {/* Item 2: Zero Brokerage */}
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <Zap className="w-[18px] h-[18px] text-[#087A50] shrink-0 stroke-[2]" />
-                <div className="flex flex-col leading-[1.2] min-w-0">
-                  <span className="text-[11px] sm:text-[13px] font-bold text-[#172923] truncate">Zero</span>
-                  <span className="text-[11px] sm:text-[13px] font-bold text-[#172923] truncate">Brokerage</span>
-                </div>
+              <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2 min-w-0">
+                <Zap className="w-[18px] h-[18px] text-[#087A50] shrink-0" strokeWidth={2} />
+                <span className="text-[11px] sm:text-[13px] lg:text-[13.5px] font-semibold text-[#1E2E42] leading-tight sm:whitespace-nowrap">
+                  Zero<br className="sm:hidden" />{" "}Brokerage
+                </span>
               </div>
 
-              {/* Subtle Separator */}
-              <div className="h-6 w-px bg-[#CBD5E1]/70 hidden sm:block shrink-0" />
+              <div className="h-4 w-px bg-[#D7D1C3] hidden sm:block shrink-0" aria-hidden="true" />
 
-              {/* Item 3: Easy Enquiry */}
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <Home className="w-[18px] h-[18px] text-[#087A50] shrink-0 stroke-[2]" />
-                <div className="flex flex-col sm:flex-row leading-[1.2] min-w-0">
-                  <span className="text-[11px] sm:text-[13px] font-bold text-[#172923] truncate">Easy</span>
-                  <span className="text-[11px] sm:text-[13px] font-bold text-[#172923] sm:ml-1 truncate">Enquiry</span>
-                </div>
+              <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2 min-w-0">
+                <Home className="w-[18px] h-[18px] text-[#087A50] shrink-0" strokeWidth={2} />
+                <span className="text-[11px] sm:text-[13px] lg:text-[13.5px] font-semibold text-[#1E2E42] leading-tight sm:whitespace-nowrap">
+                  Easy<br className="sm:hidden" />{" "}Enquiry
+                </span>
               </div>
             </div>
 
           </div>
 
-          {/* ================= RIGHT GROUP VISUAL COLUMN (~54%) ================= */}
-          <div className="w-full lg:w-[54%] relative flex items-center justify-center lg:justify-end">
-            {/* Large Soft Mint-Green Circular Background Behind the People */}
-            <div
-              aria-hidden="true"
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 lg:left-auto lg:right-4 lg:translate-x-0 w-[300px] h-[300px] min-[400px]:w-[350px] min-[400px]:h-[350px] sm:w-[440px] sm:h-[440px] lg:w-[490px] lg:h-[490px] xl:w-[540px] xl:h-[540px] rounded-full bg-gradient-to-br from-[#DDF5EA] via-[#DDF5EA]/85 to-[#E9FAF2] pointer-events-none"
-            />
-
-            {/* Large Prominent Borderless Group Image */}
-            <div className="relative w-full max-w-[500px] sm:max-w-[580px] lg:max-w-none lg:w-[104%] xl:w-[106%] lg:-mr-2 z-10">
+          {/* Right Visual Column (52%) — Anchored flush onto the bottom wave divider */}
+          <div className="w-full flex items-end justify-center lg:justify-end lg:self-end min-w-0 leading-none">
+            <div className="w-full max-w-[420px] sm:max-w-[540px] lg:max-w-[680px] aspect-[3/2]">
               <img
                 src={heroImg}
                 alt="Happy Residoz PG residents smiling together"
                 fetchPriority="high"
                 decoding="async"
-                className="w-full h-auto max-h-[380px] sm:max-h-[450px] lg:max-h-[540px] xl:max-h-[580px] object-contain object-bottom mx-auto block select-none"
-                style={{
-                  maskImage:
-                    "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 94%, transparent 100%)",
-                  WebkitMaskImage:
-                    "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 94%, transparent 100%)",
-                }}
+                className="w-full h-full object-contain object-bottom block select-none"
               />
             </div>
           </div>
@@ -258,8 +213,8 @@ export const HeroSearchSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Organic Curved Wave Divider at Bottom of Hero */}
-      <HeroWaveDivider />
+      {/* Organic wave transition anchored right across the bottom edge */}
+      <HeroWaveDivider className="z-20" />
     </section>
   );
 };
