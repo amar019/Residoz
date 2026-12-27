@@ -237,14 +237,17 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
                 </div>
 
                 {/* Settlement numbers if refunded/deducted */}
-                {((deposit.refundAmount || 0) > 0 || (deposit.deductionAmount || 0) > 0) && (
+                {(deposit.status === "REFUNDED" ||
+                  deposit.status === "DEDUCTED" ||
+                  (deposit.refundAmount || 0) > 0 ||
+                  (deposit.deductionAmount || 0) > 0) && (
                   <div className="pt-2 border-t border-[#D9DED7] grid grid-cols-2 gap-2 text-center text-xs">
                     <div className="p-2 rounded-xl bg-purple-50 text-purple-900 border border-purple-100">
                       <span className="text-[10px] text-purple-600 block">Refunded to Resident</span>
                       <span className="font-bold">₹{(deposit.refundAmount || 0).toLocaleString()}</span>
                     </div>
                     <div className="p-2 rounded-xl bg-orange-50 text-orange-900 border border-orange-100">
-                      <span className="text-[10px] text-orange-600 block">Damages Deducted</span>
+                      <span className="text-[10px] text-orange-600 block">Deduction</span>
                       <span className="font-bold">₹{(deposit.deductionAmount || 0).toLocaleString()}</span>
                     </div>
                   </div>
@@ -288,30 +291,101 @@ export const DepositDetailsModal: React.FC<DepositDetailsModalProps> = ({
                 )}
               </div>
 
-              {/* Move-out Settlement Details (if populated) */}
-              {(deposit.refundReason || deposit.deductionReason) && (
-                <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200 space-y-2 text-xs">
-                  <h4 className="font-bold text-amber-900 uppercase tracking-wider text-[11px]">
-                    Move-Out Settlement Audit
-                  </h4>
-                  {deposit.refundReason && (
+              {/* Move-out Settlement / Refund Details (from API) */}
+              {(deposit.status === "REFUNDED" ||
+                deposit.status === "DEDUCTED" ||
+                (deposit.refundAmount || 0) > 0 ||
+                (deposit.deductionAmount || 0) > 0 ||
+                deposit.refundReason ||
+                deposit.deductionReason ||
+                deposit.refundDate ||
+                deposit.refundPaymentMethod) && (
+                <div className="p-4 rounded-2xl bg-purple-50/40 border border-purple-200/80 space-y-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-bold text-purple-950 uppercase tracking-wider text-[11px]">
+                      Refund &amp; Settlement Details
+                    </h4>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200">
+                      {deposit.status}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <span className="text-amber-700 text-[10px] block font-semibold">Refund Reason:</span>
-                      <p className="text-amber-900">{deposit.refundReason}</p>
+                      <span className="text-purple-700/80 text-[10px] block font-semibold">
+                        Refund Payment Method
+                      </span>
+                      <span className="font-bold text-purple-950">
+                        {deposit.refundPaymentMethod || "—"}
+                      </span>
                     </div>
-                  )}
-                  {deposit.deductionReason && (
+
                     <div>
-                      <span className="text-amber-700 text-[10px] block font-semibold">Deduction Reason:</span>
-                      <p className="text-amber-900">{deposit.deductionReason}</p>
+                      <span className="text-purple-700/80 text-[10px] block font-semibold">
+                        Refund Date
+                      </span>
+                      <span className="font-semibold text-purple-950">
+                        {deposit.refundDate
+                          ? new Date(deposit.refundDate).toLocaleString("en-IN", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })
+                          : "—"}
+                      </span>
                     </div>
-                  )}
-                  {deposit.refundDate && (
-                    <div>
-                      <span className="text-amber-700 text-[10px] block font-semibold">Settlement Date:</span>
-                      <p className="text-amber-900">
-                        {new Date(deposit.refundDate).toLocaleString("en-IN")}
-                      </p>
+
+                    {deposit.refundReferenceNumber && (
+                      <div>
+                        <span className="text-purple-700/80 text-[10px] block font-semibold">
+                          Refund Reference / UTR
+                        </span>
+                        <span className="font-mono font-semibold text-purple-950">
+                          {deposit.refundReferenceNumber}
+                        </span>
+                      </div>
+                    )}
+
+                    {deposit.refundProcessedBy && typeof deposit.refundProcessedBy === "object" && (
+                      <div>
+                        <span className="text-purple-700/80 text-[10px] block font-semibold">
+                          Processed By
+                        </span>
+                        <span className="font-semibold text-purple-950">
+                          {deposit.refundProcessedBy.fullName ||
+                            (deposit.refundProcessedBy.profile?.firstName
+                              ? `${deposit.refundProcessedBy.profile.firstName} ${deposit.refundProcessedBy.profile.lastName || ""}`.trim()
+                              : formatPhoneDisplay(deposit.refundProcessedBy.mobile) || "Admin")}
+                          {deposit.refundProcessedBy.role && (
+                            <span className="ml-1.5 text-[9.5px] font-bold text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded">
+                              {deposit.refundProcessedBy.role}
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {(deposit.refundReason || deposit.deductionReason) && (
+                    <div className="pt-2.5 border-t border-purple-200/70 space-y-2">
+                      {deposit.refundReason && (
+                        <div>
+                          <span className="text-purple-700/80 text-[10px] block font-semibold">
+                            Refund Reason
+                          </span>
+                          <p className="text-purple-950">{deposit.refundReason}</p>
+                        </div>
+                      )}
+                      {deposit.deductionReason && (
+                        <div>
+                          <span className="text-amber-800 text-[10px] block font-semibold">
+                            Deduction Reason
+                          </span>
+                          <p className="text-amber-950 font-medium">{deposit.deductionReason}</p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

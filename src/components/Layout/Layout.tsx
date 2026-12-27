@@ -34,6 +34,8 @@ import { useAppDispatch, useAppSelector } from "../../Redux/store";
 import { logoutThunk } from "../../modules/auth/authThunks";
 import { fetchSubscriptionStatusThunk } from "../../modules/subscription/subscriptionSlice";
 import { fetchSubscriptionSummaryThunk } from "../../modules/subscription/superAdminSubscriptionSlice";
+import { fetchPropertiesThunk } from "../../modules/properties/propertySlice";
+import { PropertySwitcher } from "./PropertySwitcher";
 import { SeoHead } from "../common/SeoHead";
 import { BedLimitUpgradeModal } from "../../modules/subscription/components/BedLimitUpgradeModal";
 import { PropertyLimitUpgradeModal } from "../../modules/subscription/components/PropertyLimitUpgradeModal";
@@ -167,6 +169,9 @@ export const Layout: React.FC<LayoutProps> = ({
   const { user, profile } = useAppSelector((state) => state.auth);
   const { statusData, statusLastFetchedAt } = useAppSelector((state) => state.subscription);
   const { summary: adminSubSummary, summaryLastFetchedAt } = useAppSelector((state) => state.superAdminSubscription);
+  const { properties: cachedProperties, lastFetchedAt: propertiesLastFetchedAt } = useAppSelector(
+    (state) => state.property,
+  );
   const { tenantName } = useTenantWorkspace();
 
   useEffect(() => {
@@ -175,6 +180,13 @@ export const Layout: React.FC<LayoutProps> = ({
     if (user?.role === "PG_ADMIN") {
       if (!statusData || !statusLastFetchedAt || now - statusLastFetchedAt > CACHE_TTL_MS) {
         dispatch(fetchSubscriptionStatusThunk());
+      }
+      if (
+        cachedProperties.length === 0 ||
+        !propertiesLastFetchedAt ||
+        now - propertiesLastFetchedAt > CACHE_TTL_MS
+      ) {
+        dispatch(fetchPropertiesThunk(undefined));
       }
     } else if (user?.role === "SUPER_ADMIN") {
       if (!adminSubSummary || !summaryLastFetchedAt || now - summaryLastFetchedAt > CACHE_TTL_MS) {
@@ -425,18 +437,17 @@ export const Layout: React.FC<LayoutProps> = ({
         />
       )}
 
-      {/* Side Navbar */}
+      {/* Side Navbar (Pinned fixed full viewport height on desktop & drawer on mobile) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex h-dvh flex-col bg-white border-r border-[#D9DED7] shadow-sm transition-all duration-300 ease-in-out lg:sticky lg:top-0 lg:self-start lg:shrink-0 lg:z-auto ${isSidebarCollapsed ? "w-20" : "w-64"
+        className={`fixed inset-y-0 left-0 z-50 flex h-dvh flex-col bg-white border-r border-[#D9DED7] shadow-sm transition-all duration-300 ease-in-out lg:z-30 ${isSidebarCollapsed ? "w-20" : "w-64"
           } ${isSidebarOpenMobile ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
           }`}
       >
         {/* Brand Header — Clean Minimal Handwritten Wordmark */}
         <div
           onClick={handleBrandClick}
-          className={`h-[78px] w-full border-b border-[#E8EEE7] bg-[#FBF9F3] relative overflow-hidden shrink-0 flex items-center justify-center select-none cursor-pointer ${
-            isSidebarCollapsed ? "px-2" : "px-4"
-          }`}
+          className={`h-[78px] w-full border-b border-[#E8EEE7] bg-[#FBF9F3] relative overflow-hidden shrink-0 flex items-center justify-center select-none cursor-pointer ${isSidebarCollapsed ? "px-2" : "px-4"
+            }`}
           title="Residoz"
         >
           {/* Subtle Sage Abstract Organic Wash (Top-Right Corner) */}
@@ -465,9 +476,8 @@ export const Layout: React.FC<LayoutProps> = ({
             <img
               src={residozLogo}
               alt="Residoz"
-              className={`w-auto object-contain shrink-0 transition-all duration-200 ${
-                isSidebarCollapsed ? "h-9" : "h-9"
-              }`}
+              className={`w-auto object-contain shrink-0 transition-all duration-200 ${isSidebarCollapsed ? "h-9" : "h-9"
+                }`}
             />
 
             {!isSidebarCollapsed && (
@@ -793,7 +803,10 @@ export const Layout: React.FC<LayoutProps> = ({
       </aside>
 
       {/* Main Layout Container */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-x-clip">
+      <div
+        className={`flex-1 flex flex-col min-w-0 overflow-x-clip transition-[padding] duration-300 ease-in-out ${isSidebarCollapsed ? "lg:pl-20" : "lg:pl-64"
+          }`}
+      >
         {/* Top Navbar */}
         <header className="sticky top-0 h-16 bg-white border-b border-[#D9DED7] px-4 sm:px-6 flex items-center justify-between gap-3 z-30 shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
           {/* Left section: Hamburger button & Search bar & Breadcrumb */}
@@ -814,8 +827,9 @@ export const Layout: React.FC<LayoutProps> = ({
               <Menu size={18} />
             </button>
 
+
             {/* Pill Search Input (hidden on mobile view) */}
-            <div className="hidden md:flex relative items-center flex-1 max-w-md rounded-full bg-[#F5F1E8]/40 border border-[#D9DED7] hover:border-[#28513D]/40 focus-within:bg-white focus-within:border-[#28513D] focus-within:ring-2 focus-within:ring-[#28513D]/15 transition-all px-3.5 py-1.5 shadow-2xs">
+            <div className="hidden lg:flex relative items-center flex-1 max-w-xs rounded-full bg-[#F5F1E8]/40 border border-[#D9DED7] hover:border-[#28513D]/40 focus-within:bg-white focus-within:border-[#28513D] focus-within:ring-2 focus-within:ring-[#28513D]/15 transition-all px-3.5 py-1.5 shadow-2xs">
               <Search size={16} className="text-slate-400 shrink-0 mr-2" />
               <input
                 type="text"
@@ -842,6 +856,10 @@ export const Layout: React.FC<LayoutProps> = ({
               </div>
             )}
           </div>
+
+          {/* Global PG / Property Switcher (PG Admin Only) */}
+          {user?.role === "PG_ADMIN" && <PropertySwitcher />}
+
 
           {/* Right section: Notifications & User profile pill */}
           <div className="flex items-center gap-2.5 sm:gap-3">

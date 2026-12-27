@@ -38,11 +38,11 @@ interface ReleaseBedModalProps {
 }
 
 const REFUND_METHODS: { value: DepositPaymentMethod; label: string }[] = [
-  { value: "BANK_TRANSFER", label: "Bank Transfer (NEFT / IMPS / RTGS)" },
   { value: "UPI", label: "UPI" },
   { value: "CASH", label: "Cash" },
+  { value: "BANK_TRANSFER", label: "Bank" },
   { value: "CHEQUE", label: "Cheque" },
-  { value: "CARD", label: "Debit / Credit Card" },
+  { value: "CARD", label: "Card" },
 ];
 
 const QUICK_DEDUCTION_REASONS = [
@@ -393,7 +393,7 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
         return;
       }
       if (numDeduction > 0 && !deductionReason.trim()) {
-        setFormError("Please specify a deduction reason for retained damages.");
+        setFormError("Please specify a deduction reason.");
         return;
       }
     }
@@ -584,18 +584,18 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title="Release Occupied Bed"
-      subtitle={`De-allocate ${residentName} from ${bedLabel}${roomNumber ? ` (Room ${roomNumber})` : ""}`}
+      subtitle={`Check out ${residentName} from ${bedLabel}${roomNumber ? ` · Room ${roomNumber}` : ""}`}
       icon={UserMinus}
-      maxWidth={hasActiveDeposit ? "max-w-xl" : "max-w-md"}
+      maxWidth={hasActiveDeposit ? "max-w-[560px]" : "max-w-md"}
       preventClose={isSubmitting}
       contentClassName="no-scrollbar"
       footer={
-        <div className="flex items-center justify-end gap-3 w-full">
+        <div className="flex items-center justify-end gap-2.5 w-full">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-4 py-2.5 rounded-xl border border-[#D9DED7] text-xs font-semibold text-slate-700 hover:bg-[#F5F1E8] transition cursor-pointer disabled:opacity-50"
+            className="px-4 py-2 rounded-xl border border-[#D9DED7] bg-white text-xs font-semibold text-slate-700 hover:bg-[#F5F1E8] transition cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>
@@ -603,10 +603,10 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
             type="submit"
             form="release-bed-modal-form"
             disabled={!isFormValid}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold shadow-xs flex items-center gap-2 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`px-4.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
               hasActiveDeposit
-                ? "bg-[#28513D] hover:bg-[#1f4c39] active:bg-[#16382a] text-white shadow-md shadow-[#28513D]/20"
-                : "bg-rose-50 hover:bg-rose-100 active:bg-rose-200 text-rose-700 border border-rose-300"
+                ? "bg-[#28513D] hover:bg-[#1E3F2F] active:bg-[#163124] text-white shadow-sm shadow-[#28513D]/20"
+                : "bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white shadow-sm shadow-rose-600/20"
             }`}
           >
             {isSubmitting ? (
@@ -620,11 +620,11 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
             ) : hasActiveDeposit ? (
               <>
                 <CheckCircle2 size={14} />
-                <span>Confirm Settlement & Release</span>
+                <span>Confirm Settlement &amp; Release</span>
               </>
             ) : (
               <>
-                <UserMinus size={14} className="text-rose-600" />
+                <UserMinus size={14} />
                 <span>Confirm Bed Release</span>
               </>
             )}
@@ -635,85 +635,82 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
       <form
         id="release-bed-modal-form"
         onSubmit={handleSubmit}
-        className="p-5 sm:p-6 space-y-4"
+        className="p-4 sm:p-5 space-y-3.5"
       >
         {formError && (
-          <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-start gap-2.5 shadow-2xs">
-            <AlertTriangle size={15} className="shrink-0 mt-0.5 text-rose-600" />
-            <div className="flex-1 leading-relaxed">{formError}</div>
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-start gap-2">
+            <AlertTriangle size={14} className="shrink-0 mt-0.5 text-rose-600" />
+            <div className="flex-1 leading-snug">{formError}</div>
           </div>
         )}
 
-        {/* 1. Resident & Bed Context Card */}
-        <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-[#28513D]/10 text-[#28513D] flex items-center justify-center font-bold text-sm border border-[#28513D]/20 shrink-0">
+        {/* 1. Compact Resident & Bed Summary Strip */}
+        <div className="px-3.5 py-2.5 rounded-xl bg-[#FBF9F3] border border-[#E5E0D5] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-[#28513D] text-white flex items-center justify-center font-bold text-xs shrink-0">
               {residentName.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block">
+              <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block leading-none">
                 Assigned Resident
               </span>
-              <span className="font-bold text-sm text-[#17251D] truncate block">
+              <span className="font-bold text-sm text-[#17251D] truncate block mt-0.5 leading-snug">
                 {residentName}
               </span>
             </div>
           </div>
 
-          <div className="text-right shrink-0 space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-[#D9DED7] text-xs font-bold text-[#17251D] shadow-2xs">
-              <BedDouble size={13} className="text-[#28513D]" />
+          <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#DCE1DB] text-xs font-bold text-[#17251D]">
+              <BedDouble size={13} className="text-[#28513D] shrink-0" />
               <span>{bedLabel}</span>
-              {roomNumber && <span className="text-slate-400 font-normal">• Rm {roomNumber}</span>}
+              {roomNumber && (
+                <span className="text-slate-400 font-medium">· Rm {roomNumber}</span>
+              )}
             </div>
-            <div>
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 inline-block">
-                {(checkoutSummary?.bed as any)?.status || bed.status}
-              </span>
-            </div>
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-rose-50 text-rose-700 border border-rose-200/80">
+              {(checkoutSummary?.bed as any)?.status || bed.status}
+            </span>
           </div>
         </div>
 
         {/* 2. Loading State */}
         {isLoadingSummary && (
-          <div className="p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] flex items-center justify-center gap-2.5 text-xs text-slate-600">
-            <Loader2 size={16} className="animate-spin text-[#28513D]" />
-            <span className="font-medium">Verifying active security deposit & checkout summary...</span>
+          <div className="p-4 rounded-xl bg-[#FBF9F3] border border-[#E5E0D5] flex items-center justify-center gap-2 text-xs text-slate-600">
+            <Loader2 size={15} className="animate-spin text-[#28513D]" />
+            <span className="font-medium">Checking security deposit &amp; checkout summary...</span>
           </div>
         )}
 
-        {/* 3. Deposit Refund & Move-Out Settlement Section */}
+        {/* 3. Security Deposit Settlement Card */}
         {!isLoadingSummary && hasActiveDeposit && (
-          <div className="rounded-2xl border border-[#D9DED7] bg-white p-4 sm:p-5 space-y-4 shadow-xs">
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#D9DED7] pb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl bg-[#28513D]/10 text-[#28513D] flex items-center justify-center border border-[#28513D]/20">
-                  <ShieldCheck size={16} />
-                </div>
-                <div>
-                  <h3 className="text-xs font-bold text-[#17251D]">Security Deposit Settlement</h3>
-                  <p className="text-[11px] text-slate-500">
-                    Settle balance to free bed for future occupants
-                  </p>
-                </div>
+          <div className="rounded-xl border border-[#DCE1DB] bg-white overflow-hidden">
+            {/* Section Header */}
+            <div className="px-4 py-2.5 bg-[#F6F8F6] border-b border-[#E6EBE7] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <ShieldCheck size={15} className="text-[#28513D] shrink-0" />
+                <h3 className="text-xs font-bold text-[#17251D] truncate">
+                  Security Deposit Settlement
+                </h3>
               </div>
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80 shrink-0 whitespace-nowrap">
                 Settlement Required
               </span>
             </div>
 
-            {/* Financial Amounts Summary Cards */}
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-[#F5F1E8] border border-[#D9DED7]">
-                <span className="text-slate-500 text-[10px] block font-medium">Agreed Deposit</span>
+            {/* Clean Split Balance Strip */}
+            <div className="grid grid-cols-2 divide-x divide-[#EAEFEA] border-b border-[#EAEFEA] bg-white">
+              <div className="px-4 py-2.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">
+                  Agreed Deposit
+                </span>
                 {depositAmount > 0 ? (
-                  <span className="text-sm font-bold text-slate-800 mt-0.5 block">
+                  <span className="text-base font-extrabold text-[#17251D] tabular-nums leading-snug block mt-0.5">
                     ₹{depositAmount.toLocaleString()}
                   </span>
                 ) : (
                   <div className="flex items-center gap-1 mt-0.5">
-                    <span className="text-xs font-bold text-slate-500">₹</span>
+                    <span className="text-xs font-bold text-slate-400">₹</span>
                     <input
                       type="number"
                       min="0"
@@ -728,23 +725,23 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
                           setDeductionAmount(0);
                         }
                       }}
-                      className="w-full text-xs font-bold text-slate-800 border-b border-dashed border-slate-300 outline-none bg-transparent"
+                      className="w-full text-sm font-bold text-[#17251D] border-b border-dashed border-slate-300 outline-none bg-transparent tabular-nums"
                     />
                   </div>
                 )}
               </div>
 
-              <div className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200">
-                <span className="text-emerald-800 text-[10px] block font-medium">
+              <div className="px-4 py-2.5 bg-[#F4F9F6]/60">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#28513D]/80 block">
                   Collected / Available
                 </span>
                 {paidAmount > 0 ? (
-                  <span className="text-sm font-bold text-[#28513D] mt-0.5 block">
+                  <span className="text-base font-extrabold text-[#28513D] tabular-nums leading-snug block mt-0.5">
                     ₹{paidAmount.toLocaleString()}
                   </span>
                 ) : (
                   <div className="flex items-center gap-1 mt-0.5">
-                    <span className="text-xs font-bold text-emerald-700">₹</span>
+                    <span className="text-xs font-bold text-[#28513D]">₹</span>
                     <input
                       type="number"
                       min="0"
@@ -756,228 +753,260 @@ export const ReleaseBedModal: React.FC<ReleaseBedModalProps> = ({
                         setRefundAmount(val);
                         setDeductionAmount(0);
                       }}
-                      className="w-full text-xs font-bold text-[#28513D] border-b border-dashed border-[#28513D]/40 outline-none bg-transparent"
+                      className="w-full text-sm font-bold text-[#28513D] border-b border-dashed border-[#28513D]/40 outline-none bg-transparent tabular-nums"
                     />
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Refund & Deduction Interactive Inputs */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* Refund Input */}
-              <div className="p-3 rounded-xl bg-white border border-emerald-200 focus-within:ring-2 focus-within:ring-emerald-500/20 focus-within:border-emerald-500 transition space-y-1.5">
-                <div className="flex justify-between items-center">
-                  <label className="text-[11px] font-bold text-emerald-900">
-                    Refund to Resident
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const base = effectiveBaseAmount;
-                      setRefundAmount(base);
-                      setDeductionAmount(0);
-                    }}
-                    className="text-[10px] font-bold text-emerald-700 hover:text-emerald-900 hover:underline cursor-pointer flex items-center gap-0.5"
-                  >
-                    <span>Full 100%</span>
-                  </button>
+            {/* Interactive Settlement Body */}
+            <div className="p-4 space-y-3">
+              {/* Refund & Deduction Inputs */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[11px] font-semibold text-slate-700">
+                      Refund to Resident
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const base = effectiveBaseAmount;
+                        setRefundAmount(base);
+                        setDeductionAmount(0);
+                      }}
+                      className="text-[10.5px] font-bold text-[#28513D] hover:underline cursor-pointer"
+                    >
+                      Full 100%
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#28513D]">
+                      ₹
+                    </span>
+                    <input
+                      type="number"
+                      min="0"
+                      max={effectiveBaseAmount > 0 ? effectiveBaseAmount : undefined}
+                      value={refundAmount}
+                      onChange={(e) => handleRefundChange(e.target.value)}
+                      className="w-full h-9 pl-7 pr-3 rounded-lg border border-[#D4DDD6] bg-white text-sm font-bold text-[#17251D] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] transition"
+                      required
+                    />
+                  </div>
                 </div>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-700">
-                    ₹
+
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[11px] font-semibold text-slate-700">
+                      Deduction
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const base = effectiveBaseAmount;
+                        setDeductionAmount(base);
+                        setRefundAmount(0);
+                      }}
+                      className="text-[10.5px] font-bold text-amber-700 hover:underline cursor-pointer"
+                    >
+                      Retain All
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-700">
+                      ₹
+                    </span>
+                    <input
+                      type="number"
+                      min="0"
+                      max={effectiveBaseAmount > 0 ? effectiveBaseAmount : undefined}
+                      value={deductionAmount}
+                      onChange={(e) => handleDeductionChange(e.target.value)}
+                      className="w-full h-9 pl-7 pr-3 rounded-lg border border-[#D4DDD6] bg-white text-sm font-bold text-[#17251D] tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500/15 focus:border-amber-500 transition"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Minimal Hairline Split Bar */}
+              <div className="space-y-1">
+                <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden flex">
+                  <div
+                    style={{ width: `${refundPercent}%` }}
+                    className="bg-[#28513D] transition-all duration-300"
+                    title={`Refund: ₹${numRefund}`}
+                  />
+                  <div
+                    style={{ width: `${deductionPercent}%` }}
+                    className="bg-amber-400 transition-all duration-300"
+                    title={`Deduction: ₹${numDeduction}`}
+                  />
+                </div>
+                <div className="flex justify-between items-center text-[11px]">
+                  <span className="text-slate-500 tabular-nums">
+                    Settled{" "}
+                    <strong className="text-[#17251D]">
+                      ₹{totalSettled.toLocaleString()} / ₹{effectiveBaseAmount.toLocaleString()}
+                    </strong>
                   </span>
+                  {isSettlementExceeded ? (
+                    <span className="text-rose-600 font-semibold flex items-center gap-1">
+                      <AlertTriangle size={11} />
+                      <span>Exceeds collected deposit</span>
+                    </span>
+                  ) : isFullyAccounted ? (
+                    <span className="text-[#28513D] font-semibold flex items-center gap-1">
+                      <CheckCircle2 size={11} />
+                      <span>100% Accounted For</span>
+                    </span>
+                  ) : (
+                    <span className="text-slate-400 tabular-nums">
+                      Remaining: ₹{(effectiveBaseAmount - totalSettled).toLocaleString()}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Deduction Reason (shown only when deduction > 0) */}
+              {numDeduction > 0 && (
+                <div
+                  className={`p-3 rounded-lg border-2 space-y-2 transition-colors animate-in fade-in duration-150 ${
+                    !deductionReason.trim()
+                      ? "bg-amber-50 border-amber-400 ring-2 ring-amber-400/20"
+                      : "bg-amber-50/50 border-amber-200/90"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="deduction-reason-input"
+                      className="text-[11px] font-bold text-amber-950 flex items-center gap-1.5"
+                    >
+                      <span>
+                        Deduction Reason <span className="text-rose-600">*</span>
+                      </span>
+                      {!deductionReason.trim() && (
+                        <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200 text-[9.5px] font-bold uppercase tracking-wide">
+                          Required
+                        </span>
+                      )}
+                    </label>
+                    <span className="text-[10px] font-medium text-amber-800">Quick fill</span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUICK_DEDUCTION_REASONS.map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setDeductionReason(r)}
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border transition cursor-pointer ${
+                          deductionReason === r
+                            ? "bg-amber-300/80 text-amber-950 border-amber-400"
+                            : "bg-white text-amber-900 border-amber-200 hover:bg-amber-100"
+                        }`}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+
                   <input
-                    type="number"
-                    min="0"
-                    max={effectiveBaseAmount > 0 ? effectiveBaseAmount : undefined}
-                    value={refundAmount}
-                    onChange={(e) => handleRefundChange(e.target.value)}
-                    className="w-full pl-7 pr-3 py-1.5 rounded-lg border border-emerald-100 bg-emerald-50/30 text-xs font-bold text-emerald-950 focus:outline-none"
+                    id="deduction-reason-input"
+                    type="text"
+                    value={deductionReason}
+                    onChange={(e) => setDeductionReason(e.target.value)}
+                    placeholder="Enter reason for deduction (e.g. cleaning, key loss, pending dues)..."
+                    className={`w-full h-9 px-3 rounded-lg border bg-white text-xs text-[#17251D] placeholder:text-amber-700/60 focus:outline-none focus:ring-2 ${
+                      !deductionReason.trim()
+                        ? "border-amber-400 focus:border-amber-500 focus:ring-amber-400/25"
+                        : "border-amber-300 focus:border-amber-500 focus:ring-amber-400/20"
+                    }`}
                     required
                   />
                 </div>
+              )}
+
+              {/* Payment Method Segmented Pills */}
+              <div className="space-y-1.5 pt-0.5">
+                <label className="text-[11px] font-semibold text-slate-700 block">
+                  Payment Method
+                </label>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {REFUND_METHODS.map((m) => {
+                    const selected = paymentMethod === m.value;
+                    return (
+                      <button
+                        key={m.value}
+                        type="button"
+                        onClick={() => setPaymentMethod(m.value)}
+                        className={`h-8 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
+                          selected
+                            ? "bg-[#28513D] text-white border-[#28513D] shadow-2xs"
+                            : "bg-white text-slate-600 border-[#D9DED7] hover:bg-[#F5F1E8] hover:text-[#17251D]"
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Deduction Input */}
-              <div className="p-3 rounded-xl bg-white border border-amber-200 focus-within:ring-2 focus-within:ring-amber-500/20 focus-within:border-amber-500 transition space-y-1.5">
-                <div className="flex justify-between items-center">
-                  <label className="text-[11px] font-bold text-amber-900">
-                    Damage Deductions
+              {/* Reference / UTR # & Settlement Notes side-by-side */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-semibold text-slate-700 block">
+                    Reference / UTR #
                   </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const base = effectiveBaseAmount;
-                      setDeductionAmount(base);
-                      setRefundAmount(0);
-                    }}
-                    className="text-[10px] font-bold text-amber-700 hover:text-amber-900 hover:underline cursor-pointer"
-                  >
-                    Retain All
-                  </button>
-                </div>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-700">
-                    ₹
-                  </span>
                   <input
-                    type="number"
-                    min="0"
-                    max={effectiveBaseAmount > 0 ? effectiveBaseAmount : undefined}
-                    value={deductionAmount}
-                    onChange={(e) => handleDeductionChange(e.target.value)}
-                    className="w-full pl-7 pr-3 py-1.5 rounded-lg border border-amber-100 bg-amber-50/30 text-xs font-bold text-amber-950 focus:outline-none"
+                    type="text"
+                    value={referenceNumber}
+                    onChange={(e) => setReferenceNumber(e.target.value)}
+                    placeholder="e.g. UPI Ref / IMPS-XXXX"
+                    className="w-full h-9 px-3 rounded-lg border border-[#D4DDD6] bg-white text-xs text-[#17251D] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D]"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[11px] font-semibold text-slate-700 block">
+                    Settlement Notes <span className="text-slate-400 font-normal">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={settlementRemarks}
+                    onChange={(e) => setSettlementRemarks(e.target.value)}
+                    placeholder="e.g. Returned on key handover"
+                    className="w-full h-9 px-3 rounded-lg border border-[#D4DDD6] bg-white text-xs text-[#17251D] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D]"
                   />
                 </div>
               </div>
-            </div>
-
-            {/* Visual Settlement Ratio Bar */}
-            <div className="space-y-1.5 pt-1">
-              <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden flex">
-                <div
-                  style={{ width: `${refundPercent}%` }}
-                  className="bg-[#28513D] transition-all duration-300"
-                  title={`Refund: ₹${numRefund}`}
-                />
-                <div
-                  style={{ width: `${deductionPercent}%` }}
-                  className="bg-amber-400 transition-all duration-300"
-                  title={`Deduction: ₹${numDeduction}`}
-                />
-              </div>
-
-              <div className="flex justify-between items-center text-[11px]">
-                <span className="text-slate-600 font-medium">
-                  Settled:{" "}
-                  <b className="text-[#17251D]">
-                    ₹{totalSettled.toLocaleString()} / ₹{effectiveBaseAmount.toLocaleString()}
-                  </b>
-                </span>
-                {isSettlementExceeded ? (
-                  <span className="text-rose-600 font-bold flex items-center gap-1">
-                    <AlertTriangle size={12} />
-                    <span>Exceeds collected deposit</span>
-                  </span>
-                ) : isFullyAccounted ? (
-                  <span className="text-[#28513D] font-bold flex items-center gap-1">
-                    <CheckCircle2 size={12} />
-                    <span>100% Accounted For</span>
-                  </span>
-                ) : (
-                  <span className="text-slate-400 italic">
-                    Remaining: ₹{(effectiveBaseAmount - totalSettled).toLocaleString()}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Deduction Reason (if deduction > 0) */}
-            {numDeduction > 0 && (
-              <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-200/80 space-y-2 animate-in fade-in duration-150">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-amber-950 flex items-center gap-1">
-                    <span>Deduction Reason</span>
-                    <span className="text-rose-500">*</span>
-                  </label>
-                  <span className="text-[10px] text-amber-700 italic">Quick suggestions:</span>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {QUICK_DEDUCTION_REASONS.map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => setDeductionReason(r)}
-                      className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold border transition cursor-pointer ${
-                        deductionReason === r
-                          ? "bg-amber-200 text-amber-900 border-amber-300"
-                          : "bg-white text-amber-800 border-amber-200 hover:bg-amber-100/50"
-                      }`}
-                    >
-                      {r}
-                    </button>
-                  ))}
-                </div>
-
-                <input
-                  type="text"
-                  value={deductionReason}
-                  onChange={(e) => setDeductionReason(e.target.value)}
-                  placeholder="Specify damage repair, paint cost, or cleaning dues..."
-                  className="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-amber-500/20"
-                  required
-                />
-              </div>
-            )}
-
-            {/* Payment Method & Transaction Reference */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-700">Payment Method</label>
-                <select
-                  value={paymentMethod}
-                  onChange={(e) => setPaymentMethod(e.target.value as DepositPaymentMethod)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] cursor-pointer"
-                >
-                  {REFUND_METHODS.map((m) => (
-                    <option key={m.value} value={m.value}>
-                      {m.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-700">Reference / UTR #</label>
-                <input
-                  type="text"
-                  value={referenceNumber}
-                  onChange={(e) => setReferenceNumber(e.target.value)}
-                  placeholder="e.g. UPI Ref / IMPS-XXXXXXXX"
-                  className="w-full px-3 py-2 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D]"
-                />
-              </div>
-            </div>
-
-            {/* Settlement Remarks */}
-            <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-700">
-                Settlement Notes <span className="text-slate-400 font-normal">(Optional)</span>
-              </label>
-              <input
-                type="text"
-                value={settlementRemarks}
-                onChange={(e) => setSettlementRemarks(e.target.value)}
-                placeholder="e.g. Security deposit returned via UPI upon key handover"
-                className="w-full px-3 py-2 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D]"
-              />
             </div>
           </div>
         )}
 
-        {/* 4. Release Reason / Remarks */}
-        <div className="space-y-1.5">
-          <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
-            <span>
-              Release Reason / Remarks <span className="text-slate-400 font-normal">(Optional)</span>
-            </span>
+        {/* 4. Release Reason / Remarks (Compact) */}
+        <div className="space-y-1">
+          <label className="text-[11px] font-semibold text-slate-700 block">
+            Release Reason / Remarks <span className="text-slate-400 font-normal">(Optional)</span>
           </label>
-          <textarea
-            rows={2}
-            placeholder="e.g. Resident completed move-out, room inspected, keys received..."
+          <input
+            type="text"
+            placeholder="e.g. Move-out completed, room inspected, keys received..."
             value={remarks}
             onChange={(e) => setRemarks(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] text-xs text-[#17251D] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] bg-white resize-none"
+            className="w-full h-9 px-3 rounded-lg border border-[#D9DED7] text-xs text-[#17251D] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] bg-white"
           />
         </div>
 
-        {/* 5. Compact Info Notice */}
-        <div className="p-3 rounded-xl bg-[#F5F1E8] border border-[#D9DED7] text-[11px] text-slate-600 flex items-start gap-2">
-          <Info size={14} className="text-[#28513D] shrink-0 mt-0.5" />
-          <p className="leading-relaxed">
-            Releasing immediately resets <b>{bedLabel}</b> to <b>AVAILABLE</b>. Deposit records & receipts remain preserved in <b>Finance → Security Deposits</b>.
+        {/* 5. Quiet Inline Notice */}
+        <div className="flex items-start gap-2 text-[11px] text-slate-500 pt-0.5 px-0.5">
+          <Info size={13} className="text-[#28513D] shrink-0 mt-0.5" />
+          <p className="leading-snug">
+            Releasing resets <strong className="text-[#17251D]">{bedLabel}</strong> to{" "}
+            <strong className="text-[#17251D]">AVAILABLE</strong> immediately. Deposit records stay preserved in{" "}
+            <strong className="text-[#17251D]">Finance → Security Deposits</strong>.
           </p>
         </div>
       </form>

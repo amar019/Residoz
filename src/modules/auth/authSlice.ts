@@ -91,6 +91,7 @@ const authSlice = createSlice({
             localStorage.removeItem("residoz_user");
             localStorage.removeItem("residoz_profile");
             localStorage.removeItem("residoz_tenant");
+            localStorage.removeItem("residoz_active_property_id");
         },
     },
 

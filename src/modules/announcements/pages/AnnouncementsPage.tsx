@@ -17,6 +17,7 @@ import {
   setPage,
   resetFilters,
 } from "../announcementSlice";
+import { useActiveProperty } from "../../../utils/useActiveProperty";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
 import type { Property } from "../../../types/property.types";
 import type {
@@ -51,6 +52,16 @@ export const AnnouncementsPage: React.FC = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingAnnouncement, setEditingAnnouncement] = useState<Announcement | null>(null);
   const [viewingAnnouncement, setViewingAnnouncement] = useState<Announcement | null>(null);
+
+  // Sync global top-navbar PG switcher into announcements filter
+  const { activePropertyId: globalActivePropertyId } = useActiveProperty();
+  useEffect(() => {
+    const desired = globalActivePropertyId || "ALL";
+    if ((filters.propertyId || "ALL") !== desired) {
+      dispatch(setFilters({ propertyId: desired, page: 1 }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [globalActivePropertyId, dispatch]);
 
   // Available PG Properties for selector
   const [properties, setProperties] = useState<Property[]>([]);

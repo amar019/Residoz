@@ -14,7 +14,9 @@ import {
 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
 import type { Bed, Room, Floor, Building } from "../../../types/roomBed.types";
+import { getEffectiveRoomSharingLabel } from "../../../types/roomBed.types";
 import type { PgResidentUser } from "../../../types/management.types";
+import { useActiveProperty } from "../../../utils/useActiveProperty";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
 import { getBuildingsAPI } from "../../buildings/buildingsAPI";
 import { getFloorsAPI } from "../../floors/floorsAPI";
@@ -96,6 +98,10 @@ export const BedAllocationPage: React.FC = () => {
   const [triggerGetDepositById] = useLazyGetDepositByIdQuery();
 
   // Selection states
+  const {
+    activePropertyId: globalActivePropertyId,
+    setActivePropertyId: setGlobalActivePropertyId,
+  } = useActiveProperty();
   const [selectedPropertyId, setSelectedPropertyId] = useState<string>("");
   const [selectedBuildingId, setSelectedBuildingId] = useState<string>("");
   const [selectedFloorId, setSelectedFloorId] = useState<string>("");
@@ -395,10 +401,13 @@ export const BedAllocationPage: React.FC = () => {
     }
   }, [preselectedBedId, preselectedUserId, initialTab, initialSearch]);
 
-  // Cascading hierarchy selection handlers
+  // Cascading hierarchy selection handlers (synced with global navbar PG switcher)
   const handleSelectProperty = useCallback(
-    (pId: string) => {
+    (pId: string, syncGlobal = true) => {
       setSelectedPropertyId(pId);
+      if (syncGlobal && pId) {
+        setGlobalActivePropertyId(pId);
+      }
 
       // Find first building of this property
       const propBuildings = buildings.filter((b) => {
@@ -571,9 +580,14 @@ export const BedAllocationPage: React.FC = () => {
       }
     }
 
-    // 4. Default to first property if nothing selected yet
+    // 4. Default to global active property if set, else first property
     if (!selectedPropertyId) {
-      handleSelectProperty(properties[0]._id);
+      const preferredPropId =
+        globalActivePropertyId &&
+        properties.some((p) => String(p._id) === String(globalActivePropertyId))
+          ? globalActivePropertyId
+          : properties[0]._id;
+      handleSelectProperty(preferredPropId, false);
       hasInitializedDefaults.current = true;
     }
   }, [
@@ -584,9 +598,20 @@ export const BedAllocationPage: React.FC = () => {
     preselectedUserId,
     preselectedPropertyId,
     selectedPropertyId,
+    globalActivePropertyId,
     getBedDetails,
     handleSelectProperty,
   ]);
+
+  // Sync changes made in the top navbar PG switcher down into this page
+  useEffect(() => {
+    if (!hasInitializedDefaults.current) return;
+    if (!globalActivePropertyId) return;
+    if (String(globalActivePropertyId) === String(selectedPropertyId)) return;
+    if (properties.some((p) => String(p._id) === String(globalActivePropertyId))) {
+      handleSelectProperty(globalActivePropertyId, false);
+    }
+  }, [globalActivePropertyId, selectedPropertyId, properties, handleSelectProperty]);
 
   // Filter rooms by selected property, building, floor
   const currentFloorRooms = useMemo(() => {
@@ -891,31 +916,22 @@ export const BedAllocationPage: React.FC = () => {
     }
   };
 
-  // Sharing type label helper
+  // Sharing type label helper (detects nested sections accurately)
   const sharingTypeLabel = useMemo(() => {
     if (!selectedRoom) return "Double Sharing";
-    const type = selectedRoom.roomType;
-    if (type) {
-      const normalized = type.toUpperCase().replace(/\s+/g, "_");
-      switch (normalized) {
-        case "SINGLE":
-          return "Single Sharing";
-        case "DOUBLE":
-          return "Double Sharing";
-        case "TRIPLE":
-          return "Triple Sharing";
-        case "FOUR_SHARING":
-          return "Four Sharing";
-        case "FIVE_SHARING":
-          return "Five Sharing";
-        case "DORMITORY":
-          return "Dormitory";
-        default:
-          return type.replace(/_/g, " ");
-      }
+    return getEffectiveRoomSharingLabel(selectedRoom, bedsInSelectedRoom);
+  }, [selectedRoom, bedsInSelectedRoom]);
+
+  const selectedRoomSectionNames = useMemo(() => {
+    if (selectedRoom && Array.isArray(selectedRoom.sections) && selectedRoom.sections.length > 0) {
+      return selectedRoom.sections.map((s) => s.name);
     }
-    return selectedRoom.sharingCount ? `${selectedRoom.sharingCount} Sharing` : "Standard Room";
-  }, [selectedRoom]);
+    const seen = new Set<string>();
+    for (const b of bedsInSelectedRoom) {
+      if (b.sectionName) seen.add(b.sectionName);
+    }
+    return Array.from(seen);
+  }, [selectedRoom, bedsInSelectedRoom]);
 
   // Release bed button logic with checkout-summary inspection
   const handleInitiateBedRelease = async (bed: Bed) => {
@@ -1076,10 +1092,23 @@ export const BedAllocationPage: React.FC = () => {
                       <h3 className="text-base font-bold text-[#17251D] leading-none">
                         {selectedRoom ? `Room ${selectedRoom.roomNumber}` : "Room Selection"}
                       </h3>
-                      <p className="text-xs text-[#52635A] mt-1">
-                        {sharingTypeLabel} • {bedsInSelectedRoom.length}{" "}
-                        {bedsInSelectedRoom.length === 1 ? "Bed" : "Beds"}
-                      </p>
+                      <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
+                        <p className="text-xs text-[#52635A] font-medium">
+                          {sharingTypeLabel} • {bedsInSelectedRoom.length}{" "}
+                          {bedsInSelectedRoom.length === 1 ? "Bed" : "Beds"}
+                        </p>
+                        {selectedRoomSectionNames.length > 0 && (
+                          <span className="text-[#CBD5E1]">•</span>
+                        )}
+                        {selectedRoomSectionNames.map((name) => (
+                          <span
+                            key={name}
+                            className="px-2 py-0.5 rounded-full bg-[#F3F6F4] border border-[#DCE4DE] text-[10px] font-bold text-[#28513D]"
+                          >
+                            {name}
+                          </span>
+                        ))}
+                      </div>
                     </div>
 
                     <div className="flex items-center gap-3 text-xs text-[#52635A]">
@@ -1110,6 +1139,7 @@ export const BedAllocationPage: React.FC = () => {
                         roomNumber={selectedRoom?.roomNumber ? String(selectedRoom.roomNumber) : "101"}
                         sharingType={sharingTypeLabel}
                         beds={bedsInSelectedRoom}
+                        sections={selectedRoom?.sections}
                         selectedBedId={selectedBedId}
                         onSelectBed={handleSelectBed}
                         getOccupantName={getBedOccupantName}
@@ -1122,6 +1152,7 @@ export const BedAllocationPage: React.FC = () => {
                         roomNumber={selectedRoom?.roomNumber ? String(selectedRoom.roomNumber) : "101"}
                         sharingType={sharingTypeLabel}
                         beds={bedsInSelectedRoom}
+                        sections={selectedRoom?.sections}
                         selectedBedId={selectedBedId}
                         onSelectBed={handleSelectBed}
                         getOccupantName={getBedOccupantName}
@@ -1144,6 +1175,7 @@ export const BedAllocationPage: React.FC = () => {
                     onOpenReleaseModal={(bed) => {
                       handleInitiateBedRelease(bed);
                     }}
+                    isReleasing={checkingBedId === selectedBed?._id}
                     onOpenTransferModal={(bed) => {
                       setActiveBedToTransfer(bed);
                       setIsTransferModalOpen(true);

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { BedDouble, Loader2 } from "lucide-react";
+import React, { useState, useEffect, useMemo } from "react";
+import { BedDouble, Loader2, LayoutGrid } from "lucide-react";
 import type { Room, Bed } from "../../../types/roomBed.types";
 import { useCreateBedMutation } from "../../../Redux/services/residozApi";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
@@ -12,6 +12,7 @@ interface CreateBedModalProps {
   room: Room | null;
   existingBeds?: Bed[];
   existingBedNumbers?: string[];
+  defaultSectionId?: string;
   onSuccess: () => void;
 }
 
@@ -21,32 +22,96 @@ export const CreateBedModal: React.FC<CreateBedModalProps> = ({
   room,
   existingBeds = [],
   existingBedNumbers: providedBedNumbers,
+  defaultSectionId,
   onSuccess,
 }) => {
   const [bedNumber, setBedNumber] = useState("");
+  const [sectionId, setSectionId] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [createBed] = useCreateBedMutation();
 
-  const existingBedNumbers = providedBedNumbers
-    ? providedBedNumbers.map((s) => s.toLowerCase().trim())
-    : existingBeds.map((b) => b.bedNumber.toLowerCase().trim());
+  const existingBedNumbers = useMemo(
+    () =>
+      providedBedNumbers
+        ? providedBedNumbers.map((s) => s.toLowerCase().trim())
+        : existingBeds.map((b) => b.bedNumber.toLowerCase().trim()),
+    [providedBedNumbers, existingBeds],
+  );
+
+  const sections = useMemo(
+    () => (room && Array.isArray(room.sections) ? room.sections : []),
+    [room],
+  );
+  const hasSections = sections.length > 0;
+
+  const sectionMetaList = useMemo(() => {
+    return sections.map((sec) => {
+      const cap = sec.totalBeds ?? sec.sharingCount ?? 1;
+      const fromExisting = existingBeds.filter((b) => b.sectionId === sec._id).length;
+      const created =
+        sec.createdBeds ??
+        (fromExisting > 0
+          ? fromExisting
+          : Array.isArray(sec.beds)
+            ? sec.beds.length
+            : 0);
+      return {
+        ...sec,
+        capacity: cap,
+        created,
+        isFull: created >= cap,
+      };
+    });
+  }, [sections, existingBeds]);
+
+  const roomCapacity = room
+    ? hasSections
+      ? (room.totalBeds ??
+        sections.reduce((sum, s) => sum + (s.totalBeds ?? s.sharingCount ?? 0), 0))
+      : Math.max(room.totalBeds ?? 0, room.sharingCount ?? 0, 1)
+    : 1;
+  const roomCreatedCount = room
+    ? (room.createdBeds ?? existingBedNumbers.length)
+    : 0;
+  const isRoomFull = roomCreatedCount >= roomCapacity;
+  const selectedSectionMeta = sectionMetaList.find((s) => s._id === sectionId) || null;
 
   useEffect(() => {
     if (isOpen && room) {
-      // Propose next bed number e.g. "Bed 1", "Bed 2"
-      const totalExisting = providedBedNumbers ? providedBedNumbers.length : existingBeds.length;
-      const nextNum = totalExisting + 1;
-      setBedNumber(`Bed ${nextNum}`);
+      // Propose next unused bed number e.g. "Bed 1", "Bed 2"
+      let candidate = 1;
+      while (existingBedNumbers.includes(`bed ${candidate}`) || existingBedNumbers.includes(`${candidate}`)) {
+        candidate += 1;
+      }
+      setBedNumber(`Bed ${candidate}`);
+
+      if (sectionMetaList.length > 0) {
+        const preferred = defaultSectionId
+          ? sectionMetaList.find((s) => s._id === defaultSectionId && !s.isFull)
+          : undefined;
+        const firstAvailable = sectionMetaList.find((s) => !s.isFull);
+        setSectionId(preferred?._id || firstAvailable?._id || defaultSectionId || sectionMetaList[0]._id);
+      } else {
+        setSectionId("");
+      }
+
       setFormError(null);
     }
-  }, [isOpen, room, existingBeds, providedBedNumbers]);
+  }, [isOpen, room, defaultSectionId, existingBedNumbers, sectionMetaList]);
 
   if (!isOpen || !room) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+
+    if (isRoomFull) {
+      setFormError(
+        `Room bed limit reached (${roomCreatedCount}/${roomCapacity}). Increase room capacity before adding more beds.`,
+      );
+      return;
+    }
 
     const trimmed = bedNumber.trim();
     if (!trimmed) {
@@ -59,11 +124,25 @@ export const CreateBedModal: React.FC<CreateBedModalProps> = ({
       return;
     }
 
+    if (hasSections) {
+      if (!sectionId) {
+        setFormError("Please select a sharing section for this bed.");
+        return;
+      }
+      if (selectedSectionMeta?.isFull) {
+        setFormError(
+          `Section "${selectedSectionMeta.name}" is already full (${selectedSectionMeta.created}/${selectedSectionMeta.capacity}).`,
+        );
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     try {
       const res = await createBed({
         roomId: room._id,
         bedNumber: trimmed,
+        ...(hasSections ? { sectionId } : {}),
       }).unwrap();
 
       if (res.success) {
@@ -108,6 +187,35 @@ export const CreateBedModal: React.FC<CreateBedModalProps> = ({
           </div>
         )}
 
+        {isRoomFull && (
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium">
+            This room is already at maximum capacity ({roomCreatedCount}/{roomCapacity} beds). Edit the room to increase capacity before adding more beds.
+          </div>
+        )}
+
+        {hasSections && (
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <LayoutGrid size={13} className="text-[#28513D]" />
+              <span>
+                Sharing Section <span className="text-rose-500">*</span>
+              </span>
+            </label>
+            <select
+              value={sectionId}
+              onChange={(e) => setSectionId(e.target.value)}
+              required
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DED7] text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] bg-white cursor-pointer"
+            >
+              {sectionMetaList.map((sec) => (
+                <option key={sec._id} value={sec._id} disabled={sec.isFull}>
+                  {sec.name} ({sec.created}/{sec.capacity} beds){sec.isFull ? " — Full" : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-slate-700">
             Bed Number / Identifier <span className="text-rose-500">*</span>
@@ -125,13 +233,23 @@ export const CreateBedModal: React.FC<CreateBedModalProps> = ({
         {/* Room info note */}
         <div className="p-3 rounded-xl bg-[#F5F1E8] border border-[#D9DED7] text-[11px] text-slate-600 space-y-1">
           <div className="flex justify-between">
-            <span className="font-semibold">Configured Sharing Capacity:</span>
-            <span className="font-bold text-[#17251D]">{room.sharingCount} beds</span>
+            <span className="font-semibold">Room Bed Capacity (totalBeds):</span>
+            <span className="font-bold text-[#17251D]">{roomCapacity} beds</span>
           </div>
           <div className="flex justify-between">
-            <span className="font-semibold">Current Beds in Room:</span>
-            <span className="font-bold text-[#17251D]">{existingBedNumbers.length} beds</span>
+            <span className="font-semibold">Created Beds in Room:</span>
+            <span className="font-bold text-[#17251D]">
+              {roomCreatedCount} / {roomCapacity} beds
+            </span>
           </div>
+          {hasSections && selectedSectionMeta && (
+            <div className="flex justify-between pt-1 border-t border-[#D9DED7]">
+              <span className="font-semibold">Section ({selectedSectionMeta.name}):</span>
+              <span className="font-bold text-[#28513D]">
+                {selectedSectionMeta.created} / {selectedSectionMeta.capacity} beds
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Footer Actions */}
@@ -146,8 +264,8 @@ export const CreateBedModal: React.FC<CreateBedModalProps> = ({
           </button>
           <button
             type="submit"
-            disabled={isSubmitting}
-            className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+            disabled={isSubmitting || isRoomFull || Boolean(hasSections && selectedSectionMeta?.isFull)}
+            className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 flex items-center gap-2 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <>

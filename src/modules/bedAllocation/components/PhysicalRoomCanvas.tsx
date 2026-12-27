@@ -1,493 +1,687 @@
-import React from "react";
-import type { Bed } from "../../../types/roomBed.types";
+import React, { useMemo } from "react";
+import type { Bed, RoomSection } from "../../../types/roomBed.types";
 
 interface PhysicalRoomCanvasProps {
   roomNumber: string;
   sharingType: string;
   beds: Bed[];
+  sections?: RoomSection[];
   selectedBedId: string;
   onSelectBed: (bed: Bed) => void;
   getOccupantName: (bed: Bed) => string | null;
 }
 
+interface ComputedBedSlot {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  label: string;
+  bed: Bed;
+  compact: boolean;
+}
+
+interface ComputedZone {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  capacity?: number;
+  availableCount: number;
+  totalCount: number;
+  hasSelectedBed: boolean;
+  accent: string;
+  slots: ComputedBedSlot[];
+}
+
+const ZONE_ACCENTS = ["#28513D", "#3B6E8C", "#8C6239", "#6B5B95", "#2A7B76"];
+
 export const PhysicalRoomCanvas: React.FC<PhysicalRoomCanvasProps> = ({
   beds,
+  sections = [],
   selectedBedId,
   onSelectBed,
   getOccupantName,
 }) => {
-  // If there are no configured beds yet for this room
+  // Build layout geometry (dynamic viewBox height so beds & door NEVER collide or overlap)
+  const layout = useMemo(() => {
+    const viewWidth = 420;
+    const roomX = 18;
+    const roomY = 18;
+    const roomW = viewWidth - roomX * 2; // 384
+    const innerPadX = 14;
+    const topWindowPad = 24;
+    const doorClearance = 66; // dedicated space at bottom for entrance door swing
+
+    // Determine whether to render grouped compartment zones
+    const hasExplicitSections = Array.isArray(sections) && sections.length > 0;
+    const hasBedSectionMeta = beds.some((b) => Boolean(b.sectionId || b.sectionName));
+    const isSectioned = hasExplicitSections || hasBedSectionMeta;
+
+    const sortBedsNumeric = (list: Bed[]) =>
+      [...list].sort((a, b) =>
+        (a.bedNumber || "").localeCompare(b.bedNumber || "", undefined, {
+          numeric: true,
+          sensitivity: "base",
+        }),
+      );
+
+    if (isSectioned) {
+      const grouped: Array<{ id: string; name: string; capacity?: number; beds: Bed[] }> = [];
+      const matched = new Set<string>();
+
+      if (hasExplicitSections) {
+        for (const sec of sections) {
+          const secBeds = sortBedsNumeric(beds.filter((b) => b.sectionId === sec._id));
+          secBeds.forEach((b) => matched.add(b._id));
+          grouped.push({
+            id: sec._id,
+            name: sec.name,
+            capacity: sec.totalBeds ?? sec.sharingCount,
+            beds: secBeds,
+          });
+        }
+      } else {
+        const map = new Map<string, { id: string; name: string; capacity?: number; beds: Bed[] }>();
+        for (const b of beds) {
+          const key = b.sectionId || b.sectionName || "__unassigned__";
+          if (!map.has(key)) {
+            map.set(key, {
+              id: key,
+              name: b.sectionName || "General",
+              capacity: b.sectionSharingCount ?? undefined,
+              beds: [],
+            });
+          }
+          map.get(key)!.beds.push(b);
+          matched.add(b._id);
+        }
+        for (const g of map.values()) {
+          grouped.push({ ...g, beds: sortBedsNumeric(g.beds) });
+        }
+      }
+
+      const leftovers = sortBedsNumeric(beds.filter((b) => !matched.has(b._id)));
+      if (leftovers.length > 0) {
+        grouped.push({ id: "__unassigned__", name: "Unassigned", beds: leftovers });
+      }
+
+      // Compute stacked architectural compartment zones
+      const zones: ComputedZone[] = [];
+      const zoneX = roomX + innerPadX;
+      const zoneW = roomW - innerPadX * 2; // 356
+      const zonePadX = 12;
+      const zoneHeaderH = 26;
+      const zonePadBottom = 12;
+      const zoneGap = 12;
+      const bedGapX = 12;
+      const bedGapY = 14;
+      const bedH = 104;
+
+      let cursorY = roomY + topWindowPad;
+
+      grouped.forEach((g, idx) => {
+        const count = g.beds.length;
+        const cols = count === 1 ? 1 : count === 2 ? 2 : 3;
+        const rows = Math.max(1, Math.ceil(count / cols));
+        const innerW = zoneW - zonePadX * 2;
+        const maxBedW = cols === 1 ? 116 : cols === 2 ? 124 : Math.floor((innerW - bedGapX * 2) / 3);
+        const bedW = Math.min(maxBedW, Math.floor((innerW - bedGapX * (cols - 1)) / cols));
+
+        const contentH = count === 0 ? 44 : rows * bedH + (rows - 1) * bedGapY;
+        const zoneH = zoneHeaderH + 8 + contentH + zonePadBottom;
+
+        const slots: ComputedBedSlot[] = g.beds.map((bed, bIdx) => {
+          const r = Math.floor(bIdx / cols);
+          const c = bIdx % cols;
+          const itemsInThisRow = Math.min(cols, count - r * cols);
+          const rowTotalW = itemsInThisRow * bedW + (itemsInThisRow - 1) * bedGapX;
+          const rowStartX = zoneX + zonePadX + (innerW - rowTotalW) / 2;
+          return {
+            x: rowStartX + c * (bedW + bedGapX),
+            y: cursorY + zoneHeaderH + 8 + r * (bedH + bedGapY),
+            width: bedW,
+            height: bedH,
+            label: bed.bedNumber,
+            bed,
+            compact: cols >= 3,
+          };
+        });
+
+        zones.push({
+          id: g.id,
+          name: g.name,
+          x: zoneX,
+          y: cursorY,
+          width: zoneW,
+          height: zoneH,
+          capacity: g.capacity,
+          availableCount: g.beds.filter((b) => b.status === "AVAILABLE").length,
+          totalCount: count,
+          hasSelectedBed: g.beds.some((b) => b._id === selectedBedId),
+          accent: ZONE_ACCENTS[idx % ZONE_ACCENTS.length],
+          slots,
+        });
+
+        cursorY += zoneH + zoneGap;
+      });
+
+      const roomH = cursorY - zoneGap + doorClearance - roomY;
+      const viewHeight = roomY + roomH + 18;
+
+      return {
+        isSectioned: true,
+        viewWidth,
+        viewHeight,
+        roomX,
+        roomY,
+        roomW,
+        roomH,
+        zones,
+        flatSlots: [] as ComputedBedSlot[],
+      };
+    }
+
+    // Standard non-sectioned room layout (clean, generous spacing, zero collisions)
+    const sorted = sortBedsNumeric(beds);
+    const count = sorted.length;
+    const cols = count === 1 ? 1 : count <= 4 ? 2 : 3;
+    const rows = Math.max(1, Math.ceil(count / cols));
+    const innerW = roomW - innerPadX * 2;
+    const bedGapX = count <= 4 ? 30 : 14;
+    const bedGapY = 24;
+    const bedW = count === 1 ? 124 : count <= 4 ? 116 : 102;
+    const bedH = count <= 2 ? 170 : count <= 4 ? 132 : 108;
+
+    const topSpace = roomY + 42;
+    const flatSlots: ComputedBedSlot[] = sorted.map((bed, idx) => {
+      const r = Math.floor(idx / cols);
+      const c = idx % cols;
+      const itemsInRow = Math.min(cols, count - r * cols);
+      const rowTotalW = itemsInRow * bedW + (itemsInRow - 1) * bedGapX;
+      const rowStartX = roomX + innerPadX + (innerW - rowTotalW) / 2;
+      return {
+        x: rowStartX + c * (bedW + bedGapX),
+        y: topSpace + r * (bedH + bedGapY),
+        width: bedW,
+        height: bedH,
+        label: bed.bedNumber,
+        bed,
+        compact: count >= 5,
+      };
+    });
+
+    const bedsBottomY = topSpace + rows * bedH + (rows - 1) * bedGapY;
+    const roomH = Math.max(360, bedsBottomY + doorClearance + 16 - roomY);
+    const viewHeight = roomY + roomH + 18;
+
+    return {
+      isSectioned: false,
+      viewWidth,
+      viewHeight,
+      roomX,
+      roomY,
+      roomW,
+      roomH,
+      zones: [] as ComputedZone[],
+      flatSlots,
+    };
+  }, [beds, sections, selectedBedId]);
+
   if (beds.length === 0) {
     return (
       <div className="w-full h-80 rounded-2xl bg-[#F5F2EB] border border-[#D9DED7] flex flex-col items-center justify-center p-6 text-center text-slate-500">
         <p className="text-xs font-semibold">No bed records found in this room.</p>
         <p className="text-[11px] text-slate-400 mt-1">
-          Add beds in Rooms & Beds management or select another room.
+          Add beds in Rooms &amp; Beds management or select another room.
         </p>
       </div>
     );
   }
 
-  // Calculate bed slot coordinates inside the 400x480 coordinate space
-  // Outer room dimensions: x=20, y=20, width=360, height=440
-  // Left wall wardrobe: x=24, y=260, w=56, h=130
-  // Right wall desk: x=320, y=290, w=56, h=90
-  // Top window: x=140, y=14, w=120, h=10
-  // Bottom door: x=160, y=456, w=70, swing arc at bottom
-  const getBedLayout = (totalBeds: number) => {
-    if (totalBeds === 1) {
-      // 1 single bed centered at top
-      return [
-        { x: 145, y: 55, width: 110, height: 180, label: beds[0]?.bedNumber || "Bed 1", bed: beds[0] },
-      ];
+  const renderBed = (slot: ComputedBedSlot) => {
+    const { bed, x, y, width, height, label, compact } = slot;
+    const isSelected = bed._id === selectedBedId;
+    const isOccupied = bed.status === "OCCUPIED";
+    const isAvailable = bed.status === "AVAILABLE";
+    const isInactive = !isAvailable && !isOccupied;
+    const occupantName = isOccupied ? getOccupantName(bed) : null;
+
+    let duvetFill = "#E4F1EA";
+    let duvetStroke = "#6BA384";
+    let frameStroke = "#59544C";
+    let ringStroke = "#28513D";
+
+    if (isSelected) {
+      if (isOccupied) {
+        duvetFill = "#FBF0EE";
+        duvetStroke = "#C97B7B";
+        frameStroke = "#8F3434";
+        ringStroke = "#C97B7B";
+      } else {
+        duvetFill = "#28513D";
+        duvetStroke = "#19382A";
+        frameStroke = "#19382A";
+        ringStroke = "#28513D";
+      }
+    } else if (isOccupied) {
+      duvetFill = "#FAF0EF";
+      duvetStroke = "#DFB8B5";
+      frameStroke = "#9A8F83";
+    } else if (isInactive) {
+      duvetFill = "#ECEFF1";
+      duvetStroke = "#CBD5E1";
+      frameStroke = "#94A3B8";
     }
 
-    if (totalBeds === 2) {
-      // 2 beds side by side (matches reference image perfectly!)
-      return [
-        { x: 50, y: 55, width: 115, height: 180, label: beds[0]?.bedNumber || "Bed 1", bed: beds[0] },
-        { x: 235, y: 55, width: 115, height: 180, label: beds[1]?.bedNumber || "Bed 2", bed: beds[1] },
-      ];
-    }
+    const headH = compact ? 16 : 18;
+    const pillowTop = y + headH + 4;
+    const pillowH = compact ? 18 : 22;
+    const duvetTop = pillowTop + pillowH + 5;
+    const duvetH = Math.max(36, y + height - duvetTop - 3);
+    const duvetCenterY = duvetTop + duvetH / 2 + 2;
+    const centerX = x + width / 2;
 
-    if (totalBeds === 3) {
-      // 3 beds: 2 top side by side, 1 bottom left
-      return [
-        { x: 45, y: 55, width: 95, height: 155, label: beds[0]?.bedNumber || "Bed 1", bed: beds[0] },
-        { x: 260, y: 55, width: 95, height: 155, label: beds[1]?.bedNumber || "Bed 2", bed: beds[1] },
-        { x: 45, y: 245, width: 95, height: 155, label: beds[2]?.bedNumber || "Bed 3", bed: beds[2] },
-      ];
-    }
+    return (
+      <g
+        key={bed._id}
+        onClick={() => onSelectBed(bed)}
+        role="button"
+        tabIndex={0}
+        aria-label={`${label}, ${bed.status}`}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelectBed(bed);
+          }
+        }}
+        className="cursor-pointer transition-opacity duration-150 hover:opacity-95 focus:outline-none"
+        filter={isSelected ? "url(#selectedGlow)" : "url(#bedShadow)"}
+      >
+        {/* Selection Ring */}
+        {isSelected && (
+          <rect
+            x={x - 4}
+            y={y - 4}
+            width={width + 8}
+            height={height + 8}
+            rx="12"
+            fill="none"
+            stroke={ringStroke}
+            strokeWidth="2"
+            strokeDasharray="5 3"
+          />
+        )}
 
-    if (totalBeds === 4) {
-      // 4 beds: 2 on left, 2 on right
-      return [
-        { x: 45, y: 50, width: 95, height: 150, label: beds[0]?.bedNumber || "Bed 1", bed: beds[0] },
-        { x: 260, y: 50, width: 95, height: 150, label: beds[1]?.bedNumber || "Bed 2", bed: beds[1] },
-        { x: 45, y: 235, width: 95, height: 150, label: beds[2]?.bedNumber || "Bed 3", bed: beds[2] },
-        { x: 260, y: 235, width: 95, height: 150, label: beds[3]?.bedNumber || "Bed 4", bed: beds[3] },
-      ];
-    }
+        {/* Wooden Headboard */}
+        <rect
+          x={x}
+          y={y}
+          width={width}
+          height={headH}
+          rx="4"
+          fill="url(#woodTone)"
+          stroke={frameStroke}
+          strokeWidth="1.2"
+        />
 
-    // 5 or more beds: grid arrangement
-    return beds.map((bed, idx) => {
-      const col = idx % 2;
-      const row = Math.floor(idx / 2);
-      const rowHeight = Math.min(130, Math.floor(360 / Math.ceil(totalBeds / 2)));
-      return {
-        x: col === 0 ? 45 : 260,
-        y: 45 + row * (rowHeight + 12),
-        width: 95,
-        height: rowHeight,
-        label: bed.bedNumber,
-        bed,
-      };
-    });
+        {/* Bed Label cleanly centered on headboard (zero collision with rows above!) */}
+        <text
+          x={centerX}
+          y={y + headH / 2 + 3.5}
+          fill="#FFFFFF"
+          fontSize={compact ? "8.5" : "9.5"}
+          fontWeight="700"
+          textAnchor="middle"
+        >
+          {label.length > 11 ? `${label.slice(0, 10)}…` : label}
+        </text>
+
+        {/* Mattress Base */}
+        <rect
+          x={x + 2}
+          y={y + headH - 1}
+          width={width - 4}
+          height={height - headH}
+          rx="5"
+          fill="#FFFFFF"
+          stroke="#D6CEBF"
+          strokeWidth="1.2"
+        />
+
+        {/* Pillow */}
+        <rect
+          x={x + 10}
+          y={pillowTop}
+          width={width - 20}
+          height={pillowH}
+          rx="5"
+          fill="#F8FAFC"
+          stroke="#CBD5E1"
+          strokeWidth="1"
+        />
+        <line
+          x1={x + 18}
+          y1={pillowTop + pillowH / 2}
+          x2={x + width - 18}
+          y2={pillowTop + pillowH / 2}
+          stroke="#E2E8F0"
+          strokeWidth="0.9"
+        />
+
+        {/* Duvet / Blanket */}
+        <rect
+          x={x + 4}
+          y={duvetTop}
+          width={width - 8}
+          height={duvetH}
+          rx="5"
+          fill={duvetFill}
+          stroke={duvetStroke}
+          strokeWidth="1.2"
+        />
+
+        {/* Folded Sheet Trim */}
+        <rect
+          x={x + 6}
+          y={duvetTop}
+          width={width - 12}
+          height={8}
+          rx="2.5"
+          fill="#FFFFFF"
+          opacity={isSelected ? "0.92" : "0.75"}
+        />
+
+        {/* Clean Status Content inside Duvet (NO overlapping section text!) */}
+        {isSelected ? (
+          <g transform={`translate(${centerX}, ${duvetCenterY})`}>
+            <circle
+              cx="0"
+              cy="-5"
+              r={compact ? 10 : 12}
+              fill="#FFFFFF"
+              stroke={isOccupied ? "#C97B7B" : "#19382A"}
+              strokeWidth="1.3"
+            />
+            <path
+              d={
+                compact
+                  ? "M -4 -5 L -1 -2 L 4.5 -8"
+                  : "M -5 -5 L -1.5 -1.5 L 5.5 -8.5"
+              }
+              fill="none"
+              stroke={isOccupied ? "#8F3434" : "#28513D"}
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <text
+              x="0"
+              y={compact ? 14 : 17}
+              fill={isOccupied ? "#8F3434" : "#FFFFFF"}
+              fontSize={compact ? "7.5" : "8.5"}
+              fontWeight="800"
+              textAnchor="middle"
+              letterSpacing="0.4"
+            >
+              SELECTED
+            </text>
+          </g>
+        ) : isOccupied ? (
+          <g transform={`translate(${centerX}, ${duvetCenterY})`}>
+            <text
+              x="0"
+              y={occupantName ? "-2" : "3"}
+              fill="#8F3434"
+              fontSize={compact ? "7.5" : "8.5"}
+              fontWeight="800"
+              textAnchor="middle"
+              letterSpacing="0.3"
+            >
+              OCCUPIED
+            </text>
+            {occupantName && (
+              <text
+                x="0"
+                y="11"
+                fill="#7A2E2E"
+                fontSize={compact ? "7" : "8"}
+                fontWeight="600"
+                textAnchor="middle"
+              >
+                {occupantName.length > 11 ? `${occupantName.slice(0, 10)}…` : occupantName}
+              </text>
+            )}
+          </g>
+        ) : isAvailable ? (
+          <g transform={`translate(${centerX}, ${duvetCenterY})`}>
+            <text
+              x="0"
+              y={compact ? "1" : "0"}
+              fill="#1E4D36"
+              fontSize={compact ? "7.5" : "8.5"}
+              fontWeight="800"
+              textAnchor="middle"
+              letterSpacing="0.35"
+            >
+              AVAILABLE
+            </text>
+            <text
+              x="0"
+              y={compact ? "12" : "12"}
+              fill="#46795E"
+              fontSize={compact ? "6.8" : "7.5"}
+              fontWeight="500"
+              textAnchor="middle"
+            >
+              Tap to select
+            </text>
+          </g>
+        ) : (
+          <text
+            x={centerX}
+            y={duvetCenterY + 3}
+            fill="#64748B"
+            fontSize={compact ? "7" : "8"}
+            fontWeight="800"
+            textAnchor="middle"
+          >
+            {bed.status}
+          </text>
+        )}
+      </g>
+    );
   };
 
-  const bedSlots = getBedLayout(beds.length);
+  const doorCenterX = layout.roomX + layout.roomW / 2;
+  const doorBottomY = layout.roomY + layout.roomH;
 
   return (
-    <div className="relative w-full aspect-[4/5] max-h-[460px] bg-[#F5F1E8] rounded-2xl border border-[#D9DED7] p-2 flex items-center justify-center select-none overflow-hidden shadow-inner">
+    <div className="relative w-full bg-[#F5F1E8] rounded-2xl border border-[#DCE4DE] p-2.5 flex items-center justify-center select-none overflow-hidden shadow-inner">
       <svg
-        viewBox="0 0 400 480"
-        className="w-full h-full max-h-[450px]"
+        viewBox={`0 0 ${layout.viewWidth} ${layout.viewHeight}`}
+        className="w-full h-auto max-h-[540px]"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {/* Floor Tile Pattern */}
-          <pattern id="floorTiles" width="30" height="30" patternUnits="userSpaceOnUse">
-            <rect width="30" height="30" fill="#F4EFE6" />
-            <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#E6DEC8" strokeWidth="0.8" opacity="0.6" />
+          <pattern id="floorTilesV2" width="28" height="28" patternUnits="userSpaceOnUse">
+            <rect width="28" height="28" fill="#F4EFE6" />
+            <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#E5DEC9" strokeWidth="0.7" opacity="0.65" />
           </pattern>
 
-          {/* Wood Grain Texture for Headboard / Wardrobe */}
           <linearGradient id="woodTone" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#8A6240" />
-            <stop offset="50%" stopColor="#9C724E" />
-            <stop offset="100%" stopColor="#785333" />
+            <stop offset="0%" stopColor="#6B4C35" />
+            <stop offset="50%" stopColor="#825E42" />
+            <stop offset="100%" stopColor="#5C402B" />
           </linearGradient>
 
-          {/* Desk Surface Gradient */}
-          <linearGradient id="deskTone" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#D5C5AE" />
-            <stop offset="100%" stopColor="#BAA487" />
-          </linearGradient>
-
-          {/* Drop Shadows */}
-          <filter id="bedShadow" x="-10%" y="-10%" width="125%" height="125%">
-            <feDropShadow dx="0" dy="4" stdDeviation="4" floodOpacity="0.12" floodColor="#000000" />
+          <filter id="bedShadow" x="-12%" y="-12%" width="128%" height="128%">
+            <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" floodOpacity="0.1" floodColor="#17251D" />
           </filter>
-          <filter id="selectedGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="0" stdDeviation="6" floodOpacity="0.5" floodColor="#28513D" />
+          <filter id="selectedGlow" x="-22%" y="-22%" width="144%" height="144%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4.5" floodOpacity="0.35" floodColor="#28513D" />
           </filter>
         </defs>
 
-        {/* 1. ROOM INTERIOR & TILED FLOOR */}
+        {/* Room Walls & Tiled Floor */}
         <rect
-          x="20"
-          y="20"
-          width="360"
-          height="440"
-          rx="6"
-          fill="url(#floorTiles)"
-          stroke="#4E4B46"
-          strokeWidth="10"
+          x={layout.roomX}
+          y={layout.roomY}
+          width={layout.roomW}
+          height={layout.roomH}
+          rx="8"
+          fill="url(#floorTilesV2)"
+          stroke="#43403B"
+          strokeWidth="8"
         />
-
-        {/* 2. INNER WALL CONTOUR */}
         <rect
-          x="25"
-          y="25"
-          width="350"
-          height="430"
+          x={layout.roomX + 4}
+          y={layout.roomY + 4}
+          width={layout.roomW - 8}
+          height={layout.roomH - 8}
+          rx="5"
           fill="none"
-          stroke="#C8BEB2"
-          strokeWidth="2"
+          stroke="#CFC5B7"
+          strokeWidth="1.2"
         />
 
-        {/* 3. ARCHITECTURAL FEATURES */}
-        {/* Top Window (Glass panes with mullions) */}
+        {/* Top Window */}
         <g id="window-top">
-          <rect x="135" y="15" width="130" height="10" fill="#E2F1F8" stroke="#3F3934" strokeWidth="2.5" />
-          <line x1="178" y1="15" x2="178" y2="25" stroke="#7BA4B8" strokeWidth="2" />
-          <line x1="222" y1="15" x2="222" y2="25" stroke="#7BA4B8" strokeWidth="2" />
-          {/* Subtle light rays */}
-          <polygon points="140,25 110,90 290,90 260,25" fill="#FFFFFF" opacity="0.1" />
-        </g>
-
-        {/* Bottom Entrance Door with 90 degree swing arc */}
-        <g id="door-bottom">
-          {/* Wall gap for door */}
-          <rect x="155" y="455" width="80" height="12" fill="#F5F1E8" />
-          {/* Door Frame Posts */}
-          <rect x="150" y="452" width="6" height="15" fill="#3F3934" />
-          <rect x="234" y="452" width="6" height="15" fill="#3F3934" />
-          {/* Door Panel */}
-          <line x1="156" y1="455" x2="156" y2="390" stroke="#8A6240" strokeWidth="4" strokeLinecap="round" />
-          {/* Door Swing Arc */}
-          <path
-            d="M 156 390 A 65 65 0 0 1 228 455"
-            fill="none"
-            stroke="#A09689"
-            strokeWidth="1.5"
-            strokeDasharray="4 3"
+          <rect
+            x={doorCenterX - 66}
+            y={layout.roomY - 4}
+            width="132"
+            height="8"
+            rx="2"
+            fill="#E0F1F8"
+            stroke="#3F3934"
+            strokeWidth="1.8"
           />
+          <line x1={doorCenterX - 22} y1={layout.roomY - 4} x2={doorCenterX - 22} y2={layout.roomY + 4} stroke="#7BA4B8" strokeWidth="1.5" />
+          <line x1={doorCenterX + 22} y1={layout.roomY - 4} x2={doorCenterX + 22} y2={layout.roomY + 4} stroke="#7BA4B8" strokeWidth="1.5" />
         </g>
 
-        {/* Wardrobe / Closet (Corner furniture) */}
-        {beds.length <= 4 && (
-          <g id="wardrobe" transform="translate(25, 275)">
-            <rect
-              width="50"
-              height="115"
-              rx="3"
-              fill="url(#woodTone)"
-              stroke="#543C27"
-              strokeWidth="2"
-              filter="url(#bedShadow)"
-            />
-            {/* Double door separation */}
-            <line x1="0" y1="57" x2="50" y2="57" stroke="#48321E" strokeWidth="1.5" />
-            {/* Door handles */}
-            <circle cx="42" cy="51" r="2.5" fill="#DFBA75" />
-            <circle cx="42" cy="63" r="2.5" fill="#DFBA75" />
-            <text x="25" y="61" fill="#FFFFFF" opacity="0.6" fontSize="8" fontWeight="bold" textAnchor="middle" transform="rotate(-90 25 61)">
-              WARDROBE
-            </text>
-          </g>
-        )}
+        {/* Entrance Door (Bottom center with guaranteed clearance!) */}
+        <g id="door-bottom">
+          <rect
+            x={doorCenterX - 36}
+            y={doorBottomY - 5}
+            width="72"
+            height="10"
+            fill="#F5F1E8"
+          />
+          <rect x={doorCenterX - 38} y={doorBottomY - 6} width="5" height="12" rx="1" fill="#3F3934" />
+          <rect x={doorCenterX + 33} y={doorBottomY - 6} width="5" height="12" rx="1" fill="#3F3934" />
+          <line
+            x1={doorCenterX - 33}
+            y1={doorBottomY - 2}
+            x2={doorCenterX - 33}
+            y2={doorBottomY - 48}
+            stroke="#7A5638"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          <path
+            d={`M ${doorCenterX - 33} ${doorBottomY - 48} A 46 46 0 0 1 ${doorCenterX + 13} ${doorBottomY - 2}`}
+            fill="none"
+            stroke="#A59B8E"
+            strokeWidth="1.2"
+            strokeDasharray="3.5 3"
+          />
+          <text
+            x={doorCenterX}
+            y={doorBottomY - 12}
+            fill="#8D8376"
+            fontSize="7"
+            fontWeight="700"
+            textAnchor="middle"
+            letterSpacing="0.8"
+          >
+            ENTRANCE
+          </text>
+        </g>
 
-        {/* Study Desk & Chair */}
-        {beds.length <= 4 && (
-          <g id="study-desk" transform="translate(325, 290)">
-            <rect
-              width="48"
-              height="80"
-              rx="3"
-              fill="url(#deskTone)"
-              stroke="#8C7A60"
-              strokeWidth="2"
-              filter="url(#bedShadow)"
-            />
-            {/* Laptop / Notebook */}
-            <rect x="12" y="24" width="24" height="18" rx="2" fill="#2E3440" />
-            <rect x="15" y="27" width="18" height="12" rx="1" fill="#4C566A" />
-            {/* Lamp base */}
-            <circle cx="36" cy="14" r="5" fill="#EBCB8B" />
-            {/* Office Chair */}
-            <ellipse cx="-10" cy="40" rx="12" ry="14" fill="#3B4252" stroke="#2E3440" strokeWidth="1.5" />
-            <rect x="-8" y="28" width="6" height="24" rx="2" fill="#4C566A" />
-          </g>
-        )}
-
-        {/* 4. PHYSICAL BEDS */}
-        {bedSlots.map((slot) => {
-          const bed = slot.bed;
-          if (!bed) return null;
-
-          const isSelected = bed._id === selectedBedId;
-          const isOccupied = bed.status === "OCCUPIED";
-          const isAvailable = bed.status === "AVAILABLE";
-          const isInactive = !isAvailable && !isOccupied; // RESERVED or MAINTENANCE
-          const occupantName = isOccupied ? getOccupantName(bed) : null;
-
-          // Bed color styling
-          let duvetFill = "#E3F1EA"; // calm botanical sage
-          let duvetStroke = "#69A383";
-          let frameStroke = "#4E4B46";
-          let ringStroke = "#28513D";
-
-          if (isSelected) {
-            if (isOccupied) {
-              duvetFill = "#FAF0EF"; // calm muted blush
-              duvetStroke = "#D99E9A";
-              frameStroke = "#8F3434";
-              ringStroke = "#C97B7B";
-            } else {
-              duvetFill = "#28513D"; // official Residoz forest green
-              duvetStroke = "#1B3B2B";
-              frameStroke = "#1B3B2B";
-              ringStroke = "#28513D";
-            }
-          } else if (isOccupied) {
-            duvetFill = "#FAF0EF"; // calm blush instead of loud pink
-            duvetStroke = "#E5C2BE";
-            frameStroke = "#A89F91";
-          } else if (isInactive) {
-            duvetFill = "#E9ECEF";
-            duvetStroke = "#CED4DA";
-            frameStroke = "#94A3B8";
-          }
-
-          return (
-            <g
-              key={bed._id}
-              onClick={() => onSelectBed(bed)}
-              className="transition-all duration-200 cursor-pointer group hover:opacity-95"
-              filter={isSelected ? "url(#selectedGlow)" : "url(#bedShadow)"}
-            >
-              {/* Outer Selection Highlight Ring */}
-              {isSelected && (
+        {/* Sectioned Compartment Zones */}
+        {layout.isSectioned &&
+          layout.zones.map((zone) => {
+            const capText = zone.capacity
+              ? `${zone.availableCount}/${zone.capacity} avail`
+              : `${zone.availableCount}/${zone.totalCount} avail`;
+            return (
+              <g key={zone.id}>
+                {/* Zone Container */}
                 <rect
-                  x={slot.x - 5}
-                  y={slot.y - 5}
-                  width={slot.width + 10}
-                  height={slot.height + 10}
-                  rx="14"
-                  fill="none"
-                  stroke={ringStroke}
-                  strokeWidth="2.5"
-                  strokeDasharray="6 3"
+                  x={zone.x}
+                  y={zone.y}
+                  width={zone.width}
+                  height={zone.height}
+                  rx="10"
+                  fill={zone.hasSelectedBed ? "#EDF5F0" : "#FFFFFF"}
+                  fillOpacity={zone.hasSelectedBed ? 0.85 : 0.62}
+                  stroke={zone.hasSelectedBed ? "#28513D" : "#B8C7BE"}
+                  strokeWidth={zone.hasSelectedBed ? 1.8 : 1.2}
+                  strokeDasharray={zone.hasSelectedBed ? "none" : "5 3"}
                 />
-              )}
 
-              {/* Headboard (Wooden Tone) */}
-              <rect
-                x={slot.x}
-                y={slot.y}
-                width={slot.width}
-                height={16}
-                rx="4"
-                fill="url(#woodTone)"
-                stroke={frameStroke}
-                strokeWidth="1.5"
-              />
-
-              {/* Mattress Base (Clean White) */}
-              <rect
-                x={slot.x + 3}
-                y={slot.y + 12}
-                width={slot.width - 6}
-                height={slot.height - 14}
-                rx="6"
-                fill="#FFFFFF"
-                stroke="#D6CEBF"
-                strokeWidth="1.5"
-              />
-
-              {/* Soft Pillow */}
-              <rect
-                x={slot.x + 14}
-                y={slot.y + 18}
-                width={slot.width - 28}
-                height={26}
-                rx="6"
-                fill="#F7F9FA"
-                stroke="#CBD5E1"
-                strokeWidth="1.2"
-              />
-              {/* Pillow crease */}
-              <line
-                x1={slot.x + 22}
-                y1={slot.y + 31}
-                x2={slot.x + slot.width - 22}
-                y2={slot.y + 31}
-                stroke="#E2E8F0"
-                strokeWidth="1"
-              />
-
-              {/* Bed Duvet / Blanket */}
-              <rect
-                x={slot.x + 4}
-                y={slot.y + 50}
-                width={slot.width - 8}
-                height={slot.height - 52}
-                rx="6"
-                fill={duvetFill}
-                stroke={duvetStroke}
-                strokeWidth="1.5"
-              />
-
-              {/* Folded Sheet Hem at Top of Duvet */}
-              <rect
-                x={slot.x + 6}
-                y={slot.y + 50}
-                width={slot.width - 12}
-                height={12}
-                rx="3"
-                fill="#FFFFFF"
-                opacity={isSelected ? "0.9" : "0.75"}
-              />
-
-              {/* Bed Label Badge (Pill at top of Bed) */}
-              <g transform={`translate(${slot.x + slot.width / 2}, ${slot.y - 12})`}>
+                {/* Zone Header Bar */}
                 <rect
-                  x="-35"
-                  y="-11"
-                  width="70"
-                  height="22"
-                  rx="11"
-                  fill={
-                    isSelected
-                      ? isOccupied
-                        ? "#FAF0EF"
-                        : "#28513D"
-                      : isOccupied
-                      ? "#FFFFFF"
-                      : "#FFFFFF"
-                  }
-                  stroke={
-                    isSelected
-                      ? isOccupied
-                        ? "#C97B7B"
-                        : "#1B3B2B"
-                      : isOccupied
-                      ? "#E5C2BE"
-                      : "#69A383"
-                  }
-                  strokeWidth="1.5"
-                  filter="url(#bedShadow)"
+                  x={zone.x + 8}
+                  y={zone.y + 6}
+                  width={zone.width - 16}
+                  height="20"
+                  rx="6"
+                  fill={zone.hasSelectedBed ? "#DCEBE2" : "#F3F6F4"}
+                />
+                <circle
+                  cx={zone.x + 19}
+                  cy={zone.y + 16}
+                  r="3.5"
+                  fill={zone.accent}
                 />
                 <text
-                  x="0"
-                  y="4"
-                  fill={
-                    isSelected
-                      ? isOccupied
-                        ? "#8F3434"
-                        : "#FFFFFF"
-                      : isOccupied
-                      ? "#8F3434"
-                      : "#1F4A34"
-                  }
-                  fontSize="10"
-                  fontWeight="bold"
-                  textAnchor="middle"
+                  x={zone.x + 28}
+                  y={zone.y + 19.5}
+                  fill="#17251D"
+                  fontSize="9"
+                  fontWeight="800"
+                  letterSpacing="0.3"
                 >
-                  {slot.label}
+                  {zone.name.toUpperCase()}
                 </text>
-              </g>
+                <text
+                  x={zone.x + zone.width - 15}
+                  y={zone.y + 19.5}
+                  fill="#3B5B4A"
+                  fontSize="8.2"
+                  fontWeight="700"
+                  textAnchor="end"
+                >
+                  {capText}
+                </text>
 
-              {/* Central Indicator Icon or Status on Bed Duvet */}
-              {isSelected ? (
-                <g transform={`translate(${slot.x + slot.width / 2}, ${slot.y + slot.height / 2 + 10})`}>
-                  <circle
-                    cx="0"
-                    cy="0"
-                    r="14"
-                    fill="#FFFFFF"
-                    stroke={isOccupied ? "#C97B7B" : "#28513D"}
-                    strokeWidth="1.5"
-                  />
-                  <path
-                    d="M -5 -0.5 L -1.5 3.5 L 6 -4"
-                    fill="none"
-                    stroke={isOccupied ? "#8F3434" : "#28513D"}
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                {/* Empty Zone Message */}
+                {zone.slots.length === 0 ? (
                   <text
-                    x="0"
-                    y="24"
-                    fill={isOccupied ? "#8F3434" : "#FFFFFF"}
-                    fontSize="9"
-                    fontWeight="bold"
+                    x={zone.x + zone.width / 2}
+                    y={zone.y + 58}
+                    fill="#94A3B8"
+                    fontSize="8.5"
+                    fontWeight="600"
                     textAnchor="middle"
                   >
-                    SELECTED
+                    No beds added to this section yet
                   </text>
-                </g>
-              ) : isOccupied ? (
-                <g transform={`translate(${slot.x + slot.width / 2}, ${slot.y + slot.height / 2 + 10})`}>
-                  <circle cx="0" cy="0" r="12" fill="#F6E3E1" stroke="#E5C2BE" strokeWidth="1" />
-                  <text x="0" y="4" fill="#8F3434" fontSize="10" fontWeight="bold" textAnchor="middle">
-                    OCCUPIED
-                  </text>
-                  {occupantName && (
-                    <text
-                      x="0"
-                      y="20"
-                      fill="#7A2E2E"
-                      fontSize="9"
-                      fontWeight="bold"
-                      textAnchor="middle"
-                    >
-                      {occupantName.length > 13 ? `${occupantName.slice(0, 12)}…` : occupantName}
-                    </text>
-                  )}
-                </g>
-              ) : isAvailable ? (
-                <g transform={`translate(${slot.x + slot.width / 2}, ${slot.y + slot.height / 2 + 10})`}>
-                  <text
-                    x="0"
-                    y="4"
-                    fill="#1B3B2B"
-                    fontSize="9"
-                    fontWeight="bold"
-                    textAnchor="middle"
-                  >
-                    AVAILABLE
-                  </text>
-                  <text
-                    x="0"
-                    y="18"
-                    fill="#3F7657"
-                    fontSize="7.5"
-                    fontWeight="medium"
-                    textAnchor="middle"
-                  >
-                    Click to select
-                  </text>
-                </g>
-              ) : (
-                <g transform={`translate(${slot.x + slot.width / 2}, ${slot.y + slot.height / 2 + 10})`}>
-                  <text
-                    x="0"
-                    y="4"
-                    fill="#64748B"
-                    fontSize="9"
-                    fontWeight="bold"
-                    textAnchor="middle"
-                  >
-                    {bed.status}
-                  </text>
-                </g>
-              )}
-            </g>
-          );
-        })}
+                ) : (
+                  zone.slots.map(renderBed)
+                )}
+              </g>
+            );
+          })}
+
+        {/* Flat Non-Sectioned Beds */}
+        {!layout.isSectioned && layout.flatSlots.map(renderBed)}
       </svg>
     </div>
   );

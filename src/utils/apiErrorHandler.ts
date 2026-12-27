@@ -12,6 +12,7 @@ interface AxiosLikeError {
   response?: {
     status?: number;
     data?: {
+      code?: string;
       message?: string;
       error?: {
         code?: string;
@@ -21,6 +22,7 @@ interface AxiosLikeError {
   };
   status?: number;
   data?: {
+    code?: string;
     message?: string;
     error?: {
       code?: string;
@@ -60,6 +62,8 @@ export function extractApiErrorMessage(err: unknown, fallbackMessage = "An unexp
   let errorCode = "";
   if (data?.error && typeof data.error === "object" && "code" in data.error) {
     errorCode = data.error.code || "";
+  } else if (typeof data?.code === "string") {
+    errorCode = data.code;
   } else if (typeof data?.error === "string") {
     errorCode = data.error;
   }
@@ -87,6 +91,24 @@ export function extractApiErrorMessage(err: unknown, fallbackMessage = "An unexp
       return "Your PG tenant account is suspended. Operations are restricted.";
     case "INVALID_INPUT":
       return data?.message || "Please check your inputs. Some fields are invalid or missing.";
+    case "DUPLICATE_SECTION_NAME":
+      return data?.message || "Section names must be unique within the same room.";
+    case "TOTAL_BEDS_MISMATCH":
+      return data?.message || "Room total bed capacity must match the sum of all section bed counts.";
+    case "ROOM_CAPACITY_BELOW_EXISTING_BEDS":
+      return data?.message || "Cannot reduce room capacity below the number of existing beds.";
+    case "SECTION_CAPACITY_BELOW_EXISTING_BEDS":
+      return data?.message || "Cannot reduce a section's capacity below the beds already assigned to it.";
+    case "SECTION_HAS_BEDS":
+      return data?.message || "Cannot remove a section that still has beds assigned. Reassign or delete those beds first.";
+    case "BED_NUMBER_EXISTS":
+      return data?.message || "This bed number already exists in the room.";
+    case "SECTION_REQUIRED":
+      return data?.message || "Please select a sharing section for this bed.";
+    case "ROOM_BED_LIMIT_REACHED":
+      return data?.message || "Room bed limit reached. Increase room capacity before adding more beds.";
+    case "SECTION_BED_LIMIT_REACHED":
+      return data?.message || "Selected section is already at full bed capacity.";
     default:
       break;
   }

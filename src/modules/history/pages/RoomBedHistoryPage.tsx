@@ -26,6 +26,7 @@ import type {
   RoomBedHistoryItem,
 } from "../../../types/roomBed.types";
 import type { PgResidentUser } from "../../../types/management.types";
+import { useActiveProperty } from "../../../utils/useActiveProperty";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
 import { getBuildingsAPI } from "../../buildings/buildingsAPI";
 import { getFloorsAPI } from "../../floors/floorsAPI";
@@ -186,13 +187,33 @@ export const RoomBedHistoryPage: React.FC = () => {
   const [users, setUsers] = useState<PgResidentUser[]>([]);
   const [historyItems, setHistoryItems] = useState<RoomBedHistoryItem[]>([]);
 
-  // Filter states
-  const [selectedPropertyId, setSelectedPropertyId] = useState(initialPropertyId);
+  const {
+    activePropertyId: selectedPropertyId,
+    setActivePropertyId: setGlobalActivePropertyId,
+  } = useActiveProperty();
   const [selectedRoomId, setSelectedRoomId] = useState(initialRoomId);
   const [selectedBedId, setSelectedBedId] = useState(initialBedId);
   const [selectedUserId, setSelectedUserId] = useState(initialUserId);
   const [actionFilter, setActionFilter] = useState(initialAction);
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Sync deep-link ?propertyId=... into global active property once
+  useEffect(() => {
+    if (initialPropertyId && initialPropertyId !== selectedPropertyId) {
+      setGlobalActivePropertyId(initialPropertyId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPropertyId]);
+
+  // Reset room & bed filters when global active property changes
+  const prevPropertyIdRef = React.useRef(selectedPropertyId);
+  useEffect(() => {
+    if (prevPropertyIdRef.current !== selectedPropertyId) {
+      prevPropertyIdRef.current = selectedPropertyId;
+      setSelectedRoomId("");
+      setSelectedBedId("");
+    }
+  }, [selectedPropertyId]);
 
   // Loading & error
   const [isLoading, setIsLoading] = useState(false);
@@ -398,7 +419,6 @@ export const RoomBedHistoryPage: React.FC = () => {
   }, [loadHistory]);
 
   const handleClearFilters = () => {
-    setSelectedPropertyId("");
     setSelectedRoomId("");
     setSelectedBedId("");
     setSelectedUserId("");
@@ -576,27 +596,8 @@ export const RoomBedHistoryPage: React.FC = () => {
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {/* Property Filter */}
-            <div>
-              <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                Property
-              </label>
-              <select
-                value={selectedPropertyId}
-                onChange={(e) => setSelectedPropertyId(e.target.value)}
-                className="w-full h-9 px-3 rounded-xl border border-[#D9DED7] bg-white text-xs text-slate-800 focus:outline-none focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/20 cursor-pointer"
-              >
-                <option value="">All Properties</option>
-                {properties.map((p) => (
-                  <option key={p._id} value={p._id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Room Filter */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {/* Room Filter (PG selected globally in top navbar) */}
             <div>
               <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                 Room

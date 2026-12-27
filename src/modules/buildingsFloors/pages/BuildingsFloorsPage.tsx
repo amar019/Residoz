@@ -12,9 +12,8 @@ import {
   Power,
   ChevronRight,
 } from "lucide-react";
-import type { Property } from "../../../types/property.types";
+import { useActiveProperty } from "../../../utils/useActiveProperty";
 import type { Building, Floor, EntityStatus } from "../../../types/roomBed.types";
-import { getPropertiesAPI } from "../../properties/propertyAPI";
 import {
   getBuildingsAPI,
   updateBuildingAPI,
@@ -45,13 +44,15 @@ export const BuildingsFloorsPage: React.FC = () => {
   const initialPropertyId = searchParams.get("propertyId") || "";
   const initialBuildingId = searchParams.get("buildingId") || "";
 
-  // Data states
-  const [properties, setProperties] = useState<Property[]>([]);
+  const {
+    activePropertyId: selectedPropertyId,
+    properties,
+    setActivePropertyId: setGlobalActivePropertyId,
+  } = useActiveProperty();
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [floors, setFloors] = useState<Floor[]>([]);
 
   // Filter states
-  const [selectedPropertyId, setSelectedPropertyId] = useState<string>(initialPropertyId);
   const [selectedBuildingId, setSelectedBuildingId] = useState<string>(initialBuildingId);
   const [statusFilter, setStatusFilter] = useState<EntityStatus | "ALL">("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -71,20 +72,22 @@ export const BuildingsFloorsPage: React.FC = () => {
   const [isEditFloorOpen, setIsEditFloorOpen] = useState(false);
   const [activeFloorToEdit, setActiveFloorToEdit] = useState<Floor | null>(null);
 
-  // 1. Fetch properties
-  const loadProperties = useCallback(async () => {
-    try {
-      const res = await getPropertiesAPI();
-      if (res.success && Array.isArray(res.data)) {
-        setProperties(res.data);
-        if (res.data.length > 0) {
-          setSelectedPropertyId((prev) => prev || res.data[0]._id);
-        }
-      }
-    } catch (err) {
-      console.error("Failed to load properties:", err);
+  // Sync deep-link ?propertyId=... into global active property once
+  useEffect(() => {
+    if (initialPropertyId && initialPropertyId !== selectedPropertyId) {
+      setGlobalActivePropertyId(initialPropertyId);
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPropertyId]);
+
+  // Reset building filter when global active property changes
+  const prevPropertyIdRef = React.useRef(selectedPropertyId);
+  useEffect(() => {
+    if (prevPropertyIdRef.current !== selectedPropertyId) {
+      prevPropertyIdRef.current = selectedPropertyId;
+      setSelectedBuildingId("");
+    }
+  }, [selectedPropertyId]);
 
   // 2. Fetch buildings
   const loadBuildings = useCallback(async (propertyId?: string) => {
@@ -129,27 +132,11 @@ export const BuildingsFloorsPage: React.FC = () => {
   // Helper safe setter
   const setIsFloorsLoadingSafe = (val: boolean) => setIsLoadingFloors(val);
 
-  // Initial load
-  useEffect(() => {
-    loadProperties();
-  }, [loadProperties]);
-
   // Reload buildings & floors when property or status changes
   useEffect(() => {
     loadBuildings(selectedPropertyId || undefined);
     loadFloors(selectedPropertyId || undefined, selectedBuildingId || undefined);
   }, [selectedPropertyId, selectedBuildingId, statusFilter, loadBuildings, loadFloors]);
-
-  // Sync selectedPropertyId to URL
-  const handlePropertyFilterChange = (propId: string) => {
-    setSelectedPropertyId(propId);
-    setSelectedBuildingId(""); // reset selected building
-    const params = new URLSearchParams(searchParams);
-    if (propId) params.set("propertyId", propId);
-    else params.delete("propertyId");
-    params.delete("buildingId");
-    setSearchParams(params);
-  };
 
   const handleBuildingFilterChange = (bldgId: string) => {
     setSelectedBuildingId(bldgId);
@@ -406,27 +393,8 @@ export const BuildingsFloorsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Dropdown Selectors */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#D9DED7]">
-          {/* Property Selector */}
-          <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Filter By Property
-            </label>
-            <select
-              value={selectedPropertyId}
-              onChange={(e) => handlePropertyFilterChange(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#D9DED7] bg-white text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/10 focus:border-[#28513D]"
-            >
-              <option value="">All Properties</option>
-              {properties.map((p) => (
-                <option key={p._id} value={p._id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
+        {/* Dropdown Selectors (PG selected globally in top navbar) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#D9DED7]">
           {/* Building Selector (for floors tab) */}
           <div>
             <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">

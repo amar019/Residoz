@@ -1,6 +1,7 @@
 import React from "react";
 import { Check, AlertCircle } from "lucide-react";
 import type { Room, Bed } from "../../../types/roomBed.types";
+import { getEffectiveRoomSharingLabel } from "../../../types/roomBed.types";
 
 interface RoomSelectionCardsProps {
   rooms: Room[];
@@ -17,35 +18,6 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
   onSelectRoom,
   isLoading = false,
 }) => {
-  // Format sharing type label cleanly
-  const formatSharingType = (type?: string, sharingCount?: number) => {
-    if (!type && !sharingCount) return "Standard Room";
-    if (type) {
-      const normalized = type.toUpperCase().replace(/\s+/g, "_");
-      switch (normalized) {
-        case "SINGLE":
-          return "Single Sharing";
-        case "DOUBLE":
-          return "Double Sharing";
-        case "TRIPLE":
-          return "Triple Sharing";
-        case "FOUR_SHARING":
-          return "Four Sharing";
-        case "FIVE_SHARING":
-          return "Five Sharing";
-        case "DORMITORY":
-          return "Dormitory";
-        default:
-          return type.replace(/_/g, " ");
-      }
-    }
-    if (sharingCount === 1) return "Single Sharing";
-    if (sharingCount === 2) return "Double Sharing";
-    if (sharingCount === 3) return "Triple Sharing";
-    if (sharingCount && sharingCount > 3) return `${sharingCount} Sharing`;
-    return "Standard Room";
-  };
-
   // Aggregate floor-level stats from the actual room/bed data
   const floorStats = React.useMemo(() => {
     let totalBeds = 0;
@@ -177,7 +149,8 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
 
             const isFullyOccupied =
               totalBeds > 0 && occupiedCount >= totalBeds && availableCount === 0;
-            const sharingLabel = formatSharingType(room.roomType, room.sharingCount);
+            const sharingLabel = getEffectiveRoomSharingLabel(room, bedsInRoom);
+            const roomSections = Array.isArray(room.sections) ? room.sections : [];
 
             return (
               <button
@@ -212,6 +185,13 @@ export const RoomSelectionCards: React.FC<RoomSelectionCardsProps> = ({
                     <div className="text-xs text-[#52635A] font-medium truncate mt-0.5">
                       {sharingLabel}
                     </div>
+                    {roomSections.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        <span className="px-1.5 py-0.5 rounded bg-[#F3F6F4] border border-[#DCE4DE] text-[9.5px] font-bold text-[#28513D]">
+                          {roomSections.length} Sections ({room.totalBeds ?? totalBeds} cap)
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   {isFullyOccupied ? (

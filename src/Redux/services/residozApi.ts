@@ -19,6 +19,7 @@ import type {
   UpdateBedDTO,
   UpdateBedStatusDTO,
   BedQueryParams,
+  AvailableBedsQueryParams,
   AllocateBedDTO,
   BedAllocationResponse,
   ReleaseBedDTO,
@@ -177,6 +178,7 @@ export const residozApi = createApi({
         if (params?.buildingId) queryParams.buildingId = params.buildingId;
         if (params?.floorId) queryParams.floorId = params.floorId;
         if (params?.roomId) queryParams.roomId = params.roomId;
+        if (params?.sectionId) queryParams.sectionId = params.sectionId;
         if (params?.status && params.status !== "ALL") queryParams.status = params.status;
         return {
           url: "/api/pg/beds",
@@ -190,13 +192,21 @@ export const residozApi = createApi({
     // 6. Available beds list
     getAvailableBeds: builder.query<
       ApiResponse<Bed[]>,
-      { propertyId?: string; buildingId?: string; roomId?: string } | void
+      AvailableBedsQueryParams | void
     >({
-      query: (params) => ({
-        url: "/api/pg/beds/available",
-        method: "GET",
-        params: params || {},
-      }),
+      query: (params) => {
+        const queryParams: Record<string, string> = {};
+        if (params?.propertyId) queryParams.propertyId = params.propertyId;
+        if (params?.buildingId) queryParams.buildingId = params.buildingId;
+        if (params?.floorId) queryParams.floorId = params.floorId;
+        if (params?.roomId) queryParams.roomId = params.roomId;
+        if (params?.roomType && params.roomType !== "ALL") queryParams.roomType = params.roomType;
+        return {
+          url: "/api/pg/beds/available",
+          method: "GET",
+          params: queryParams,
+        };
+      },
       providesTags: ["beds"],
     }),
 

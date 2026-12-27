@@ -76,6 +76,8 @@ export interface DepositRecord {
   room?: DepositRoomRef | string;
   bed?: DepositBedRef | string;
   resident?: DepositResidentRef;
+  residentName?: string;
+  residentFullName?: string;
   userId?: DepositResidentRef | string;
   
   depositAmount: number;
@@ -92,12 +94,22 @@ export interface DepositRecord {
   referenceNumber?: string;
   notes?: string;
   
+  refundPaymentMethod?: DepositPaymentMethod;
+  refundReferenceNumber?: string;
   refundReason?: string;
   deductionReason?: string;
   refundDate?: string;
   refundProcessedBy?: string | {
     _id: string;
     mobile?: string;
+    role?: string;
+    fullName?: string;
+    profile?: { firstName?: string; lastName?: string };
+  };
+  recordedBy?: string | {
+    _id: string;
+    mobile?: string;
+    role?: string;
     fullName?: string;
     profile?: { firstName?: string; lastName?: string };
   };

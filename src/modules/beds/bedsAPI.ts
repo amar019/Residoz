@@ -6,6 +6,7 @@ import type {
   UpdateBedDTO,
   UpdateBedStatusDTO,
   BedQueryParams,
+  AvailableBedsQueryParams,
   AllocateBedDTO,
   ReleaseBedDTO,
   ReleaseBedResponseData,
@@ -40,6 +41,7 @@ export const getBedsAPI = async (
   if (params?.buildingId) queryParams.buildingId = params.buildingId;
   if (params?.floorId) queryParams.floorId = params.floorId;
   if (params?.roomId) queryParams.roomId = params.roomId;
+  if (params?.sectionId) queryParams.sectionId = params.sectionId;
   if (params?.status && params.status !== "ALL") queryParams.status = params.status;
 
   const response = await api.get<ApiResponse<Bed[]>>("/api/pg/beds", {
@@ -54,10 +56,17 @@ export const getBedsAPI = async (
  * List only available beds ready for allocation.
  */
 export const getAvailableBedsAPI = async (
-  params?: { propertyId?: string; buildingId?: string; roomId?: string },
+  params?: AvailableBedsQueryParams,
 ): Promise<ApiResponse<Bed[]>> => {
+  const queryParams: Record<string, string> = {};
+  if (params?.propertyId) queryParams.propertyId = params.propertyId;
+  if (params?.buildingId) queryParams.buildingId = params.buildingId;
+  if (params?.floorId) queryParams.floorId = params.floorId;
+  if (params?.roomId) queryParams.roomId = params.roomId;
+  if (params?.roomType && params.roomType !== "ALL") queryParams.roomType = params.roomType;
+
   const response = await api.get<ApiResponse<Bed[]>>("/api/pg/beds/available", {
-    params,
+    params: queryParams,
   });
   return response.data;
 };

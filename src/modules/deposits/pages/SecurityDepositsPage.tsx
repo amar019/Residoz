@@ -14,7 +14,6 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import type { Property } from "../../../types/property.types";
 import type {
   DepositRecord,
   DepositStatus,
@@ -26,7 +25,7 @@ import {
   useGetDepositByIdQuery,
 } from "../../../Redux/services/residozApi";
 import { formatPhoneDisplay } from "../../../utils/phoneUtils";
-import { getPropertiesAPI } from "../../properties/propertyAPI";
+import { useActiveProperty } from "../../../utils/useActiveProperty";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { DepositPaymentModal } from "../components/DepositPaymentModal";
 import { DepositRefundModal } from "../components/DepositRefundModal";
@@ -52,15 +51,22 @@ export const SecurityDepositsPage: React.FC = () => {
   const initialStatus = (searchParams.get("status") as DepositStatus | "ALL") || "ALL";
   const initialSearch = searchParams.get("search") || "";
 
-  // Filter states
-  const [selectedPropertyId, setSelectedPropertyId] = useState<string>(initialPropertyId);
+  const {
+    activePropertyId: selectedPropertyId,
+    setActivePropertyId: setGlobalActivePropertyId,
+  } = useActiveProperty();
   const [statusFilter, setStatusFilter] = useState<DepositStatus | "ALL">(initialStatus);
   const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
   const [page, setPage] = useState<number>(1);
   const [limit] = useState<number>(20);
 
-  // Data states
-  const [properties, setProperties] = useState<Property[]>([]);
+  // Sync deep-link ?propertyId=... into global active property once
+  useEffect(() => {
+    if (initialPropertyId && initialPropertyId !== selectedPropertyId) {
+      setGlobalActivePropertyId(initialPropertyId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPropertyId]);
 
   const {
     data: depositsRes,
@@ -122,21 +128,6 @@ export const SecurityDepositsPage: React.FC = () => {
   const [receiptModalDeposit, setReceiptModalDeposit] = useState<DepositRecord | null>(null);
   const [isReceiptModalOpen, setIsReceiptModalOpen] = useState<boolean>(false);
 
-  // 1. Load properties catalog for filter dropdown
-  useEffect(() => {
-    const fetchProperties = async () => {
-      try {
-        const res = await getPropertiesAPI();
-        if (res.success && Array.isArray(res.data)) {
-          setProperties(res.data);
-        }
-      } catch {
-        // Continue quietly if properties query fails
-      }
-    };
-    fetchProperties();
-  }, []);
-
   // Deep-linking: auto-open refund modal when depositId is in query params
   const handledDeepLinkRef = useRef<string | null>(null);
   const { data: deepLinkDepositRes } = useGetDepositByIdQuery(initialDepositId, {
@@ -156,15 +147,16 @@ export const SecurityDepositsPage: React.FC = () => {
     }
   }, [initialDepositId, deepLinkDepositRes]);
 
-  // Sync state to URL params for deep-linking
+  // Sync state to URL params for deep-linking (PG synced globally in top navbar)
   const handleFilterChange = (newPropId: string, newStatus: DepositStatus | "ALL", newSearch: string) => {
-    setSelectedPropertyId(newPropId);
+    if (newPropId !== selectedPropertyId) {
+      setGlobalActivePropertyId(newPropId);
+    }
     setStatusFilter(newStatus);
     setSearchQuery(newSearch);
     setPage(1);
 
     const params: Record<string, string> = {};
-    if (newPropId) params.propertyId = newPropId;
     if (initialUserId) params.userId = initialUserId;
     if (newStatus !== "ALL") params.status = newStatus;
     if (newSearch) params.search = newSearch;
@@ -317,7 +309,7 @@ export const SecurityDepositsPage: React.FC = () => {
         {/* Search & Property Selection Controls */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           {/* Search Input */}
-          <div className="md:col-span-6 relative">
+          <div className="md:col-span-9 relative">
             <Search size={16} className="absolute left-3 top-2.5 text-slate-400" />
             <input
               type="text"
@@ -328,26 +320,10 @@ export const SecurityDepositsPage: React.FC = () => {
             />
           </div>
 
-          {/* Property Dropdown */}
-          <div className="md:col-span-4">
-            <select
-              value={selectedPropertyId}
-              onChange={(e) => handleFilterChange(e.target.value, statusFilter, searchQuery)}
-              className="w-full px-3 py-2 rounded-xl border border-[#D9DED7] bg-white text-xs font-medium text-[#17251D] focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15 outline-none cursor-pointer"
-            >
-              <option value="">All Properties</option>
-              {properties.map((p) => (
-                <option key={p._id} value={p._id}>
-                  {p.name} {p.code ? `(${p.code})` : ""}
-                </option>
-              ))}
-            </select>
-          </div>
-
           {/* Reset Filters */}
-          <div className="md:col-span-2 flex items-center">
+          <div className="md:col-span-3 flex items-center">
             <button
-              onClick={() => handleFilterChange("", "ALL", "")}
+              onClick={() => handleFilterChange(selectedPropertyId, "ALL", "")}
               className="w-full py-2 px-3 rounded-xl border border-[#D9DED7] hover:bg-slate-50 text-xs font-bold text-slate-600 transition cursor-pointer"
             >
               Reset Filters
@@ -479,6 +455,31 @@ export const SecurityDepositsPage: React.FC = () => {
                         >
                           {item.status}
                         </span>
+                        {item.status === "REFUNDED" && (
+                          <div className="mt-1 space-y-0.5 text-[10.5px] leading-tight">
+                            <p className="text-purple-800 font-semibold tabular-nums">
+                              Refund ₹{(item.refundAmount || 0).toLocaleString()}
+                              {(item.deductionAmount || 0) > 0 && (
+                                <span className="text-amber-700">
+                                  {" "}· Ded. ₹{(item.deductionAmount || 0).toLocaleString()}
+                                </span>
+                              )}
+                            </p>
+                            {(item.refundPaymentMethod || item.refundDate) && (
+                              <p className="text-slate-400">
+                                {item.refundPaymentMethod || ""}
+                                {item.refundPaymentMethod && item.refundDate ? " · " : ""}
+                                {item.refundDate
+                                  ? new Date(item.refundDate).toLocaleDateString("en-IN", {
+                                      day: "2-digit",
+                                      month: "short",
+                                      year: "numeric",
+                                    })
+                                  : ""}
+                              </p>
+                            )}
+                          </div>
+                        )}
                       </td>
 
                       {/* Receipt / Ref # */}

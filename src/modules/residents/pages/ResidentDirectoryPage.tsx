@@ -21,7 +21,6 @@ import {
   ShieldCheck,
   MoreVertical,
   MessageCircle,
-  Building2,
 } from "lucide-react";
 import { Modal } from "../../../components/common/Modal";
 import { IdProofStatusBadge } from "../components/IdProofStatusBadge";
@@ -39,6 +38,7 @@ import {
 } from "../../pgAdmin/pgAdminSlice";
 import { getBedsAPI } from "../../beds/bedsAPI";
 import { getRoomsAPI } from "../../rooms/roomsAPI";
+import { useActiveProperty } from "../../../utils/useActiveProperty";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
 import { getPropertyCode } from "../../properties/propertyUtils";
 import { formatPhoneDisplay } from "../../../utils/phoneUtils";
@@ -185,8 +185,9 @@ export default function ResidentDirectoryPage() {
   } = useAppSelector((state) => state.pgAdmin);
 
   // Occupancy and bed allocation states
+  const { activePropertyId: globalActivePropertyId } = useActiveProperty();
   const [properties, setProperties] = useState<Property[]>([]);
-  const [selectedPropertyFilter, setSelectedPropertyFilter] = useState<string>("ALL");
+  const selectedPropertyFilter = globalActivePropertyId || "ALL";
   const [occupiedBeds, setOccupiedBeds] = useState<Bed[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
 
@@ -882,28 +883,8 @@ export default function ResidentDirectoryPage() {
           )}
         </div>
 
-        {/* Dropdown Filters Row on Mobile (Side-by-side) */}
-        <div className={`grid gap-2 lg:flex lg:items-center shrink-0 ${properties.length > 0 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
-          {/* Property Filter Dropdown */}
-          {properties.length > 0 && (
-            <div className="flex items-center gap-1.5 bg-[#F5F1E8] px-3 py-2 lg:py-1.5 rounded-xl border border-[#D9DED7] text-xs min-w-0">
-              <Building2 size={14} className="text-[#28513D] shrink-0" />
-              <select
-                value={selectedPropertyFilter}
-                onChange={(e) => setSelectedPropertyFilter(e.target.value)}
-                className="w-full min-w-0 bg-transparent text-base sm:text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer truncate"
-                aria-label="Filter by Property"
-              >
-                <option value="ALL">All Properties ({properties.length})</option>
-                {properties.map((p) => (
-                  <option key={p._id} value={p._id}>
-                    {p.name} {p.code ? `(${p.code})` : ""}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
+        {/* Dropdown Filters Row on Mobile (PG selected globally in top navbar) */}
+        <div className="grid gap-2 lg:flex lg:items-center shrink-0 grid-cols-1">
           {/* ID Proof Verification Filter Dropdown */}
           <div className="flex items-center gap-1.5 bg-[#F5F1E8] px-3 py-2 lg:py-1.5 rounded-xl border border-[#D9DED7] text-xs min-w-0">
             <ShieldCheck size={14} className="text-[#28513D] shrink-0" />

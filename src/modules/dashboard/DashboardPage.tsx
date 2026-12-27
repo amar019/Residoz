@@ -26,6 +26,7 @@ import {
 } from "./dashboardSlice";
 import { PageLoader } from "../../components/common/PageLoader";
 import { useTenantWorkspace } from "../../utils/useTenantWorkspace";
+import { useActiveProperty } from "../../utils/useActiveProperty";
 import { BedAllocationDonutChart } from "./components/BedAllocationDonutChart";
 import { RentRealizationChart } from "./components/RentRealizationChart";
 import { PropertyOccupancyComparisonChart } from "./components/PropertyOccupancyComparisonChart";
@@ -106,6 +107,17 @@ export const DashboardPage: React.FC = () => {
     loadedParams,
     lastFetchedAt,
   } = useAppSelector((state) => state.dashboard);
+
+  const { activePropertyId: globalActivePropertyId, setActivePropertyId: setGlobalActivePropertyId } =
+    useActiveProperty();
+
+  // Sync global top-navbar PG selection into dashboard analytics slice
+  useEffect(() => {
+    const target = globalActivePropertyId || "ALL";
+    if (selectedPropertyId !== target) {
+      dispatch(setSelectedPropertyId(target));
+    }
+  }, [globalActivePropertyId, selectedPropertyId, dispatch]);
 
   // Active Selected Property (or null for "ALL")
   const selectedProperty = useMemo(() => {
@@ -579,29 +591,8 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Control Toolbar - Property filter, Month selector, Refresh */}
+          {/* Right Control Toolbar - Month selector, Refresh (PG selected globally in top navbar) */}
           <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5 shrink-0 relative z-20">
-            {/* Property Filter Dropdown */}
-            <div className="relative w-full sm:w-auto lg:w-48 xl:w-52">
-              <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-[#24543F]">
-                <Building2 size={14} />
-              </div>
-              <select
-                value={selectedPropertyId}
-                onChange={(e) => dispatch(setSelectedPropertyId(e.target.value))}
-                disabled={isRefreshing}
-                aria-label="Filter by Property"
-                className="w-full h-9 pl-9 pr-7 rounded-full bg-white/95 hover:bg-white border border-white/30 text-xs font-bold text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#A8E8BE]/50 cursor-pointer shadow-sm transition disabled:opacity-70"
-              >
-                <option value="ALL">All Properties ({properties.length || "All"})</option>
-                {properties.map((p) => (
-                  <option key={p._id} value={p._id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
             {/* Billing Month Navigator */}
             <div className="flex items-center justify-between bg-white/95 hover:bg-white border border-white/30 rounded-full h-9 px-2 shadow-sm transition w-full sm:w-auto lg:w-48 xl:w-52">
               <button
@@ -775,7 +766,10 @@ export const DashboardPage: React.FC = () => {
             occupancyRate: metrics.occupancyRate,
           }}
           isLoading={isRefreshing}
-          onSelectProperty={(id) => dispatch(setSelectedPropertyId(id))}
+          onSelectProperty={(id) => {
+            dispatch(setSelectedPropertyId(id));
+            setGlobalActivePropertyId(id === "ALL" ? "" : id);
+          }}
           onNavigateProperties={() => navigate("/properties")}
         />
 

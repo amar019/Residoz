@@ -24,8 +24,19 @@ import type {
 } from "../../types/property.types";
 import { extractApiErrorMessage, extractApiFieldErrors } from "../../utils/apiErrorHandler";
 
+export const ACTIVE_PROPERTY_STORAGE_KEY = "residoz_active_property_id";
+
+const getInitialActivePropertyId = (): string => {
+  try {
+    return localStorage.getItem(ACTIVE_PROPERTY_STORAGE_KEY) || "";
+  } catch {
+    return "";
+  }
+};
+
 export interface PropertyState {
   properties: Property[];
+  activePropertyId: string;
   selectedProperty: Property | null;
   currentDashboard: PropertyDashboardStats | null;
   statusFilter: PropertyStatus | "ALL";
@@ -44,6 +55,7 @@ export interface PropertyState {
 
 const initialState: PropertyState = {
   properties: [],
+  activePropertyId: getInitialActivePropertyId(),
   selectedProperty: null,
   currentDashboard: null,
   statusFilter: "ALL",
@@ -297,6 +309,19 @@ const propertySlice = createSlice({
     setSelectedProperty(state, action: PayloadAction<Property | null>) {
       state.selectedProperty = action.payload;
     },
+    setActivePropertyId(state, action: PayloadAction<string>) {
+      const nextId = action.payload === "ALL" ? "" : action.payload || "";
+      state.activePropertyId = nextId;
+      try {
+        if (nextId) {
+          localStorage.setItem(ACTIVE_PROPERTY_STORAGE_KEY, nextId);
+        } else {
+          localStorage.removeItem(ACTIVE_PROPERTY_STORAGE_KEY);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    },
     resetCurrentDashboard(state) {
       state.currentDashboard = null;
       state.dashboardError = null;
@@ -315,11 +340,26 @@ const propertySlice = createSlice({
       })
       .addCase(fetchPropertiesThunk.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.properties = Array.isArray(action.payload) ? action.payload : [];
+        const list = Array.isArray(action.payload) ? action.payload : [];
+        state.properties = list;
         const status = action.meta.arg?.status ?? "ALL";
         const pgType = action.meta.arg?.pgType ?? "ALL";
         state.lastFetchedKey = `${status}::${pgType}`;
         state.lastFetchedAt = Date.now();
+
+        // Guard against stale saved activePropertyId (e.g., deleted property or different account)
+        if (
+          state.activePropertyId &&
+          list.length > 0 &&
+          !list.some((p) => String(p._id) === String(state.activePropertyId))
+        ) {
+          state.activePropertyId = "";
+          try {
+            localStorage.removeItem(ACTIVE_PROPERTY_STORAGE_KEY);
+          } catch {
+            // Ignore storage errors
+          }
+        }
       })
       .addCase(fetchPropertiesThunk.rejected, (state, action) => {
         state.isLoading = false;
@@ -405,6 +445,14 @@ const propertySlice = createSlice({
         if (state.selectedProperty?._id === action.payload) {
           state.selectedProperty = null;
         }
+        if (state.activePropertyId === action.payload) {
+          state.activePropertyId = "";
+          try {
+            localStorage.removeItem(ACTIVE_PROPERTY_STORAGE_KEY);
+          } catch {
+            // Ignore storage errors
+          }
+        }
         state.successMessage = "Property deleted successfully";
       })
       .addCase(deletePropertyThunk.rejected, (state, action) => {
@@ -437,6 +485,7 @@ export const {
   setViewMode,
   invalidatePropertiesCache,
   setSelectedProperty,
+  setActivePropertyId,
   resetCurrentDashboard,
   clearPropertyMessages,
 } = propertySlice.actions;

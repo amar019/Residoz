@@ -14,6 +14,7 @@ import {
   resetFilters,
 } from "../enquirySlice";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
+import { useActiveProperty } from "../../../utils/useActiveProperty";
 import type { Property } from "../../../types/property.types";
 import type { Enquiry } from "../../../types/enquiry.types";
 import {
@@ -44,6 +45,16 @@ export const EnquiryManagementPage: React.FC = () => {
     isLoading,
     error,
   } = useAppSelector((state) => state.enquiry);
+
+  const { activePropertyId: globalActivePropertyId } = useActiveProperty();
+
+  // Sync global top-navbar PG switcher into enquiries filter
+  useEffect(() => {
+    const desired = globalActivePropertyId || "ALL";
+    if (filters.propertyId !== desired) {
+      dispatch(setFilterPropertyId(desired));
+    }
+  }, [globalActivePropertyId, filters.propertyId, dispatch]);
 
   // View mode toggle: default is "cards" (Individual Compact Cards view), persisted in sessionStorage
   const [viewMode, setViewMode] = useState<"cards" | "list">(() => {
@@ -211,6 +222,7 @@ export const EnquiryManagementPage: React.FC = () => {
         onSearchChange={(q) => dispatch(setFilterSearch(q))}
         onResetFilters={() => dispatch(resetFilters())}
         totalResults={pagination.total}
+        hidePropertyFilter
       />
 
       {/* 4. Main View Content: Individual Compact Cards vs List Table */}

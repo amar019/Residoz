@@ -256,13 +256,27 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
                     <td className="py-2.5 px-4 font-semibold text-purple-900">
                       Refund at Checkout
                       {deposit.refundReason && (
-                        <span className="block text-[11px] text-slate-400 font-normal mt-0.5">
+                        <span className="block text-[11px] text-slate-500 font-normal mt-0.5">
                           {deposit.refundReason}
                         </span>
                       )}
+                      {deposit.refundDate && (
+                        <span className="block text-[10px] text-purple-700/80 font-normal mt-0.5">
+                          Refunded on{" "}
+                          {new Date(deposit.refundDate).toLocaleDateString("en-IN", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </span>
+                      )}
                     </td>
-                    <td className="py-2.5 px-4 text-purple-700">Bank Transfer / UPI</td>
-                    <td className="py-2.5 px-4 font-mono text-[11px] text-purple-700">—</td>
+                    <td className="py-2.5 px-4 text-purple-700 font-medium">
+                      {deposit.refundPaymentMethod || "—"}
+                    </td>
+                    <td className="py-2.5 px-4 font-mono text-[11px] text-purple-700">
+                      {deposit.refundReferenceNumber || "—"}
+                    </td>
                     <td className="py-2.5 px-4 text-right font-bold text-purple-700">
                       -₹{(deposit.refundAmount || 0).toLocaleString()}
                     </td>
@@ -272,9 +286,9 @@ export const DepositReceiptModal: React.FC<DepositReceiptModalProps> = ({
                 {(deposit.deductionAmount || 0) > 0 && (
                   <tr className="bg-amber-50/40">
                     <td className="py-2.5 px-4 font-semibold text-amber-900">
-                      Damage Deductions
+                      Deduction
                       {deposit.deductionReason && (
-                        <span className="block text-[11px] text-slate-400 font-normal mt-0.5">
+                        <span className="block text-[11px] text-slate-500 font-normal mt-0.5">
                           {deposit.deductionReason}
                         </span>
                       )}

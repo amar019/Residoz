@@ -13,8 +13,11 @@ import {
   ArrowUpRight,
   UserCheck,
   ArrowLeftRight,
+  Loader2,
+  LayoutGrid,
 } from "lucide-react";
 import type { Bed } from "../../../types/roomBed.types";
+import { formatBedLabel } from "../../../types/roomBed.types";
 import type { PgResidentUser } from "../../../types/management.types";
 import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
@@ -39,6 +42,7 @@ interface SelectedBedSummaryPanelProps {
   onProceedToResident: () => void;
   onOpenReleaseModal: (bed: Bed) => void;
   onOpenTransferModal?: (bed: Bed) => void;
+  isReleasing?: boolean;
 }
 
 const getOrdinalSuffix = (day?: number | string | null): string => {
@@ -75,6 +79,7 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
   onProceedToResident,
   onOpenReleaseModal,
   onOpenTransferModal,
+  isReleasing = false,
 }) => {
   const navigate = useNavigate();
 
@@ -130,7 +135,7 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
                   isAvailable ? "text-white" : "text-[#17251D]"
                 }`}
               >
-                {selectedBed ? `Bed ${selectedBed.bedNumber}` : "Bed Details"}
+                {selectedBed ? formatBedLabel(selectedBed.bedNumber) : "Bed Details"}
               </h3>
               {selectedBed && bedDetails ? (
                 <p
@@ -139,7 +144,11 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
                   }`}
                 >
                   Room {bedDetails.roomNumber}
-                  {bedDetails.roomType ? ` • ${bedDetails.roomType}` : ""}
+                  {selectedBed.sectionName
+                    ? ` • ${selectedBed.sectionName}`
+                    : bedDetails.roomType
+                      ? ` • ${bedDetails.roomType}`
+                      : ""}
                 </p>
               ) : (
                 <p className="text-xs text-[#52635A] mt-1">No bed chosen yet</p>
@@ -191,14 +200,38 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
                   </span>
                 </div>
 
-                {/* Room & Bed */}
+                {/* Room */}
                 <div className="flex items-center justify-between text-xs pt-1.5 border-t border-[#DDE5DF]">
                   <span className="text-[#52635A] flex items-center gap-1.5 font-medium">
                     <DoorOpen size={13} className="text-[#28513D]" />
-                    <span>Room & Bed</span>
+                    <span>Room</span>
                   </span>
-                  <span className="font-black text-[#1F4A34] text-xs truncate max-w-[160px]">
-                    Room {bedDetails.roomNumber} • Bed {selectedBed.bedNumber}
+                  <span className="font-bold text-[#17251D]">
+                    Room {bedDetails.roomNumber}
+                  </span>
+                </div>
+
+                {/* Section (when bed belongs to a nested sharing section) */}
+                {selectedBed.sectionName && (
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[#52635A] flex items-center gap-1.5 font-medium">
+                      <LayoutGrid size={13} className="text-[#28513D]" />
+                      <span>Section</span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#EAF4EF] border border-[#C3DCCD] text-[#1F4A34] font-bold text-[11px]">
+                      {selectedBed.sectionName}
+                    </span>
+                  </div>
+                )}
+
+                {/* Bed */}
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[#52635A] flex items-center gap-1.5 font-medium">
+                    <BedDouble size={13} className="text-[#28513D]" />
+                    <span>Bed</span>
+                  </span>
+                  <span className="font-black text-[#1F4A34] text-xs">
+                    {formatBedLabel(selectedBed.bedNumber)}
                   </span>
                 </div>
               </div>
@@ -385,11 +418,21 @@ export const SelectedBedSummaryPanel: React.FC<SelectedBedSummaryPanelProps> = (
             )}
             <button
               type="button"
+              disabled={isReleasing}
               onClick={() => onOpenReleaseModal(selectedBed!)}
-              className="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-white hover:bg-[#FDF2F2] text-[#9B2C2C] border border-[#E7BABA] flex items-center justify-center gap-2 transition cursor-pointer"
+              className="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-white hover:bg-[#FDF2F2] text-[#9B2C2C] border border-[#E7BABA] flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
             >
-              <UserMinus size={15} className="text-[#9B2C2C]" />
-              <span>Release Bed (End Allocation)</span>
+              {isReleasing ? (
+                <>
+                  <Loader2 size={15} className="animate-spin text-[#9B2C2C]" />
+                  <span>Checking Checkout...</span>
+                </>
+              ) : (
+                <>
+                  <UserMinus size={15} className="text-[#9B2C2C]" />
+                  <span>Release Bed (End Allocation)</span>
+                </>
+              )}
             </button>
           </div>
         ) : isAvailable ? (

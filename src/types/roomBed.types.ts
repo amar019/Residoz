@@ -17,6 +17,7 @@ export type RoomType =
   | "FOUR_SHARING"
   | "FIVE_SHARING"
   | "DORMITORY"
+  | "MIXED_SHARING"
   | string;
 
 // Common Room Type Options for Selectors
@@ -27,7 +28,66 @@ export const COMMON_ROOM_TYPES = [
   { value: "FOUR_SHARING", label: "Four Sharing (4 Beds)", defaultCount: 4 },
   { value: "FIVE_SHARING", label: "Five Sharing (5 Beds)", defaultCount: 5 },
   { value: "DORMITORY", label: "Dormitory", defaultCount: 6 },
+  { value: "MIXED_SHARING", label: "Mixed Sharing (Sections)", defaultCount: 6 },
 ] as const;
+
+export const formatRoomTypeLabel = (type?: string, sharingCount?: number): string => {
+  if (!type && !sharingCount) return "Standard Room";
+  if (type) {
+    const normalized = type.toUpperCase().replace(/\s+/g, "_");
+    switch (normalized) {
+      case "SINGLE":
+        return "Single Sharing";
+      case "DOUBLE":
+        return "Double Sharing";
+      case "TRIPLE":
+        return "Triple Sharing";
+      case "FOUR_SHARING":
+        return "Four Sharing";
+      case "FIVE_SHARING":
+        return "Five Sharing";
+      case "DORMITORY":
+        return "Dormitory";
+      case "MIXED_SHARING":
+        return "Mixed Sharing";
+      default:
+        return type.replace(/_/g, " ");
+    }
+  }
+  if (sharingCount === 1) return "Single Sharing";
+  if (sharingCount === 2) return "Double Sharing";
+  if (sharingCount === 3) return "Triple Sharing";
+  if (sharingCount && sharingCount > 3) return `${sharingCount} Sharing`;
+  return "Standard Room";
+};
+
+/**
+ * Formats a bed identifier without double-prefixing "Bed Bed 5".
+ */
+export const formatBedLabel = (bedNumber?: string | null): string => {
+  const raw = (bedNumber || "").trim();
+  if (!raw) return "Bed";
+  return /^bed\b/i.test(raw) ? raw : `Bed ${raw}`;
+};
+
+/**
+ * Resolves the display label for a room, prioritizing nested sections when present
+ * so a room with compartments never shows a misleading single sharing type (e.g. "Double Sharing").
+ */
+export const getEffectiveRoomSharingLabel = (
+  room?: { roomType?: string; sharingCount?: number; sections?: RoomSection[] } | null,
+  beds?: Bed[],
+): string => {
+  if (!room) return "Standard Room";
+  const hasExplicitSections = Array.isArray(room.sections) && room.sections.length > 0;
+  const uniqueBedSections = new Set(
+    (beds || []).map((b) => b.sectionId || b.sectionName).filter(Boolean),
+  );
+  if (hasExplicitSections || uniqueBedSections.size > 1) {
+    return "Mixed Sharing";
+  }
+  return formatRoomTypeLabel(room.roomType, room.sharingCount);
+};
 
 // Common Amenities Options
 export const COMMON_AMENITIES = [
@@ -123,6 +183,22 @@ export interface FloorQueryParams {
 // 3. ROOMS
 // ==========================================
 
+export interface RoomSectionInput {
+  _id?: string;
+  name: string;
+  sharingCount: number;
+}
+
+export interface RoomSection {
+  _id: string;
+  name: string;
+  sharingCount: number;
+  totalBeds?: number;
+  createdBeds?: number;
+  occupancyCount?: number;
+  beds?: Bed[];
+}
+
 export interface Room {
   _id: string;
   tenantId?: string;
@@ -136,9 +212,11 @@ export interface Room {
   status: RoomStatus;
   remarks?: string;
   totalBeds?: number;
+  createdBeds?: number;
   occupiedBeds?: number;
   availableBeds?: number;
   reservedBeds?: number;
+  sections?: RoomSection[];
   beds?: Bed[];
   createdAt?: string;
   updatedAt?: string;
@@ -150,7 +228,9 @@ export interface CreateRoomDTO {
   floorId: string;
   roomNumber: string;
   roomType: string;
-  sharingCount: number;
+  sharingCount?: number;
+  totalBeds?: number;
+  sections?: RoomSectionInput[];
   amenities: string[];
 }
 
@@ -161,6 +241,8 @@ export interface UpdateRoomDTO {
   roomNumber?: string;
   roomType?: string;
   sharingCount?: number;
+  totalBeds?: number;
+  sections?: RoomSectionInput[];
   amenities?: string[];
 }
 
@@ -228,6 +310,9 @@ export interface Bed {
     floorId?: string;
   };
   bedNumber: string;
+  sectionId?: string | null;
+  sectionName?: string | null;
+  sectionSharingCount?: number | null;
   status: BedStatus;
   userId?: string | {
     _id: string;
@@ -263,10 +348,12 @@ export interface Bed {
 export interface CreateBedDTO {
   roomId: string;
   bedNumber: string;
+  sectionId?: string;
 }
 
 export interface UpdateBedDTO {
   bedNumber?: string;
+  sectionId?: string;
 }
 
 export interface UpdateBedStatusDTO {
@@ -279,7 +366,16 @@ export interface BedQueryParams {
   buildingId?: string;
   floorId?: string;
   roomId?: string;
+  sectionId?: string;
   status?: BedStatus | "ALL";
+}
+
+export interface AvailableBedsQueryParams {
+  propertyId?: string;
+  buildingId?: string;
+  floorId?: string;
+  roomId?: string;
+  roomType?: string;
 }
 
 // ==========================================

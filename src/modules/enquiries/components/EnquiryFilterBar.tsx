@@ -26,6 +26,7 @@ interface EnquiryFilterBarProps {
   onSearchChange: (query: string) => void;
   onResetFilters: () => void;
   totalResults: number;
+  hidePropertyFilter?: boolean;
 }
 
 export const EnquiryFilterBar: React.FC<EnquiryFilterBarProps> = ({
@@ -43,6 +44,7 @@ export const EnquiryFilterBar: React.FC<EnquiryFilterBarProps> = ({
   onSearchChange,
   onResetFilters,
   totalResults: _totalResults,
+  hidePropertyFilter = false,
 }) => {
   // Local state for debounced search
   const [localSearch, setLocalSearch] = useState(searchQuery);
@@ -64,7 +66,7 @@ export const EnquiryFilterBar: React.FC<EnquiryFilterBarProps> = ({
   }, [localSearch, searchQuery, onSearchChange]);
 
   const hasActiveFilters =
-    selectedPropertyId !== "ALL" ||
+    (!hidePropertyFilter && selectedPropertyId !== "ALL") ||
     selectedStatus !== "ALL" ||
     selectedCategory !== "ALL" ||
     selectedPriority !== "ALL" ||
@@ -145,27 +147,29 @@ export const EnquiryFilterBar: React.FC<EnquiryFilterBarProps> = ({
       </div>
 
       {/* Filter Selectors Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-        {/* Property Filter */}
-        <div className="relative">
-          <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 mb-1">
-            <Building2 size={12} className="text-[#28513D]" />
-            <span>Property</span>
+      <div className={`grid gap-2.5 pt-1 ${hidePropertyFilter ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-2 sm:grid-cols-4"}`}>
+        {/* Property Filter (hidden when controlled by global top navbar switcher) */}
+        {!hidePropertyFilter && (
+          <div className="relative">
+            <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 mb-1">
+              <Building2 size={12} className="text-[#28513D]" />
+              <span>Property</span>
+            </div>
+            <select
+              value={selectedPropertyId}
+              onChange={(e) => onPropertyChange(e.target.value)}
+              disabled={isPropertiesLoading}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] transition cursor-pointer truncate"
+            >
+              <option value="ALL">All Properties</option>
+              {properties.map((p) => (
+                <option key={p._id} value={p._id}>
+                  {p.name} {p.code ? `(${p.code})` : ""}
+                </option>
+              ))}
+            </select>
           </div>
-          <select
-            value={selectedPropertyId}
-            onChange={(e) => onPropertyChange(e.target.value)}
-            disabled={isPropertiesLoading}
-            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] transition cursor-pointer truncate"
-          >
-            <option value="ALL">All Properties</option>
-            {properties.map((p) => (
-              <option key={p._id} value={p._id}>
-                {p.name} {p.code ? `(${p.code})` : ""}
-              </option>
-            ))}
-          </select>
-        </div>
+        )}
 
         {/* Status Filter */}
         <div className="relative">

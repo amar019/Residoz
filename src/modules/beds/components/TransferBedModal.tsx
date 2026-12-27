@@ -21,6 +21,7 @@ import type {
   Room,
   TransferBedDTO,
 } from "../../../types/roomBed.types";
+import { formatBedLabel } from "../../../types/roomBed.types";
 import {
   useGetBedsQuery,
   useTransferBedMutation,
@@ -228,6 +229,7 @@ export const TransferBedModal: React.FC<TransferBedModalProps> = ({
       if (!q) return true;
       return (
         bed.bedNumber.toLowerCase().includes(q) ||
+        (bed.sectionName || "").toLowerCase().includes(q) ||
         meta.roomNumber.toLowerCase().includes(q) ||
         meta.roomType.toLowerCase().includes(q) ||
         meta.floorName.toLowerCase().includes(q) ||
@@ -365,7 +367,7 @@ export const TransferBedModal: React.FC<TransferBedModalProps> = ({
       maxWidth="max-w-3xl"
       icon={ArrowLeftRight}
       title="Transfer Resident Bed"
-      subtitle={`Move ${resolvedOccupantName} from Bed ${sourceBed.bedNumber} to another room or PG`}
+      subtitle={`Move ${resolvedOccupantName} from ${formatBedLabel(sourceBed.bedNumber)} to another room or PG`}
       contentClassName="p-5 sm:p-6 space-y-5 bg-[#FDFCF8]"
       footer={
         <div className="flex items-center justify-between w-full gap-3 flex-wrap">
@@ -428,7 +430,7 @@ export const TransferBedModal: React.FC<TransferBedModalProps> = ({
               {resolvedOccupantName}
             </p>
             <p className="text-xs text-[#4F5D54] truncate">
-              Bed {sourceBed.bedNumber} • Room {sourceMeta?.roomNumber}
+              {formatBedLabel(sourceBed.bedNumber)} • Room {sourceMeta?.roomNumber}
               {sourceMeta?.propertyName ? ` • ${sourceMeta.propertyName}` : ""}
             </p>
             {occupantMobile && (
@@ -464,7 +466,7 @@ export const TransferBedModal: React.FC<TransferBedModalProps> = ({
             {selectedTarget ? (
               <>
                 <p className="text-sm font-bold text-[#17251D] truncate">
-                  Bed {selectedTarget.bed.bedNumber} • Room {selectedTarget.meta.roomNumber}
+                  {formatBedLabel(selectedTarget.bed.bedNumber)} • Room {selectedTarget.meta.roomNumber}
                 </p>
                 <p className="text-xs text-[#4F5D54] truncate">
                   {[
@@ -596,7 +598,8 @@ export const TransferBedModal: React.FC<TransferBedModalProps> = ({
                           }
                         />
                         <span className="text-xs font-bold text-[#17251D] truncate">
-                          Room {meta.roomNumber} • Bed {bed.bedNumber}
+                          Room {meta.roomNumber}
+                          {bed.sectionName ? ` • ${bed.sectionName}` : ""} • {formatBedLabel(bed.bedNumber)}
                         </span>
                       </div>
                       {isSelected ? (

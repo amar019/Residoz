@@ -32,6 +32,7 @@ import type {
   RentReceipt,
   ResidentGroupedDues,
 } from "../../../types/rent.types";
+import { useActiveProperty } from "../../../utils/useActiveProperty";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
 import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
 import {
@@ -92,9 +93,17 @@ export const RentManagementPage: React.FC = () => {
     return `${year}-${month}`;
   }, []);
 
-  const [selectedPropertyId, setSelectedPropertyId] = useState<string>(
-    searchParams.get("propertyId") || ""
-  );
+  const {
+    activePropertyId: selectedPropertyId,
+    setActivePropertyId: setSelectedPropertyId,
+  } = useActiveProperty();
+  const initialUrlPropertyId = searchParams.get("propertyId") || "";
+  useEffect(() => {
+    if (initialUrlPropertyId && initialUrlPropertyId !== selectedPropertyId) {
+      setSelectedPropertyId(initialUrlPropertyId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialUrlPropertyId]);
   const [selectedUserId, setSelectedUserId] = useState<string>(
     searchParams.get("userId") || ""
   );
@@ -784,25 +793,8 @@ export const RentManagementPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Header Actions (Global Property Switcher + Deposits + Fallback Bill Gen) */}
+          {/* Right Header Actions (Deposits + Fallback Bill Gen; PG selected in top navbar) */}
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
-            <select
-              aria-label="Filter all rent views by property"
-              value={selectedPropertyId}
-              onChange={(e) => {
-                setSelectedPropertyId(e.target.value);
-                updateUrlParams("propertyId", e.target.value);
-              }}
-              className="h-9 px-3 rounded-xl border border-[#D9DED7] bg-white text-xs font-bold text-[#17251D] focus:outline-none focus:border-[#28513D] shadow-2xs max-w-[190px]"
-            >
-              <option value="">All PGs ({properties.length})</option>
-              {properties.map((p) => (
-                <option key={p._id} value={p._id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-
             <Link
               to="/deposits"
               className="h-9 px-3 rounded-xl border border-[#EDE8DA] bg-[#F5F1E8] hover:bg-[#EDE8DA] text-slate-700 hover:text-[#28513D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
