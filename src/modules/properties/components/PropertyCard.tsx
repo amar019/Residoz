@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Building2,
   MapPin,
@@ -13,6 +13,9 @@ import {
   Copy,
   Check,
   Share2,
+  MoreVertical,
+  Layers,
+  ArrowRight,
 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
 import {
@@ -26,6 +29,8 @@ import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface PropertyCardProps {
   property: Property;
+  isActiveWorkspace?: boolean;
+  onOpenStructure: (property: Property) => void;
   onViewDetails: (property: Property) => void;
   onViewDashboard: (property: Property) => void;
   onEdit: (property: Property) => void;
@@ -34,8 +39,22 @@ interface PropertyCardProps {
   isStatusChanging?: boolean;
 }
 
+const PG_TYPE_STYLE_MAP: Record<string, string> = {
+  BOYS: "bg-sky-50 text-sky-700 border-sky-200",
+  GIRLS: "bg-rose-50 text-rose-700 border-rose-200",
+  CO_ED: "bg-[#F4F0FA] text-[#5B4578] border-[#DFD6EC]",
+};
+
+const PG_TYPE_LABEL_MAP: Record<string, string> = {
+  BOYS: "Boys",
+  GIRLS: "Girls",
+  CO_ED: "Co-Ed",
+};
+
 export const PropertyCard: React.FC<PropertyCardProps> = ({
   property,
+  isActiveWorkspace = false,
+  onOpenStructure,
   onViewDetails,
   onViewDashboard,
   onEdit,
@@ -45,9 +64,35 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 }) => {
   const [isExpandedAmenities, setIsExpandedAmenities] = useState(false);
   const [hasCopiedCode, setHasCopiedCode] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [coverImageFailed, setCoverImageFailed] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMenuOpen(false);
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMenuOpen]);
 
   const isActive = property.status === "ACTIVE";
-  const coverPhoto = property.photos && property.photos.length > 0 ? property.photos[0] : null;
+  const rawCoverPhoto =
+    property.photos && property.photos.length > 0 ? property.photos[0] : null;
+  const coverPhoto = coverImageFailed ? null : rawCoverPhoto;
   const propertyCode = getPropertyCode(property);
 
   const handleCopyCode = (e: React.MouseEvent) => {
@@ -59,157 +104,291 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
     setTimeout(() => setHasCopiedCode(false), 2000);
   };
 
-  // Existing Residoz brand color maps - preserved strictly
-  const pgTypeColorMap = {
-    BOYS: "bg-blue-50 text-blue-700 border-blue-200",
-    GIRLS: "bg-pink-50 text-pink-700 border-pink-200",
-    CO_ED: "bg-purple-50 text-purple-700 border-purple-200",
-  };
-
-  const pgTypeLabelMap = {
-    BOYS: "Boys Hostel",
-    GIRLS: "Girls Hostel",
-    CO_ED: "Co-Ed / Unisex",
-  };
-
-  // Sanitize amenities to prevent raw JSON/array stringification
   const amenities = sanitizeStringList(property.amenities);
-  const initialLimit = 4;
+  const initialLimit = 3;
   const hasExcessAmenities = amenities.length > initialLimit;
   const displayedAmenities = isExpandedAmenities
     ? amenities
     : amenities.slice(0, initialLimit);
   const excessCount = amenities.length - initialLimit;
 
-  // Formatted address for clean wrapping
   const formattedAddress = formatPropertyAddress(property.address);
 
+  const buildingsCount = property.totalBuildings ?? property.buildingsCount ?? 0;
+  const floorsCount = property.totalFloors ?? property.floorsCount ?? 0;
+  const roomsCount = property.totalRooms ?? property.roomsCount ?? 0;
+  const totalBedsCount = property.totalBeds ?? property.bedsCount ?? 0;
+  const occupiedBedsCount = property.occupiedBeds ?? 0;
+  const availableBedsCount =
+    property.availableBeds ?? Math.max(0, totalBedsCount - occupiedBedsCount);
+  const occupancyPct =
+    totalBedsCount > 0
+      ? Math.min(100, Math.round((occupiedBedsCount / totalBedsCount) * 100))
+      : 0;
+
+  const pgTypeBadgeClass =
+    PG_TYPE_STYLE_MAP[property.pgType] ||
+    "bg-[#F8FAF8] text-[#4C5C53] border-[#DCE5DF]";
+  const pgTypeLabel = PG_TYPE_LABEL_MAP[property.pgType] || property.pgType;
+
   return (
-    <div className="group bg-white rounded-3xl border border-[#D9DED7] shadow-2xs hover:shadow-lg hover:border-[#28513D]/40 transition-all duration-300 flex flex-col h-full overflow-hidden">
-      {/* Property Cover Image & Overlays */}
-      <div className="relative h-48 w-full bg-[#F5F1E8] overflow-hidden shrink-0">
-        {coverPhoto ? (
+    <article
+      className={`rounded-2xl border transition-all duration-150 flex flex-col h-full relative ${
+        isActiveWorkspace
+          ? "bg-[#F4FAF9] border-2 border-dotted border-[#0F766E] ring-2 ring-[#0F766E]/15 shadow-[0_6px_18px_rgba(15,118,110,0.12)]"
+          : "bg-white border-[#DCE5DF] hover:border-[#28513D]/40 shadow-[0_1px_2px_rgba(23,37,29,0.03)]"
+      }`}
+    >
+      {/* Cover Header: Compact photo banner when photos exist, slim strip otherwise */}
+      {coverPhoto ? (
+        <div
+          className={`relative h-36 w-full bg-[#F5F1E8] overflow-hidden shrink-0 border-b ${
+            isActiveWorkspace
+              ? "rounded-t-[14px] border-[#BBDCD6]"
+              : "rounded-t-2xl border-[#E7EDE9]"
+          }`}
+        >
           <img
             src={coverPhoto}
             alt={property.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+            className="w-full h-full object-cover"
             loading="lazy"
-            onError={(e) => {
-              (e.target as HTMLElement).style.display = "none";
-            }}
+            onError={() => setCoverImageFailed(true)}
           />
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#F5F1E8] to-[#F5F1E8] text-[#28513D]/60">
-            <Building2 size={36} className="text-[#28513D] mb-1" />
-            <span className="text-xs font-medium text-slate-500">No photos uploaded</span>
-          </div>
-        )}
 
-        {/* Top Badges (Status & PG Type) */}
-        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-          <span
-            className={`px-2.5 py-1 rounded-full text-[11px] font-bold border backdrop-blur-md shadow-2xs flex items-center gap-1.5 ${
-              pgTypeColorMap[property.pgType] || "bg-white/90 text-slate-700 border-[#D9DED7]"
-            }`}
-          >
-            {pgTypeLabelMap[property.pgType] || property.pgType}
-          </span>
-
-          <span
-            className={`px-2.5 py-1 rounded-full text-[11px] font-bold border backdrop-blur-md shadow-2xs flex items-center gap-1.5 ${
-              isActive
-                ? "bg-[#28513D] text-white border-[#28513D]"
-                : "bg-slate-800/85 text-slate-200 border-slate-700"
-            }`}
-          >
+          <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
             <span
-              className={`w-2 h-2 rounded-full ${
-                isActive ? "bg-white animate-pulse" : "bg-slate-400"
-              }`}
-            />
-            {property.status}
-          </span>
-        </div>
+              className={`px-2 py-0.5 rounded-md text-[10.5px] font-bold border bg-white/95 shadow-2xs ${pgTypeBadgeClass}`}
+            >
+              {pgTypeLabel}
+            </span>
 
-        {/* Photo count indicator */}
-        {property.photos && property.photos.length > 0 && (
-          <div className="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur-md text-white text-[10px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow-xs">
-            <ImageIcon size={12} />
-            <span>
-              {property.photos.length} {property.photos.length === 1 ? "Photo" : "Photos"}
+            <div className="flex items-center gap-1.5">
+              {isActiveWorkspace && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-[#0F766E] text-white border border-[#0B5B55] shadow-xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#99E0D6]" />
+                  Active PG
+                </span>
+              )}
+              {!isActive && (
+                <span className="px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200 shadow-2xs">
+                  INACTIVE
+                </span>
+              )}
+            </div>
+          </div>
+
+          {property.photos && property.photos.length > 0 && (
+            <div className="absolute bottom-2 right-2 bg-[#17251D]/75 text-white text-[10px] font-semibold px-2 py-0.5 rounded-md flex items-center gap-1">
+              <ImageIcon size={11} />
+              <span className="tabular-nums">{property.photos.length}</span>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div
+          className={`h-13 px-4 border-b flex items-center justify-between gap-2 shrink-0 ${
+            isActiveWorkspace
+              ? "rounded-t-[14px] bg-[#EAF5F3] border-[#BBDCD6]"
+              : "rounded-t-2xl bg-[#F4F7F5] border-[#E7EDE9]"
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <div
+              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                isActiveWorkspace
+                  ? "bg-[#0F766E] text-white"
+                  : "bg-white text-[#28513D] border border-[#DCE5DF]"
+              }`}
+            >
+              <Building2 size={14} />
+            </div>
+            <span
+              className={`px-2 py-0.5 rounded-md text-[10.5px] font-bold border ${pgTypeBadgeClass}`}
+            >
+              {pgTypeLabel}
             </span>
           </div>
-        )}
-      </div>
 
-      {/* Property Details Body */}
-      <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-        <div className="space-y-3">
-          {/* Property Name & Property Code */}
-          <div className="flex items-start justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            {isActiveWorkspace && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-[#0F766E] text-white border border-[#0B5B55] shadow-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#99E0D6]" />
+                Active PG
+              </span>
+            )}
+            {!isActive && (
+              <span className="px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                INACTIVE
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Body */}
+      <div className="p-4 flex-1 flex flex-col gap-3">
+        {/* Title Row + Three-Dot Menu */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
             <h3
               onClick={() => onViewDetails(property)}
-              className="font-bold text-base text-[#17251D] line-clamp-1 group-hover:text-[#28513D] transition-colors cursor-pointer truncate leading-tight"
+              className="font-bold text-[15px] text-[#17251D] hover:text-[#28513D] transition-colors cursor-pointer truncate leading-snug"
               title={property.name}
             >
               {property.name}
             </h3>
+
+            {propertyCode && (
+              <div className="flex items-center gap-1.5 mt-1">
+                <button
+                  type="button"
+                  onClick={handleCopyCode}
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#F2F6F3] hover:bg-[#E5EFE9] border border-[#DCE5DF] text-[#28513D] font-mono font-bold text-[10.5px] transition cursor-pointer"
+                  title="Copy property code"
+                >
+                  <span>{propertyCode}</span>
+                  {hasCopiedCode ? (
+                    <Check size={10} className="text-[#164E35]" />
+                  ) : (
+                    <Copy size={10} className="text-[#6B7A71]" />
+                  )}
+                </button>
+                <a
+                  href={buildWhatsAppShareUrl(property.name, propertyCode)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="p-1 rounded-md text-[#6B7A71] hover:text-[#164E35] hover:bg-[#EEF5F0] transition"
+                  title="Share property code on WhatsApp"
+                  aria-label="Share property code on WhatsApp"
+                >
+                  <Share2 size={12} />
+                </a>
+              </div>
+            )}
           </div>
 
-          {/* Auto-Generated Property Code Pill & Share Action */}
-          {propertyCode && (
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                Code:
-              </span>
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[#F5F1E8] hover:bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] font-mono font-bold text-xs transition cursor-pointer group/code"
-                title="Click to copy property code for residents"
-              >
-                <span>{propertyCode}</span>
-                {hasCopiedCode ? (
-                  <Check size={11} className="text-[#28513D]" />
-                ) : (
-                  <Copy size={11} className="text-slate-400 group-hover/code:text-[#28513D]" />
-                )}
-              </button>
-              <a
-                href={buildWhatsAppShareUrl(property.name, propertyCode)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="p-1 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition"
-                title="Share property code on WhatsApp"
-              >
-                <Share2 size={13} />
-              </a>
-            </div>
-          )}
+          <div ref={menuRef} className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={isMenuOpen}
+              aria-label={`More actions for ${property.name}`}
+              className={`w-7 h-7 rounded-lg flex items-center justify-center transition cursor-pointer ${
+                isMenuOpen
+                  ? "bg-[#EEF5F0] text-[#164E35]"
+                  : "text-[#6B7A71] hover:text-[#17251D] hover:bg-[#F2F6F3]"
+              }`}
+            >
+              <MoreVertical size={16} />
+            </button>
 
-          {/* Physical Address */}
-          <div className="flex items-start gap-1.5 text-xs text-slate-500 min-w-0">
-            <MapPin size={14} className="text-[#28513D] shrink-0 mt-0.5" />
+            {isMenuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 top-8 z-30 w-44 rounded-xl bg-white border border-[#DCE5DF] shadow-lg shadow-[#17251D]/10 py-1 text-xs"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onViewDashboard(property);
+                  }}
+                  className="w-full px-3 py-2 text-left flex items-center gap-2 text-[#17251D] hover:bg-[#F4F7F5] transition cursor-pointer font-medium"
+                >
+                  <BarChart3 size={14} className="text-[#28513D]" />
+                  <span>Dashboard</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onViewDetails(property);
+                  }}
+                  className="w-full px-3 py-2 text-left flex items-center gap-2 text-[#17251D] hover:bg-[#F4F7F5] transition cursor-pointer font-medium"
+                >
+                  <Eye size={14} className="text-[#5C6B62]" />
+                  <span>View Details</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onEdit(property);
+                  }}
+                  className="w-full px-3 py-2 text-left flex items-center gap-2 text-[#17251D] hover:bg-[#F4F7F5] transition cursor-pointer font-medium"
+                >
+                  <Edit3 size={14} className="text-[#5C6B62]" />
+                  <span>Edit Property</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={isStatusChanging}
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onToggleStatus(property);
+                  }}
+                  className="w-full px-3 py-2 text-left flex items-center gap-2 text-[#17251D] hover:bg-[#F4F7F5] disabled:opacity-50 transition cursor-pointer font-medium"
+                >
+                  <Power
+                    size={14}
+                    className={`${isActive ? "text-amber-600" : "text-[#164E35]"} ${
+                      isStatusChanging ? "animate-spin" : ""
+                    }`}
+                  />
+                  <span>{isActive ? "Deactivate" : "Activate"}</span>
+                </button>
+
+                <div className="my-1 border-t border-[#EDF1EE]" />
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onDelete(property);
+                  }}
+                  className="w-full px-3 py-2 text-left flex items-center gap-2 text-rose-600 hover:bg-rose-50 transition cursor-pointer font-medium"
+                >
+                  <Trash2 size={14} />
+                  <span>Delete Property</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Address & Contact */}
+        <div className="space-y-1.5 text-xs text-[#5C6B62]">
+          <div className="flex items-start gap-1.5 min-w-0">
+            <MapPin size={13} className="text-[#28513D] shrink-0 mt-0.5" />
             <span
               className="line-clamp-2 leading-relaxed break-words"
-              title={formattedAddress || "No address provided"}
+              title={formattedAddress || "Address not provided"}
             >
               {formattedAddress || "Address not provided"}
             </span>
           </div>
 
-          {/* Contact Pills */}
           {(property.contact?.phone || property.contact?.email) && (
-            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px]">
               {property.contact?.phone && (
                 <a
                   href={`tel:${property.contact.phone}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 hover:text-[#28513D] transition-colors bg-[#F5F1E8] px-2.5 py-1 rounded-lg border border-[#D9DED7] shrink-0"
+                  className="inline-flex items-center gap-1 hover:text-[#164E35] transition-colors shrink-0"
                   title={`Call ${property.contact.phone}`}
                 >
-                  <Phone size={12} className="text-[#28513D] shrink-0" />
+                  <Phone size={11.5} className="text-[#6B7A71]" />
                   <span>{formatPhoneDisplay(property.contact.phone)}</span>
                 </a>
               )}
@@ -217,140 +396,125 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                 <a
                   href={`mailto:${property.contact.email}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 hover:text-[#28513D] transition-colors bg-[#F5F1E8] px-2.5 py-1 rounded-lg border border-[#D9DED7] max-w-[200px] truncate"
+                  className="inline-flex items-center gap-1 hover:text-[#164E35] transition-colors max-w-[190px] truncate"
                   title={property.contact.email}
                 >
-                  <Mail size={12} className="text-slate-400 shrink-0" />
+                  <Mail size={11.5} className="text-[#6B7A71] shrink-0" />
                   <span className="truncate">{property.contact.email}</span>
                 </a>
               )}
             </div>
           )}
+        </div>
 
-          {/* Real Facility Capacity Breakdown (Buildings, Floors, Rooms, Beds) */}
-          <div className="grid grid-cols-4 gap-1.5 p-2 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-center">
-            <div className="p-1">
-              <span className="text-[10px] text-slate-500 font-medium block">Buildings</span>
-              <span className="text-xs font-bold text-[#17251D]">
-                {property.totalBuildings ?? property.buildingsCount ?? 0}
+        {/* Capacity & Live Occupancy Bar */}
+        <div className="rounded-xl bg-[#F8FAF8] border border-[#E5ECE7] p-2.5 space-y-2">
+          <div className="grid grid-cols-4 text-center divide-x divide-[#E3EAE5]">
+            <div>
+              <span className="text-[10px] font-medium text-[#6B7A71] block">
+                Bldgs
+              </span>
+              <span className="text-xs font-bold text-[#17251D] tabular-nums">
+                {buildingsCount}
               </span>
             </div>
-            <div className="p-1 border-l border-[#D9DED7]">
-              <span className="text-[10px] text-slate-500 font-medium block">Floors</span>
-              <span className="text-xs font-bold text-[#17251D]">
-                {property.totalFloors ?? property.floorsCount ?? 0}
+            <div>
+              <span className="text-[10px] font-medium text-[#6B7A71] block">
+                Floors
+              </span>
+              <span className="text-xs font-bold text-[#17251D] tabular-nums">
+                {floorsCount}
               </span>
             </div>
-            <div className="p-1 border-l border-[#D9DED7]">
-              <span className="text-[10px] text-slate-500 font-medium block">Rooms</span>
-              <span className="text-xs font-bold text-[#17251D]">
-                {property.totalRooms ?? property.roomsCount ?? 0}
+            <div>
+              <span className="text-[10px] font-medium text-[#6B7A71] block">
+                Rooms
+              </span>
+              <span className="text-xs font-bold text-[#17251D] tabular-nums">
+                {roomsCount}
               </span>
             </div>
-            <div
-              className="p-1 border-l border-[#D9DED7]"
-              title={`${property.occupiedBeds ?? 0} Occupied • ${property.availableBeds ?? 0} Available`}
-            >
-              <span className="text-[10px] text-[#28513D] font-medium block">Beds</span>
-              <span className="text-xs font-bold text-[#28513D]">
-                {property.totalBeds ?? property.bedsCount ?? 0}
+            <div>
+              <span className="text-[10px] font-medium text-[#28513D] block">
+                Beds
+              </span>
+              <span className="text-xs font-bold text-[#28513D] tabular-nums">
+                {totalBedsCount}
               </span>
             </div>
           </div>
 
-          {/* Amenities individual chips & expansion control */}
-          {amenities.length > 0 && (
-            <div className="pt-1 flex flex-wrap items-center gap-1.5">
-              {displayedAmenities.map((amenity, idx) => (
-                <span
-                  key={`${amenity}-${idx}`}
-                  className="px-2 py-0.5 text-[10px] font-semibold bg-[#F0D8C0]/40 text-[#28513D] border border-[#D9DED7] rounded-md truncate max-w-[140px]"
-                  title={amenity}
-                >
-                  {amenity}
-                </span>
-              ))}
-
-              {hasExcessAmenities && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsExpandedAmenities(!isExpandedAmenities);
-                  }}
-                  className="px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 hover:text-[#28513D] bg-[#F5F1E8] hover:bg-[#F5F1E8] rounded-md border border-[#D9DED7] transition-colors cursor-pointer"
-                  title={
-                    isExpandedAmenities
-                      ? "Collapse amenities"
-                      : `View all ${amenities.length} amenities`
-                  }
-                >
-                  {isExpandedAmenities ? "Show less" : `+${excessCount} more`}
-                </button>
-              )}
+          <div className="space-y-1 pt-1.5 border-t border-[#E5ECE7]">
+            <div className="flex items-center justify-between text-[10.5px]">
+              <span className="text-[#5C6B62] font-medium tabular-nums">
+                {occupiedBedsCount}/{totalBedsCount} occupied
+                {totalBedsCount > 0 && (
+                  <span className="text-[#7C8A81]">
+                    {" "}
+                    · {availableBedsCount} free
+                  </span>
+                )}
+              </span>
+              <span className="font-bold text-[#28513D] tabular-nums">
+                {occupancyPct}%
+              </span>
             </div>
-          )}
+            <div className="h-1.5 w-full rounded-full bg-[#E3EAE5] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#28513D] transition-all duration-300"
+                style={{ width: `${occupancyPct}%` }}
+              />
+            </div>
+          </div>
         </div>
 
-        {/* Action Buttons Toolbar - Pinned consistently at bottom */}
-        <div className="mt-auto pt-3.5 border-t border-[#D9DED7] flex items-center justify-between gap-1.5 sm:gap-2">
-          {/* View Dashboard / Analytics */}
-          <button
-            onClick={() => onViewDashboard(property)}
-            className="flex-1 min-w-[85px] h-9 rounded-xl bg-[#F5F1E8] hover:bg-[#EFE2D4] text-[#28513D] border border-[#D9DED7] font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs"
-            title="View Property Analytics & Metrics"
-          >
-            <BarChart3 size={14} className="shrink-0 text-[#28513D]" />
-            <span>Dashboard</span>
-          </button>
+        {/* Compact Amenities */}
+        {amenities.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {displayedAmenities.map((amenity, idx) => (
+              <span
+                key={`${amenity}-${idx}`}
+                className="px-2 py-0.5 text-[10px] font-medium bg-[#F4F7F5] text-[#4C5C53] border border-[#E3EAE5] rounded-md truncate max-w-[130px]"
+                title={amenity}
+              >
+                {amenity}
+              </span>
+            ))}
 
-          {/* View Details */}
-          <button
-            onClick={() => onViewDetails(property)}
-            className="w-9 h-9 shrink-0 rounded-xl border border-[#D9DED7] hover:bg-[#F5F1E8] text-slate-600 hover:text-[#17251D] flex items-center justify-center transition cursor-pointer"
-            title="View Full Details & Photos"
-            aria-label="View Full Details"
-          >
-            <Eye size={15} />
-          </button>
+            {hasExcessAmenities && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsExpandedAmenities((prev) => !prev);
+                }}
+                className="px-1.5 py-0.5 text-[10px] font-semibold text-[#28513D] hover:bg-[#EEF5F0] rounded-md border border-[#DCE5DF] transition-colors cursor-pointer"
+                title={
+                  isExpandedAmenities
+                    ? "Collapse amenities"
+                    : `View all ${amenities.length} amenities`
+                }
+              >
+                {isExpandedAmenities ? "Less" : `+${excessCount}`}
+              </button>
+            )}
+          </div>
+        )}
 
-          {/* Edit */}
+        {/* Primary Action Footer */}
+        <div className="mt-auto pt-3 border-t border-[#EDF1EE]">
           <button
-            onClick={() => onEdit(property)}
-            className="w-9 h-9 shrink-0 rounded-xl border border-[#D9DED7] hover:bg-[#F5F1E8] text-slate-600 hover:text-[#17251D] flex items-center justify-center transition cursor-pointer"
-            title="Edit Property & Photos"
-            aria-label="Edit Property"
+            type="button"
+            onClick={() => onOpenStructure(property)}
+            className="w-full h-9 rounded-xl bg-[#164E35] hover:bg-[#103A27] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-xs shadow-[#164E35]/15"
           >
-            <Edit3 size={15} />
-          </button>
-
-          {/* Toggle Status (Active/Inactive) */}
-          <button
-            onClick={() => onToggleStatus(property)}
-            disabled={isStatusChanging}
-            className={`w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition cursor-pointer ${
-              isActive
-                ? "border-[#C5DCCE] text-[#28513D] bg-[#EEF4F1] hover:bg-[#E2EDE8]"
-                : "border-slate-300 text-slate-400 hover:text-slate-700 hover:bg-slate-100"
-            }`}
-            title={isActive ? "Set to INACTIVE" : "Set to ACTIVE"}
-            aria-label={isActive ? "Set to INACTIVE" : "Set to ACTIVE"}
-          >
-            <Power size={15} className={isStatusChanging ? "animate-spin" : ""} />
-          </button>
-
-          {/* Delete */}
-          <button
-            onClick={() => onDelete(property)}
-            className="w-9 h-9 shrink-0 rounded-xl border border-rose-200/70 text-rose-500 hover:bg-rose-50 hover:text-rose-600 flex items-center justify-center transition cursor-pointer"
-            title="Delete Property"
-            aria-label="Delete Property"
-          >
-            <Trash2 size={15} />
+            <Layers size={14} className="shrink-0" />
+            <span>Setup &amp; Structure</span>
+            <ArrowRight size={13} className="shrink-0 opacity-85" />
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

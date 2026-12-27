@@ -101,7 +101,7 @@ export const QuickActionCard: React.FC<QuickActionCardProps> = ({
           </p>
           <div className="flex items-center gap-2 mt-1">
             {isLoading ? (
-              <span className="inline-block w-8 h-6 bg-slate-100 animate-pulse rounded-md" />
+              <span className="inline-block w-8 h-6 bg-[#F0F2EF] animate-pulse rounded-md" />
             ) : (
               <span
                 className={`text-2xl font-black tracking-tight leading-none ${styles.numberColor}`}

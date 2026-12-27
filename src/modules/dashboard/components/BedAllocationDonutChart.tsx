@@ -110,24 +110,24 @@ export const BedAllocationDonutChart: React.FC<BedAllocationDonutChartProps> = (
   }, [occupancyRate]);
 
   return (
-    <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col justify-between transition-shadow">
+    <div className="bg-white rounded-2xl border border-[#DCE5DF] p-4 sm:p-5 shadow-[0_1px_2px_rgba(23,37,29,0.03)] flex flex-col justify-between transition-shadow">
       {/* Header */}
       <div>
-        <div className="flex items-center justify-between pb-3 border-b border-[#EDE8DA]">
+        <div className="flex items-center justify-between pb-3 border-b border-[#EDF1EE]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#EEF5F0] text-[#164E35] border border-[#D8E7DD] flex items-center justify-center shrink-0">
               <BedDouble size={16} />
             </div>
             <div>
               <h3 className="text-sm font-bold text-[#17251D] leading-tight">Bed Allocation</h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">Capacity distribution & occupancy health</p>
+              <p className="text-[11px] text-[#5C6B62] mt-0.5">Capacity distribution & occupancy health</p>
             </div>
           </div>
           {onNavigate && (
             <button
               type="button"
               onClick={onNavigate}
-              className="text-xs font-bold text-[#28513D] hover:underline flex items-center gap-1 cursor-pointer select-none"
+              className="text-xs font-bold text-[#164E35] hover:underline flex items-center gap-1 cursor-pointer select-none shrink-0"
             >
               <span>Floor Plan</span>
               <ArrowUpRight size={13} />
@@ -137,9 +137,13 @@ export const BedAllocationDonutChart: React.FC<BedAllocationDonutChartProps> = (
 
         {/* Content Area */}
         {isLoading ? (
-          <div className="py-8 flex flex-col items-center justify-center space-y-4">
-            <div className="w-36 h-36 rounded-full border-8 border-slate-100 border-t-[#28513D]/40 animate-spin" />
-            <div className="h-4 w-32 bg-slate-100 rounded animate-pulse" />
+          <div className="py-6 flex flex-col sm:flex-row items-center justify-center gap-6">
+            <div className="w-32 h-32 rounded-full border-[14px] border-[#F0F2EF] bg-white animate-pulse shrink-0" />
+            <div className="space-y-2.5 w-full max-w-[180px]">
+              <div className="h-3.5 w-full bg-[#F0F2EF] rounded animate-pulse" />
+              <div className="h-3.5 w-5/6 bg-[#F0F2EF] rounded animate-pulse" />
+              <div className="h-3.5 w-4/6 bg-[#F0F2EF] rounded animate-pulse" />
+            </div>
           </div>
         ) : totalBeds <= 0 ? (
           <div className="py-12 text-center space-y-2">

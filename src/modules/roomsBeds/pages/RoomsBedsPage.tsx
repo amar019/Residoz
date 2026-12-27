@@ -59,6 +59,7 @@ import { UpdateBedStatusModal } from "../../beds/components/UpdateBedStatusModal
 import { ReleaseBedModal } from "../../beds/components/ReleaseBedModal";
 import { TransferBedModal } from "../../beds/components/TransferBedModal";
 import { BedDetailsModal } from "../../beds/components/BedDetailsModal";
+import { AssignBedModalWrapper } from "../../beds/components/AssignBedModalWrapper";
 import { DepositRefundModal } from "../../deposits/components/DepositRefundModal";
 import type { DepositRecord } from "../../../types/deposit.types";
 import { RoomCard } from "../../rooms/components/RoomCard";
@@ -71,6 +72,9 @@ export const RoomsBedsPage: React.FC = () => {
   const initialPropertyId = searchParams.get("propertyId") || "";
   const initialBuildingId = searchParams.get("buildingId") || "";
   const initialFloorId = searchParams.get("floorId") || "";
+  const initialBedStatus = (searchParams.get("bedStatus") as BedStatus | "ALL") || "ALL";
+  const initialSearch = searchParams.get("search") || "";
+  const initialAssignUserId = searchParams.get("assignUserId") || searchParams.get("userId") || "";
 
   // Data states
   const {
@@ -177,8 +181,19 @@ export const RoomsBedsPage: React.FC = () => {
   const [selectedFloorId, setSelectedFloorId] = useState<string>(initialFloorId);
   const [statusFilter, setStatusFilter] = useState<RoomStatus | "ALL">("ALL");
   const [roomTypeFilter, setRoomTypeFilter] = useState<string>("ALL");
-  const [bedStatusFilter, setBedStatusFilter] = useState<BedStatus | "ALL">("ALL");
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [bedStatusFilter, setBedStatusFilter] = useState<BedStatus | "ALL">(initialBedStatus);
+  const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
+  const [pendingAssignUserId, setPendingAssignUserId] = useState<string>(initialAssignUserId);
+
+  // Sync URL ?assignUserId / ?bedStatus / ?search when arriving from Dashboard or Resident Directory
+  useEffect(() => {
+    const urlUserId = searchParams.get("assignUserId") || searchParams.get("userId") || "";
+    if (urlUserId) setPendingAssignUserId(urlUserId);
+    const urlBedStatus = searchParams.get("bedStatus") as BedStatus | null;
+    if (urlBedStatus) setBedStatusFilter(urlBedStatus);
+    const urlSearch = searchParams.get("search");
+    if (urlSearch !== null) setSearchQuery(urlSearch);
+  }, [searchParams]);
 
   // Loading & error
   const [isLoading, setIsLoading] = useState(false);
@@ -200,6 +215,8 @@ export const RoomsBedsPage: React.FC = () => {
 
   // Modals
   const [isCreateRoomOpen, setIsCreateRoomOpen] = useState(false);
+  const [defaultBuildingIdForNewRoom, setDefaultBuildingIdForNewRoom] = useState<string | undefined>(undefined);
+  const [defaultFloorIdForNewRoom, setDefaultFloorIdForNewRoom] = useState<string | undefined>(undefined);
   const [isEditRoomOpen, setIsEditRoomOpen] = useState(false);
   const [activeRoomToEdit, setActiveRoomToEdit] = useState<Room | null>(null);
 
@@ -225,6 +242,10 @@ export const RoomsBedsPage: React.FC = () => {
   // Bed Details Inspector Modal (opened when clicking Occupied/Maintenance/Reserved tile)
   const [isBedDetailsOpen, setIsBedDetailsOpen] = useState(false);
   const [activeBedDetails, setActiveBedDetails] = useState<{ bed: Bed; room: Room } | null>(null);
+
+  // Direct Assign Resident Modal (Option 2: opened directly on Available bed click)
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [activeBedToAssign, setActiveBedToAssign] = useState<{ bed: Bed; room: Room | null } | null>(null);
 
   // Deposit refund modal states for Scenario A
   const [isDepositRefundModalOpen, setIsDepositRefundModalOpen] = useState(false);
@@ -786,6 +807,37 @@ export const RoomsBedsPage: React.FC = () => {
         </div>
       )}
 
+      {/* 2b. Assign Resident Mode Banner (when redirected from Resident Directory) */}
+      {pendingAssignUserId && (() => {
+        const targetUser = userMap.get(pendingAssignUserId);
+        const targetName = targetUser?.profile?.firstName
+          ? `${targetUser.profile.firstName} ${targetUser.profile.lastName || ""}`.trim()
+          : (targetUser as any)?.fullName || targetUser?.mobile || "selected resident";
+        return (
+          <div className="p-3.5 rounded-2xl bg-[#EAF4EF] border border-[#BFE3CB] text-[#173A29] text-xs flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <BedDouble size={16} className="text-[#164E35] shrink-0" />
+              <span className="truncate">
+                Assigning bed to <strong>{targetName}</strong> — click any green <strong>Available</strong> bed tile below.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setPendingAssignUserId("");
+                const next = new URLSearchParams(searchParams);
+                next.delete("assignUserId");
+                next.delete("userId");
+                setSearchParams(next);
+              }}
+              className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#F5F1E8] border border-[#C3DCCD] text-[11px] font-bold text-[#164E35] shrink-0 cursor-pointer transition"
+            >
+              Cancel
+            </button>
+          </div>
+        );
+      })()}
+
       {/* 3. Balanced KPI Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {/* Total Rooms */}
@@ -1110,6 +1162,18 @@ export const RoomsBedsPage: React.FC = () => {
                     <span className="px-2.5 py-0.5 rounded-full bg-[#FDECEC] text-[#B42318]">
                       {floorOccupied} Occupied
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDefaultBuildingIdForNewRoom(group.buildingId || selectedBuildingId || undefined);
+                        setDefaultFloorIdForNewRoom(group.floorId || undefined);
+                        setIsCreateRoomOpen(true);
+                      }}
+                      className="ml-1 inline-flex items-center gap-1 h-7 px-3 rounded-lg bg-[#164E35] hover:bg-[#103A27] text-white text-[11px] font-bold shadow-2xs transition cursor-pointer"
+                    >
+                      <Plus size={12} strokeWidth={2.5} />
+                      <span>Add Room</span>
+                    </button>
                   </div>
                 </div>
 
@@ -1141,9 +1205,10 @@ export const RoomsBedsPage: React.FC = () => {
                         beds={bedsByRoomId[room._id] || room.beds || []}
                         floors={floors}
                         getBedOccupantName={getBedOccupantName}
-                        onAllocateBed={(bed) =>
-                          navigate(`/bed-allocation?bedId=${bed._id}`)
-                        }
+                        onAllocateBed={(bed) => {
+                          setActiveBedToAssign({ bed, room });
+                          setIsAssignModalOpen(true);
+                        }}
                         onSelectBed={(bed, targetRoom) => {
                           setActiveBedDetails({ bed, room: targetRoom });
                           setIsBedDetailsOpen(true);
@@ -1193,13 +1258,17 @@ export const RoomsBedsPage: React.FC = () => {
       {/* Modals */}
       <CreateRoomModal
         isOpen={isCreateRoomOpen}
-        onClose={() => setIsCreateRoomOpen(false)}
+        onClose={() => {
+          setIsCreateRoomOpen(false);
+          setDefaultBuildingIdForNewRoom(undefined);
+          setDefaultFloorIdForNewRoom(undefined);
+        }}
         properties={properties}
         buildings={buildings}
         floors={floors}
         defaultPropertyId={selectedPropertyId}
-        defaultBuildingId={selectedBuildingId}
-        defaultFloorId={selectedFloorId}
+        defaultBuildingId={defaultBuildingIdForNewRoom || selectedBuildingId}
+        defaultFloorId={defaultFloorIdForNewRoom || selectedFloorId}
         onSuccess={loadRoomsAndBeds}
       />
 
@@ -1335,7 +1404,10 @@ export const RoomsBedsPage: React.FC = () => {
             : null
         }
         occupantMobile={getBedOccupantMobile(activeBedDetails?.bed)}
-        onAllocate={(bed) => navigate(`/bed-allocation?bedId=${bed._id}`)}
+        onAllocate={(bed) => {
+          setActiveBedToAssign({ bed, room: activeBedDetails?.room ?? null });
+          setIsAssignModalOpen(true);
+        }}
         onTransfer={(bed) => {
           setActiveBedToTransfer(bed);
           setIsTransferBedOpen(true);
@@ -1350,7 +1422,38 @@ export const RoomsBedsPage: React.FC = () => {
           setIsEditBedOpen(true);
         }}
         onDelete={(bed) => handleDeleteBed(bed)}
-        hideAllocateAction
+      />
+
+      {/* Direct Assign Resident Modal (Option 2: 1-click from any Available bed tile) */}
+      <AssignBedModalWrapper
+        isOpen={isAssignModalOpen}
+        onClose={() => {
+          setIsAssignModalOpen(false);
+          setActiveBedToAssign(null);
+        }}
+        bed={activeBedToAssign?.bed ?? null}
+        room={activeBedToAssign?.room ?? null}
+        properties={properties}
+        buildings={buildings}
+        floors={floors}
+        allBeds={beds}
+        users={users}
+        defaultUserId={pendingAssignUserId}
+        onUserCreated={(newUser) => {
+          setUsers((prev) =>
+            prev.some((u) => u._id === newUser._id) ? prev : [newUser, ...prev],
+          );
+        }}
+        onSuccess={() => {
+          if (pendingAssignUserId) {
+            setPendingAssignUserId("");
+            const next = new URLSearchParams(searchParams);
+            next.delete("assignUserId");
+            next.delete("userId");
+            setSearchParams(next);
+          }
+          loadRoomsAndBeds();
+        }}
       />
 
       {/* Deposit Refund & Move-Out Settlement Modal (Scenario A) */}

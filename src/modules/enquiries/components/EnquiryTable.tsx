@@ -1,21 +1,30 @@
 import React from "react";
 import {
-  Eye,
-  MessageSquare,
-  Building2,
+  ArrowRight,
   Image as ImageIcon,
-  User,
   Inbox,
+  MessageSquare,
   RotateCcw,
+  User,
 } from "lucide-react";
 import type { Enquiry } from "../../../types/enquiry.types";
 import EnquiryStatusBadge from "./EnquiryStatusBadge";
 import EnquiryPriorityBadge from "./EnquiryPriorityBadge";
 import EnquiryCategoryBadge from "./EnquiryCategoryBadge";
-import { formatPhoneDisplay } from "../../../utils/phoneUtils";
+import {
+  formatEnquiryDate,
+  getEnquiryAttachmentCount,
+  getEnquiryLocationInfo,
+  getEnquiryPropertyName,
+  getEnquiryResidentName,
+  getEnquiryResponseCount,
+  getEnquiryShortId,
+} from "../utils/enquiryHelpers";
 
 interface EnquiryTableProps {
   enquiries: Enquiry[];
+  propertyNameMap?: Map<string, string>;
+  showPropertyName?: boolean;
   isLoading: boolean;
   onViewEnquiry: (enquiry: Enquiry) => void;
   onOpenChangeStatus?: (enquiry: Enquiry) => void;
@@ -25,81 +34,30 @@ interface EnquiryTableProps {
 
 export const EnquiryTable: React.FC<EnquiryTableProps> = ({
   enquiries,
+  propertyNameMap,
+  showPropertyName = false,
   isLoading,
   onViewEnquiry,
   onOpenChangeStatus,
   onClearFilters,
   hasActiveFilters,
 }) => {
-  // Helper to extract resident display name
-  const getResidentName = (enquiry: Enquiry): string => {
-    if (enquiry.residentName && enquiry.residentName.trim()) {
-      return enquiry.residentName;
-    }
-    if (typeof enquiry.userId === "object" && enquiry.userId?.profile) {
-      const { firstName, lastName } = enquiry.userId.profile;
-      const combined = `${firstName || ""} ${lastName || ""}`.trim();
-      if (combined) return combined;
-    }
-    if (typeof enquiry.userId === "object" && enquiry.userId?.mobile) {
-      return `Resident (${formatPhoneDisplay(enquiry.userId.mobile)})`;
-    }
-    return "—";
-  };
-
-  // Helper to extract property display name
-  const getPropertyName = (enquiry: Enquiry): string => {
-    if (typeof enquiry.propertyId === "object" && enquiry.propertyId?.name) {
-      return enquiry.propertyId.name;
-    }
-    if (typeof enquiry.propertyId === "string" && enquiry.propertyId.trim()) {
-      return enquiry.propertyId;
-    }
-    return "—";
-  };
-
-  // Helper to format date
-  const formatDate = (dateString?: string): string => {
-    if (!dateString) return "—";
-    try {
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return "—";
-      return new Intl.DateTimeFormat("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(date);
-    } catch {
-      return "—";
-    }
-  };
-
-  // Check if enquiry has attached images
-  const getImagesCount = (enquiry: Enquiry): number => {
-    const images = enquiry.images || enquiry.photos || enquiry.attachments || [];
-    return Array.isArray(images) ? images.length : 0;
-  };
-
-  // 1. Loading Skeleton State
   if (isLoading) {
     return (
-      <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-xs overflow-hidden">
-        <div className="divide-y divide-slate-100">
+      <div className="bg-white rounded-2xl border border-[#DCE5DF] overflow-hidden">
+        <div className="divide-y divide-[#EDF1EE]">
           {[...Array(6)].map((_, i) => (
-            <div key={i} className="p-4 sm:p-5 flex items-center justify-between gap-4 animate-pulse">
-              <div className="flex items-center gap-3.5 flex-1 min-w-0">
-                <div className="w-10 h-10 rounded-2xl bg-slate-100 shrink-0" />
-                <div className="space-y-2 flex-1">
-                  <div className="h-4 bg-slate-100 rounded-md w-1/3" />
-                  <div className="h-3 bg-slate-100 rounded-md w-1/2" />
-                </div>
+            <div
+              key={i}
+              className="p-4 flex items-center justify-between gap-4 animate-pulse"
+            >
+              <div className="space-y-1.5 flex-1 min-w-0">
+                <div className="h-4 bg-[#F2F6F3] rounded w-1/3" />
+                <div className="h-3 bg-[#F4F7F5] rounded w-1/2" />
               </div>
-              <div className="hidden md:flex items-center gap-3 w-1/3 justify-end">
-                <div className="h-6 w-16 bg-slate-100 rounded-full" />
-                <div className="h-6 w-20 bg-slate-100 rounded-full" />
-                <div className="h-8 w-20 bg-slate-100 rounded-xl" />
+              <div className="hidden md:flex items-center gap-3">
+                <div className="h-5 w-16 bg-[#F2F6F3] rounded-md" />
+                <div className="h-5 w-20 bg-[#F2F6F3] rounded-md" />
               </div>
             </div>
           ))}
@@ -108,29 +66,32 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
     );
   }
 
-  // 2. Empty State
   if (enquiries.length === 0) {
     return (
-      <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-xs p-10 lg:p-16 text-center">
-        <div className="w-16 h-16 rounded-3xl bg-[#F5F1E8] border border-[#D9DED7] mx-auto flex items-center justify-center text-[#28513D] mb-4 shadow-2xs">
-          <Inbox size={32} />
+      <div className="bg-white rounded-2xl border border-[#DCE5DF] p-10 text-center space-y-3">
+        <div className="w-12 h-12 rounded-2xl bg-[#EEF5F0] text-[#1E6042] mx-auto flex items-center justify-center">
+          <Inbox size={24} />
         </div>
-        <h3 className="text-base font-bold text-slate-900 tracking-tight">
-          {hasActiveFilters ? "No enquiries found" : "No enquiries yet"}
-        </h3>
-        <p className="text-xs text-slate-500 mt-1.5 max-w-sm mx-auto leading-relaxed">
-          {hasActiveFilters
-            ? "Try adjusting your search or filters to find what you are looking for."
-            : "Resident enquiries will appear here when someone reports an issue."}
-        </p>
+        <div className="space-y-1">
+          <h3 className="text-sm font-bold text-[#17251D]">
+            {hasActiveFilters ? "No matching enquiries" : "No enquiries yet"}
+          </h3>
+          <p className="text-xs text-[#5C6B62] max-w-sm mx-auto">
+            {hasActiveFilters
+              ? "Try adjusting your search or filters to find what you need."
+              : "Resident enquiries will appear here when someone reports an issue."}
+          </p>
+        </div>
 
         {hasActiveFilters && onClearFilters && (
-          <div className="mt-5">
+          <div className="pt-1">
             <button
+              type="button"
               onClick={onClearFilters}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#28513D] text-white hover:brightness-110 shadow-xs transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold border border-[#DCE5DF] text-[#17251D] hover:bg-[#F4F7F5] transition cursor-pointer"
             >
-              Clear Filters
+              <RotateCcw size={13} />
+              <span>Reset Filters</span>
             </button>
           </div>
         )}
@@ -139,123 +100,118 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
   }
 
   return (
-    <div className="space-y-4">
-      {/* Desktop / Tablet Table View (hidden on small mobile screens) */}
-      <div className="hidden md:block bg-white rounded-3xl border border-[#D9DED7] shadow-xs overflow-hidden">
+    <div className="space-y-3">
+      {/* Desktop Clean 6-Column Table */}
+      <div className="hidden md:block bg-white rounded-2xl border border-[#DCE5DF] shadow-[0_1px_2px_rgba(23,37,29,0.03)] overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#D9DED7] bg-[#F5F1E8]/60 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <th className="py-3.5 px-4 lg:px-5">Resident</th>
-                <th className="py-3.5 px-4">Title & Description</th>
-                <th className="py-3.5 px-4">Category</th>
-                <th className="py-3.5 px-4">Property</th>
-                <th className="py-3.5 px-3 text-center">Room / Bed</th>
-                <th className="py-3.5 px-4">Priority</th>
-                <th className="py-3.5 px-4">Status</th>
-                <th className="py-3.5 px-4">Submitted</th>
-                <th className="py-3.5 px-4 text-right">Action</th>
+              <tr className="border-b border-[#DCE5DF] bg-[#F4F7F5] text-[10.5px] font-bold uppercase tracking-wider text-[#5C6B62]">
+                <th className="py-3 px-4">Issue</th>
+                <th className="py-3 px-3">Resident &amp; Room</th>
+                <th className="py-3 px-3">Category</th>
+                <th className="py-3 px-3">Priority</th>
+                <th className="py-3 px-3">Status</th>
+                <th className="py-3 px-4 text-right">Submitted</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+            <tbody className="divide-y divide-[#EDF1EE] text-[#17251D]">
               {enquiries.map((enquiry) => {
-                const residentName = getResidentName(enquiry);
-                const propertyName = getPropertyName(enquiry);
-                const imgCount = getImagesCount(enquiry);
-                const responseCount =
-                  (enquiry.responseHistory || enquiry.responses || []).length;
+                const residentName = getEnquiryResidentName(enquiry);
+                const propertyName = showPropertyName
+                  ? getEnquiryPropertyName(enquiry, propertyNameMap)
+                  : null;
+                const locationInfo = getEnquiryLocationInfo(enquiry);
+                const shortId = getEnquiryShortId(enquiry);
+                const imgCount = getEnquiryAttachmentCount(enquiry);
+                const responseCount = getEnquiryResponseCount(enquiry);
+                const isUrgent = enquiry.priority === "URGENT";
 
                 return (
                   <tr
                     key={enquiry._id}
                     onClick={() => onViewEnquiry(enquiry)}
-                    className="group hover:bg-[#F5F1E8]/50 transition-colors cursor-pointer"
+                    className={`group hover:bg-[#F8FAF8] transition-colors cursor-pointer ${
+                      isUrgent ? "border-l-4 border-l-rose-500" : ""
+                    }`}
                   >
-                    {/* Resident */}
-                    <td className="py-3.5 px-4 lg:px-5">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] flex items-center justify-center font-bold text-xs shrink-0 group-hover:border-[#28513D]/40 transition">
-                          {residentName !== "—" ? residentName.charAt(0).toUpperCase() : <User size={14} />}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-bold text-slate-900 group-hover:text-[#28513D] transition truncate">
-                            {residentName}
-                          </p>
-                          {enquiry.mobileNumber && (
-                            <p className="text-[10.5px] text-slate-400 truncate">
-                              {formatPhoneDisplay(enquiry.mobileNumber)}
-                            </p>
+                    {/* 1. Issue */}
+                    <td className="py-3 px-4 max-w-xs">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          {shortId && (
+                            <span className="text-[10px] font-mono font-bold text-[#7C8A81] shrink-0">
+                              {shortId}
+                            </span>
+                          )}
+                          <span className="font-bold text-[#17251D] group-hover:text-[#164E35] transition truncate">
+                            {enquiry.title || "Untitled Enquiry"}
+                          </span>
+                          {imgCount > 0 && (
+                            <span
+                              className="inline-flex items-center gap-0.5 text-[10px] text-[#5C6B62] bg-[#F4F7F5] border border-[#E5ECE7] px-1.5 py-0.5 rounded shrink-0 tabular-nums"
+                              title={`${imgCount} attached images`}
+                            >
+                              <ImageIcon size={10} />
+                              {imgCount}
+                            </span>
+                          )}
+                          {responseCount > 0 && (
+                            <span
+                              className="inline-flex items-center gap-0.5 text-[10px] text-[#164E35] bg-[#EEF5F0] border border-[#D8E7DD] px-1.5 py-0.5 rounded font-semibold shrink-0 tabular-nums"
+                              title={`${responseCount} responses`}
+                            >
+                              <MessageSquare size={10} />
+                              {responseCount}
+                            </span>
                           )}
                         </div>
+                        <p className="text-[11px] text-[#5C6B62] truncate mt-0.5">
+                          {enquiry.message || "—"}
+                        </p>
                       </div>
                     </td>
 
-                    {/* Title & Preview */}
-                    <td className="py-3.5 px-4 max-w-xs">
-                      <div className="flex items-start gap-1.5">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-slate-900 group-hover:text-[#28513D] transition truncate block">
-                              {enquiry.title || "Untitled Enquiry"}
-                            </span>
-                            {imgCount > 0 && (
-                              <span
-                                className="inline-flex items-center gap-0.5 text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md shrink-0"
-                                title={`${imgCount} attached images`}
-                              >
-                                <ImageIcon size={10} />
-                                {imgCount}
-                              </span>
-                            )}
-                            {responseCount > 0 && (
-                              <span
-                                className="inline-flex items-center gap-0.5 text-[10px] text-[#28513D] bg-[#F5F1E8] px-1.5 py-0.5 rounded-md font-semibold shrink-0"
-                                title={`${responseCount} admin responses`}
-                              >
-                                <MessageSquare size={10} />
-                                {responseCount}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                            {enquiry.message || "—"}
+                    {/* 2. Resident & Room */}
+                    <td className="py-3 px-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-7 h-7 rounded-lg bg-[#EEF5F0] border border-[#D8E7DD] text-[#164E35] flex items-center justify-center font-bold text-[10.5px] shrink-0">
+                          {residentName !== "Resident" ? (
+                            residentName.charAt(0).toUpperCase()
+                          ) : (
+                            <User size={12} />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-[#17251D] truncate max-w-[160px]">
+                            {residentName}
+                          </p>
+                          <p className="text-[10.5px] text-[#5C6B62] truncate max-w-[180px]">
+                            {locationInfo}
+                            {propertyName ? ` · ${propertyName}` : ""}
                           </p>
                         </div>
                       </div>
                     </td>
 
-                    {/* Category */}
-                    <td className="py-3.5 px-4">
-                      <EnquiryCategoryBadge category={enquiry.category} size="sm" />
+                    {/* 3. Category */}
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      <EnquiryCategoryBadge
+                        category={enquiry.category}
+                        size="sm"
+                      />
                     </td>
 
-                    {/* Property */}
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-1.5 text-slate-700 truncate max-w-[150px]">
-                        <Building2 size={13} className="text-[#28513D] shrink-0" />
-                        <span className="truncate font-medium">{propertyName}</span>
-                      </div>
+                    {/* 4. Priority */}
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      <EnquiryPriorityBadge
+                        priority={enquiry.priority}
+                        size="sm"
+                      />
                     </td>
 
-                    {/* Room & Bed */}
-                    <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                      {enquiry.roomNumber || enquiry.bedNumber ? (
-                        <span className="inline-block px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-700">
-                          {enquiry.roomNumber ? `R-${enquiry.roomNumber}` : "—"}
-                          {enquiry.bedNumber ? ` / ${enquiry.bedNumber}` : ""}
-                        </span>
-                      ) : (
-                        <span className="text-slate-400">—</span>
-                      )}
-                    </td>
-
-                    {/* Priority */}
-                    <td className="py-3.5 px-4">
-                      <EnquiryPriorityBadge priority={enquiry.priority} size="sm" />
-                    </td>
-
-                    {/* Status */}
-                    <td className="py-3.5 px-4">
+                    {/* 5. Status (Single clickable trigger) */}
+                    <td className="py-3 px-3 whitespace-nowrap">
                       {onOpenChangeStatus ? (
                         <button
                           type="button"
@@ -263,49 +219,29 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
                             e.stopPropagation();
                             onOpenChangeStatus(enquiry);
                           }}
-                          className="inline-flex items-center gap-1 cursor-pointer transition hover:opacity-80"
-                          title="Click to change status"
+                          className="cursor-pointer transition hover:opacity-80"
+                          title="Change status"
                         >
-                          <EnquiryStatusBadge status={enquiry.status} size="sm" />
-                          <RotateCcw size={10} className="text-slate-400" />
+                          <EnquiryStatusBadge
+                            status={enquiry.status}
+                            size="sm"
+                          />
                         </button>
                       ) : (
                         <EnquiryStatusBadge status={enquiry.status} size="sm" />
                       )}
                     </td>
 
-                    {/* Submitted Date */}
-                    <td className="py-3.5 px-4 whitespace-nowrap text-[11px] text-slate-500">
-                      {formatDate(enquiry.createdAt)}
-                    </td>
-
-                    {/* Action */}
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-1.5">
-                        {onOpenChangeStatus && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onOpenChangeStatus(enquiry);
-                            }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition cursor-pointer"
-                            title="Change status"
-                          >
-                            <RotateCcw size={12} />
-                            <span>Status</span>
-                          </button>
-                        )}
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onViewEnquiry(enquiry);
-                          }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] text-xs font-semibold shadow-2xs transition cursor-pointer"
-                        >
-                          <Eye size={13} />
-                          <span>View</span>
-                        </button>
+                    {/* 6. Submitted + subtle View affordance */}
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-2 text-[11px] text-[#5C6B62]">
+                        <span className="tabular-nums">
+                          {formatEnquiryDate(enquiry.createdAt, true)}
+                        </span>
+                        <ArrowRight
+                          size={13}
+                          className="text-[#164E35] opacity-60 group-hover:opacity-100 transition-opacity"
+                        />
                       </div>
                     </td>
                   </tr>
@@ -316,22 +252,29 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
         </div>
       </div>
 
-      {/* Mobile Responsive Cards View */}
+      {/* Mobile Cards View */}
       <div className="grid grid-cols-1 gap-3 md:hidden">
         {enquiries.map((enquiry) => {
-          const residentName = getResidentName(enquiry);
-          const propertyName = getPropertyName(enquiry);
-          const imgCount = getImagesCount(enquiry);
+          const residentName = getEnquiryResidentName(enquiry);
+          const propertyName = showPropertyName
+            ? getEnquiryPropertyName(enquiry, propertyNameMap)
+            : null;
+          const locationInfo = getEnquiryLocationInfo(enquiry);
+          const imgCount = getEnquiryAttachmentCount(enquiry);
+          const isUrgent = enquiry.priority === "URGENT";
 
           return (
             <div
               key={enquiry._id}
               onClick={() => onViewEnquiry(enquiry)}
-              className="bg-white p-4 rounded-3xl border border-[#D9DED7] shadow-xs space-y-3 cursor-pointer hover:border-[#28513D]/40 transition"
+              className={`bg-white p-4 rounded-2xl border shadow-[0_1px_2px_rgba(23,37,29,0.03)] space-y-2.5 cursor-pointer transition ${
+                isUrgent
+                  ? "border-[#DCE5DF] border-l-4 border-l-rose-500"
+                  : "border-[#DCE5DF] hover:border-[#28513D]/40"
+              }`}
             >
-              {/* Header Badges */}
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   {onOpenChangeStatus ? (
                     <button
                       type="button"
@@ -349,55 +292,52 @@ export const EnquiryTable: React.FC<EnquiryTableProps> = ({
                   )}
                   <EnquiryPriorityBadge priority={enquiry.priority} size="sm" />
                 </div>
-                <span className="text-[10px] text-slate-400">
-                  {formatDate(enquiry.createdAt)}
+                <span className="text-[10px] text-[#6B7A71] tabular-nums">
+                  {formatEnquiryDate(enquiry.createdAt)}
                 </span>
               </div>
 
-              {/* Title & Preview */}
               <div>
-                <h4 className="font-bold text-sm text-slate-900 line-clamp-1">
+                <h4 className="font-bold text-sm text-[#17251D] line-clamp-1">
                   {enquiry.title || "Untitled Enquiry"}
                 </h4>
-                <p className="text-xs text-slate-500 line-clamp-2 mt-1">
+                <p className="text-xs text-[#5C6B62] line-clamp-2 mt-0.5">
                   {enquiry.message || "—"}
                 </p>
               </div>
 
-              {/* Meta tags */}
-              <div className="flex items-center gap-2 flex-wrap text-xs text-slate-600 pt-1 border-t border-slate-100">
+              <div className="flex items-center gap-2 flex-wrap text-[11px] text-[#5C6B62] pt-2 border-t border-[#EDF1EE]">
                 <EnquiryCategoryBadge category={enquiry.category} size="sm" />
-                <span className="text-slate-300">•</span>
-                <span className="truncate max-w-[140px] font-medium">{propertyName}</span>
-                {enquiry.roomNumber && (
-                  <>
-                    <span className="text-slate-300">•</span>
-                    <span className="font-semibold text-slate-700">
-                      Room {enquiry.roomNumber}
-                    </span>
-                  </>
+                <span className="truncate font-medium">{locationInfo}</span>
+                {propertyName && (
+                  <span className="truncate max-w-[120px] text-[#7C8A81]">
+                    · {propertyName}
+                  </span>
                 )}
               </div>
 
-              {/* Bottom Resident Info & View Action */}
-              <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-between pt-2 border-t border-[#EDF1EE]">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-6 h-6 rounded-full bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] flex items-center justify-center font-bold text-[10px] shrink-0">
-                    {residentName !== "—" ? residentName.charAt(0).toUpperCase() : <User size={11} />}
+                  <div className="w-6 h-6 rounded-lg bg-[#EEF5F0] border border-[#D8E7DD] text-[#164E35] flex items-center justify-center font-bold text-[10px] shrink-0">
+                    {residentName !== "Resident" ? (
+                      residentName.charAt(0).toUpperCase()
+                    ) : (
+                      <User size={11} />
+                    )}
                   </div>
-                  <span className="text-xs font-semibold text-slate-800 truncate">
+                  <span className="text-xs font-semibold text-[#17251D] truncate">
                     {residentName}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   {imgCount > 0 && (
-                    <span className="text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full flex items-center gap-1">
-                      <ImageIcon size={11} /> {imgCount}
+                    <span className="text-[10px] text-[#5C6B62] bg-[#F4F7F5] border border-[#E5ECE7] px-1.5 py-0.5 rounded flex items-center gap-1 tabular-nums">
+                      <ImageIcon size={10.5} /> {imgCount}
                     </span>
                   )}
-                  <span className="text-xs font-bold text-[#28513D] hover:underline">
-                    Details →
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#164E35]">
+                    View <ArrowRight size={12} />
                   </span>
                 </div>
               </div>

@@ -9,10 +9,12 @@ import {
   Shield,
   ArrowRight,
   Plus,
-  CreditCard,
 } from "lucide-react";
 import type { AuthUser } from "../../auth/auth.types";
-import type { TenantDetails, UserProfileDetails } from "../../../types/management.types";
+import type {
+  TenantDetails,
+  UserProfileDetails,
+} from "../../../types/management.types";
 import { formatPhoneDisplay } from "../../../utils/phoneUtils";
 
 interface ProfileTabViewProps {
@@ -22,7 +24,6 @@ interface ProfileTabViewProps {
   fullName: string;
   onEditProfile: () => void;
   onSwitchToOrganization: () => void;
-  onNavigateToSubscription: () => void;
 }
 
 export const ProfileTabView: React.FC<ProfileTabViewProps> = ({
@@ -32,11 +33,10 @@ export const ProfileTabView: React.FC<ProfileTabViewProps> = ({
   fullName,
   onEditProfile,
   onSwitchToOrganization,
-  onNavigateToSubscription,
 }) => {
   const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
   const showProfilePhoto = Boolean(
-    profile?.profilePhoto && failedPhotoUrl !== profile.profilePhoto
+    profile?.profilePhoto && failedPhotoUrl !== profile.profilePhoto,
   );
 
   const formattedAddress = profile?.address
@@ -53,17 +53,17 @@ export const ProfileTabView: React.FC<ProfileTabViewProps> = ({
   const hasEmergencyContact = Boolean(
     profile?.emergencyContact?.name ||
       profile?.emergencyContact?.phone ||
-      profile?.emergencyContact?.relationship
+      profile?.emergencyContact?.relationship,
   );
 
   const initials = (fullName?.trim()?.[0] || "A").toUpperCase();
 
   return (
-    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-4">
       {/* Admin Hero Card */}
-      <div className="p-4 sm:p-6 bg-white border border-[#D9DED7] rounded-2xl sm:rounded-3xl shadow-2xs space-y-4 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-4">
-        <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#28513D] flex items-center justify-center text-white text-xl sm:text-2xl font-bold shadow-lg shadow-[#28513D]/20 overflow-hidden shrink-0">
+      <div className="p-4 sm:p-5 bg-white border border-[#DCE5DF] rounded-2xl shadow-[0_1px_2px_rgba(23,37,29,0.03)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#164E35] flex items-center justify-center text-white text-lg sm:text-xl font-bold overflow-hidden shrink-0">
             {showProfilePhoto && profile?.profilePhoto ? (
               <img
                 src={profile.profilePhoto}
@@ -77,28 +77,30 @@ export const ProfileTabView: React.FC<ProfileTabViewProps> = ({
           </div>
 
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg sm:text-xl font-black text-[#17251D] tracking-tight leading-snug break-words">
+            <h2 className="text-base sm:text-lg font-extrabold text-[#17251D] tracking-tight truncate">
               {fullName}
             </h2>
 
-            <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-mono font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
+            <div className="flex items-center gap-1.5 flex-wrap mt-1">
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#F4F7F5] text-[#28513D] border border-[#DCE5DF]">
                 {displayedUser?.role || "PG_ADMIN"}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                ● {displayedUser?.status || "ACTIVE"}
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#EEF5F0] text-[#1E6042] border border-[#CBEAD6]">
+                {displayedUser?.status || "ACTIVE"}
               </span>
             </div>
 
-            <div className="text-xs text-slate-500 mt-2 flex items-center gap-x-2 gap-y-1 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
-                <Phone size={12} className="text-[#28513D] shrink-0" />
-                <span>{formatPhoneDisplay(displayedUser?.mobile) || "Not specified"}</span>
+            <div className="text-xs text-[#5C6B62] mt-1.5 flex items-center gap-x-2 gap-y-0.5 flex-wrap">
+              <span className="inline-flex items-center gap-1 font-medium">
+                <Phone size={12} className="text-[#164E35] shrink-0" />
+                <span>
+                  {formatPhoneDisplay(displayedUser?.mobile) || "Not specified"}
+                </span>
               </span>
               {effectiveTenant?.name && (
                 <>
-                  <span className="text-slate-300">•</span>
-                  <span className="text-slate-600 font-medium truncate max-w-[220px] sm:max-w-none">
+                  <span className="text-[#B8C4BC]">•</span>
+                  <span className="truncate max-w-[220px] sm:max-w-none">
                     {effectiveTenant.name}
                   </span>
                 </>
@@ -107,238 +109,212 @@ export const ProfileTabView: React.FC<ProfileTabViewProps> = ({
           </div>
         </div>
 
-        <div className="pt-1 sm:pt-0 shrink-0">
-          <button
-            type="button"
-            onClick={onEditProfile}
-            className="w-full sm:w-auto h-11 sm:h-10 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] active:scale-[0.99] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-[#28513D]/20 transition cursor-pointer"
-          >
-            <Edit3 size={15} />
-            <span>Edit Profile</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onEditProfile}
+          className="h-9 px-4 rounded-xl bg-[#164E35] hover:bg-[#103A27] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer shrink-0 w-full sm:w-auto"
+        >
+          <Edit3 size={14} />
+          <span>Edit Profile</span>
+        </button>
       </div>
 
       {/* Details Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-        {/* Personal & Contact Details */}
-        <div className="md:col-span-2 p-4 sm:p-6 bg-white border border-[#D9DED7] rounded-2xl sm:rounded-3xl space-y-4 sm:space-y-5 shadow-2xs">
-          <div className="flex items-center justify-between pb-3 border-b border-[#D9DED7]">
-            <h3 className="text-sm sm:text-base font-bold text-[#17251D] flex items-center gap-2">
-              <User size={16} className="text-[#28513D]" />
-              <span>Personal & Contact Details</span>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Personal & Contact Details (flattened divided rows) */}
+        <div className="lg:col-span-2 bg-white border border-[#DCE5DF] rounded-2xl shadow-[0_1px_2px_rgba(23,37,29,0.03)] overflow-hidden">
+          <div className="px-4 sm:px-5 py-3.5 border-b border-[#EDF1EE] flex items-center gap-2">
+            <User size={15} className="text-[#164E35]" />
+            <h3 className="text-sm font-bold text-[#17251D]">
+              Personal &amp; Contact Details
             </h3>
-            <button
-              type="button"
-              onClick={onEditProfile}
-              className="sm:hidden inline-flex items-center gap-1 text-[11px] font-bold text-[#28513D] px-2.5 py-1 rounded-lg bg-[#F5F1E8] border border-[#D9DED7] active:scale-95 transition cursor-pointer"
-            >
-              <Edit3 size={12} />
-              <span>Edit</span>
-            </button>
           </div>
 
-          {/* Primary Info Grid: full-width name/phone on xs, 2-col gender/DOB on xs */}
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 text-xs">
-            <div className="col-span-2 sm:col-span-1 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[#F5F1E8] border border-[#D9DED7]">
-              <span className="text-[10px] uppercase tracking-wider text-[#647168] font-bold block mb-1">
-                Full Name
-              </span>
-              <span className="font-semibold text-[#17251D] break-words">{fullName}</span>
-            </div>
-
-            <div className="col-span-2 sm:col-span-1 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[#F5F1E8] border border-[#D9DED7]">
-              <span className="text-[10px] uppercase tracking-wider text-[#647168] font-bold block mb-1">
-                Mobile Number
-              </span>
-              {displayedUser?.mobile ? (
-                <a
-                  href={`tel:${displayedUser.mobile}`}
-                  className="font-semibold text-[#17251D] hover:text-[#28513D] inline-flex items-center gap-1.5 transition"
-                >
-                  <Phone size={12} className="text-[#28513D] shrink-0" />
-                  <span>{formatPhoneDisplay(displayedUser.mobile)}</span>
-                </a>
-              ) : (
-                <span className="font-medium text-slate-400 italic">Not specified</span>
-              )}
-            </div>
-
-            <div className="col-span-1 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[#F5F1E8] border border-[#D9DED7]">
-              <span className="text-[10px] uppercase tracking-wider text-[#647168] font-bold block mb-1">
-                Gender
-              </span>
-              <span className="font-semibold text-[#17251D]">
-                {profile?.gender || "Not specified"}
-              </span>
-            </div>
-
-            <div className="col-span-1 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[#F5F1E8] border border-[#D9DED7]">
-              <span className="text-[10px] uppercase tracking-wider text-[#647168] font-bold block mb-1">
-                Date of Birth
-              </span>
-              <span className="font-semibold text-[#17251D] flex items-center gap-1.5">
-                <Calendar size={13} className="text-[#28513D] shrink-0" />
-                <span className="truncate">
-                  {profile?.dateOfBirth
-                    ? new Date(profile.dateOfBirth).toLocaleDateString()
-                    : "Not specified"}
+          <div className="divide-y divide-[#EDF1EE] text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#EDF1EE]">
+              <div className="px-4 sm:px-5 py-3.5">
+                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#6B7A71] block">
+                  Full Name
                 </span>
-              </span>
-            </div>
-          </div>
-
-          {/* Residential Address */}
-          <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#17251D]">
-                <MapPin size={14} className="text-[#28513D] shrink-0" />
-                <span>Residential Address</span>
+                <span className="font-semibold text-[#17251D] block mt-1 break-words">
+                  {fullName}
+                </span>
               </div>
-              {!formattedAddress && (
-                <button
-                  type="button"
-                  onClick={onEditProfile}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#28513D] hover:underline cursor-pointer"
-                >
-                  <Plus size={12} />
-                  <span>Add</span>
-                </button>
-              )}
-            </div>
-            {formattedAddress ? (
-              <p className="text-xs text-slate-600 leading-relaxed break-words">{formattedAddress}</p>
-            ) : (
-              <p className="text-xs text-slate-400 italic">No address on file.</p>
-            )}
-          </div>
-
-          {/* Emergency Contact */}
-          <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#17251D]">
-                <HeartHandshake size={14} className="text-[#28513D] shrink-0" />
-                <span>Emergency Contact</span>
-              </div>
-              {!hasEmergencyContact && (
-                <button
-                  type="button"
-                  onClick={onEditProfile}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#28513D] hover:underline cursor-pointer"
-                >
-                  <Plus size={12} />
-                  <span>Add</span>
-                </button>
-              )}
-            </div>
-
-            {hasEmergencyContact ? (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                <div className="p-2.5 rounded-xl bg-white/75 border border-[#D9DED7]/80">
-                  <span className="text-[10px] uppercase tracking-wider text-[#647168] font-bold block mb-0.5">
-                    Name
+              <div className="px-4 sm:px-5 py-3.5">
+                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#6B7A71] block">
+                  Mobile Number
+                </span>
+                {displayedUser?.mobile ? (
+                  <a
+                    href={`tel:${displayedUser.mobile}`}
+                    className="font-semibold text-[#17251D] hover:text-[#164E35] inline-flex items-center gap-1.5 mt-1 transition font-mono"
+                  >
+                    <Phone size={12} className="text-[#164E35] shrink-0" />
+                    <span>{formatPhoneDisplay(displayedUser.mobile)}</span>
+                  </a>
+                ) : (
+                  <span className="text-slate-400 italic block mt-1">
+                    Not specified
                   </span>
-                  <span className="font-semibold text-[#17251D] break-words">
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 divide-x divide-[#EDF1EE]">
+              <div className="px-4 sm:px-5 py-3.5">
+                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#6B7A71] block">
+                  Gender
+                </span>
+                <span className="font-semibold text-[#17251D] block mt-1">
+                  {profile?.gender || "Not specified"}
+                </span>
+              </div>
+              <div className="px-4 sm:px-5 py-3.5">
+                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#6B7A71] block">
+                  Date of Birth
+                </span>
+                <span className="font-semibold text-[#17251D] inline-flex items-center gap-1.5 mt-1">
+                  <Calendar size={12} className="text-[#164E35] shrink-0" />
+                  <span>
+                    {profile?.dateOfBirth
+                      ? new Date(profile.dateOfBirth).toLocaleDateString()
+                      : "Not specified"}
+                  </span>
+                </span>
+              </div>
+            </div>
+
+            <div className="px-4 sm:px-5 py-3.5 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#6B7A71] inline-flex items-center gap-1">
+                  <MapPin size={12} className="text-[#164E35]" />
+                  <span>Residential Address</span>
+                </span>
+                {!formattedAddress && (
+                  <button
+                    type="button"
+                    onClick={onEditProfile}
+                    className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#164E35] hover:underline cursor-pointer"
+                  >
+                    <Plus size={12} />
+                    <span>Add</span>
+                  </button>
+                )}
+              </div>
+              {formattedAddress ? (
+                <p className="text-xs text-[#17251D] font-medium leading-relaxed break-words">
+                  {formattedAddress}
+                </p>
+              ) : (
+                <p className="text-xs text-slate-400 italic">
+                  No address on file.
+                </p>
+              )}
+            </div>
+
+            <div className="px-4 sm:px-5 py-3.5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#6B7A71] inline-flex items-center gap-1">
+                  <HeartHandshake size={12} className="text-[#164E35]" />
+                  <span>Emergency Contact</span>
+                </span>
+                {!hasEmergencyContact && (
+                  <button
+                    type="button"
+                    onClick={onEditProfile}
+                    className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#164E35] hover:underline cursor-pointer"
+                  >
+                    <Plus size={12} />
+                    <span>Add</span>
+                  </button>
+                )}
+              </div>
+
+              {hasEmergencyContact ? (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                  <span className="font-semibold text-[#17251D]">
                     {profile?.emergencyContact?.name || "—"}
+                    {profile?.emergencyContact?.relationship && (
+                      <span className="font-normal text-[#5C6B62]">
+                        {" "}
+                        ({profile.emergencyContact.relationship})
+                      </span>
+                    )}
                   </span>
-                </div>
-
-                <div className="p-2.5 rounded-xl bg-white/75 border border-[#D9DED7]/80">
-                  <span className="text-[10px] uppercase tracking-wider text-[#647168] font-bold block mb-0.5">
-                    Phone
-                  </span>
-                  {profile?.emergencyContact?.phone ? (
+                  {profile?.emergencyContact?.phone && (
                     <a
                       href={`tel:${profile.emergencyContact.phone}`}
-                      className="font-semibold text-[#28513D] hover:underline inline-flex items-center gap-1"
+                      className="font-semibold text-[#164E35] hover:underline inline-flex items-center gap-1 font-mono"
                     >
-                      <Phone size={11} className="shrink-0" />
-                      <span>{formatPhoneDisplay(profile.emergencyContact.phone)}</span>
+                      <Phone size={11} />
+                      <span>
+                        {formatPhoneDisplay(profile.emergencyContact.phone)}
+                      </span>
                     </a>
-                  ) : (
-                    <span className="font-semibold text-slate-400">—</span>
                   )}
                 </div>
-
-                <div className="p-2.5 rounded-xl bg-white/75 border border-[#D9DED7]/80">
-                  <span className="text-[10px] uppercase tracking-wider text-[#647168] font-bold block mb-0.5">
-                    Relation
-                  </span>
-                  <span className="font-semibold text-[#17251D]">
-                    {profile?.emergencyContact?.relationship || "—"}
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <p className="text-xs text-slate-400 italic">No emergency contact provided.</p>
-            )}
+              ) : (
+                <p className="text-xs text-slate-400 italic">
+                  No emergency contact provided.
+                </p>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Account Privileges & Security */}
-        <div className="p-4 sm:p-6 bg-white border border-[#D9DED7] rounded-2xl sm:rounded-3xl space-y-4 sm:space-y-5 shadow-2xs flex flex-col justify-between">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#D9DED7]">
-              <h3 className="text-sm sm:text-base font-bold text-[#17251D] flex items-center gap-2">
-                <Shield size={16} className="text-emerald-600" />
-                <span>Security & Privileges</span>
+        {/* Account Security & Privileges */}
+        <div className="bg-white border border-[#DCE5DF] rounded-2xl shadow-[0_1px_2px_rgba(23,37,29,0.03)] p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div className="space-y-3.5">
+            <div className="flex items-center gap-2 pb-3 border-b border-[#EDF1EE]">
+              <Shield size={15} className="text-[#164E35]" />
+              <h3 className="text-sm font-bold text-[#17251D]">
+                Security &amp; Privileges
               </h3>
             </div>
 
-            <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-emerald-50/60 border border-emerald-100 space-y-2">
+            <div className="p-3.5 rounded-xl bg-[#F2FBF5] border border-[#CBEAD6] space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-emerald-800">
+                <span className="text-[11px] font-bold text-[#1E6042]">
                   Authorized Administrator
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white text-emerald-700 border border-emerald-200 shrink-0">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-white text-[#164E35] border border-[#CBEAD6] shrink-0">
                   Full Access
                 </span>
               </div>
-              <p className="text-xs text-emerald-700 leading-relaxed">
-                You have administrative control over properties, rooms, beds, resident records, and
-                collections for your PG organization.
+              <p className="text-[11.5px] text-[#2F6A4A] leading-relaxed">
+                Full administrative access to properties, rooms, beds,
+                residents, and collections.
               </p>
             </div>
 
-            <div className="text-xs text-slate-500 divide-y divide-[#D9DED7]/70 bg-[#F5F1E8] px-3.5 sm:px-4 rounded-xl sm:rounded-2xl border border-[#D9DED7]">
+            <div className="divide-y divide-[#EDF1EE] text-xs">
               <div className="py-2.5 flex items-center justify-between gap-2">
-                <span className="text-[#647168]">Account Role</span>
+                <span className="text-[#5C6B62]">Account Role</span>
                 <span className="font-semibold text-[#17251D] font-mono">
                   {displayedUser?.role || "PG_ADMIN"}
                 </span>
               </div>
               <div className="py-2.5 flex items-center justify-between gap-2">
-                <span className="text-[#647168]">Status</span>
-                <span className="font-semibold text-emerald-700">● Active Session</span>
+                <span className="text-[#5C6B62]">Session Status</span>
+                <span className="font-semibold text-[#1E6042]">Active</span>
               </div>
               <div className="py-2.5 flex items-center justify-between gap-2">
-                <span className="text-[#647168]">Linked Tenant</span>
+                <span className="text-[#5C6B62]">Organization Code</span>
                 <span className="font-semibold text-[#17251D] font-mono truncate max-w-[140px]">
-                  {effectiveTenant?.code || "PG_TENANT"}
+                  {effectiveTenant?.code || "—"}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="space-y-2.5 pt-1">
-            <button
-              type="button"
-              onClick={onSwitchToOrganization}
-              className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#D9DED7] bg-[#F5F1E8] hover:bg-[#EDE8DA] text-[#28513D] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
-            >
-              <span>View Organization Settings</span>
-              <ArrowRight size={14} />
-            </button>
-
-            <button
-              type="button"
-              onClick={onNavigateToSubscription}
-              className="sm:hidden w-full h-11 px-4 rounded-xl border border-[#D9DED7] bg-white hover:bg-[#F5F1E8] text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
-            >
-              <CreditCard size={14} className="text-[#28513D]" />
-              <span>Manage Subscription & Billing</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onSwitchToOrganization}
+            className="w-full h-9 px-4 rounded-xl border border-[#DCE5DF] bg-[#F8FAF8] hover:bg-[#EEF5F0] text-[#164E35] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+          >
+            <span>View Organization Settings</span>
+            <ArrowRight size={13} />
+          </button>
         </div>
       </div>
     </div>

@@ -161,11 +161,12 @@ export const RoomCard: React.FC<RoomCardProps> = ({
       })
       : null;
 
+  // Option 2: Available bed -> open AssignResidentModal directly (1 click); others -> BedDetailsModal
   const handleTileClick = (bed: Bed) => {
-    if (onSelectBed) {
-      onSelectBed(bed, room);
-    } else if (bed.status === "AVAILABLE") {
+    if (bed.status === "AVAILABLE") {
       onAllocateBed(bed);
+    } else if (onSelectBed) {
+      onSelectBed(bed, room);
     }
   };
 
@@ -190,7 +191,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
       <button
         type="button"
         onClick={() => handleTileClick(bed)}
-        title={`${bedLabel} is available — click to manage`}
+        title={`Assign resident to ${bedLabel}`}
         className={`group/tile w-full ${UNIFORM_TILE_HEIGHT_CLASS} rounded-xl border border-[#BFE3CB] bg-[#F1FAF4] hover:bg-[#E5F6EB] hover:border-[#28513D]/60 px-3 py-2.5 flex flex-col items-center justify-center gap-1.5 text-center transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28513D]/35`}
       >
         <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#17251D] max-w-full pr-3">

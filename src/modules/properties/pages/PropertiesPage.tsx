@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Building2,
@@ -11,13 +11,20 @@ import {
   AlertCircle,
   X,
   BarChart3,
-  Edit,
+  Edit3,
   Trash2,
   Eye,
-  Image as ImageIcon,
+  Power,
+  ChevronDown,
+  MoreVertical,
+  Layers,
+  BedDouble,
+  CheckCircle2,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import { formatPhoneDisplay } from "../../../utils/phoneUtils";
+import { useActiveProperty } from "../../../utils/useActiveProperty";
+import { getPropertyCode } from "../propertyUtils";
 import {
   fetchPropertiesThunk,
   createPropertyThunk,
@@ -48,9 +55,22 @@ import CreatePropertyModal from "../components/CreatePropertyModal";
 import PropertyDashboardModal from "../components/PropertyDashboardModal";
 import DeletePropertyModal from "../components/DeletePropertyModal";
 
+const PG_TYPE_TABLE_BADGE: Record<string, string> = {
+  BOYS: "bg-sky-50 text-sky-700 border-sky-200",
+  GIRLS: "bg-rose-50 text-rose-700 border-rose-200",
+  CO_ED: "bg-[#F4F0FA] text-[#5B4578] border-[#DFD6EC]",
+};
+
+const PG_TYPE_TABLE_LABEL: Record<string, string> = {
+  BOYS: "Boys",
+  GIRLS: "Girls",
+  CO_ED: "Co-Ed",
+};
+
 export const PropertiesPage: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const { activePropertyId, setActivePropertyId } = useActiveProperty();
   const {
     properties,
     statusFilter,
@@ -73,6 +93,34 @@ export const PropertiesPage: React.FC = () => {
   // Active Selected Property for Modals
   const [activeProperty, setActiveProperty] = useState<Property | null>(null);
   const [togglingStatusId, setTogglingStatusId] = useState<string | null>(null);
+
+  // Table row three-dot menu state
+  const [openTableMenuId, setOpenTableMenuId] = useState<string | null>(null);
+  const tableMenuContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!openTableMenuId) return;
+
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        tableMenuContainerRef.current &&
+        !tableMenuContainerRef.current.contains(e.target as Node)
+      ) {
+        setOpenTableMenuId(null);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenTableMenuId(null);
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [openTableMenuId]);
 
   // Load properties on mount and whenever filters change (skipping if valid cached data exists)
   useEffect(() => {
@@ -111,9 +159,13 @@ export const PropertiesPage: React.FC = () => {
       }),
     );
     if (fetchPropertiesThunk.fulfilled.match(result)) {
-      showToastSuccess(`Properties updated (${result.payload.length} properties loaded)`);
+      showToastSuccess(
+        `Properties updated (${result.payload.length} properties loaded)`,
+      );
     } else {
-      showToastError((result.payload as string) || "Failed to refresh properties");
+      showToastError(
+        (result.payload as string) || "Failed to refresh properties",
+      );
     }
   };
 
@@ -126,32 +178,61 @@ export const PropertiesPage: React.FC = () => {
       const matchCity = p.address?.city?.toLowerCase().includes(query);
       const matchStreet = p.address?.street?.toLowerCase().includes(query);
       const matchPhone = p.contact?.phone?.toLowerCase().includes(query);
-      const matchCode = (p.code || p.propertyCode || "").toLowerCase().includes(query);
+      const matchCode = getPropertyCode(p).toLowerCase().includes(query);
       return matchName || matchCity || matchStreet || matchPhone || matchCode;
     });
   }, [properties, searchQuery]);
 
-  // Quick stats calculation from actual backend responses
+  // Portfolio summary stats from actual backend responses
   const stats = useMemo(() => {
     const total = properties.length;
     const active = properties.filter((p) => p.status === "ACTIVE").length;
+    const inactive = Math.max(0, total - active);
     const boys = properties.filter((p) => p.pgType === "BOYS").length;
     const girls = properties.filter((p) => p.pgType === "GIRLS").length;
     const coed = properties.filter((p) => p.pgType === "CO_ED").length;
-    const totalPhotos = properties.reduce(
-      (acc, curr) => acc + (curr.photos?.length || 0),
-      0,
-    );
-    const totalRooms = properties.reduce(
-      (acc, curr) => acc + (curr.totalRooms ?? curr.roomsCount ?? 0),
-      0,
-    );
     const totalBeds = properties.reduce(
       (acc, curr) => acc + (curr.totalBeds ?? curr.bedsCount ?? 0),
       0,
     );
-    return { total, active, boys, girls, coed, totalPhotos, totalRooms, totalBeds };
+    const occupiedBeds = properties.reduce(
+      (acc, curr) => acc + (curr.occupiedBeds ?? 0),
+      0,
+    );
+    const occupancyPct =
+      totalBeds > 0
+        ? Math.min(100, Math.round((occupiedBeds / totalBeds) * 100))
+        : 0;
+    return {
+      total,
+      active,
+      inactive,
+      boys,
+      girls,
+      coed,
+      totalBeds,
+      occupiedBeds,
+      occupancyPct,
+    };
   }, [properties]);
+
+  const hasActiveFilters = Boolean(
+    searchQuery.trim() || statusFilter !== "ALL" || pgTypeFilter !== "ALL",
+  );
+
+  const handleResetFilters = () => {
+    dispatch(setSearchQuery(""));
+    dispatch(setStatusFilter("ALL"));
+    dispatch(setPgTypeFilter("ALL"));
+  };
+
+  // Switch active PG globally & open Buildings & Floors scoped to that property
+  const handleOpenStructure = (property: Property) => {
+    if (String(activePropertyId) !== String(property._id)) {
+      setActivePropertyId(property._id);
+    }
+    navigate(`/buildings-floors?propertyId=${property._id}`);
+  };
 
   // Modal Launchers
   const handleOpenCreateModal = () => {
@@ -188,18 +269,23 @@ export const PropertiesPage: React.FC = () => {
     } else {
       showErrorAlert(
         "Delete Failed",
-        (result.payload as string) || "Could not delete property. Please try again.",
+        (result.payload as string) ||
+          "Could not delete property. Please try again.",
       );
     }
   };
 
   // Action Handlers
-  const handleCreateProperty = async (data: CreatePropertyDTO): Promise<Property | null> => {
+  const handleCreateProperty = async (
+    data: CreatePropertyDTO,
+  ): Promise<Property | null> => {
     const result = await dispatch(createPropertyThunk(data));
     if (createPropertyThunk.fulfilled.match(result)) {
       const created = result.payload;
       const code = created.code || created.propertyCode || "";
-      showToastSuccess(`Property "${created.name}" created! ${code ? `Code: ${code}` : ""}`);
+      showToastSuccess(
+        `Property "${created.name}" created! ${code ? `Code: ${code}` : ""}`,
+      );
       return created;
     } else {
       const payload = result.payload;
@@ -222,9 +308,9 @@ export const PropertiesPage: React.FC = () => {
     }
   };
 
-
   const handleToggleStatus = async (property: Property) => {
-    const newStatus: PropertyStatus = property.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
+    const newStatus: PropertyStatus =
+      property.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
     const confirmed = await showConfirmDialog({
       title: `Change Status to ${newStatus}?`,
       text: `Are you sure you want to set "${property.name}" to ${newStatus}?`,
@@ -237,7 +323,10 @@ export const PropertiesPage: React.FC = () => {
     setTogglingStatusId(property._id);
     try {
       const result = await dispatch(
-        updatePropertyStatusThunk({ propertyId: property._id, status: newStatus }),
+        updatePropertyStatusThunk({
+          propertyId: property._id,
+          status: newStatus,
+        }),
       );
       if (updatePropertyStatusThunk.fulfilled.match(result)) {
         showToastSuccess(`Status updated to ${newStatus}`);
@@ -257,56 +346,57 @@ export const PropertiesPage: React.FC = () => {
       showToastSuccess("Property deleted successfully.");
       return true;
     } else {
-      showErrorAlert("Delete Failed", (result.payload as string) || "Could not delete property.");
+      showErrorAlert(
+        "Delete Failed",
+        (result.payload as string) || "Could not delete property.",
+      );
       return false;
     }
   };
 
+  const typeSummaryParts = [
+    stats.boys > 0 ? `${stats.boys} Boys` : null,
+    stats.girls > 0 ? `${stats.girls} Girls` : null,
+    stats.coed > 0 ? `${stats.coed} Co-Ed` : null,
+  ].filter(Boolean) as string[];
+
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
-      {/* 1. Header Banner & Actions */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white rounded-3xl border border-[#D9DED7] shadow-2xs">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-[#28513D] flex items-center justify-center text-white shadow-md shadow-[#28513D]/20 shrink-0">
-            <Building2 size={24} />
+    <div className="max-w-7xl mx-auto space-y-4">
+      {/* 1. Compact Header */}
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#164E35] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <Building2 size={20} />
           </div>
           <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg sm:text-xl font-black text-[#17251D] tracking-tight leading-none">
-                Property Management & Hostels
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#F0D8C0]/50 text-[#28513D] border border-[#D9DED7]">
-                PG_ADMIN
-              </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
-                Tenant Isolated
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Manage hostel properties, upload photo galleries, inspect live occupancy metrics, and manage room allocations.
+            <h1 className="text-lg sm:text-xl font-extrabold text-[#17251D] tracking-tight leading-tight">
+              Properties
+            </h1>
+            <p className="text-xs text-[#5C6B62]">
+              Manage PG properties, codes, and occupancy
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            onClick={handleOpenCreateModal}
-            className="h-10 px-4 rounded-xl bg-[#28513D] hover:bg-[#19382A] active:bg-[#19382A] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-[#28513D]/20 transition cursor-pointer"
-          >
-            <Plus size={16} />
-            <span>Add Property</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleOpenCreateModal}
+          className="h-10 px-4.5 rounded-xl bg-[#164E35] hover:bg-[#103A27] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-[#164E35]/20 transition cursor-pointer shrink-0 self-start sm:self-auto"
+        >
+          <Plus size={15} />
+          <span>Add Property</span>
+        </button>
       </header>
 
       {/* 2. Notification Banners */}
       {successMessage && (
-        <div className="p-4 rounded-2xl bg-[#EEF4F1] border border-[#C5DCCE] text-[#28513D] text-xs flex items-center justify-between shadow-2xs animate-in fade-in duration-200">
+        <div className="px-4 py-3 rounded-2xl bg-[#EEF4F1] border border-[#C5DCCE] text-[#28513D] text-xs flex items-center justify-between">
           <div className="flex items-center gap-2 font-medium">
-            <CheckCircle size={16} className="text-[#28513D] shrink-0" />
+            <CheckCircle size={15} className="text-[#28513D] shrink-0" />
             <span>{successMessage}</span>
           </div>
           <button
+            type="button"
             onClick={() => dispatch(clearPropertyMessages())}
             className="p-1 text-[#28513D] hover:text-[#19382A] cursor-pointer"
           >
@@ -316,12 +406,13 @@ export const PropertiesPage: React.FC = () => {
       )}
 
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs flex items-center justify-between shadow-2xs animate-in fade-in duration-200">
+        <div className="px-4 py-3 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs flex items-center justify-between">
           <div className="flex items-center gap-2 font-medium">
-            <AlertCircle size={16} className="text-rose-600 shrink-0" />
+            <AlertCircle size={15} className="text-rose-600 shrink-0" />
             <span>{error}</span>
           </div>
           <button
+            type="button"
             onClick={() => dispatch(clearPropertyMessages())}
             className="p-1 text-rose-600 hover:text-rose-800 cursor-pointer"
           >
@@ -330,182 +421,235 @@ export const PropertiesPage: React.FC = () => {
         </div>
       )}
 
-      {/* 3. Portfolio KPI Statistics Ribbon */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-            Total Properties
-          </span>
-          <span className="text-xl font-extrabold text-[#17251D] mt-1 block">{stats.total}</span>
+      {/* 3. Summary KPI Strip (3 Balanced Cards) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="bg-white rounded-2xl border border-[#DCE5DF] px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(23,37,29,0.03)]">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[#EEF5F0] text-[#1E6042] border border-[#D8E7DD] flex items-center justify-center shrink-0">
+              <Building2 size={18} />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C6B62]">
+                Total Properties
+              </p>
+              <p className="text-xl font-black text-[#17251D] leading-tight tabular-nums">
+                {stats.total}
+              </p>
+            </div>
+          </div>
+          {typeSummaryParts.length > 0 && (
+            <span className="text-[10.5px] font-semibold text-[#4C5C53] bg-[#F4F7F5] border border-[#DCE5DF] px-2.5 py-0.5 rounded-full whitespace-nowrap">
+              {typeSummaryParts.join(" · ")}
+            </span>
+          )}
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs">
-          <span className="text-[10px] font-bold text-[#28513D] uppercase tracking-wider block">
-            Active Properties
-          </span>
-          <span className="text-xl font-extrabold text-[#28513D] mt-1 block">
-            {stats.active}
-          </span>
+        <div className="bg-white rounded-2xl border border-[#DCE5DF] px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(23,37,29,0.03)]">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[#EEF5F0] text-[#1E6042] border border-[#D8E7DD] flex items-center justify-center shrink-0">
+              <CheckCircle2 size={18} />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C6B62]">
+                Active
+              </p>
+              <p className="text-xl font-black text-[#17251D] leading-tight tabular-nums">
+                {stats.active}
+              </p>
+            </div>
+          </div>
+          {stats.inactive > 0 && (
+            <span className="text-[10.5px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full whitespace-nowrap tabular-nums">
+              {stats.inactive} Inactive
+            </span>
+          )}
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs">
-          <span className="text-[10px] font-bold text-sky-700 uppercase tracking-wider block">
-            Boys Hostels
-          </span>
-          <span className="text-xl font-extrabold text-sky-800 mt-1 block">{stats.boys}</span>
-        </div>
-
-        <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs">
-          <span className="text-[10px] font-bold text-rose-600 uppercase tracking-wider block">
-            Girls Hostels
-          </span>
-          <span className="text-xl font-extrabold text-rose-700 mt-1 block">{stats.girls}</span>
-        </div>
-
-        <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs">
-          <span className="text-[10px] font-bold text-purple-700 uppercase tracking-wider block">
-            Co-Ed / Unisex
-          </span>
-          <span className="text-xl font-extrabold text-purple-800 mt-1 block">{stats.coed}</span>
-        </div>
-
-        <div className="p-3.5 rounded-2xl bg-white border border-[#D9DED7] shadow-2xs">
-          <span className="text-[10px] font-bold text-[#28513D] uppercase tracking-wider block">
-            Tracked Photos
-          </span>
-          <span className="text-xl font-extrabold text-[#28513D] mt-1 block flex items-center gap-1.5">
-            <ImageIcon size={16} />
-            {stats.totalPhotos}
-          </span>
+        <div className="bg-[#F2FBF5] rounded-2xl border border-[#CBEAD6] px-4 py-3.5 flex flex-col justify-center gap-2 shadow-[0_1px_2px_rgba(23,37,29,0.03)]">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-[#DAF3E3] text-[#1E6042] border border-[#BCE5CC] flex items-center justify-center shrink-0">
+                <BedDouble size={18} />
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#2F6A4A]">
+                  Total Beds
+                </p>
+                <p className="text-xl font-black text-[#17251D] leading-tight tabular-nums">
+                  {stats.totalBeds}
+                </p>
+              </div>
+            </div>
+            <span className="text-[10.5px] font-bold text-[#1E6042] bg-white/85 border border-[#BCE5CC] px-2.5 py-0.5 rounded-full whitespace-nowrap tabular-nums">
+              {stats.occupiedBeds} occ · {stats.occupancyPct}%
+            </span>
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-[#DCEFE3] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-[#28513D] transition-all duration-300"
+              style={{ width: `${stats.occupancyPct}%` }}
+            />
+          </div>
         </div>
       </div>
 
-      {/* 4. Filter Toolbar & Search Bar */}
-      <div className="p-4 bg-white rounded-3xl border border-[#D9DED7] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-        {/* Search Input */}
-        <div className="relative flex-1 max-w-md">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+      {/* 4. Compact Filter Toolbar */}
+      <div className="bg-white rounded-2xl border border-[#DCE5DF] p-3 shadow-[0_1px_2px_rgba(23,37,29,0.03)] flex flex-col lg:flex-row lg:items-center gap-2.5">
+        <div className="relative flex-1">
+          <Search
+            size={14}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7C8A81] pointer-events-none"
+          />
           <input
             type="text"
-            placeholder="Search properties by name, city, address, phone..."
+            placeholder="Search by name, code, city, or phone..."
             value={searchQuery}
             onChange={(e) => dispatch(setSearchQuery(e.target.value))}
-            className="w-full h-10 pl-9 pr-8 rounded-xl bg-[#F5F1E8]/30 border border-[#D9DED7] text-xs text-[#17251D] placeholder:text-slate-400 focus:outline-none focus:border-[#28513D] focus:ring-2 focus:ring-[#28513D]/15 focus:bg-white transition"
+            className="w-full h-9 pl-8.5 pr-8 rounded-xl border border-[#DCE5DF] bg-[#F8FAF8] focus:bg-white text-xs text-[#17251D] placeholder:text-[#7C8A81] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] transition"
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => dispatch(setSearchQuery(""))}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
             >
-              <X size={14} />
+              <X size={13} />
             </button>
           )}
         </div>
 
-        {/* Filters Group (Status & PG Type & View Mode) */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Status Filter */}
-          <div className="flex items-center gap-1 bg-[#F5F1E8]/50 p-1 rounded-xl border border-[#D9DED7] text-xs">
-            {(["ALL", "ACTIVE", "INACTIVE"] as (PropertyStatus | "ALL")[]).map((status) => (
-              <button
-                key={status}
-                onClick={() => dispatch(setStatusFilter(status))}
-                className={`px-2.5 py-1 rounded-lg font-semibold text-[11px] transition cursor-pointer ${statusFilter === status
-                    ? "bg-white text-[#28513D] shadow-2xs font-bold border border-[#D9DED7]"
-                    : "text-slate-600 hover:text-[#17251D]"
-                  }`}
-              >
-                {status === "ALL" ? "All Status" : status}
-              </button>
-            ))}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {/* Status Select */}
+          <div className="relative w-36">
+            <select
+              aria-label="Filter by Status"
+              value={statusFilter}
+              onChange={(e) =>
+                dispatch(setStatusFilter(e.target.value as PropertyStatus | "ALL"))
+              }
+              className="w-full h-9 appearance-none pl-3 pr-8 rounded-xl border border-[#DCE5DF] bg-[#F8FAF8] hover:bg-white text-xs font-semibold text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] cursor-pointer transition"
+            >
+              <option value="ALL">All Status</option>
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+            <ChevronDown
+              size={14}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7A71] pointer-events-none"
+            />
           </div>
 
-          {/* PG Type Filter */}
-          <div className="flex items-center gap-1 bg-[#F5F1E8]/50 p-1 rounded-xl border border-[#D9DED7] text-xs">
-            {(["ALL", "BOYS", "GIRLS", "CO_ED"] as (PGType | "ALL")[]).map((type) => (
-              <button
-                key={type}
-                onClick={() => dispatch(setPgTypeFilter(type))}
-                className={`px-2.5 py-1 rounded-lg font-semibold text-[11px] transition cursor-pointer ${pgTypeFilter === type
-                    ? "bg-white text-[#28513D] shadow-2xs font-bold border border-[#D9DED7]"
-                    : "text-slate-600 hover:text-[#17251D]"
-                  }`}
-              >
-                {type === "ALL" ? "All Types" : type === "CO_ED" ? "Co-Ed" : type}
-              </button>
-            ))}
+          {/* PG Type Select */}
+          <div className="relative w-36">
+            <select
+              aria-label="Filter by PG Type"
+              value={pgTypeFilter}
+              onChange={(e) =>
+                dispatch(setPgTypeFilter(e.target.value as PGType | "ALL"))
+              }
+              className="w-full h-9 appearance-none pl-3 pr-8 rounded-xl border border-[#DCE5DF] bg-[#F8FAF8] hover:bg-white text-xs font-semibold text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] cursor-pointer transition"
+            >
+              <option value="ALL">All Types</option>
+              <option value="BOYS">Boys</option>
+              <option value="GIRLS">Girls</option>
+              <option value="CO_ED">Co-Ed</option>
+            </select>
+            <ChevronDown
+              size={14}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7A71] pointer-events-none"
+            />
           </div>
 
-          {/* Grid vs Table View Switcher */}
-          <div className="flex items-center gap-1 bg-[#F5F1E8]/50 p-1 rounded-xl border border-[#D9DED7]">
+          {/* Grid vs Table Toggle */}
+          <div className="flex items-center gap-0.5 bg-[#F4F7F5] p-0.5 rounded-xl border border-[#DCE5DF] h-9">
             <button
+              type="button"
               onClick={() => dispatch(setViewMode("grid"))}
-              className={`p-1.5 rounded-lg transition cursor-pointer ${viewMode === "grid"
-                  ? "bg-white text-[#28513D] shadow-2xs border border-[#D9DED7]"
-                  : "text-slate-400 hover:text-slate-700"
-                }`}
-              title="Grid Card View"
+              className={`h-full px-2.5 rounded-lg transition cursor-pointer flex items-center justify-center ${
+                viewMode === "grid"
+                  ? "bg-white text-[#164E35] shadow-2xs border border-[#DCE5DF]"
+                  : "text-[#6B7A71] hover:text-[#17251D]"
+              }`}
+              title="Grid View"
+              aria-label="Grid View"
             >
-              <LayoutGrid size={15} />
+              <LayoutGrid size={14} />
             </button>
             <button
+              type="button"
               onClick={() => dispatch(setViewMode("table"))}
-              className={`p-1.5 rounded-lg transition cursor-pointer ${viewMode === "table"
-                  ? "bg-white text-[#28513D] shadow-2xs border border-[#D9DED7]"
-                  : "text-slate-400 hover:text-slate-700"
-                }`}
-              title="Data Table View"
+              className={`h-full px-2.5 rounded-lg transition cursor-pointer flex items-center justify-center ${
+                viewMode === "table"
+                  ? "bg-white text-[#164E35] shadow-2xs border border-[#DCE5DF]"
+                  : "text-[#6B7A71] hover:text-[#17251D]"
+              }`}
+              title="Table View"
+              aria-label="Table View"
             >
-              <TableIcon size={15} />
+              <TableIcon size={14} />
             </button>
           </div>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="h-9 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer transition"
+            >
+              Reset
+            </button>
+          )}
         </div>
       </div>
 
       {/* 5. Main Content: Grid or Table View */}
       {isLoading && properties.length === 0 ? (
-        // Loading Skeleton
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3].map((n) => (
             <div
               key={n}
-              className="bg-white rounded-3xl border border-[#D9DED7] p-5 space-y-4 animate-pulse shadow-2xs"
+              className="bg-white rounded-2xl border border-[#DCE5DF] p-4 space-y-3 animate-pulse"
             >
-              <div className="h-44 bg-slate-100 rounded-2xl" />
-              <div className="h-4 bg-slate-100 rounded w-2/3" />
-              <div className="h-3 bg-slate-100 rounded w-1/2" />
-              <div className="h-9 bg-slate-100 rounded-xl" />
+              <div className="h-14 bg-[#F2F6F3] rounded-xl" />
+              <div className="h-4 bg-[#F2F6F3] rounded w-2/3" />
+              <div className="h-3 bg-[#F2F6F3] rounded w-1/2" />
+              <div className="h-14 bg-[#F2F6F3] rounded-xl" />
+              <div className="h-9 bg-[#F2F6F3] rounded-xl" />
             </div>
           ))}
         </div>
       ) : error && properties.length === 0 ? (
-        // Error State
-        <div className="p-12 text-center bg-white rounded-3xl border border-rose-200/80 shadow-2xs space-y-4">
-          <div className="w-16 h-16 rounded-3xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto shadow-2xs">
-            <AlertCircle size={32} />
+        <div className="p-10 text-center bg-white rounded-2xl border border-rose-200/80 space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto">
+            <AlertCircle size={24} />
           </div>
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-[#17251D]">Failed to load properties</h3>
+            <h3 className="text-sm font-bold text-[#17251D]">
+              Failed to load properties
+            </h3>
             <p className="text-xs text-rose-700 max-w-md mx-auto">{error}</p>
           </div>
-          <div className="flex items-center justify-center gap-3 pt-2">
-            <button
-              onClick={handleRefresh}
-              className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 transition flex items-center gap-2 cursor-pointer"
-            >
-              <RefreshCw size={15} />
-              <span>Retry Request</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-[#164E35] hover:bg-[#103A27] text-white text-xs font-bold transition cursor-pointer"
+          >
+            <RefreshCw size={14} />
+            <span>Retry</span>
+          </button>
         </div>
       ) : filteredProperties.length > 0 ? (
         viewMode === "grid" ? (
-          // Grid View
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
             {filteredProperties.map((property) => (
               <PropertyCard
                 key={property._id}
                 property={property}
+                isActiveWorkspace={
+                  String(activePropertyId) === String(property._id)
+                }
+                onOpenStructure={handleOpenStructure}
                 onViewDetails={handleOpenDetailModal}
                 onViewDashboard={handleOpenDashboardModal}
                 onEdit={handleOpenEditModal}
@@ -516,39 +660,67 @@ export const PropertiesPage: React.FC = () => {
             ))}
           </div>
         ) : (
-          // Table View
-          <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-2xs overflow-hidden">
-            <div className="overflow-x-auto custom-scrollbar">
+          <div
+            ref={tableMenuContainerRef}
+            className="bg-white rounded-2xl border border-[#DCE5DF] shadow-[0_1px_2px_rgba(23,37,29,0.03)]"
+          >
+            <div className="overflow-x-auto lg:overflow-visible custom-scrollbar">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#F5F1E8] border-b border-[#D9DED7] text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                    <th className="py-3.5 px-4">Property</th>
-                    <th className="py-3.5 px-4">Type</th>
-                    <th className="py-3.5 px-4">Capacity</th>
-                    <th className="py-3.5 px-4">Location</th>
-                    <th className="py-3.5 px-4">Contact</th>
-                    <th className="py-3.5 px-4">Photos</th>
-                    <th className="py-3.5 px-4">Status</th>
-                    <th className="py-3.5 px-4 text-right">Actions</th>
+                  <tr className="bg-[#F4F7F5] border-b border-[#DCE5DF] text-[10.5px] font-bold text-[#5C6B62] uppercase tracking-wider">
+                    <th className="py-3 px-4 rounded-tl-2xl">Property</th>
+                    <th className="py-3 px-4">Type</th>
+                    <th className="py-3 px-4">Beds &amp; Occupancy</th>
+                    <th className="py-3 px-4">Location</th>
+                    <th className="py-3 px-4">Contact</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right rounded-tr-2xl">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D9DED7] font-sans">
-                  {filteredProperties.map((property) => {
+                <tbody className="divide-y divide-[#EDF1EE] font-sans">
+                  {filteredProperties.map((property, index) => {
                     const coverPhoto =
                       property.photos && property.photos.length > 0
                         ? property.photos[0]
                         : null;
                     const isActive = property.status === "ACTIVE";
+                    const isActiveWorkspace =
+                      String(activePropertyId) === String(property._id);
+                    const propertyCode = getPropertyCode(property);
+                    const roomsCount =
+                      property.totalRooms ?? property.roomsCount ?? 0;
+                    const totalBedsCount =
+                      property.totalBeds ?? property.bedsCount ?? 0;
+                    const occupiedBedsCount = property.occupiedBeds ?? 0;
+                    const occupancyPct =
+                      totalBedsCount > 0
+                        ? Math.min(
+                            100,
+                            Math.round(
+                              (occupiedBedsCount / totalBedsCount) * 100,
+                            ),
+                          )
+                        : 0;
+                    const isMenuOpen = openTableMenuId === property._id;
+                    const openUpward =
+                      filteredProperties.length > 1 &&
+                      index >= filteredProperties.length - 1;
 
                     return (
                       <tr
                         key={property._id}
-                        className="hover:bg-[#F5F1E8]/60 transition-colors group"
+                        className={`transition-colors ${
+                          isActiveWorkspace
+                            ? "bg-[#F4FAF9] border-l-4 border-l-[#0F766E] shadow-[inset_0_0_0_1px_rgba(15,118,110,0.22)]"
+                            : "hover:bg-[#F8FAF8]"
+                        }`}
                       >
-                        {/* Property Name & Thumbnail */}
+                        {/* Property Name & Code */}
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-slate-100 overflow-hidden shrink-0 border border-[#D9DED7]">
+                            <div className="w-9 h-9 rounded-lg bg-[#F4F7F5] overflow-hidden shrink-0 border border-[#DCE5DF]">
                               {coverPhoto ? (
                                 <img
                                   src={coverPhoto}
@@ -556,21 +728,36 @@ export const PropertiesPage: React.FC = () => {
                                   className="w-full h-full object-cover"
                                 />
                               ) : (
-                                <div className="w-full h-full flex items-center justify-center text-[#28513D] bg-[#F5F1E8]">
-                                  <Building2 size={16} />
+                                <div className="w-full h-full flex items-center justify-center text-[#28513D]">
+                                  <Building2 size={15} />
                                 </div>
                               )}
                             </div>
-                            <div>
-                              <p
-                                onClick={() => handleOpenDetailModal(property)}
-                                className="font-bold text-[#17251D] group-hover:text-[#28513D] transition-colors cursor-pointer truncate max-w-xs"
-                              >
-                                {property.name}
-                              </p>
-                              <span className="text-[10px] text-slate-400 font-mono">
-                                ID: {property._id}
-                              </span>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenDetailModal(property)}
+                                  className="font-bold text-[#17251D] hover:text-[#164E35] transition-colors cursor-pointer truncate max-w-[200px] text-left"
+                                >
+                                  {property.name}
+                                </button>
+                                {isActiveWorkspace && (
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#0F766E] text-white text-[9.5px] font-bold border border-[#0B5B55]">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#99E0D6]" />
+                                    Active PG
+                                  </span>
+                                )}
+                              </div>
+                              {propertyCode ? (
+                                <span className="text-[10.5px] text-[#5C6B62] font-mono font-semibold">
+                                  {propertyCode}
+                                </span>
+                              ) : (
+                                <span className="text-[10px] text-[#8A968F]">
+                                  No code
+                                </span>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -578,99 +765,197 @@ export const PropertiesPage: React.FC = () => {
                         {/* PG Type */}
                         <td className="py-3 px-4">
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${property.pgType === "BOYS"
-                                ? "bg-blue-50 text-blue-700 border-blue-200"
-                                : property.pgType === "GIRLS"
-                                  ? "bg-pink-50 text-pink-700 border-pink-200"
-                                  : "bg-[#F0D8C0]/50 text-[#28513D] border-[#D9DED7]"
-                              }`}
+                            className={`px-2 py-0.5 rounded-md text-[10.5px] font-bold border ${
+                              PG_TYPE_TABLE_BADGE[property.pgType] ||
+                              "bg-[#F8FAF8] text-[#4C5C53] border-[#DCE5DF]"
+                            }`}
                           >
-                            {property.pgType}
+                            {PG_TYPE_TABLE_LABEL[property.pgType] ||
+                              property.pgType}
                           </span>
                         </td>
 
-                        {/* Capacity */}
-                        <td className="py-3 px-4">
-                          <div className="flex flex-col gap-0.5 text-[11px]">
-                            <span className="font-bold text-[#17251D]">
-                              {property.totalRooms ?? property.roomsCount ?? 0} Rms • {property.totalBeds ?? property.bedsCount ?? 0} Beds
-                            </span>
-                            <span className="text-[10px] text-slate-400">
-                              {property.totalBuildings ?? property.buildingsCount ?? 0} Bld • {property.totalFloors ?? property.floorsCount ?? 0} Flr
+                        {/* Beds & Occupancy */}
+                        <td className="py-3 px-4 min-w-[155px]">
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between gap-2 text-[11px]">
+                              <span className="font-bold text-[#17251D] tabular-nums">
+                                {occupiedBedsCount}/{totalBedsCount} beds
+                              </span>
+                              <span className="text-[10px] font-semibold text-[#28513D] tabular-nums">
+                                {occupancyPct}%
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full rounded-full bg-[#E3EAE5] overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-[#28513D]"
+                                style={{ width: `${occupancyPct}%` }}
+                              />
+                            </div>
+                            <span className="text-[10px] text-[#6B7A71] tabular-nums block">
+                              {roomsCount} {roomsCount === 1 ? "room" : "rooms"}
                             </span>
                           </div>
                         </td>
 
                         {/* Location */}
-                        <td className="py-3 px-4 text-slate-600">
-                          <span className="truncate block max-w-xs">
-                            {[property.address?.city, property.address?.state].filter(Boolean).join(", ")}
+                        <td className="py-3 px-4 text-[#5C6B62]">
+                          <span className="truncate block max-w-[180px]">
+                            {[property.address?.city, property.address?.state]
+                              .filter(Boolean)
+                              .join(", ") || "—"}
                           </span>
                         </td>
 
                         {/* Contact */}
-                        <td className="py-3 px-4 text-slate-600">
-                          <span>{formatPhoneDisplay(property.contact?.phone) || "—"}</span>
-                        </td>
-
-                        {/* Photo Count */}
-                        <td className="py-3 px-4">
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 bg-[#F5F1E8] border border-[#D9DED7] px-2 py-0.5 rounded-md">
-                            <ImageIcon size={12} className="text-[#28513D]" />
-                            {property.photos?.length || 0}
-                          </span>
+                        <td className="py-3 px-4 text-[#5C6B62] whitespace-nowrap">
+                          {formatPhoneDisplay(property.contact?.phone) || "—"}
                         </td>
 
                         {/* Status */}
                         <td className="py-3 px-4">
                           <button
+                            type="button"
                             onClick={() => handleToggleStatus(property)}
                             disabled={togglingStatusId === property._id}
-                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border inline-flex items-center gap-1 cursor-pointer transition ${isActive
-                                ? "bg-[#EEF4F1] text-[#28513D] border-[#C5DCCE] hover:bg-[#E2EDE8]"
-                                : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
-                              }`}
+                            className={`px-2 py-0.5 rounded-md text-[10.5px] font-bold border inline-flex items-center gap-1 cursor-pointer transition ${
+                              isActive
+                                ? "bg-[#EEF5F0] text-[#1E6042] border-[#CBEAD6] hover:bg-[#E2EFE7]"
+                                : "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
+                            }`}
                             title="Click to toggle status"
                           >
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full ${isActive ? "bg-[#28513D]" : "bg-slate-400"
-                                }`}
-                            />
-                            {property.status}
+                            {isActive ? "Active" : "Inactive"}
                           </button>
                         </td>
 
                         {/* Actions */}
-                        <td className="py-3 px-4 text-right">
-                          <div className="flex items-center justify-end gap-1.5">
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
-                              onClick={() => handleOpenDashboardModal(property)}
-                              className="p-1.5 rounded-lg text-slate-500 hover:text-[#28513D] hover:bg-[#F5F1E8] transition cursor-pointer"
-                              title="View Property Analytics"
+                              type="button"
+                              onClick={() => handleOpenStructure(property)}
+                              className="h-8 px-2.5 rounded-lg bg-[#164E35] hover:bg-[#103A27] text-white text-[11px] font-bold inline-flex items-center gap-1 transition cursor-pointer"
                             >
-                              <BarChart3 size={15} />
+                              <Layers size={13} />
+                              <span>Setup &amp; Structure</span>
                             </button>
-                            <button
-                              onClick={() => handleOpenDetailModal(property)}
-                              className="p-1.5 rounded-lg text-slate-500 hover:text-[#17251D] hover:bg-[#F5F1E8] transition cursor-pointer"
-                              title="View Details"
-                            >
-                              <Eye size={15} />
-                            </button>
-                            <button
-                              onClick={() => handleOpenEditModal(property)}
-                              className="p-1.5 rounded-lg text-slate-500 hover:text-[#17251D] hover:bg-[#F5F1E8] transition cursor-pointer"
-                              title="Edit Property & Photos"
-                            >
-                              <Edit size={15} />
-                            </button>
-                            <button
-                              onClick={() => handleOpenDeleteModal(property)}
-                              className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                              title="Delete Property"
-                            >
-                              <Trash2 size={15} />
-                            </button>
+
+                            <div className="relative">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setOpenTableMenuId(
+                                    isMenuOpen ? null : property._id,
+                                  )
+                                }
+                                aria-haspopup="menu"
+                                aria-expanded={isMenuOpen}
+                                aria-label={`More actions for ${property.name}`}
+                                className={`w-8 h-8 rounded-lg flex items-center justify-center border transition cursor-pointer ${
+                                  isMenuOpen
+                                    ? "bg-[#EEF5F0] border-[#CFE1D6] text-[#164E35]"
+                                    : "border-[#DCE5DF] text-[#6B7A71] hover:text-[#17251D] hover:bg-[#F2F6F3]"
+                                }`}
+                              >
+                                <MoreVertical size={14} />
+                              </button>
+
+                              {isMenuOpen && (
+                                <div
+                                  role="menu"
+                                  className={`absolute right-0 z-30 w-44 rounded-xl bg-white border border-[#DCE5DF] shadow-lg shadow-[#17251D]/10 py-1 text-xs text-left ${
+                                    openUpward ? "bottom-9" : "top-9"
+                                  }`}
+                                >
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenTableMenuId(null);
+                                      handleOpenDashboardModal(property);
+                                    }}
+                                    className="w-full px-3 py-2 flex items-center gap-2 text-[#17251D] hover:bg-[#F4F7F5] transition cursor-pointer font-medium"
+                                  >
+                                    <BarChart3
+                                      size={14}
+                                      className="text-[#28513D]"
+                                    />
+                                    <span>Dashboard</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenTableMenuId(null);
+                                      handleOpenDetailModal(property);
+                                    }}
+                                    className="w-full px-3 py-2 flex items-center gap-2 text-[#17251D] hover:bg-[#F4F7F5] transition cursor-pointer font-medium"
+                                  >
+                                    <Eye
+                                      size={14}
+                                      className="text-[#5C6B62]"
+                                    />
+                                    <span>View Details</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenTableMenuId(null);
+                                      handleOpenEditModal(property);
+                                    }}
+                                    className="w-full px-3 py-2 flex items-center gap-2 text-[#17251D] hover:bg-[#F4F7F5] transition cursor-pointer font-medium"
+                                  >
+                                    <Edit3
+                                      size={14}
+                                      className="text-[#5C6B62]"
+                                    />
+                                    <span>Edit Property</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    disabled={togglingStatusId === property._id}
+                                    onClick={() => {
+                                      setOpenTableMenuId(null);
+                                      handleToggleStatus(property);
+                                    }}
+                                    className="w-full px-3 py-2 flex items-center gap-2 text-[#17251D] hover:bg-[#F4F7F5] disabled:opacity-50 transition cursor-pointer font-medium"
+                                  >
+                                    <Power
+                                      size={14}
+                                      className={
+                                        isActive
+                                          ? "text-amber-600"
+                                          : "text-[#164E35]"
+                                      }
+                                    />
+                                    <span>
+                                      {isActive ? "Deactivate" : "Activate"}
+                                    </span>
+                                  </button>
+
+                                  <div className="my-1 border-t border-[#EDF1EE]" />
+
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenTableMenuId(null);
+                                      handleOpenDeleteModal(property);
+                                    }}
+                                    className="w-full px-3 py-2 flex items-center gap-2 text-rose-600 hover:bg-rose-50 transition cursor-pointer font-medium"
+                                  >
+                                    <Trash2 size={14} />
+                                    <span>Delete Property</span>
+                                  </button>
+                                </div>
+                              )}
+                            </div>
                           </div>
                         </td>
                       </tr>
@@ -682,36 +967,39 @@ export const PropertiesPage: React.FC = () => {
           </div>
         )
       ) : (
-        // Empty State
-        <div className="p-12 text-center bg-white rounded-3xl border border-[#D9DED7] shadow-2xs space-y-4">
-          <div className="w-16 h-16 rounded-3xl bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] flex items-center justify-center mx-auto shadow-2xs">
-            <Building2 size={32} />
+        <div className="p-10 text-center bg-white rounded-2xl border border-[#DCE5DF] space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#EEF5F0] text-[#1E6042] flex items-center justify-center mx-auto">
+            <Building2 size={24} />
           </div>
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-[#17251D]">
-              {searchQuery ? "No matching properties found" : "No PG Properties Added Yet"}
+            <h3 className="text-sm font-bold text-[#17251D]">
+              {hasActiveFilters
+                ? "No matching properties"
+                : "No PG properties added yet"}
             </h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto">
-              {searchQuery
-                ? `No properties matched "${searchQuery}". Try adjusting your search query or clear active filters.`
-                : "Create your first PG property to begin managing room allocations, uploading photo galleries, and tracking resident occupancy."}
+            <p className="text-xs text-[#5C6B62] max-w-sm mx-auto">
+              {hasActiveFilters
+                ? "Try clearing your search or selected filters."
+                : "Create your first PG property to start organizing buildings, rooms, and beds."}
             </p>
           </div>
 
-          <div className="flex items-center justify-center gap-3 pt-2">
-            {searchQuery ? (
+          <div className="flex items-center justify-center gap-2.5 pt-1">
+            {hasActiveFilters ? (
               <button
-                onClick={() => dispatch(setSearchQuery(""))}
-                className="px-4 py-2 rounded-xl border border-[#D9DED7] text-slate-700 text-xs font-semibold hover:bg-[#F5F1E8]/50 transition cursor-pointer"
+                type="button"
+                onClick={handleResetFilters}
+                className="h-9 px-4 rounded-xl border border-[#DCE5DF] text-[#17251D] text-xs font-semibold hover:bg-[#F4F7F5] transition cursor-pointer"
               >
-                Clear Search
+                Clear Filters
               </button>
             ) : (
               <button
+                type="button"
                 onClick={handleOpenCreateModal}
-                className="px-5 py-2.5 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 transition flex items-center gap-2 cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-[#164E35] hover:bg-[#103A27] text-white text-xs font-bold transition cursor-pointer"
               >
-                <Plus size={15} />
+                <Plus size={14} />
                 <span>Add First Property</span>
               </button>
             )}
@@ -727,14 +1015,11 @@ export const PropertiesPage: React.FC = () => {
         isSubmitting={isSubmitting}
       />
 
-
       <PropertyDashboardModal
         isOpen={isDashboardModalOpen}
         property={activeProperty}
         onClose={() => setIsDashboardModalOpen(false)}
       />
-
-
 
       <DeletePropertyModal
         isOpen={isDeleteModalOpen}

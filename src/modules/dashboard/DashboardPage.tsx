@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useCallback, useRef } from "react";
+import React, { useEffect, useMemo, useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Building2,
@@ -75,7 +75,7 @@ const MetricSkeleton: React.FC<{
   if (isLoading) {
     return (
       <span
-        className={`inline-block ${width} ${height} bg-slate-200/80 rounded-md animate-pulse align-middle shrink-0 ${center ? "mx-auto" : ""
+        className={`inline-block ${width} ${height} bg-[#F0F2EF] rounded-md animate-pulse align-middle shrink-0 ${center ? "mx-auto" : ""
           }`}
         aria-hidden="true"
       />
@@ -110,6 +110,20 @@ export const DashboardPage: React.FC = () => {
 
   const { activePropertyId: globalActivePropertyId, setActivePropertyId: setGlobalActivePropertyId } =
     useActiveProperty();
+
+  // Delay branded center loader slightly so ultra-fast responses never flash a modal
+  const isInitialLoading = isLoading && !isInitialLoadDone && !errorMessage;
+  const [loaderDelayElapsed, setLoaderDelayElapsed] = useState(false);
+
+  useEffect(() => {
+    if (!isInitialLoading) return;
+    const timer = window.setTimeout(() => {
+      setLoaderDelayElapsed(true);
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [isInitialLoading]);
+
+  const showBrandedOverlay = isInitialLoading && loaderDelayElapsed;
 
   // Sync global top-navbar PG selection into dashboard analytics slice
   useEffect(() => {
@@ -392,107 +406,153 @@ export const DashboardPage: React.FC = () => {
 
   // =========================================================================
   // EXPERIENCE 1: Initial Dashboard Loading Screen
-  // - High-fidelity layout skeleton screen (Hero, 4 Quick-Action cards, 2 Analytics charts)
-  // - Central floating frosted-glass loader card with precision branded spinner
-  // - Clean typography & smooth indeterminate progress line
-  // - Zero jarring blank white boxes or blurry smudges
+  // - Full layout skeleton behind the overlay (zero duplicate spinners)
+  // - Single centered branded Residoz loader card (delayed 120ms to avoid flash)
+  // - Consistent Residoz palette: #164E35, #F5F1E8, #F0F2EF, #DCE5DF
   // =========================================================================
-  if (isLoading && !isInitialLoadDone && !errorMessage) {
+  if (isInitialLoading) {
     return (
       <div
-        className="w-full space-y-4 sm:space-y-5 relative select-none animate-in fade-in duration-150"
+        className="max-w-7xl mx-auto w-full space-y-4 relative select-none"
         aria-busy="true"
         aria-label="Loading dashboard"
       >
-        {/* Floating Center Glass Loader Card */}
-        <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none p-4">
-          <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-[#E5EAE5] shadow-[0_16px_40px_rgba(36,84,63,0.12)] p-6 sm:p-7 flex flex-col items-center text-center pointer-events-auto max-w-xs w-full select-none animate-in fade-in zoom-in-95 duration-200">
-            <PageLoader
-              size="md"
-              minHeight="min-h-0"
-              message="Loading Dashboard"
-              subMessage="Syncing properties, occupancy & invoices..."
-            />
+        {/* Single Centered Branded Loader Card */}
+        {showBrandedOverlay && (
+          <div className="fixed inset-0 z-40 flex items-center justify-center p-4 pointer-events-none">
+            <div className="bg-white rounded-2xl border border-[#DCE5DF] shadow-[0_16px_44px_rgba(22,78,53,0.14)] px-7 py-7 flex flex-col items-center justify-center text-center pointer-events-auto w-full max-w-[320px] h-fit select-none animate-in fade-in zoom-in-95 duration-200">
+              <PageLoader
+                size="md"
+                minHeight="min-h-0"
+                className="!p-0"
+                message="Loading Dashboard"
+                subMessage="Syncing properties, occupancy & invoices..."
+              />
+            </div>
           </div>
-        </div>
+        )}
 
         {/* 1. Hero Banner Skeleton */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#19382A]/90 via-[#24543F]/90 to-[#28513D]/90 rounded-2xl border border-[#19382A]/40 p-5 sm:p-6 min-h-[165px] flex flex-col lg:flex-row lg:items-center justify-between gap-5 opacity-85">
+        <div className="relative overflow-hidden bg-[#164E35]/90 rounded-2xl border border-[#164E35]/40 p-5 sm:p-6 min-h-[165px] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="max-w-xl space-y-3">
-            <div className="w-28 h-6 bg-white/15 rounded-full animate-pulse border border-white/15" />
-            <div className="w-64 h-8 bg-white/20 rounded-xl animate-pulse" />
-            <div className="w-80 max-w-full h-4 bg-white/15 rounded-lg animate-pulse" />
-            <div className="w-32 h-8 bg-white/25 rounded-full animate-pulse mt-2" />
+            <div className="w-32 h-6 bg-[#F5F1E8]/20 rounded-full animate-pulse" />
+            <div className="w-64 max-w-full h-8 bg-[#F5F1E8]/25 rounded-xl animate-pulse" />
+            <div className="w-80 max-w-full h-4 bg-[#F5F1E8]/15 rounded-lg animate-pulse" />
+            <div className="w-32 h-8 bg-[#F5F1E8]/25 rounded-full animate-pulse mt-2" />
           </div>
           <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5 shrink-0">
-            <div className="w-full sm:w-44 lg:w-48 xl:w-52 h-9 bg-white/20 rounded-full animate-pulse border border-white/20" />
-            <div className="w-full sm:w-44 lg:w-48 xl:w-52 h-9 bg-white/20 rounded-full animate-pulse border border-white/20" />
-            <div className="w-full sm:w-44 lg:w-48 xl:w-52 h-9 bg-white/20 rounded-full animate-pulse border border-white/20" />
+            <div className="w-full sm:w-44 lg:w-48 xl:w-52 h-9 bg-[#F5F1E8]/20 rounded-full animate-pulse" />
           </div>
         </div>
 
-        {/* 2. 4 Quick-Action Cards Skeleton */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 opacity-75">
-          {[
-            { border: "border-[#E5EFE7]", bg: "bg-white" },
-            { border: "border-[#FDEBD8]", bg: "bg-white" },
-            { border: "border-[#FCE2E5]", bg: "bg-white" },
-            { border: "border-[#E1EFFF]", bg: "bg-white" },
-          ].map((theme, i) => (
+        {/* 2. 4 Quick-Action KPI Cards Skeleton */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+          {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className={`h-[78px] ${theme.bg} rounded-2xl border ${theme.border} p-3.5 flex items-center justify-between shadow-2xs`}
+              className="h-[78px] bg-white rounded-2xl border border-[#DCE5DF] p-3.5 flex items-center justify-between shadow-[0_1px_2px_rgba(23,37,29,0.03)]"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-slate-100 animate-pulse shrink-0" />
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-full bg-[#F0F2EF] animate-pulse shrink-0" />
                 <div className="space-y-1.5">
-                  <div className="w-20 h-3 bg-slate-100 rounded animate-pulse" />
+                  <div className="w-20 h-3 bg-[#F0F2EF] rounded animate-pulse" />
                   <div className="flex items-center gap-2">
-                    <div className="w-10 h-5 bg-slate-100 rounded animate-pulse" />
-                    <div className="w-16 h-4 bg-slate-100 rounded-full animate-pulse" />
+                    <div className="w-10 h-5 bg-[#F0F2EF] rounded animate-pulse" />
+                    <div className="w-16 h-4 bg-[#F5F1E8] rounded-full animate-pulse" />
                   </div>
                 </div>
               </div>
-              <div className="w-12 h-10 bg-slate-50 rounded-lg animate-pulse" />
+              <div className="w-11 h-9 bg-[#F0F2EF] rounded-lg animate-pulse shrink-0" />
             </div>
           ))}
         </div>
 
-        {/* 3. Primary Core Analytics Section Skeleton */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5 items-stretch opacity-70">
-          <div className="h-72 bg-white rounded-2xl border border-[#E5EAE5] p-6 flex flex-col justify-between shadow-2xs">
+        {/* 3. Primary Analytics Section Skeleton (calm donut & bar silhouettes — NO spinner) */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5 items-stretch">
+          <div className="h-72 bg-white rounded-2xl border border-[#DCE5DF] p-5 flex flex-col justify-between shadow-[0_1px_2px_rgba(23,37,29,0.03)]">
             <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <div className="w-32 h-4 bg-slate-100 rounded animate-pulse" />
-                <div className="w-48 h-3 bg-slate-100 rounded animate-pulse" />
+              <div className="space-y-1.5">
+                <div className="w-36 h-4 bg-[#F0F2EF] rounded animate-pulse" />
+                <div className="w-48 h-3 bg-[#F0F2EF] rounded animate-pulse" />
               </div>
-              <div className="w-20 h-6 bg-slate-100 rounded-full animate-pulse" />
+              <div className="w-20 h-5 bg-[#F5F1E8] rounded-full animate-pulse" />
             </div>
-            <div className="flex items-center justify-center my-4">
-              <div className="w-36 h-36 rounded-full border-8 border-slate-100 border-t-[#24543F]/20 animate-spin flex items-center justify-center">
-                <div className="w-16 h-6 bg-slate-100 rounded animate-pulse" />
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 my-2">
+              <div className="w-32 h-32 rounded-full border-[14px] border-[#F0F2EF] bg-white animate-pulse shrink-0" />
+              <div className="space-y-2.5 w-full max-w-[180px]">
+                <div className="h-3.5 w-full bg-[#F0F2EF] rounded animate-pulse" />
+                <div className="h-3.5 w-5/6 bg-[#F0F2EF] rounded animate-pulse" />
+                <div className="h-3.5 w-4/6 bg-[#F0F2EF] rounded animate-pulse" />
               </div>
             </div>
-            <div className="w-full h-8 bg-slate-50 rounded-xl animate-pulse" />
+            <div className="w-full h-7 bg-[#F5F1E8]/80 rounded-xl animate-pulse" />
           </div>
 
-          <div className="h-72 bg-white rounded-2xl border border-[#E5EAE5] p-6 flex flex-col justify-between shadow-2xs">
+          <div className="h-72 bg-white rounded-2xl border border-[#DCE5DF] p-5 flex flex-col justify-between shadow-[0_1px_2px_rgba(23,37,29,0.03)]">
             <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <div className="w-32 h-4 bg-slate-100 rounded animate-pulse" />
-                <div className="w-48 h-3 bg-slate-100 rounded animate-pulse" />
+              <div className="space-y-1.5">
+                <div className="w-36 h-4 bg-[#F0F2EF] rounded animate-pulse" />
+                <div className="w-48 h-3 bg-[#F0F2EF] rounded animate-pulse" />
               </div>
-              <div className="w-20 h-6 bg-slate-100 rounded-full animate-pulse" />
+              <div className="w-20 h-5 bg-[#F5F1E8] rounded-full animate-pulse" />
             </div>
-            <div className="grid grid-cols-3 gap-3 my-3">
-              <div className="h-16 bg-slate-50 rounded-xl animate-pulse" />
-              <div className="h-16 bg-slate-50 rounded-xl animate-pulse" />
-              <div className="h-16 bg-slate-50 rounded-xl animate-pulse" />
+            <div className="grid grid-cols-3 gap-3 my-2">
+              <div className="h-16 bg-[#F5F1E8]/80 rounded-xl animate-pulse" />
+              <div className="h-16 bg-[#F0F2EF] rounded-xl animate-pulse" />
+              <div className="h-16 bg-[#F0F2EF] rounded-xl animate-pulse" />
             </div>
-            <div className="space-y-2">
-              <div className="w-full h-3 bg-slate-100 rounded-full animate-pulse" />
-              <div className="w-full h-3 bg-slate-100 rounded-full animate-pulse" />
+            <div className="space-y-2.5">
+              <div className="w-full h-3.5 bg-[#F0F2EF] rounded-full animate-pulse" />
+              <div className="w-5/6 h-3.5 bg-[#F0F2EF] rounded-full animate-pulse" />
+              <div className="w-full h-8 bg-[#F5F1E8]/70 rounded-xl animate-pulse" />
             </div>
+          </div>
+        </div>
+
+        {/* 4. Secondary Charts Skeleton */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-5 items-stretch">
+          {[0, 1].map((i) => (
+            <div
+              key={i}
+              className="h-64 bg-white rounded-2xl border border-[#DCE5DF] p-5 flex flex-col justify-between shadow-[0_1px_2px_rgba(23,37,29,0.03)]"
+            >
+              <div className="flex items-center justify-between">
+                <div className="space-y-1.5">
+                  <div className="w-40 h-4 bg-[#F0F2EF] rounded animate-pulse" />
+                  <div className="w-52 h-3 bg-[#F0F2EF] rounded animate-pulse" />
+                </div>
+                <div className="w-16 h-5 bg-[#F5F1E8] rounded-full animate-pulse" />
+              </div>
+              <div className="flex-1 my-4 bg-[#F0F2EF]/80 rounded-xl animate-pulse" />
+              <div className="grid grid-cols-4 gap-2">
+                <div className="h-8 bg-[#F5F1E8]/70 rounded-lg animate-pulse" />
+                <div className="h-8 bg-[#F0F2EF] rounded-lg animate-pulse" />
+                <div className="h-8 bg-[#F0F2EF] rounded-lg animate-pulse" />
+                <div className="h-8 bg-[#F0F2EF] rounded-lg animate-pulse" />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* 5. Security Deposits Ledger Skeleton */}
+        <div className="bg-white rounded-2xl border border-[#DCE5DF] p-5 space-y-4 shadow-[0_1px_2px_rgba(23,37,29,0.03)]">
+          <div className="flex items-center justify-between pb-3.5 border-b border-[#DCE5DF]">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#F0F2EF] animate-pulse shrink-0" />
+              <div className="space-y-1.5">
+                <div className="w-40 h-4 bg-[#F0F2EF] rounded animate-pulse" />
+                <div className="w-56 h-3 bg-[#F0F2EF] rounded animate-pulse" />
+              </div>
+            </div>
+            <div className="w-28 h-8 bg-[#F5F1E8] rounded-xl animate-pulse" />
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-16 bg-[#F0F2EF]/80 rounded-xl border border-[#DCE5DF]/60 animate-pulse"
+              />
+            ))}
           </div>
         </div>
       </div>
@@ -502,7 +562,7 @@ export const DashboardPage: React.FC = () => {
   // Initial Load Error State: Gracefully handles failures without infinite spinner
   if (!isInitialLoadDone && errorMessage && !analyticsData) {
     return (
-      <div className="w-full min-h-[calc(100vh-140px)] sm:min-h-[calc(100vh-130px)] flex items-center justify-center bg-white rounded-2xl sm:rounded-3xl border border-[#EDE8DA] p-6 sm:p-8 shadow-[0_1px_3px_rgba(0,0,0,0.02)] animate-in fade-in duration-150">
+      <div className="max-w-7xl mx-auto w-full min-h-[calc(100vh-140px)] sm:min-h-[calc(100vh-130px)] flex items-center justify-center bg-white rounded-2xl border border-[#DCE5DF] p-6 sm:p-8 shadow-[0_1px_2px_rgba(23,37,29,0.03)]">
         <div className="max-w-md w-full text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 mx-auto flex items-center justify-center shadow-2xs">
             <AlertCircle size={24} />
@@ -535,9 +595,9 @@ export const DashboardPage: React.FC = () => {
   // - Preserved Security Deposits Ledger & Compact Operational Triage
   // =========================================================================
   return (
-    <div className="w-full space-y-4 sm:space-y-5 animate-in fade-in duration-200">
+    <div className="max-w-7xl mx-auto w-full space-y-4 animate-in fade-in duration-200">
       {/* 1. Header & Control Bar - Premium Dark Green Hero Section */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#19382A] via-[#24543F] to-[#28513D] rounded-2xl border border-[#19382A] p-5 sm:p-6 shadow-[0_6px_24px_rgba(25,56,42,0.18)] min-h-[165px]">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#19382A] via-[#24543F] to-[#164E35] rounded-2xl border border-[#19382A] p-5 sm:p-6 shadow-[0_6px_24px_rgba(25,56,42,0.16)] min-h-[140px]">
         {/* Subtle localized top progress line indicator during background refresh */}
         {isRefreshing && (
           <div className="absolute top-0 inset-x-0 h-0.5 bg-white/15 overflow-hidden z-20">
@@ -574,21 +634,6 @@ export const DashboardPage: React.FC = () => {
             <p className="text-xs sm:text-[13px] text-emerald-100/85 mt-1.5 font-medium leading-relaxed">
               {contextSubtitle}
             </p>
-
-            {/* View Details Action Button */}
-            <div className="mt-3.5 flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  const target = document.getElementById("analytics-grid");
-                  target?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white hover:bg-[#E8F5ED] text-[#19382A] text-xs font-bold transition-all shadow-sm hover:shadow-md cursor-pointer select-none"
-              >
-                <span>View Details</span>
-                <ArrowRight size={13} />
-              </button>
-            </div>
           </div>
 
           {/* Right Control Toolbar - Month selector, Refresh (PG selected globally in top navbar) */}
@@ -676,7 +721,7 @@ export const DashboardPage: React.FC = () => {
           assetSrc={cardBedImg}
           assetAlt="Vacant Beds"
           isLoading={isRefreshing}
-          onClick={() => navigate("/bed-allocation")}
+          onClick={() => navigate("/rooms-beds?bedStatus=AVAILABLE")}
         />
 
         {/* Card 2: Unallocated Residents (Amber Theme) */}
@@ -689,7 +734,7 @@ export const DashboardPage: React.FC = () => {
           assetSrc={cardResidentsImg}
           assetAlt="Unallocated Residents"
           isLoading={isRefreshing}
-          onClick={() => navigate("/residents?status=PENDING")}
+          onClick={() => navigate("/residents?allocation=UNALLOCATED")}
         />
 
         {/* Card 3: Overdue Invoices (Red Theme) */}
@@ -730,7 +775,7 @@ export const DashboardPage: React.FC = () => {
           maintenanceBeds={metrics.maintenanceBeds}
           occupancyRate={metrics.occupancyRate}
           isLoading={isRefreshing}
-          onNavigate={() => navigate("/bed-allocation")}
+          onNavigate={() => navigate("/rooms-beds")}
         />
 
         {/* Visualization 2: Rent Realization & Segmented Invoice Status Bar */}
@@ -788,69 +833,69 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* 5. Security Deposits Custody Ledger (Strictly Isolated Custody Ledger) */}
-      <div className="bg-white rounded-2xl border border-[#E5EAE5] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-4">
-        <div className="flex items-center justify-between pb-3.5 border-b border-[#E5EAE5]">
+      <div className="bg-white rounded-2xl border border-[#DCE5DF] p-5 shadow-[0_1px_2px_rgba(23,37,29,0.03)] space-y-4">
+        <div className="flex items-center justify-between pb-3.5 border-b border-[#EDF1EE]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#E8F5ED] text-[#24543F] border border-[#CDE5D7] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-              <ShieldCheck size={18} />
+            <div className="w-8 h-8 rounded-lg bg-[#EEF5F0] text-[#164E35] border border-[#D8E7DD] flex items-center justify-center shrink-0">
+              <ShieldCheck size={16} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-[#111827] leading-tight">Security Deposits Ledger</h3>
+                <h3 className="text-sm font-bold text-[#17251D] leading-tight">Security Deposits Ledger</h3>
                 {isRefreshing && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#24543F] animate-ping" title="Updating..." />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#164E35] animate-pulse" title="Updating..." />
                 )}
               </div>
-              <p className="text-[11px] text-slate-500 mt-0.5">Caution deposit custody, liability & refund reconciliation</p>
+              <p className="text-[11px] text-[#5C6B62] mt-0.5">Caution deposit custody, liability & refund reconciliation</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => navigate("/deposits")}
-            className="text-xs font-bold text-[#24543F] hover:text-[#1a3d2e] bg-[#E8F5ED]/60 hover:bg-[#E8F5ED] px-3 py-1.5 rounded-xl border border-[#CDE5D7]/80 flex items-center gap-1.5 cursor-pointer select-none transition-all shadow-2xs"
+            className="text-xs font-bold text-[#164E35] hover:bg-[#EEF5F0] bg-[#F8FAF8] px-3 py-1.5 rounded-xl border border-[#DCE5DF] flex items-center gap-1.5 cursor-pointer select-none transition"
           >
             <span>Deposit Ledger</span>
-            <ArrowRight size={12} className="text-[#24543F]" />
+            <ArrowRight size={12} className="text-[#164E35]" />
           </button>
         </div>
 
         {/* 4 Financial Columns for Deposits */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="p-3 rounded-xl bg-[#F4FAF6] border border-[#D8ECE0]">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+          <div className="p-3 rounded-xl bg-[#F8FAF8] border border-[#DCE5DF]">
+            <span className="text-[10px] font-bold text-[#5C6B62] uppercase tracking-wider block">
               Expected
             </span>
-            <span className="text-base sm:text-lg font-black text-[#111827] mt-1 block">
+            <span className="text-base sm:text-lg font-black text-[#17251D] mt-1 block tabular-nums">
               <MetricSkeleton isLoading={isRefreshing} width="w-14 sm:w-16" height="h-5 sm:h-6" center>
                 {formatINR(metrics.totalExpectedDeposits)}
               </MetricSkeleton>
             </span>
           </div>
-          <div className="p-3 rounded-xl bg-[#E8F5ED] border border-[#C2E2CE]">
-            <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
+          <div className="p-3 rounded-xl bg-[#F2FBF5] border border-[#CBEAD6]">
+            <span className="text-[10px] font-bold text-[#1E6042] uppercase tracking-wider block">
               In Custody
             </span>
-            <span className="text-base sm:text-lg font-black text-emerald-800 mt-1 block">
+            <span className="text-base sm:text-lg font-black text-[#164E35] mt-1 block tabular-nums">
               <MetricSkeleton isLoading={isRefreshing} width="w-14 sm:w-16" height="h-5 sm:h-6" center>
                 {formatINR(metrics.totalCollectedDeposits)}
               </MetricSkeleton>
             </span>
           </div>
-          <div className="p-3 rounded-xl bg-[#FEF8EC] border border-[#FCE6BD]">
+          <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
             <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">
               Pending
             </span>
-            <span className="text-base sm:text-lg font-black text-amber-900 mt-1 block">
+            <span className="text-base sm:text-lg font-black text-amber-900 mt-1 block tabular-nums">
               <MetricSkeleton isLoading={isRefreshing} width="w-14 sm:w-16" height="h-5 sm:h-6" center>
                 {formatINR(metrics.totalPendingDeposits)}
               </MetricSkeleton>
             </span>
           </div>
-          <div className="p-3 rounded-xl bg-purple-50/80 border border-purple-200/80">
+          <div className="p-3 rounded-xl bg-purple-50/70 border border-purple-200">
             <span className="text-[10px] font-bold text-purple-800 uppercase tracking-wider block">
               Refunded
             </span>
-            <span className="text-base sm:text-lg font-black text-purple-900 mt-1 block">
+            <span className="text-base sm:text-lg font-black text-purple-900 mt-1 block tabular-nums">
               <MetricSkeleton isLoading={isRefreshing} width="w-14 sm:w-16" height="h-5 sm:h-6" center>
                 {formatINR(metrics.totalRefundedDeposits)}
               </MetricSkeleton>
@@ -859,14 +904,14 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* Pending Collection Notice */}
-        <div className="p-3 rounded-xl bg-[#F8F9F8] border border-[#E8ECE8] flex items-center justify-between text-xs">
+        <div className="p-3 rounded-xl bg-[#F8FAF8] border border-[#DCE5DF] flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
-            <RotateCcw size={14} className="text-[#24543F] shrink-0" />
-            <span className="text-slate-700 font-medium">
+            <RotateCcw size={14} className="text-[#164E35] shrink-0" />
+            <span className="text-[#5C6B62] font-medium">
               Pending Collections:{" "}
-              <b className="text-[#111827]">
+              <b className="text-[#17251D]">
                 {isRefreshing ? (
-                  <span className="inline-block h-3.5 w-24 bg-slate-200 rounded animate-pulse align-middle" />
+                  <span className="inline-block h-3.5 w-24 bg-[#F0F2EF] rounded animate-pulse align-middle" />
                 ) : (
                   `${metrics.pendingDepositsCount} deposit record(s)`
                 )}
@@ -876,7 +921,7 @@ export const DashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate("/deposits?status=PENDING")}
-            className="text-[#24543F] hover:text-[#1a3d2e] font-bold text-xs hover:underline cursor-pointer flex items-center gap-1 shrink-0 ml-2"
+            className="text-[#164E35] hover:underline font-bold text-xs cursor-pointer flex items-center gap-1 shrink-0 ml-2"
           >
             <span>Reconcile</span>
             <ArrowRight size={11} />

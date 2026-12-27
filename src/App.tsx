@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import LoginPage from './modules/auth/pages/LoginPage'
 import DashboardPage from './modules/dashboard/DashboardPage'
 import SuperAdminPage from './modules/superAdmin/pages/SuperAdminPage'
@@ -10,7 +10,6 @@ import PropertyDetailPage from './modules/properties/pages/PropertyDetailPage'
 import EditPropertyPage from './modules/properties/pages/EditPropertyPage'
 import BuildingsFloorsPage from './modules/buildingsFloors/pages/BuildingsFloorsPage'
 import RoomsBedsPage from './modules/roomsBeds/pages/RoomsBedsPage'
-import BedAllocationPage from './modules/bedAllocation/pages/BedAllocationPage'
 import RoomBedHistoryPage from './modules/history/pages/RoomBedHistoryPage'
 import RentManagementPage from './modules/rents/pages/RentManagementPage'
 import SecurityDepositsPage from './modules/deposits/pages/SecurityDepositsPage'
@@ -67,6 +66,19 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles 
   }
 
   return <>{children}</>;
+};
+
+const BedAllocationRedirect: React.FC = () => {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  const userId = params.get("userId");
+  const next = new URLSearchParams();
+  if (userId) next.set("assignUserId", userId);
+  if (params.get("propertyId")) next.set("propertyId", params.get("propertyId")!);
+  if (params.get("search")) next.set("search", params.get("search")!);
+  if (params.get("tab") === "occupied") next.set("bedStatus", "OCCUPIED");
+  const qs = next.toString();
+  return <Navigate to={qs ? `/rooms-beds?${qs}` : "/rooms-beds"} replace />;
 };
 
 function App() {
@@ -153,7 +165,7 @@ function App() {
         <Route path="/properties/:propertyId/edit" element={<EditPropertyPage />} />
         <Route path="/buildings-floors" element={<BuildingsFloorsPage />} />
         <Route path="/rooms-beds" element={<RoomsBedsPage />} />
-        <Route path="/bed-allocation" element={<BedAllocationPage />} />
+        <Route path="/bed-allocation" element={<BedAllocationRedirect />} />
         <Route path="/room-bed-history" element={<RoomBedHistoryPage />} />
         <Route path="/rents" element={<RentManagementPage />} />
         <Route path="/deposits" element={<SecurityDepositsPage />} />

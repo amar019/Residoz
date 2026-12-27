@@ -4,7 +4,6 @@ import {
   LayoutGrid,
   Users,
   CreditCard,
-  UserCheck,
   Settings,
   LogOut,
   Loader2,
@@ -81,17 +80,10 @@ const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
     title: "OPERATIONS",
     items: [
       { id: "residents", label: "Resident Directory", icon: Users, path: "/residents" },
-      { id: "allocations", label: "Assign Bed", icon: UserCheck, path: "/bed-allocation" },
-      { id: "announcements", label: "Notice Board", icon: Megaphone, path: "/announcements" },
-
-
       { id: "properties", label: "Properties", icon: Building2, path: "/properties" },
-
       { id: "buildings-floors", label: "Buildings & Floors", icon: Layers, path: "/buildings-floors" },
       { id: "rooms-beds", label: "Rooms & Beds", icon: DoorOpen, path: "/rooms-beds" },
-      { id: "enquiries", label: "Enquiries & Complaints", icon: MessageSquare, path: "/enquiries" },
       { id: "history", label: "Room & Bed History", icon: History, path: "/room-bed-history" },
-
     ],
   },
   {
@@ -101,6 +93,14 @@ const DEFAULT_NAV_GROUPS: NavGroupConfig[] = [
       { id: "billing", label: "Rent & Collections", icon: CreditCard, path: "/rents" },
       { id: "deposits", label: "Security Deposits", icon: ShieldCheck, path: "/deposits" },
       { id: "subscription", label: "Subscription & Billing", icon: CreditCard, path: "/subscription" },
+    ],
+  },
+  {
+    id: "broadcast",
+    title: "BROADCAST",
+    items: [
+      { id: "announcements", label: "Notice Board", icon: Megaphone, path: "/announcements" },
+      { id: "enquiries", label: "Enquiries & Complaints", icon: MessageSquare, path: "/enquiries" },
     ],
   },
 
@@ -128,7 +128,6 @@ const ROUTE_CONFIG: Record<string, { id: string; label: string }> = {
   "/properties": { id: "properties", label: "Properties" },
   "/buildings-floors": { id: "buildings-floors", label: "Buildings & Floors" },
   "/rooms-beds": { id: "rooms-beds", label: "Rooms & Beds" },
-  "/bed-allocation": { id: "allocations", label: "Assign Resident" },
   "/room-bed-history": { id: "history", label: "Room & Bed History" },
   "/rents": { id: "billing", label: "Rent & Collections" },
   "/deposits": { id: "deposits", label: "Security Deposits" },

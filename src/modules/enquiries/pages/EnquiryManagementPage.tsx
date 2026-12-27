@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { AlertCircle } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import {
@@ -24,6 +24,7 @@ import {
 } from "../../../lib/sweetalert";
 
 import EnquiryHeader from "../components/EnquiryHeader";
+import EnquirySummaryCards from "../components/EnquirySummaryCards";
 import EnquiryFilterBar from "../components/EnquiryFilterBar";
 import EnquiryCardGrid from "../components/EnquiryCardGrid";
 import EnquiryTable from "../components/EnquiryTable";
@@ -34,7 +35,6 @@ import EnquiryChangeStatusModal from "../components/EnquiryChangeStatusModal";
 export const EnquiryManagementPage: React.FC = () => {
   const dispatch = useAppDispatch();
 
-  // Redux enquiry state
   const {
     enquiries,
     summary,
@@ -46,7 +46,10 @@ export const EnquiryManagementPage: React.FC = () => {
     error,
   } = useAppSelector((state) => state.enquiry);
 
-  const { activePropertyId: globalActivePropertyId } = useActiveProperty();
+  const {
+    activePropertyId: globalActivePropertyId,
+    isAllProperties,
+  } = useActiveProperty();
 
   // Sync global top-navbar PG switcher into enquiries filter
   useEffect(() => {
@@ -56,11 +59,12 @@ export const EnquiryManagementPage: React.FC = () => {
     }
   }, [globalActivePropertyId, filters.propertyId, dispatch]);
 
-  // View mode toggle: default is "cards" (Individual Compact Cards view), persisted in sessionStorage
+  // View mode toggle: default "cards", persisted in sessionStorage
   const [viewMode, setViewMode] = useState<"cards" | "list">(() => {
     return (
-      (sessionStorage.getItem("residoz_enquiry_view_mode") as "cards" | "list") ||
-      "cards"
+      (sessionStorage.getItem("residoz_enquiry_view_mode") as
+        | "cards"
+        | "list") || "cards"
     );
   });
 
@@ -69,22 +73,21 @@ export const EnquiryManagementPage: React.FC = () => {
     sessionStorage.setItem("residoz_enquiry_view_mode", mode);
   };
 
-  // Details Modal state (keeps admin on Enquiry Management page)
-  const [selectedEnquiryId, setSelectedEnquiryId] = useState<string | null>(null);
+  // Details & Status modals
+  const [selectedEnquiryId, setSelectedEnquiryId] = useState<string | null>(
+    null,
+  );
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [statusModalEnquiry, setStatusModalEnquiry] = useState<Enquiry | null>(
+    null,
+  );
 
-  // Separate Change Status Modal state
-  const [statusModalEnquiry, setStatusModalEnquiry] = useState<Enquiry | null>(null);
-
-  // Properties list for dropdown filter
+  // Properties catalog for safe property name lookup (never show raw ObjectIds)
   const [properties, setProperties] = useState<Property[]>([]);
-  const [isPropertiesLoading, setIsPropertiesLoading] = useState(false);
 
-  // 1. Fetch properties catalog once on mount
   useEffect(() => {
     let isMounted = true;
     const loadProperties = async () => {
-      setIsPropertiesLoading(true);
       try {
         const res = await getPropertiesAPI();
         if (isMounted && res.success && Array.isArray(res.data)) {
@@ -92,8 +95,6 @@ export const EnquiryManagementPage: React.FC = () => {
         }
       } catch (err) {
         console.warn("Could not load properties catalog:", err);
-      } finally {
-        if (isMounted) setIsPropertiesLoading(false);
       }
     };
 
@@ -103,7 +104,17 @@ export const EnquiryManagementPage: React.FC = () => {
     };
   }, []);
 
-  // 2. Fetch enquiries list whenever filters or pagination change (skipping if valid cache exists)
+  const propertyNameMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const p of properties) {
+      if (p._id && p.name) {
+        map.set(String(p._id), p.name);
+      }
+    }
+    return map;
+  }, [properties]);
+
+  // Build query params for backend request
   const buildEnquiryQueryParams = useCallback(
     () => ({
       propertyId:
@@ -134,20 +145,10 @@ export const EnquiryManagementPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadEnquiries]);
 
-  // Refresh handler
   const handleRefresh = async () => {
     showToastInfo("Refreshing enquiries...");
     const result = await dispatch(
-      fetchEnquiriesThunk({
-        propertyId:
-          filters.propertyId !== "ALL" ? filters.propertyId : undefined,
-        status: filters.status !== "ALL" ? filters.status : undefined,
-        category: filters.category !== "ALL" ? filters.category : undefined,
-        priority: filters.priority !== "ALL" ? filters.priority : undefined,
-        search: filters.search.trim() ? filters.search.trim() : undefined,
-        page: filters.page,
-        limit: filters.limit,
-      }),
+      fetchEnquiriesThunk(buildEnquiryQueryParams()),
     );
 
     if (fetchEnquiriesThunk.fulfilled.match(result)) {
@@ -159,7 +160,6 @@ export const EnquiryManagementPage: React.FC = () => {
     }
   };
 
-  // Open Enquiry Details Modal directly on the current page
   const handleSelectEnquiry = (enquiry: Enquiry) => {
     setSelectedEnquiryId(enquiry._id);
     setIsModalOpen(true);
@@ -170,65 +170,67 @@ export const EnquiryManagementPage: React.FC = () => {
     setSelectedEnquiryId(null);
   };
 
+  // Global PG selection is excluded from local filter checks & reset
   const hasActiveFilters =
-    filters.propertyId !== "ALL" ||
     filters.status !== "ALL" ||
     filters.category !== "ALL" ||
     filters.priority !== "ALL" ||
     filters.search.trim().length > 0;
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto min-h-screen">
-      {/* 1. Page Header */}
+    <div className="max-w-7xl mx-auto space-y-4">
+      {/* 1. Compact Header */}
       <EnquiryHeader
-        totalCount={summary.total}
-        properties={properties}
-        selectedPropertyId={filters.propertyId}
-        onPropertyChange={(pId) => dispatch(setFilterPropertyId(pId))}
         viewMode={viewMode}
         onViewModeChange={handleViewModeChange}
       />
 
-      {/* API / Network Error Alert */}
+      {/* API / Network Error Banner */}
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start gap-3 text-xs">
-          <AlertCircle size={18} className="text-rose-600 shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="font-bold">Error loading enquiries</p>
-            <p className="mt-0.5 text-rose-700">{error}</p>
+        <div className="px-4 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertCircle size={16} className="text-rose-600 shrink-0" />
+            <span className="font-medium truncate">
+              Error loading enquiries: {error}
+            </span>
           </div>
           <button
+            type="button"
             onClick={handleRefresh}
-            className="px-3 py-1 bg-white border border-rose-300 rounded-lg text-rose-800 font-bold hover:bg-rose-100 transition cursor-pointer"
+            className="px-3 py-1 bg-white border border-rose-300 rounded-lg text-rose-800 font-bold hover:bg-rose-100 transition cursor-pointer shrink-0"
           >
             Retry
           </button>
         </div>
       )}
 
-      {/* 2. Search & Filter Bar */}
+      {/* 2. Clickable KPI Summary Strip */}
+      <EnquirySummaryCards
+        summary={summary}
+        selectedStatus={filters.status}
+        onSelectStatus={(st) => dispatch(setFilterStatus(st))}
+        isLoading={isLoading && enquiries.length === 0}
+      />
+
+      {/* 3. Compact Search & Filter Bar */}
       <EnquiryFilterBar
-        properties={properties}
-        isPropertiesLoading={isPropertiesLoading}
-        selectedPropertyId={filters.propertyId}
         selectedStatus={filters.status}
         selectedCategory={filters.category}
         selectedPriority={filters.priority}
         searchQuery={filters.search}
-        onPropertyChange={(pId) => dispatch(setFilterPropertyId(pId))}
         onStatusChange={(st) => dispatch(setFilterStatus(st))}
         onCategoryChange={(cat) => dispatch(setFilterCategory(cat))}
         onPriorityChange={(pri) => dispatch(setFilterPriority(pri))}
         onSearchChange={(q) => dispatch(setFilterSearch(q))}
         onResetFilters={() => dispatch(resetFilters())}
-        totalResults={pagination.total}
-        hidePropertyFilter
       />
 
-      {/* 4. Main View Content: Individual Compact Cards vs List Table */}
+      {/* 4. Main Content: 3-Column Cards Grid or Clean 6-Column Table */}
       {viewMode === "cards" ? (
         <EnquiryCardGrid
           enquiries={enquiries}
+          propertyNameMap={propertyNameMap}
+          showPropertyName={isAllProperties}
           isLoading={isLoading}
           onViewEnquiry={handleSelectEnquiry}
           onOpenChangeStatus={(enquiry) => setStatusModalEnquiry(enquiry)}
@@ -238,6 +240,8 @@ export const EnquiryManagementPage: React.FC = () => {
       ) : (
         <EnquiryTable
           enquiries={enquiries}
+          propertyNameMap={propertyNameMap}
+          showPropertyName={isAllProperties}
           isLoading={isLoading}
           onViewEnquiry={handleSelectEnquiry}
           onOpenChangeStatus={(enquiry) => setStatusModalEnquiry(enquiry)}
@@ -246,7 +250,7 @@ export const EnquiryManagementPage: React.FC = () => {
         />
       )}
 
-      {/* 5. Pagination Bar (consistent across both views) */}
+      {/* 5. Pagination Bar */}
       <EnquiryPaginationBar
         pagination={pagination}
         onPageChange={(page) => dispatch(setPaginationPage(page))}
@@ -254,7 +258,7 @@ export const EnquiryManagementPage: React.FC = () => {
         isLoading={isLoading}
       />
 
-      {/* 6. Premium Enquiry Details Modal (Keeps admin on Enquiry Management Page) */}
+      {/* 6. Enquiry Details Modal */}
       <EnquiryDetailsModal
         isOpen={isModalOpen}
         enquiryId={selectedEnquiryId}
@@ -263,14 +267,13 @@ export const EnquiryManagementPage: React.FC = () => {
         onOpenChangeStatus={(enquiry) => setStatusModalEnquiry(enquiry)}
       />
 
-      {/* 7. Dedicated Change Status Modal (Separate from Details) */}
+      {/* 7. Change Status Modal */}
       <EnquiryChangeStatusModal
         isOpen={!!statusModalEnquiry}
         enquiry={statusModalEnquiry}
         onClose={() => setStatusModalEnquiry(null)}
         onStatusUpdated={() => {
           loadEnquiries();
-          // Also refresh detail modal if open
           if (selectedEnquiryId) {
             dispatch(fetchEnquiryDetailThunk(selectedEnquiryId));
           }

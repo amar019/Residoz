@@ -1,100 +1,62 @@
 import React from "react";
-import {
-  Building2,
-  LayoutGrid,
-  List,
-} from "lucide-react";
-import type { Property } from "../../../types/property.types";
+import { LayoutGrid, List, MessageSquareWarning } from "lucide-react";
 
 interface EnquiryHeaderProps {
-  totalCount: number;
-  properties: Property[];
-  selectedPropertyId: string;
-  onPropertyChange: (propertyId: string) => void;
   viewMode: "cards" | "list";
   onViewModeChange: (mode: "cards" | "list") => void;
 }
 
 export const EnquiryHeader: React.FC<EnquiryHeaderProps> = ({
-  totalCount,
-  properties,
-  selectedPropertyId,
-  onPropertyChange,
   viewMode,
   onViewModeChange,
 }) => {
   return (
-    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2">
-      {/* Title & Subtitle & Total Count Badge */}
-      <div>
-        <div className="flex items-center gap-2.5">
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            Enquiry Management
+    <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-[#164E35] text-white flex items-center justify-center shrink-0 shadow-xs">
+          <MessageSquareWarning size={20} />
+        </div>
+        <div>
+          <h1 className="text-lg sm:text-xl font-extrabold text-[#17251D] tracking-tight leading-tight">
+            Enquiries &amp; Complaints
           </h1>
-          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7]">
-            {totalCount.toLocaleString()} total
-          </span>
-        </div>
-        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-          Track and resolve resident issues across your properties.
-        </p>
-      </div>
-
-      {/* Header Controls: Property Selector, View Toggle, Refresh */}
-      <div className="flex items-center flex-wrap gap-2.5 self-start md:self-auto">
-        {/* Property Selector */}
-        {properties.length > 0 && (
-          <div className="relative">
-            <div className="flex items-center bg-white border border-[#D9DED7] rounded-2xl px-3 py-1.5 shadow-2xs hover:border-slate-300 transition">
-              <Building2 size={13} className="text-[#28513D] mr-2 shrink-0" />
-              <select
-                value={selectedPropertyId}
-                onChange={(e) => onPropertyChange(e.target.value)}
-                className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer pr-1 truncate max-w-[160px] sm:max-w-[200px]"
-                title="Select property"
-              >
-                <option value="ALL">All Properties</option>
-                {properties.map((p) => (
-                  <option key={p._id} value={p._id}>
-                    {p.name} {p.code ? `(${p.code})` : ""}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        )}
-
-        {/* Cards View / List View Segmented Toggle */}
-        <div className="bg-slate-100 p-1 rounded-2xl border border-slate-200/80 flex items-center shadow-2xs">
-          <button
-            onClick={() => onViewModeChange("cards")}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              viewMode === "cards"
-                ? "bg-[#28513D] text-white shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-            title="Individual Cards View"
-          >
-            <LayoutGrid size={13} />
-            <span>Cards</span>
-          </button>
-          <button
-            onClick={() => onViewModeChange("list")}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              viewMode === "list"
-                ? "bg-[#28513D] text-white shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-            title="Conventional Table / List View"
-          >
-            <List size={13} />
-            <span>List</span>
-          </button>
+          <p className="text-xs text-[#5C6B62]">
+            Track and resolve resident issues across your PG
+          </p>
         </div>
       </div>
-    </div>
+
+      {/* Cards / List Segmented Toggle */}
+      <div className="flex items-center gap-0.5 bg-white p-1 rounded-xl border border-[#DCE5DF] self-start sm:self-auto shadow-[0_1px_2px_rgba(23,37,29,0.03)]">
+        <button
+          type="button"
+          onClick={() => onViewModeChange("cards")}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+            viewMode === "cards"
+              ? "bg-[#164E35] text-white shadow-2xs"
+              : "text-[#5C6B62] hover:text-[#17251D] hover:bg-[#F4F7F5]"
+          }`}
+          title="Cards View"
+        >
+          <LayoutGrid size={13} />
+          <span>Cards</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onViewModeChange("list")}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+            viewMode === "list"
+              ? "bg-[#164E35] text-white shadow-2xs"
+              : "text-[#5C6B62] hover:text-[#17251D] hover:bg-[#F4F7F5]"
+          }`}
+          title="List View"
+        >
+          <List size={13} />
+          <span>List</span>
+        </button>
+      </div>
+    </header>
   );
 };
 
 export default EnquiryHeader;
-

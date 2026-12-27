@@ -8,6 +8,7 @@ import {
   Calendar,
   ChevronDown,
   Sparkles,
+  MessageSquare,
 } from "lucide-react";
 import { getEnquiries } from "../../enquiries/enquiriesAPI";
 import type { Enquiry } from "../../../types/enquiry.types";
@@ -311,54 +312,60 @@ export const ServiceDeskResolutionGauge: React.FC<ServiceDeskResolutionGaugeProp
   ];
 
   return (
-    <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col justify-between">
+    <div className="bg-white rounded-2xl border border-[#DCE5DF] p-4 sm:p-5 shadow-[0_1px_2px_rgba(23,37,29,0.03)] flex flex-col justify-between">
       {/* Top Header & Timeframe Dropdown */}
       <div>
-        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#EDE8DA]">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h3 className="text-base font-bold text-[#17251D] tracking-tight leading-tight">
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#EDF1EE]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#EEF5F0] text-[#164E35] border border-[#D8E7DD] flex items-center justify-center shrink-0">
+              <MessageSquare size={16} />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-[#17251D] leading-tight truncate">
                 Service Desk Health
               </h3>
-              {onNavigateEnquiries && (
-                <button
-                  type="button"
-                  onClick={() => onNavigateEnquiries()}
-                  className="text-[11px] font-semibold text-[#28513D] hover:underline inline-flex items-center gap-0.5 cursor-pointer select-none"
-                  title="Open Service Desk"
-                >
-                  <span>View</span>
-                  <ArrowUpRight size={12} />
-                </button>
-              )}
+              <p className="text-[11px] text-[#5C6B62] mt-0.5 truncate">
+                Ticket resolution progress &amp; active triage
+              </p>
             </div>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              Ticket resolution progress &amp; active triage
-            </p>
           </div>
 
-          {/* Compact Time Filter Dropdown (Weekly / Monthly / Yearly) */}
-          <div className="relative shrink-0">
-            <Calendar
-              size={13}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#28513D] pointer-events-none"
-            />
-            <select
-              value={timeframe}
-              onChange={(e) => setTimeframe(e.target.value as TimeframeOption)}
-              aria-label="Filter Service Desk Health by timeframe"
-              className="appearance-none h-8 pl-8 pr-7 rounded-full bg-[#FBF9F3] hover:bg-[#F5F1E8] border border-[#EDE8DA] text-xs font-semibold text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 cursor-pointer shadow-2xs transition"
-            >
-              {(["WEEKLY", "MONTHLY", "YEARLY"] as TimeframeOption[]).map((opt) => (
-                <option key={opt} value={opt}>
-                  {TIMEFRAME_LABELS[opt]}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              size={13}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            />
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Compact Time Filter Dropdown (Weekly / Monthly / Yearly) */}
+            <div className="relative">
+              <Calendar
+                size={13}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#164E35] pointer-events-none"
+              />
+              <select
+                value={timeframe}
+                onChange={(e) => setTimeframe(e.target.value as TimeframeOption)}
+                aria-label="Filter Service Desk Health by timeframe"
+                className="appearance-none h-8 pl-8 pr-7 rounded-full bg-[#F8FAF8] hover:bg-[#EEF5F0] border border-[#DCE5DF] text-xs font-semibold text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 cursor-pointer transition"
+              >
+                {(["WEEKLY", "MONTHLY", "YEARLY"] as TimeframeOption[]).map((opt) => (
+                  <option key={opt} value={opt}>
+                    {TIMEFRAME_LABELS[opt]}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={13}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7A71] pointer-events-none"
+              />
+            </div>
+
+            {onNavigateEnquiries && (
+              <button
+                type="button"
+                onClick={() => onNavigateEnquiries()}
+                className="text-xs font-bold text-[#164E35] hover:underline inline-flex items-center gap-1 cursor-pointer select-none shrink-0"
+                title="Open Service Desk"
+              >
+                <span>View</span>
+                <ArrowUpRight size={13} />
+              </button>
+            )}
           </div>
         </div>
 

@@ -5,6 +5,8 @@ import EnquiryCard from "./EnquiryCard";
 
 interface EnquiryCardGridProps {
   enquiries: Enquiry[];
+  propertyNameMap?: Map<string, string>;
+  showPropertyName?: boolean;
   isLoading: boolean;
   onViewEnquiry: (enquiry: Enquiry) => void;
   onOpenChangeStatus?: (enquiry: Enquiry) => void;
@@ -14,34 +16,35 @@ interface EnquiryCardGridProps {
 
 export const EnquiryCardGrid: React.FC<EnquiryCardGridProps> = ({
   enquiries,
+  propertyNameMap,
+  showPropertyName = false,
   isLoading,
   onViewEnquiry,
   onOpenChangeStatus,
   onClearFilters,
   hasActiveFilters,
 }) => {
-  // 1. Loading Skeleton State
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-        {[...Array(8)].map((_, i) => (
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {[...Array(6)].map((_, i) => (
           <div
             key={i}
-            className="bg-white rounded-3xl border border-[#D9DED7] p-5 space-y-4 animate-pulse shadow-xs"
+            className="bg-white rounded-2xl border border-[#DCE5DF] p-4 space-y-3 animate-pulse"
           >
             <div className="flex items-center justify-between">
-              <div className="h-4 bg-slate-200 rounded w-24" />
-              <div className="h-5 bg-slate-200 rounded-full w-16" />
+              <div className="h-4 bg-[#F2F6F3] rounded w-24" />
+              <div className="h-4 bg-[#F2F6F3] rounded-md w-14" />
             </div>
-            <div className="h-5 bg-slate-200 rounded w-3/4" />
-            <div className="space-y-2">
-              <div className="h-3 bg-slate-100 rounded w-full" />
-              <div className="h-3 bg-slate-100 rounded w-4/5" />
+            <div className="h-4 bg-[#F2F6F3] rounded w-3/4" />
+            <div className="space-y-1.5">
+              <div className="h-3 bg-[#F4F7F5] rounded w-full" />
+              <div className="h-3 bg-[#F4F7F5] rounded w-4/5" />
             </div>
-            <div className="h-14 bg-slate-50 rounded-2xl" />
-            <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-              <div className="h-5 bg-slate-200 rounded-full w-20" />
-              <div className="h-4 bg-slate-200 rounded w-20" />
+            <div className="h-14 bg-[#F8FAF8] rounded-xl" />
+            <div className="flex items-center justify-between pt-2 border-t border-[#EDF1EE]">
+              <div className="h-5 bg-[#F2F6F3] rounded-md w-20" />
+              <div className="h-4 bg-[#F2F6F3] rounded w-12" />
             </div>
           </div>
         ))}
@@ -49,30 +52,34 @@ export const EnquiryCardGrid: React.FC<EnquiryCardGridProps> = ({
     );
   }
 
-  // 2. Empty State
   if (enquiries.length === 0) {
     return (
-      <div className="bg-white rounded-3xl border border-[#D9DED7] shadow-xs p-10 sm:p-16 text-center">
-        <div className="w-16 h-16 rounded-3xl bg-[#F5F1E8] border border-[#D9DED7] mx-auto flex items-center justify-center text-[#28513D] mb-4 shadow-2xs">
-          <Inbox size={32} />
+      <div className="bg-white rounded-2xl border border-[#DCE5DF] p-10 text-center space-y-3">
+        <div className="w-12 h-12 rounded-2xl bg-[#EEF5F0] text-[#1E6042] mx-auto flex items-center justify-center">
+          <Inbox size={24} />
         </div>
-        <h3 className="text-base font-bold text-slate-900 tracking-tight">
-          {hasActiveFilters ? "No matching enquiries found" : "No enquiries recorded"}
-        </h3>
-        <p className="text-xs text-slate-500 mt-1.5 max-w-sm mx-auto leading-relaxed">
-          {hasActiveFilters
-            ? "Try adjusting your search query or filters to find what you are looking for."
-            : "Resident complaints and enquiries will appear here as cards when submitted."}
-        </p>
+        <div className="space-y-1">
+          <h3 className="text-sm font-bold text-[#17251D]">
+            {hasActiveFilters
+              ? "No matching enquiries"
+              : "No enquiries recorded yet"}
+          </h3>
+          <p className="text-xs text-[#5C6B62] max-w-sm mx-auto">
+            {hasActiveFilters
+              ? "Try adjusting your search or filters to find what you need."
+              : "Resident enquiries and complaints will appear here when submitted."}
+          </p>
+        </div>
 
         {hasActiveFilters && onClearFilters && (
-          <div className="mt-5">
+          <div className="pt-1">
             <button
+              type="button"
               onClick={onClearFilters}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#28513D] text-white hover:brightness-110 shadow-xs transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold border border-[#DCE5DF] text-[#17251D] hover:bg-[#F4F7F5] transition cursor-pointer"
             >
               <RotateCcw size={13} />
-              <span>Clear Filters</span>
+              <span>Reset Filters</span>
             </button>
           </div>
         )}
@@ -80,13 +87,14 @@ export const EnquiryCardGrid: React.FC<EnquiryCardGridProps> = ({
     );
   }
 
-  // 3. Grid of Individual Compact Enquiry Cards
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
       {enquiries.map((enquiry) => (
         <EnquiryCard
           key={enquiry._id}
           enquiry={enquiry}
+          propertyNameMap={propertyNameMap}
+          showPropertyName={showPropertyName}
           onViewDetails={onViewEnquiry}
           onOpenChangeStatus={onOpenChangeStatus}
         />
@@ -96,4 +104,3 @@ export const EnquiryCardGrid: React.FC<EnquiryCardGridProps> = ({
 };
 
 export default EnquiryCardGrid;
-

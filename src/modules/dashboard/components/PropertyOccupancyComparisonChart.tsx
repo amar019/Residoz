@@ -259,12 +259,12 @@ export const PropertyOccupancyComparisonChart: React.FC<
   );
 
   return (
-    <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] p-4 sm:p-5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col justify-between transition-shadow">
+    <div className="bg-white rounded-2xl border border-[#DCE5DF] p-4 sm:p-5 shadow-[0_1px_2px_rgba(23,37,29,0.03)] flex flex-col justify-between transition-shadow">
       {/* Header */}
       <div>
-        <div className="flex items-center justify-between pb-3 border-b border-[#EDE8DA]">
+        <div className="flex items-center justify-between pb-3 border-b border-[#EDF1EE]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#F5F1E8] text-[#28513D] border border-[#D9DED7] flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#EEF5F0] text-[#164E35] border border-[#D8E7DD] flex items-center justify-center shrink-0">
               <Building2 size={16} />
             </div>
             <div>
@@ -273,7 +273,7 @@ export const PropertyOccupancyComparisonChart: React.FC<
                   ? "Property Occupancy Ranking"
                   : `${activeProperty?.name || "Property"} Allocation`}
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-[11px] text-[#5C6B62] mt-0.5">
                 {isAllSelected
                   ? `Occupancy rate across ${properties.length} propert${properties.length === 1 ? "y" : "ies"}`
                   : "Verified capacity and active bed allocation"}
@@ -284,7 +284,7 @@ export const PropertyOccupancyComparisonChart: React.FC<
             <button
               type="button"
               onClick={onNavigateProperties}
-              className="text-xs font-bold text-[#28513D] hover:underline flex items-center gap-1 cursor-pointer select-none"
+              className="text-xs font-bold text-[#164E35] hover:underline flex items-center gap-1 cursor-pointer select-none shrink-0"
             >
               <span>Directory</span>
               <ArrowUpRight size={13} />
@@ -295,7 +295,7 @@ export const PropertyOccupancyComparisonChart: React.FC<
         {/* Content Area */}
         {isLoading ? (
           <div className="py-5">
-            <div className="h-[225px] bg-slate-100/80 rounded-xl animate-pulse" />
+            <div className="h-[225px] bg-[#F0F2EF] rounded-xl animate-pulse" />
           </div>
         ) : isAllSelected ? (
           rankedProperties.length > 0 ? (

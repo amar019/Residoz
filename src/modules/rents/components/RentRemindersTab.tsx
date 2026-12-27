@@ -10,7 +10,6 @@ import {
   Eye,
   Sliders,
   Phone,
-  Loader2,
   CreditCard,
 } from "lucide-react";
 import type { RentReminderItem, RentBill } from "../../../types/rent.types";
@@ -51,12 +50,8 @@ const getResidentName = (item: RentReminderItem): string => {
 };
 
 const getResidentKey = (item: RentReminderItem): string => {
-  if (item.user?._id) {
-    return String(item.user._id);
-  }
-  if (item.user?.mobile) {
-    return String(item.user.mobile);
-  }
+  if (item.user?._id) return String(item.user._id);
+  if (item.user?.mobile) return String(item.user.mobile);
   return getResidentName(item);
 };
 
@@ -69,8 +64,14 @@ const computeOverdueDays = (item: RentReminderItem): number => {
 
   const now = new Date();
   const dueMidnight = Date.UTC(parsedDue.year, parsedDue.month, parsedDue.date);
-  const todayMidnight = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const diffDays = Math.floor((todayMidnight - dueMidnight) / (1000 * 60 * 60 * 24));
+  const todayMidnight = Date.UTC(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+  );
+  const diffDays = Math.floor(
+    (todayMidnight - dueMidnight) / (1000 * 60 * 60 * 24),
+  );
   return Math.max(0, diffDays);
 };
 
@@ -109,7 +110,9 @@ const buildPseudoBill = (
     monthPeriod: populatedBill?.monthPeriod || item.monthPeriod,
     propertyId:
       populatedBill?.propertyId ||
-      (item.property && typeof item.property === "object" ? item.property : "") ||
+      (item.property && typeof item.property === "object"
+        ? item.property
+        : "") ||
       "",
     roomId:
       populatedBill?.roomId ||
@@ -170,7 +173,7 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
       }
     } catch (err: unknown) {
       setErrorMessage(
-        extractApiErrorMessage(err, "Failed to load overdue rent reminders")
+        extractApiErrorMessage(err, "Failed to load overdue rent reminders"),
       );
     } finally {
       setIsLoading(false);
@@ -181,7 +184,6 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
     loadReminders();
   }, [loadReminders, refreshTrigger]);
 
-  // Scope reminders to selected property so KPIs and table stay consistent
   const propertyScopedReminders = useMemo(() => {
     if (!selectedPropertyId) return reminders;
     return reminders.filter((item) => {
@@ -190,7 +192,6 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
     });
   }, [reminders, selectedPropertyId]);
 
-  // Filtered and sorted reminders (most overdue first, then highest balance)
   const filteredReminders = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
 
@@ -218,12 +219,12 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
         balance: getItemBalance(item),
       }))
       .sort((a, b) => {
-        if (b.overdueDays !== a.overdueDays) return b.overdueDays - a.overdueDays;
+        if (b.overdueDays !== a.overdueDays)
+          return b.overdueDays - a.overdueDays;
         return b.balance - a.balance;
       });
   }, [propertyScopedReminders, searchQuery]);
 
-  // Aggregate stats (scoped to selected property)
   const stats = useMemo(() => {
     const residentKeys = new Set<string>();
     let totalOverdueBalance = 0;
@@ -247,7 +248,9 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
   const buildReminderText = (item: RentReminderItem) => {
     const residentName = getResidentName(item);
     const propertyName = item.property?.name || "your PG accommodation";
-    const dueDateFormatted = item.dueDate ? formatDueDate(item.dueDate) : "due date";
+    const dueDateFormatted = item.dueDate
+      ? formatDueDate(item.dueDate)
+      : "due date";
     const balance = getItemBalance(item);
     const overdueDays = computeOverdueDays(item);
     const overduePhrase =
@@ -261,7 +264,10 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
   const handleCopyReminder = (item: RentReminderItem, itemKey: string) => {
     navigator.clipboard.writeText(buildReminderText(item));
     setCopiedId(itemKey);
-    showToastSuccess("Reminder copied to clipboard!", "Ready to paste in WhatsApp / SMS");
+    showToastSuccess(
+      "Reminder copied to clipboard!",
+      "Ready to paste in WhatsApp / SMS",
+    );
     setTimeout(() => {
       setCopiedId(null);
     }, 2500);
@@ -287,27 +293,27 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
   const getSeverityBadge = (days: number) => {
     if (days >= 15) {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
           <AlertTriangle size={11} /> {days}d overdue
         </span>
       );
     }
     if (days >= 7) {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
           <Clock size={11} /> {days}d overdue
         </span>
       );
     }
     if (days > 0) {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
           <Clock size={11} /> {days}d overdue
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
         <Clock size={11} /> Overdue
       </span>
     );
@@ -315,226 +321,256 @@ export const RentRemindersTab: React.FC<RentRemindersTabProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Top Insights Banner */}
+      {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-4 rounded-2xl bg-white border border-[#EDE8DA] shadow-2xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center shrink-0">
-            <AlertTriangle size={19} />
+        <div className="p-4 rounded-2xl bg-white border border-[#DCE5DF] shadow-[0_1px_2px_rgba(23,37,29,0.03)] flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0">
+            <AlertTriangle size={18} />
           </div>
           <div>
-            <p className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">
+            <p className="text-[10.5px] font-semibold text-[#5C6B62] uppercase tracking-wider">
               Overdue Bills
             </p>
-            <p className="text-xl font-black text-[#17251D] mt-0.5">
-              {stats.billCount} {stats.billCount === 1 ? "Bill" : "Bills"}
+            <p className="text-xl font-black text-[#17251D] mt-0.5 tabular-nums">
+              {stats.billCount}
             </p>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-[#6B7A71]">
               {stats.uniqueResidentCount}{" "}
               {stats.uniqueResidentCount === 1 ? "resident" : "residents"}
             </p>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-[#EDE8DA] shadow-2xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#F5F1E8] text-[#28513D] flex items-center justify-center shrink-0 border border-[#D9DED7]">
-            <Bell size={19} />
+        <div className="p-4 rounded-2xl bg-white border border-[#DCE5DF] shadow-[0_1px_2px_rgba(23,37,29,0.03)] flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#EEF5F0] text-[#164E35] border border-[#D8E7DD] flex items-center justify-center shrink-0">
+            <Bell size={18} />
           </div>
           <div>
-            <p className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">
+            <p className="text-[10.5px] font-semibold text-[#5C6B62] uppercase tracking-wider">
               Total Overdue Dues
             </p>
-            <p className="text-xl font-black text-[#28513D] mt-0.5">
+            <p className="text-xl font-black text-[#164E35] mt-0.5 tabular-nums">
               ₹{stats.totalOverdueBalance.toLocaleString("en-IN")}
             </p>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-[#EDE8DA] shadow-2xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center shrink-0">
-            <Clock size={19} />
+        <div className="p-4 rounded-2xl bg-white border border-[#DCE5DF] shadow-[0_1px_2px_rgba(23,37,29,0.03)] flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">
+            <Clock size={18} />
           </div>
           <div>
-            <p className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">
+            <p className="text-[10.5px] font-semibold text-[#5C6B62] uppercase tracking-wider">
               Max Overdue Delay
             </p>
-            <p className="text-xl font-black text-[#17251D] mt-0.5">
-              {stats.maxOverdueDays} {stats.maxOverdueDays === 1 ? "Day" : "Days"}
+            <p className="text-xl font-black text-[#17251D] mt-0.5 tabular-nums">
+              {stats.maxOverdueDays}{" "}
+              {stats.maxOverdueDays === 1 ? "Day" : "Days"}
             </p>
           </div>
         </div>
       </div>
 
-      {/* Filter and Action Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-[#EDE8DA] shadow-2xs">
-        <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3.5 top-2.5 text-slate-400" size={15} />
+      {/* Filter Bar */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-white p-3 rounded-2xl border border-[#DCE5DF] shadow-[0_1px_2px_rgba(23,37,29,0.03)]">
+        <div className="relative flex-1 sm:max-w-sm">
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7C8A81] pointer-events-none"
+            size={14}
+          />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search overdue resident, room, phone..."
-            className="w-full h-9 pl-9 pr-4 rounded-xl border border-[#EDE8DA] text-xs focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D]"
+            className="w-full h-9 pl-8.5 pr-3 rounded-xl border border-[#DCE5DF] bg-[#F8FAF8] focus:bg-white text-xs text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] transition"
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-          <button
-            type="button"
-            onClick={loadReminders}
-            disabled={isLoading}
-            className="h-9 px-3.5 rounded-xl border border-[#EDE8DA] bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw size={13} className={isLoading ? "animate-spin text-[#28513D]" : ""} />
-            Refresh
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={loadReminders}
+          disabled={isLoading}
+          className="h-9 px-3.5 rounded-xl border border-[#DCE5DF] bg-white hover:bg-[#F4F7F5] text-[#17251D] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50 shrink-0"
+        >
+          <RefreshCw size={13} className={isLoading ? "animate-spin" : ""} />
+          <span>Refresh</span>
+        </button>
       </div>
 
       {errorMessage && (
-        <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs flex items-center gap-2">
-          <AlertTriangle size={16} className="text-rose-600 shrink-0" />
+        <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs flex items-center gap-2">
+          <AlertTriangle size={15} className="text-rose-600 shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       {/* Overdue Table */}
-      <div className="bg-white rounded-2xl border border-[#EDE8DA] overflow-hidden shadow-2xs">
+      <div className="bg-white rounded-2xl border border-[#DCE5DF] overflow-hidden shadow-[0_1px_2px_rgba(23,37,29,0.03)]">
         {isLoading && reminders.length === 0 ? (
-          <div className="py-16 text-center text-slate-400 space-y-2">
-            <Loader2 size={24} className="animate-spin mx-auto text-[#28513D]" />
-            <p className="text-xs font-medium">Loading overdue rent records...</p>
+          <div className="divide-y divide-[#EDF1EE] p-4 space-y-3">
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="flex items-center justify-between gap-4 pt-2 first:pt-0"
+              >
+                <div className="space-y-1.5 flex-1">
+                  <div className="h-3.5 w-36 bg-[#F0F2EF] rounded animate-pulse" />
+                  <div className="h-3 w-48 bg-[#F0F2EF] rounded animate-pulse" />
+                </div>
+                <div className="h-5 w-20 bg-[#F0F2EF] rounded-md animate-pulse" />
+                <div className="h-7 w-28 bg-[#F0F2EF] rounded-lg animate-pulse" />
+              </div>
+            ))}
           </div>
         ) : filteredReminders.length === 0 ? (
-          <div className="py-16 text-center px-4 space-y-2">
-            <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center">
+          <div className="py-12 text-center px-4 space-y-2">
+            <div className="w-12 h-12 rounded-2xl bg-[#EEF5F0] text-[#164E35] mx-auto flex items-center justify-center">
               <Check size={22} />
             </div>
-            <h3 className="text-sm font-bold text-[#17251D]">No Overdue Bills Found</h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              All resident rent invoices for active periods are settled or within their due window.
+            <h3 className="text-sm font-bold text-[#17251D]">
+              No Overdue Bills Found
+            </h3>
+            <p className="text-xs text-[#5C6B62] max-w-sm mx-auto">
+              All resident rent invoices are settled or within their due window.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[780px] text-left text-xs">
-              <thead className="bg-[#F5F1E8] border-b border-[#EDE8DA] text-[10.5px] font-bold uppercase text-slate-600">
+            <table className="w-full min-w-[760px] text-left text-xs">
+              <thead className="bg-[#F4F7F5] border-b border-[#DCE5DF] text-[10.5px] font-bold uppercase tracking-wider text-[#5C6B62]">
                 <tr>
                   <th className="py-3 px-4">Resident</th>
                   <th className="py-3 px-4">Location</th>
-                  <th className="py-3 px-4">Period & Due</th>
+                  <th className="py-3 px-4">Period &amp; Due</th>
                   <th className="py-3 px-4">Overdue</th>
                   <th className="py-3 px-4 text-right">Balance Due</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDE8DA]">
-                {filteredReminders.map(({ item, itemKey, overdueDays, balance }) => {
-                  const residentName = getResidentName(item);
-                  const { resolvedBillId, pseudoBill } = buildPseudoBill(item, balance);
-                  const isCopied = copiedId === itemKey;
+              <tbody className="divide-y divide-[#EDF1EE]">
+                {filteredReminders.map(
+                  ({ item, itemKey, overdueDays, balance }) => {
+                    const residentName = getResidentName(item);
+                    const { resolvedBillId, pseudoBill } = buildPseudoBill(
+                      item,
+                      balance,
+                    );
+                    const isCopied = copiedId === itemKey;
 
-                  return (
-                    <tr key={itemKey} className="hover:bg-[#FAF7F1]/70 transition-colors">
-                      <td className="py-3 px-4">
-                        <span className="font-bold text-[#17251D] block">
-                          {residentName}
-                        </span>
-                        <span className="text-[11px] text-slate-500 flex items-center gap-1 font-mono mt-0.5">
-                          <Phone size={11} className="text-slate-400" />
-                          {formatPhoneDisplay(item.user?.mobile) || "—"}
-                        </span>
-                      </td>
+                    return (
+                      <tr
+                        key={itemKey}
+                        className="hover:bg-[#F8FAF8] transition-colors"
+                      >
+                        <td className="py-3 px-4">
+                          <span className="font-bold text-[#17251D] block">
+                            {residentName}
+                          </span>
+                          <span className="text-[11px] text-[#5C6B62] flex items-center gap-1 font-mono mt-0.5">
+                            <Phone size={11} className="text-[#7C8A81]" />
+                            {formatPhoneDisplay(item.user?.mobile) || "—"}
+                          </span>
+                        </td>
 
-                      <td className="py-3 px-4">
-                        <span className="font-semibold text-slate-800 block">
-                          {item.property?.name || "PG"}
-                        </span>
-                        <span className="text-[11px] text-slate-500">
-                          Rm {item.room?.roomNumber || "—"} • Bed {item.bed?.bedNumber || "—"}
-                        </span>
-                      </td>
+                        <td className="py-3 px-4">
+                          {!selectedPropertyId && item.property?.name && (
+                            <span className="font-semibold text-[#17251D] block">
+                              {item.property.name}
+                            </span>
+                          )}
+                          <span className="text-[11px] text-[#5C6B62]">
+                            Rm {item.room?.roomNumber || "—"} · Bed{" "}
+                            {item.bed?.bedNumber || "—"}
+                          </span>
+                        </td>
 
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <span className="font-semibold text-slate-800 block">
-                          {formatMonthPeriodLabel(item.monthPeriod)}
-                        </span>
-                        <span className="text-[11px] text-slate-500">
-                          Due {formatDueDate(item.dueDate)}
-                        </span>
-                      </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <span className="font-semibold text-[#17251D] block">
+                            {formatMonthPeriodLabel(item.monthPeriod)}
+                          </span>
+                          <span className="text-[11px] text-[#5C6B62]">
+                            Due {formatDueDate(item.dueDate)}
+                          </span>
+                        </td>
 
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        {getSeverityBadge(overdueDays)}
-                      </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          {getSeverityBadge(overdueDays)}
+                        </td>
 
-                      <td className="py-3 px-4 text-right whitespace-nowrap font-black text-rose-600 text-[13px]">
-                        ₹{balance.toLocaleString("en-IN")}
-                      </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap font-black text-rose-700 text-[13px] tabular-nums">
+                          ₹{balance.toLocaleString("en-IN")}
+                        </td>
 
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenWhatsAppReminder(item)}
-                            disabled={!item.user?.mobile}
-                            className="h-7 px-2.5 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] disabled:opacity-40 text-white text-[11px] font-bold inline-flex items-center gap-1 transition cursor-pointer"
-                            title={
-                              item.user?.mobile
-                                ? "Open pre-filled WhatsApp reminder"
-                                : "No mobile number saved"
-                            }
-                          >
-                            <WhatsAppIcon size={12} />
-                            <span>WhatsApp</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleCopyReminder(item, itemKey)}
-                            className="h-7 w-7 rounded-lg border border-[#EDE8DA] bg-white hover:bg-[#F5F1E8] hover:text-[#28513D] text-slate-600 inline-flex items-center justify-center transition cursor-pointer"
-                            title={isCopied ? "Copied" : "Copy reminder text"}
-                          >
-                            {isCopied ? (
-                              <Check size={13} className="text-emerald-600" />
-                            ) : (
-                              <Copy size={13} />
-                            )}
-                          </button>
-
-                          {onOpenRecordPayment && balance > 0 && (
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
-                              onClick={() => onOpenRecordPayment(pseudoBill)}
-                              className="h-7 px-2.5 rounded-lg bg-[#28513D] hover:bg-[#19382A] text-white text-[11px] font-bold inline-flex items-center gap-1 transition cursor-pointer"
-                              title="Collect payment for this overdue bill"
+                              onClick={() => handleOpenWhatsAppReminder(item)}
+                              disabled={!item.user?.mobile}
+                              className="h-7 px-2.5 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] disabled:opacity-40 text-white text-[11px] font-bold inline-flex items-center gap-1 transition cursor-pointer"
+                              title={
+                                item.user?.mobile
+                                  ? "Open pre-filled WhatsApp reminder"
+                                  : "No mobile number saved"
+                              }
                             >
-                              <CreditCard size={12} />
-                              <span>Collect</span>
+                              <WhatsAppIcon size={12} />
+                              <span>WhatsApp</span>
                             </button>
-                          )}
 
-                          <button
-                            type="button"
-                            onClick={() => onOpenDetails(resolvedBillId, pseudoBill)}
-                            className="h-7 w-7 rounded-lg border border-[#EDE8DA] bg-[#F5F1E8] hover:bg-[#EDE8DA] text-slate-700 hover:text-[#28513D] inline-flex items-center justify-center transition cursor-pointer"
-                            title="View Invoice"
-                          >
-                            <Eye size={13} />
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyReminder(item, itemKey)}
+                              className="h-7 w-7 rounded-lg border border-[#DCE5DF] bg-white hover:bg-[#F4F7F5] hover:text-[#164E35] text-[#5C6B62] inline-flex items-center justify-center transition cursor-pointer"
+                              title={
+                                isCopied ? "Copied" : "Copy reminder text"
+                              }
+                            >
+                              {isCopied ? (
+                                <Check size={13} className="text-[#164E35]" />
+                              ) : (
+                                <Copy size={13} />
+                              )}
+                            </button>
 
-                          <button
-                            type="button"
-                            onClick={() => onOpenAdjust(pseudoBill)}
-                            className="h-7 w-7 rounded-lg border border-[#EDE8DA] bg-white hover:bg-[#F5F1E8] text-slate-700 hover:text-[#28513D] inline-flex items-center justify-center transition cursor-pointer"
-                            title="Add Late Fee or Adjustment"
-                          >
-                            <Sliders size={13} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                            {onOpenRecordPayment && balance > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => onOpenRecordPayment(pseudoBill)}
+                                className="h-7 px-2.5 rounded-lg bg-[#164E35] hover:bg-[#103A27] text-white text-[11px] font-bold inline-flex items-center gap-1 transition cursor-pointer"
+                                title="Collect payment for this overdue bill"
+                              >
+                                <CreditCard size={12} />
+                                <span>Collect</span>
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onOpenDetails(resolvedBillId, pseudoBill)
+                              }
+                              className="h-7 w-7 rounded-lg border border-[#DCE5DF] bg-white hover:bg-[#F4F7F5] text-[#5C6B62] hover:text-[#164E35] inline-flex items-center justify-center transition cursor-pointer"
+                              title="View Invoice"
+                            >
+                              <Eye size={13} />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => onOpenAdjust(pseudoBill)}
+                              className="h-7 w-7 rounded-lg border border-[#DCE5DF] bg-white hover:bg-[#F4F7F5] text-[#5C6B62] hover:text-[#164E35] inline-flex items-center justify-center transition cursor-pointer"
+                              title="Add Late Fee or Adjustment"
+                            >
+                              <Sliders size={13} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  },
+                )}
               </tbody>
             </table>
           </div>

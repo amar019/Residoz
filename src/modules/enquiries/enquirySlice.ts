@@ -181,7 +181,11 @@ export const enquirySlice = createSlice({
       state.filters.page = 1;
     },
     resetFilters: (state) => {
-      state.filters = { ...initialFilters };
+      // Preserve globally selected PG propertyId when resetting local enquiry filters
+      state.filters = {
+        ...initialFilters,
+        propertyId: state.filters.propertyId,
+      };
     },
     setSelectedEnquiry: (state, action: PayloadAction<Enquiry | null>) => {
       state.selectedEnquiry = action.payload;

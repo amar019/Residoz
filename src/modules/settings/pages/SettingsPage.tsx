@@ -8,6 +8,7 @@ import {
   Sliders,
   CreditCard,
   X,
+  ArrowUpRight,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../../Redux/store";
 import {
@@ -21,7 +22,10 @@ import {
   updatePgMeThunk,
   clearPgAdminMessages,
 } from "../../pgAdmin/pgAdminSlice";
-import type { UpdateProfileDTO, UpdatePgTenantDTO } from "../../../types/management.types";
+import type {
+  UpdateProfileDTO,
+  UpdatePgTenantDTO,
+} from "../../../types/management.types";
 import { ProfileTabView } from "../components/ProfileTabView";
 import { OrganizationTabView } from "../components/OrganizationTabView";
 import { EditPgModal, EditProfileModal } from "../components/SettingsModals";
@@ -32,17 +36,14 @@ export default function SettingsPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Active tab derived directly from URL query param ('profile' | 'organization')
   const tabParam = searchParams.get("tab");
   const activeTab: "profile" | "organization" =
     tabParam === "organization" ? "organization" : "profile";
 
-  // Sync tab with URL
   const handleTabChange = (tab: "profile" | "organization") => {
     setSearchParams({ tab });
   };
 
-  // Auth & Profile state
   const { user: authUser } = useAppSelector((state) => state.auth);
   const {
     currentUser,
@@ -53,7 +54,6 @@ export default function SettingsPage() {
     successMessage: profileSuccess,
   } = useAppSelector((state) => state.profile);
 
-  // PG Tenant state from pgAdmin slice
   const {
     pgTenant,
     isSubmitting: isPgSubmitting,
@@ -61,11 +61,9 @@ export default function SettingsPage() {
     successMessage: pgSuccess,
   } = useAppSelector((state) => state.pgAdmin);
 
-  // Modal states
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
   const [isEditPgModalOpen, setIsEditPgModalOpen] = useState(false);
 
-  // Profile Form Data
   const [profileFormData, setProfileFormData] = useState<UpdateProfileDTO>({
     firstName: "",
     lastName: "",
@@ -76,7 +74,6 @@ export default function SettingsPage() {
     profilePhoto: "",
   });
 
-  // PG Tenant Form Data
   const [pgFormData, setPgFormData] = useState<UpdatePgTenantDTO>({
     name: "",
     contactMobile: "",
@@ -93,7 +90,9 @@ export default function SettingsPage() {
       firstName: profile?.firstName || "",
       lastName: profile?.lastName || "",
       gender: profile?.gender || "MALE",
-      dateOfBirth: profile?.dateOfBirth ? profile.dateOfBirth.split("T")[0] : "",
+      dateOfBirth: profile?.dateOfBirth
+        ? profile.dateOfBirth.split("T")[0]
+        : "",
       address: {
         street: profile?.address?.street || "",
         city: profile?.address?.city || "",
@@ -153,88 +152,83 @@ export default function SettingsPage() {
   const errorAlert = profileError || pgError;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6 pb-6 sm:pb-2 animate-in fade-in duration-200">
-      {/* Top Page Header */}
-      <div className="p-4 sm:p-6 bg-white rounded-2xl sm:rounded-3xl border border-[#D9DED7] shadow-2xs space-y-3.5 sm:space-y-4">
-        <div className="flex items-start sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-[#28513D] flex items-center justify-center text-white shadow-lg shadow-[#28513D]/20 shrink-0">
-              <Sliders size={18} className="sm:w-[22px] sm:h-[22px]" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-lg sm:text-2xl font-black text-[#17251D] tracking-tight leading-tight truncate">
-                Settings & Administration
-              </h1>
-              <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 line-clamp-2">
-                Manage your administrator account, contact details, and PG branch settings.
-              </p>
-            </div>
+    <div className="max-w-7xl mx-auto space-y-4">
+      {/* 1. Compact Borderless Header */}
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#164E35] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <Sliders size={20} />
+          </div>
+          <div>
+            <h1 className="text-lg sm:text-xl font-extrabold text-[#17251D] tracking-tight leading-tight">
+              Settings
+            </h1>
+            <p className="text-xs text-[#5C6B62]">
+              Manage your profile and PG organization details
+            </p>
           </div>
         </div>
 
-        {/* Navigation Tabs: Segmented control fits 320px+ mobile viewports cleanly */}
-        <div className="pt-2.5 border-t border-[#D9DED7]">
-          <div
-            role="tablist"
-            aria-label="Settings sections"
-            className="grid grid-cols-3 sm:inline-flex gap-1 p-1 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7]"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "profile"}
-              onClick={() => handleTabChange("profile")}
-              className={`min-h-[40px] sm:min-h-[38px] px-2 sm:px-4 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap transition cursor-pointer ${
-                activeTab === "profile"
-                  ? "bg-[#28513D] text-white shadow-xs shadow-[#28513D]/20"
-                  : "text-slate-600 hover:text-[#17251D] hover:bg-white/60"
-              }`}
-            >
-              <User size={14} className="shrink-0" />
-              <span className="sm:hidden">Profile</span>
-              <span className="hidden sm:inline">Admin Profile & Account</span>
-            </button>
+        {/* Subscription link placed cleanly outside tablist */}
+        <button
+          type="button"
+          onClick={() => navigate("/subscription")}
+          className="h-9 px-3.5 rounded-xl border border-[#DCE5DF] bg-white hover:bg-[#F4F7F5] text-[#17251D] text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_1px_2px_rgba(23,37,29,0.03)] transition cursor-pointer shrink-0 self-start sm:self-auto"
+        >
+          <CreditCard size={14} className="text-[#164E35]" />
+          <span>Subscription &amp; Billing</span>
+          <ArrowUpRight size={13} className="text-[#6B7A71]" />
+        </button>
+      </header>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "organization"}
-              onClick={() => handleTabChange("organization")}
-              className={`min-h-[40px] sm:min-h-[38px] px-2 sm:px-4 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap transition cursor-pointer ${
-                activeTab === "organization"
-                  ? "bg-[#28513D] text-white shadow-xs shadow-[#28513D]/20"
-                  : "text-slate-600 hover:text-[#17251D] hover:bg-white/60"
-              }`}
-            >
-              <Building2 size={14} className="shrink-0" />
-              <span className="sm:hidden">PG Branch</span>
-              <span className="hidden sm:inline">PG Organization & Branch</span>
-            </button>
+      {/* 2. Clean Two-Tab Navigation (strictly real tabs inside role="tablist") */}
+      <div
+        role="tablist"
+        aria-label="Settings sections"
+        className="inline-flex items-center gap-1 p-1 rounded-xl bg-white border border-[#DCE5DF] shadow-[0_1px_2px_rgba(23,37,29,0.03)]"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "profile"}
+          onClick={() => handleTabChange("profile")}
+          className={`h-9 px-3.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${
+            activeTab === "profile"
+              ? "bg-[#164E35] text-white shadow-2xs"
+              : "text-[#5C6B62] hover:text-[#17251D] hover:bg-[#F4F7F5]"
+          }`}
+        >
+          <User size={14} />
+          <span>Profile</span>
+        </button>
 
-            <button
-              type="button"
-              onClick={() => navigate("/subscription")}
-              className="min-h-[40px] sm:min-h-[38px] px-2 sm:px-4 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap transition cursor-pointer text-slate-600 hover:text-[#17251D] hover:bg-white/60"
-            >
-              <CreditCard size={14} className="shrink-0" />
-              <span className="sm:hidden">Billing</span>
-              <span className="hidden sm:inline">Subscription & Billing</span>
-            </button>
-          </div>
-        </div>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "organization"}
+          onClick={() => handleTabChange("organization")}
+          className={`h-9 px-3.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${
+            activeTab === "organization"
+              ? "bg-[#164E35] text-white shadow-2xs"
+              : "text-[#5C6B62] hover:text-[#17251D] hover:bg-[#F4F7F5]"
+          }`}
+        >
+          <Building2 size={14} />
+          <span>Organization</span>
+        </button>
       </div>
 
       {/* Dismissible Status Alerts */}
       {successAlert && (
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] text-xs flex items-center justify-between gap-3 shadow-2xs animate-in fade-in">
+        <div className="px-4 py-3 rounded-2xl bg-[#EEF5F0] border border-[#CBEAD6] text-[#1E6042] text-xs flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <CheckCircle size={16} className="shrink-0 text-[#28513D]" />
-            <span className="break-words">{successAlert}</span>
+            <CheckCircle size={15} className="shrink-0" />
+            <span className="font-medium break-words">{successAlert}</span>
           </div>
           <button
             type="button"
             onClick={handleDismissMessages}
-            className="p-1 rounded-lg hover:bg-white/70 text-[#28513D] transition cursor-pointer shrink-0"
+            className="p-1 rounded-lg hover:bg-white/70 transition cursor-pointer shrink-0"
             aria-label="Dismiss message"
           >
             <X size={14} />
@@ -243,10 +237,10 @@ export default function SettingsPage() {
       )}
 
       {errorAlert && (
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-3 shadow-2xs animate-in fade-in">
+        <div className="px-4 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <AlertCircle size={16} className="shrink-0 text-rose-600" />
-            <span className="break-words">{errorAlert}</span>
+            <AlertCircle size={15} className="shrink-0 text-rose-600" />
+            <span className="font-medium break-words">{errorAlert}</span>
           </div>
           <button
             type="button"
@@ -259,7 +253,7 @@ export default function SettingsPage() {
         </div>
       )}
 
-      {/* TAB 1: Admin Profile & Account */}
+      {/* Tab Content */}
       {activeTab === "profile" && (
         <ProfileTabView
           displayedUser={displayedUser}
@@ -268,11 +262,9 @@ export default function SettingsPage() {
           fullName={fullName}
           onEditProfile={openEditProfileModal}
           onSwitchToOrganization={() => handleTabChange("organization")}
-          onNavigateToSubscription={() => navigate("/subscription")}
         />
       )}
 
-      {/* TAB 2: PG Organization & Branch Settings */}
       {activeTab === "organization" && (
         <OrganizationTabView
           effectiveTenant={effectiveTenant}
@@ -281,7 +273,7 @@ export default function SettingsPage() {
         />
       )}
 
-      {/* Edit Profile Modal */}
+      {/* Modals */}
       <EditProfileModal
         isOpen={isEditProfileModalOpen}
         onClose={() => setIsEditProfileModalOpen(false)}
@@ -291,7 +283,6 @@ export default function SettingsPage() {
         onSubmit={handleSaveProfile}
       />
 
-      {/* Edit PG Tenant Modal */}
       <EditPgModal
         isOpen={isEditPgModalOpen}
         onClose={() => setIsEditPgModalOpen(false)}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import {
   Receipt,
   Plus,
@@ -13,7 +13,6 @@ import {
   FileCheck2,
   Bell,
   CreditCard,
-  ShieldCheck,
   BellRing,
   X,
   ChevronDown,
@@ -22,6 +21,7 @@ import {
   Loader2,
   Users,
   History,
+  MoreVertical,
 } from "lucide-react";
 import type { Property } from "../../../types/property.types";
 import type { PgResidentUser } from "../../../types/management.types";
@@ -35,15 +35,16 @@ import type {
 import { useActiveProperty } from "../../../utils/useActiveProperty";
 import { getPropertiesAPI } from "../../properties/propertyAPI";
 import { getPgUsersAPI } from "../../pgAdmin/pgAdminAPI";
-import {
-  getRentBillsAPI,
-  getRentBillByIdAPI,
-  getRentRemindersAPI,
-} from "../rentsAPI";
+import { getRentBillsAPI, getRentRemindersAPI } from "../rentsAPI";
 import { extractApiErrorMessage } from "../../../utils/apiErrorHandler";
 import { showErrorAlert } from "../../../lib/sweetalert";
-import { formatDueDate, parseCalendarDate } from "../../../utils/dateUtils";
+import { formatDueDate } from "../../../utils/dateUtils";
 import { formatPhoneDisplay } from "../../../utils/phoneUtils";
+import {
+  getDueDateCountdown,
+  getLastMonthPeriod,
+  resolveBillReceiptInfo,
+} from "../utils/rentHelpers";
 
 import { GenerateBillsModal } from "../components/GenerateBillsModal";
 import { BillDetailsModal } from "../components/BillDetailsModal";
@@ -66,7 +67,6 @@ type RentTab = "bills" | "by-resident" | "payments" | "reminders";
 export const RentManagementPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Active View Tab: 'bills' | 'by-resident' | 'payments' | 'reminders'
   const rawTab = searchParams.get("tab") as RentTab | null;
   const [activeTab, setActiveTab] = useState<RentTab>(
     rawTab && ["bills", "by-resident", "payments", "reminders"].includes(rawTab)
@@ -74,18 +74,17 @@ export const RentManagementPage: React.FC = () => {
       : "bills",
   );
   const [refreshTick, setRefreshTick] = useState<number>(0);
-  const [overdueRemindersList, setOverdueRemindersList] = useState<Array<{ property?: { _id?: string } }>>([]);
+  const [overdueRemindersList, setOverdueRemindersList] = useState<
+    Array<{ property?: { _id?: string } }>
+  >([]);
 
-  // Catalogs
   const [properties, setProperties] = useState<Property[]>([]);
   const [residents, setResidents] = useState<PgResidentUser[]>([]);
 
-  // Bills Data
   const [bills, setBills] = useState<RentBill[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Filters
   const currentMonthPeriod = useMemo(() => {
     const d = new Date();
     const year = d.getFullYear();
@@ -97,6 +96,7 @@ export const RentManagementPage: React.FC = () => {
     activePropertyId: selectedPropertyId,
     setActivePropertyId: setSelectedPropertyId,
   } = useActiveProperty();
+
   const initialUrlPropertyId = searchParams.get("propertyId") || "";
   useEffect(() => {
     if (initialUrlPropertyId && initialUrlPropertyId !== selectedPropertyId) {
@@ -104,48 +104,84 @@ export const RentManagementPage: React.FC = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialUrlPropertyId]);
+
   const [selectedUserId, setSelectedUserId] = useState<string>(
-    searchParams.get("userId") || ""
+    searchParams.get("userId") || "",
   );
   const isRecordPaymentAction =
     searchParams.get("action") === "record-payment" ||
     searchParams.get("recordPayment") === "true";
   const [monthPeriod, setMonthPeriod] = useState<string>(
-    searchParams.get("monthPeriod") ?? (isRecordPaymentAction ? "" : currentMonthPeriod)
+    searchParams.get("monthPeriod") ??
+      (isRecordPaymentAction ? "" : currentMonthPeriod),
   );
   const [statusFilter, setStatusFilter] = useState<RentBillStatus | "ALL">(
-    (searchParams.get("status") as RentBillStatus | "ALL") || "ALL"
+    (searchParams.get("status") as RentBillStatus | "ALL") || "ALL",
   );
   const [isOverdueOnly, setIsOverdueOnly] = useState<boolean>(
-    searchParams.get("isOverdue") === "true"
+    searchParams.get("isOverdue") === "true",
   );
   const [unpaidOnly, setUnpaidOnly] = useState<boolean>(
-    searchParams.get("unpaidOnly") === "true"
+    searchParams.get("unpaidOnly") === "true",
   );
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [showAdvancedFilters, setShowAdvancedFilters] = useState<boolean>(false);
+  const [showMoreFilters, setShowMoreFilters] = useState<boolean>(false);
+
+  // Single active row ⋮ menu
+  const [openMenuKey, setOpenMenuKey] = useState<string | null>(null);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!openMenuKey) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(e.target as Node)
+      ) {
+        setOpenMenuKey(null);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenMenuKey(null);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [openMenuKey]);
 
   // Modals
-  const [isGenerateModalOpen, setIsGenerateModalOpen] = useState<boolean>(false);
+  const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
   const [selectedResidentForPay, setSelectedResidentForPay] =
     useState<ResidentGroupedDues | null>(null);
-  const [isResidentPayOpen, setIsResidentPayOpen] = useState<boolean>(false);
-  const [selectedBillForDetails, setSelectedBillForDetails] = useState<RentBill | null>(null);
-  const [selectedBillIdForDetails, setSelectedBillIdForDetails] = useState<string | null>(null);
-  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState<boolean>(false);
+  const [isResidentPayOpen, setIsResidentPayOpen] = useState(false);
+  const [selectedBillForDetails, setSelectedBillForDetails] =
+    useState<RentBill | null>(null);
+  const [selectedBillIdForDetails, setSelectedBillIdForDetails] = useState<
+    string | null
+  >(null);
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
-  const [selectedBillForAdjust, setSelectedBillForAdjust] = useState<RentBill | null>(null);
-  const [isAdjustModalOpen, setIsAdjustModalOpen] = useState<boolean>(false);
+  const [selectedBillForAdjust, setSelectedBillForAdjust] =
+    useState<RentBill | null>(null);
+  const [isAdjustModalOpen, setIsAdjustModalOpen] = useState(false);
 
-  const [selectedBillForPayment, setSelectedBillForPayment] = useState<RentBill | null>(null);
-  const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState<boolean>(false);
+  const [selectedBillForPayment, setSelectedBillForPayment] =
+    useState<RentBill | null>(null);
+  const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState(false);
 
-  const [selectedReceiptIdentifier, setSelectedReceiptIdentifier] = useState<string | null>(null);
-  const [selectedInitialReceipt, setSelectedInitialReceipt] = useState<RentReceipt | null>(null);
-  const [isReceiptModalOpen, setIsReceiptModalOpen] = useState<boolean>(false);
+  const [selectedReceiptIdentifier, setSelectedReceiptIdentifier] = useState<
+    string | null
+  >(null);
+  const [selectedInitialReceipt, setSelectedInitialReceipt] =
+    useState<RentReceipt | null>(null);
+  const [isReceiptModalOpen, setIsReceiptModalOpen] = useState(false);
 
-  // Active operation loading trackers for responsive spinners
-  const [loadingReceiptBillId, setLoadingReceiptBillId] = useState<string | null>(null);
+  const [loadingReceiptBillId, setLoadingReceiptBillId] = useState<
+    string | null
+  >(null);
   const autoOpenedPaymentRef = useRef<string | null>(null);
 
   const [cancelPaymentData, setCancelPaymentData] = useState<{
@@ -154,9 +190,9 @@ export const RentManagementPage: React.FC = () => {
     ref?: string;
     residentName?: string;
   } | null>(null);
-  const [isCancelPaymentOpen, setIsCancelPaymentOpen] = useState<boolean>(false);
+  const [isCancelPaymentOpen, setIsCancelPaymentOpen] = useState(false);
 
-  // 1. Fetch properties and residents catalog on mount
+  // Fetch catalogs once
   useEffect(() => {
     const fetchCatalogs = async () => {
       try {
@@ -177,7 +213,6 @@ export const RentManagementPage: React.FC = () => {
     fetchCatalogs();
   }, []);
 
-  // 2. Load bills based on filters
   const loadBills = useCallback(async () => {
     setIsLoading(true);
     setErrorMessage(null);
@@ -190,7 +225,6 @@ export const RentManagementPage: React.FC = () => {
         isOverdue: isOverdueOnly ? true : undefined,
         unpaidOnly: unpaidOnly ? true : undefined,
       };
-
       const res = await getRentBillsAPI(params);
       if (res.success && Array.isArray(res.data)) {
         setBills(res.data);
@@ -198,13 +232,21 @@ export const RentManagementPage: React.FC = () => {
         setBills([]);
       }
     } catch (err: unknown) {
-      const msg = extractApiErrorMessage(err, "Failed to load rent bills");
-      setErrorMessage(msg);
+      setErrorMessage(
+        extractApiErrorMessage(err, "Failed to load rent bills"),
+      );
       setBills([]);
     } finally {
       setIsLoading(false);
     }
-  }, [selectedPropertyId, selectedUserId, monthPeriod, statusFilter, isOverdueOnly, unpaidOnly]);
+  }, [
+    selectedPropertyId,
+    selectedUserId,
+    monthPeriod,
+    statusFilter,
+    isOverdueOnly,
+    unpaidOnly,
+  ]);
 
   useEffect(() => {
     if (activeTab === "bills") {
@@ -212,7 +254,7 @@ export const RentManagementPage: React.FC = () => {
     }
   }, [loadBills, activeTab]);
 
-  // Fetch true overdue reminders count independent of active Bills filters
+  // True overdue count independent of Bills filters
   useEffect(() => {
     let isMounted = true;
     const fetchOverdueCount = async () => {
@@ -222,7 +264,7 @@ export const RentManagementPage: React.FC = () => {
           setOverdueRemindersList(res.data);
         }
       } catch {
-        // Non-blocking badge fetch; reminders tab surfaces errors directly
+        // Non-blocking badge fetch
       }
     };
     fetchOverdueCount();
@@ -239,11 +281,12 @@ export const RentManagementPage: React.FC = () => {
     }).length;
   }, [overdueRemindersList, selectedPropertyId]);
 
-  // Auto-open Record Payment modal if redirected from bed allocation or URL action
+  // Auto-open Record Payment modal on URL redirect
   useEffect(() => {
     const action = searchParams.get("action");
     const isRecordAction =
-      action === "record-payment" || searchParams.get("recordPayment") === "true";
+      action === "record-payment" ||
+      searchParams.get("recordPayment") === "true";
     const currentTargetUser = searchParams.get("userId") || "any";
 
     if (
@@ -268,7 +311,6 @@ export const RentManagementPage: React.FC = () => {
     }
   }, [bills, searchParams]);
 
-  // Synchronize URL search parameters
   const updateUrlParams = (key: string, val: string) => {
     const newParams = new URLSearchParams(searchParams);
     if (val && val !== "ALL") {
@@ -279,7 +321,6 @@ export const RentManagementPage: React.FC = () => {
     setSearchParams(newParams, { replace: true });
   };
 
-  // Filter bills client-side by search query and sort unpaid/overdue first
   const filteredBills = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     const list = !q
@@ -289,11 +330,23 @@ export const RentManagementPage: React.FC = () => {
             typeof b.userId === "object" && b.userId?.profile
               ? `${b.userId.profile.firstName || ""} ${b.userId.profile.lastName || ""}`.toLowerCase()
               : (b.residentFullName || b.residentName || "").toLowerCase();
-          const mobile = typeof b.userId === "object" ? b.userId?.mobile?.toLowerCase() || "" : "";
+          const mobile =
+            typeof b.userId === "object"
+              ? b.userId?.mobile?.toLowerCase() || ""
+              : "";
           const billNum = b.billNumber ? b.billNumber.toLowerCase() : "";
-          const roomNum = typeof b.roomId === "object" ? b.roomId?.roomNumber?.toLowerCase() || "" : "";
-          const bedNum = typeof b.bedId === "object" ? b.bedId?.bedNumber?.toLowerCase() || "" : "";
-          const propName = typeof b.propertyId === "object" ? b.propertyId?.name?.toLowerCase() || "" : "";
+          const roomNum =
+            typeof b.roomId === "object"
+              ? b.roomId?.roomNumber?.toLowerCase() || ""
+              : "";
+          const bedNum =
+            typeof b.bedId === "object"
+              ? b.bedId?.bedNumber?.toLowerCase() || ""
+              : "";
+          const propName =
+            typeof b.propertyId === "object"
+              ? b.propertyId?.name?.toLowerCase() || ""
+              : "";
 
           return (
             resName.includes(q) ||
@@ -306,8 +359,14 @@ export const RentManagementPage: React.FC = () => {
         });
 
     return list.sort((a, b) => {
-      const balA = a.balanceAmount ?? a.outstandingAmount ?? Math.max(0, (a.totalAmount || 0) - (a.paidAmount || 0));
-      const balB = b.balanceAmount ?? b.outstandingAmount ?? Math.max(0, (b.totalAmount || 0) - (b.paidAmount || 0));
+      const balA =
+        a.balanceAmount ??
+        a.outstandingAmount ??
+        Math.max(0, (a.totalAmount || 0) - (a.paidAmount || 0));
+      const balB =
+        b.balanceAmount ??
+        b.outstandingAmount ??
+        Math.max(0, (b.totalAmount || 0) - (b.paidAmount || 0));
       const rankDiff =
         getRentBillSortRank(a.status, a.isOverdue, balA) -
         getRentBillSortRank(b.status, b.isOverdue, balB);
@@ -316,7 +375,6 @@ export const RentManagementPage: React.FC = () => {
     });
   }, [bills, searchQuery]);
 
-  // Financial KPI Metrics
   const stats = useMemo(() => {
     let totalInvoiced = 0;
     let totalCollected = 0;
@@ -332,7 +390,9 @@ export const RentManagementPage: React.FC = () => {
 
     const totalOutstanding = Math.max(0, totalInvoiced - totalCollected);
     const collectionRate =
-      totalInvoiced > 0 ? Math.round((totalCollected / totalInvoiced) * 100) : 0;
+      totalInvoiced > 0
+        ? Math.round((totalCollected / totalInvoiced) * 100)
+        : 0;
 
     return {
       totalInvoiced,
@@ -344,73 +404,33 @@ export const RentManagementPage: React.FC = () => {
     };
   }, [bills]);
 
-  // Count active advanced filters
-  const activeAdvancedFilterCount = useMemo(() => {
-    let count = 0;
-    if (selectedPropertyId) count++;
-    if (selectedUserId) count++;
-    if (isOverdueOnly) count++;
-    return count;
-  }, [selectedPropertyId, selectedUserId, isOverdueOnly]);
+  const hasActiveLocalFilters = Boolean(
+    searchQuery.trim() ||
+      selectedUserId ||
+      statusFilter !== "ALL" ||
+      isOverdueOnly ||
+      unpaidOnly ||
+      monthPeriod !== currentMonthPeriod,
+  );
 
-  // Reset all filters to default
+  // Never clears global PG Switcher (selectedPropertyId)
   const handleResetFilters = () => {
-    setSelectedPropertyId("");
     setSelectedUserId("");
     setStatusFilter("ALL");
     setIsOverdueOnly(false);
     setUnpaidOnly(false);
     setSearchQuery("");
     setMonthPeriod(currentMonthPeriod);
-    setSearchParams(new URLSearchParams({ tab: activeTab, monthPeriod: currentMonthPeriod }), { replace: true });
+    const nextParams = new URLSearchParams({
+      tab: activeTab,
+      monthPeriod: currentMonthPeriod,
+    });
+    if (selectedPropertyId) {
+      nextParams.set("propertyId", selectedPropertyId);
+    }
+    setSearchParams(nextParams, { replace: true });
   };
 
-  // Helper to compute countdown tag for dueDate
-  const getDueDateCountdown = (
-    dueDateStr?: string,
-    status?: RentBillStatus,
-    isOverdue?: boolean,
-    overdueDays?: number,
-  ) => {
-    if (!dueDateStr) return null;
-    const parsed = parseCalendarDate(dueDateStr);
-    if (!parsed) return null;
-
-    if (status === "PAID" || status === "CANCELLED") {
-      return null;
-    }
-
-    const now = new Date();
-    const dueMidnight = new Date(parsed.year, parsed.month, parsed.date).getTime();
-    const nowMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const diffDays = Math.round((dueMidnight - nowMidnight) / (1000 * 60 * 60 * 24));
-
-    if (diffDays < 0 || isOverdue || status === "OVERDUE") {
-      const days = overdueDays && overdueDays > 0 ? overdueDays : Math.abs(diffDays) || 1;
-      return {
-        label: `${days}d overdue`,
-        tone: "danger" as const,
-      };
-    } else if (diffDays === 0) {
-      return {
-        label: "Due today",
-        tone: "warning" as const,
-      };
-    } else if (diffDays === 1) {
-      return {
-        label: "Due tomorrow",
-        tone: "warning" as const,
-      };
-    } else {
-      return {
-        label: `Due in ${diffDays}d`,
-        tone: "info" as const,
-      };
-    }
-  };
-
-
-  // Open Details Modal
   const handleOpenDetails = (bill: RentBill) => {
     setSelectedBillForDetails(bill);
     setSelectedBillIdForDetails(bill._id);
@@ -418,304 +438,34 @@ export const RentManagementPage: React.FC = () => {
   };
 
   const handleOpenDetailsById = (billId: string, fallbackBill?: RentBill) => {
-    const found = (billId ? bills.find((b) => b._id === billId) : null) || fallbackBill || null;
+    const found =
+      (billId ? bills.find((b) => b._id === billId) : null) ||
+      fallbackBill ||
+      null;
     setSelectedBillForDetails(found);
     setSelectedBillIdForDetails(billId || found?._id || null);
     setIsDetailsModalOpen(true);
   };
 
-  // Open Adjust Modal
   const handleOpenAdjust = (bill: RentBill) => {
     setSelectedBillForAdjust(bill);
     setIsAdjustModalOpen(true);
   };
 
-  // Open Payment Modal
   const handleOpenRecordPayment = (bill: RentBill) => {
     setSelectedBillForPayment(bill);
     setIsRecordPaymentOpen(true);
   };
 
-  // Open Receipt Modal
-  const handleOpenReceipt = (identifier: string, initialReceipt?: RentReceipt | null) => {
+  const handleOpenReceipt = (
+    identifier: string,
+    initialReceipt?: RentReceipt | null,
+  ) => {
     setSelectedReceiptIdentifier(identifier);
     setSelectedInitialReceipt(initialReceipt || null);
     setIsReceiptModalOpen(true);
   };
 
-  // Helper: Build a complete, structured RentReceipt from a bill and optional payment record
-  const createReceiptFromBillAndPayment = (
-    billRecord: RentBill,
-    pmt?: any
-  ): RentReceipt => {
-    const residentName =
-      typeof billRecord.userId === "object" && billRecord.userId?.profile
-        ? `${billRecord.userId.profile.firstName || ""} ${billRecord.userId.profile.lastName || ""}`.trim()
-        : typeof billRecord.userId === "object" && (billRecord.userId as any)?.fullName
-          ? (billRecord.userId as any).fullName
-          : billRecord.residentFullName || billRecord.residentName || "Resident";
-
-    const residentMobile =
-      typeof billRecord.userId === "object" ? billRecord.userId?.mobile : undefined;
-    const residentEmail =
-      typeof billRecord.userId === "object" ? billRecord.userId?.email : undefined;
-
-    const propName =
-      typeof billRecord.propertyId === "object"
-        ? billRecord.propertyId?.name
-        : "PG Property";
-
-    const propAddress =
-      typeof billRecord.propertyId === "object" ? billRecord.propertyId?.address : undefined;
-
-    const propContact =
-      typeof billRecord.propertyId === "object" ? billRecord.propertyId?.contact : undefined;
-
-    const roomNum =
-      typeof billRecord.roomId === "object"
-        ? billRecord.roomId?.roomNumber
-        : undefined;
-
-    const bedNum =
-      typeof billRecord.bedId === "object"
-        ? billRecord.bedId?.bedNumber
-        : undefined;
-
-    const paidAmt =
-      typeof pmt?.amount === "number" && pmt.amount > 0
-        ? pmt.amount
-        : billRecord.paidAmount || billRecord.totalAmount || 0;
-
-    const pmtDate =
-      pmt?.paymentDate ||
-      pmt?.paidAt ||
-      pmt?.createdAt ||
-      billRecord.updatedAt ||
-      new Date().toISOString();
-
-    const pmtMethod =
-      pmt?.paymentMethod ||
-      pmt?.paymentMode ||
-      "CASH";
-
-    const refNum =
-      pmt?.referenceNumber ||
-      pmt?.transactionReference ||
-      undefined;
-
-    const rcptId =
-      (typeof pmt?.receiptNumber === "string" && pmt.receiptNumber.trim()) ||
-      (typeof pmt?.receiptId === "string" && pmt.receiptId.trim()) ||
-      (typeof pmt?.receiptId === "object" && pmt.receiptId?.receiptNumber) ||
-      (billRecord.billNumber ? billRecord.billNumber.replace("BILL-", "RCPT-") : null) ||
-      `RCPT-${billRecord._id.slice(-8).toUpperCase()}`;
-
-    const paymentId =
-      (typeof pmt?.paymentId === "string" && pmt.paymentId.trim()) ||
-      (typeof pmt?._id === "string" && pmt._id.trim()) ||
-      (typeof pmt?.id === "string" && pmt.id.trim()) ||
-      billRecord._id;
-
-    return {
-      _id: rcptId,
-      receiptNumber: (typeof pmt?.receiptNumber === "string" && pmt.receiptNumber.trim()) || rcptId,
-      amount: paidAmt,
-      paymentMethod: pmtMethod,
-      referenceNumber: refNum,
-      paymentDate: pmtDate,
-      status: (pmt?.status as any) || "COMPLETED",
-      notes: pmt?.notes || billRecord.notes,
-      paymentId: paymentId,
-      property: {
-        _id: typeof billRecord.propertyId === "object" ? billRecord.propertyId?._id : (billRecord.propertyId as string),
-        name: propName,
-        address: propAddress,
-        contact: propContact,
-      },
-      resident: {
-        _id: typeof billRecord.userId === "object" ? billRecord.userId?._id : (billRecord.userId as string),
-        firstName: residentName,
-        mobile: residentMobile,
-        email: residentEmail,
-        roomNumber: roomNum,
-        bedNumber: bedNum,
-      },
-      bill: {
-        _id: billRecord._id,
-        billNumber: billRecord.billNumber,
-        monthPeriod: billRecord.monthPeriod,
-        totalAmount: billRecord.totalAmount,
-        paidAmount: billRecord.paidAmount,
-        outstandingAmount:
-          billRecord.outstandingAmount ??
-          Math.max(0, (billRecord.totalAmount || 0) - (billRecord.paidAmount || 0)),
-      },
-      roomNumber: roomNum,
-      bedNumber: bedNum,
-      createdAt: pmtDate,
-      updatedAt: billRecord.updatedAt,
-    };
-  };
-
-  // Helper: Extract valid receipt identifier strictly from receiptNumber, receiptId, paymentId, or _id
-  const extractIdentifierFromPayment = (pmt: any): string | null => {
-    if (!pmt) return null;
-    if (typeof pmt === "string" && pmt.trim()) return pmt.trim();
-
-    // 1. Direct receiptNumber (e.g. "RCPT-202610-0001")
-    if (typeof pmt.receiptNumber === "string" && pmt.receiptNumber.trim()) {
-      return pmt.receiptNumber.trim();
-    }
-
-    // 2. receiptId (string or populated object with receiptNumber / _id / id)
-    if (typeof pmt.receiptId === "string" && pmt.receiptId.trim()) {
-      return pmt.receiptId.trim();
-    }
-    if (typeof pmt.receiptId === "object" && pmt.receiptId !== null) {
-      if (typeof pmt.receiptId.receiptNumber === "string" && pmt.receiptId.receiptNumber.trim()) {
-        return pmt.receiptId.receiptNumber.trim();
-      }
-      if (typeof pmt.receiptId._id === "string" && pmt.receiptId._id.trim()) {
-        return pmt.receiptId._id.trim();
-      }
-      if (typeof pmt.receiptId.id === "string" && pmt.receiptId.id.trim()) {
-        return pmt.receiptId.id.trim();
-      }
-    }
-
-    // 3. receipt object
-    if (typeof pmt.receipt === "string" && pmt.receipt.trim()) {
-      return pmt.receipt.trim();
-    }
-    if (typeof pmt.receipt === "object" && pmt.receipt !== null) {
-      if (typeof pmt.receipt.receiptNumber === "string" && pmt.receipt.receiptNumber.trim()) {
-        return pmt.receipt.receiptNumber.trim();
-      }
-      if (typeof pmt.receipt._id === "string" && pmt.receipt._id.trim()) {
-        return pmt.receipt._id.trim();
-      }
-      if (typeof pmt.receipt.id === "string" && pmt.receipt.id.trim()) {
-        return pmt.receipt.id.trim();
-      }
-    }
-
-    // 4. paymentId / payment transaction ID (supported by GET /api/pg/rents/receipts/:identifier)
-    if (typeof pmt.paymentId === "string" && pmt.paymentId.trim()) {
-      return pmt.paymentId.trim();
-    }
-    if (typeof pmt._id === "string" && pmt._id.trim()) {
-      return pmt._id.trim();
-    }
-    if (typeof pmt.id === "string" && pmt.id.trim()) {
-      return pmt.id.trim();
-    }
-    if (typeof pmt.transactionId === "string" && pmt.transactionId.trim()) {
-      return pmt.transactionId.trim();
-    }
-
-    return null;
-  };
-
-  const getPaymentsArray = (data: any): any[] => {
-    if (!data || typeof data !== "object") return [];
-    if (Array.isArray(data.payments) && data.payments.length > 0) return data.payments;
-    if (Array.isArray(data.paymentHistory) && data.paymentHistory.length > 0) return data.paymentHistory;
-    if (Array.isArray(data.transactions) && data.transactions.length > 0) return data.transactions;
-    if (Array.isArray(data.paymentTransactions) && data.paymentTransactions.length > 0) return data.paymentTransactions;
-    if (Array.isArray(data.receipts) && data.receipts.length > 0) return data.receipts;
-    if (data.bill) return getPaymentsArray(data.bill);
-    if (data.data) return getPaymentsArray(data.data);
-    return [];
-  };
-
-  // Resolve receipt identifier and receipt data from populated or fetched bill record
-  const resolveBillReceiptInfo = async (
-    bill: RentBill
-  ): Promise<{ identifier: string; receipt?: RentReceipt | null } | null> => {
-    // 1. Inspect local payments in the bill object
-    const localList = getPaymentsArray(bill);
-    for (let i = localList.length - 1; i >= 0; i--) {
-      const pmt = localList[i];
-      if (pmt?.status === "REVERSED") continue;
-      const id = extractIdentifierFromPayment(pmt);
-      if (id) {
-        const receiptObj =
-          (typeof pmt.receiptId === "object" && pmt.receiptId) ||
-          (typeof pmt.receipt === "object" && pmt.receipt) ||
-          createReceiptFromBillAndPayment(bill, pmt);
-        return { identifier: id, receipt: receiptObj };
-      }
-    }
-
-    const directId = extractIdentifierFromPayment(bill);
-    if (directId && directId !== bill._id) {
-      const directReceipt =
-        typeof (bill as any).receipt === "object"
-          ? (bill as any).receipt
-          : createReceiptFromBillAndPayment(bill);
-      return { identifier: directId, receipt: directReceipt };
-    }
-
-    // 2. Fetch full bill record from API (bills list doesn't include populated payments)
-    const billId = bill._id || (bill as any).id;
-    let fullBillData: RentBill | null = null;
-    if (billId) {
-      try {
-        const res = await getRentBillByIdAPI(billId);
-        if (res.success && res.data) {
-          fullBillData = res.data as RentBill;
-          const apiList = getPaymentsArray(fullBillData);
-
-          for (let i = apiList.length - 1; i >= 0; i--) {
-            const pmt = apiList[i];
-            if (pmt?.status === "REVERSED") continue;
-            const id = extractIdentifierFromPayment(pmt);
-            if (id) {
-              const receiptObj =
-                (typeof pmt.receiptId === "object" && pmt.receiptId) ||
-                (typeof pmt.receipt === "object" && pmt.receipt) ||
-                createReceiptFromBillAndPayment(fullBillData, pmt);
-              return { identifier: id, receipt: receiptObj };
-            }
-          }
-
-          const fullDirectId =
-            extractIdentifierFromPayment(fullBillData) ||
-            ((fullBillData as any).bill ? extractIdentifierFromPayment((fullBillData as any).bill) : null);
-          if (fullDirectId && fullDirectId !== billId) {
-            const directReceipt =
-              typeof (fullBillData as any).receipt === "object"
-                ? (fullBillData as any).receipt
-                : typeof (fullBillData as any).bill?.receipt === "object"
-                  ? (fullBillData as any).bill.receipt
-                  : createReceiptFromBillAndPayment(fullBillData);
-            return { identifier: fullDirectId, receipt: directReceipt };
-          }
-        }
-      } catch (err) {
-        console.warn("Could not retrieve full bill details for receipt resolution:", err);
-      }
-    }
-
-    // 3. Fallback for settled or partially paid invoices
-    const effectiveBill = fullBillData || bill;
-    if (
-      effectiveBill.paidAmount > 0 ||
-      effectiveBill.status === "PAID" ||
-      effectiveBill.status === "PARTIAL" ||
-      effectiveBill.status === "PARTIALLY_PAID"
-    ) {
-      const fallbackReceipt = createReceiptFromBillAndPayment(effectiveBill);
-      return {
-        identifier: fallbackReceipt.receiptNumber,
-        receipt: fallbackReceipt,
-      };
-    }
-
-    return null;
-  };
-
-  // Open Receipt for a given Bill with interactive loading spinner
   const handleOpenReceiptForBill = async (bill: RentBill) => {
     setLoadingReceiptBillId(bill._id);
     try {
@@ -723,7 +473,7 @@ export const RentManagementPage: React.FC = () => {
       if (!resolved || !resolved.identifier) {
         showErrorAlert(
           "No Receipt Found",
-          "No payment transactions have been recorded for this invoice yet. A receipt is generated once a payment is collected via 'Collect'."
+          "No payment transactions have been recorded for this invoice yet. A receipt is generated once a payment is collected via 'Collect'.",
         );
         return;
       }
@@ -731,329 +481,209 @@ export const RentManagementPage: React.FC = () => {
     } catch (err: unknown) {
       showErrorAlert(
         "Failed to Load Receipt",
-        extractApiErrorMessage(err, "Unable to load payment receipt.")
+        extractApiErrorMessage(err, "Unable to load payment receipt."),
       );
     } finally {
       setLoadingReceiptBillId(null);
     }
   };
 
-  // Open Cancel Payment Modal
   const handleOpenCancelPayment = (
     paymentId: string,
     amount?: number,
     ref?: string,
     resName?: string,
   ) => {
-    setCancelPaymentData({
-      paymentId,
-      amount,
-      ref,
-      residentName: resName,
-    });
+    setCancelPaymentData({ paymentId, amount, ref, residentName: resName });
     setIsCancelPaymentOpen(true);
   };
 
-  // Quick Preset Period Selection
   const handleSetQuickPeriod = (period: string) => {
     setMonthPeriod(period);
     updateUrlParams("monthPeriod", period);
   };
 
-  const getLastMonthPeriod = () => {
-    const d = new Date();
-    d.setMonth(d.getMonth() - 1);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    return `${year}-${month}`;
+  const lastMonthPeriod = useMemo(() => getLastMonthPeriod(), []);
+
+  const renderBillRowMenu = (
+    bill: RentBill,
+    openUpward: boolean,
+  ) => {
+    const hasPaid = (bill.paidAmount || 0) > 0;
+    return (
+      <div
+        role="menu"
+        className={`absolute right-0 z-30 w-44 rounded-xl bg-white border border-[#DCE5DF] shadow-lg shadow-[#17251D]/10 py-1 text-xs text-left ${
+          openUpward ? "bottom-full mb-1" : "top-full mt-1"
+        }`}
+      >
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            setOpenMenuKey(null);
+            handleOpenDetails(bill);
+          }}
+          className="w-full px-3 py-2 font-medium text-[#17251D] hover:bg-[#F4F7F5] flex items-center gap-2 transition cursor-pointer"
+        >
+          <Eye size={13} className="text-[#5C6B62]" />
+          <span>View Details</span>
+        </button>
+
+        {hasPaid && (
+          <button
+            type="button"
+            role="menuitem"
+            disabled={loadingReceiptBillId === bill._id}
+            onClick={() => {
+              setOpenMenuKey(null);
+              handleOpenReceiptForBill(bill);
+            }}
+            className="w-full px-3 py-2 font-medium text-[#164E35] hover:bg-[#EEF5F0] disabled:opacity-50 flex items-center gap-2 transition cursor-pointer"
+          >
+            {loadingReceiptBillId === bill._id ? (
+              <Loader2 size={13} className="animate-spin" />
+            ) : (
+              <FileCheck2 size={13} />
+            )}
+            <span>Receipt</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            setOpenMenuKey(null);
+            handleOpenAdjust(bill);
+          }}
+          className="w-full px-3 py-2 font-medium text-[#17251D] hover:bg-[#F4F7F5] flex items-center gap-2 transition cursor-pointer"
+        >
+          <Sliders size={13} className="text-[#5C6B62]" />
+          <span>Adjust Charges</span>
+        </button>
+      </div>
+    );
   };
 
   return (
-    <div className="w-full space-y-4 sm:space-y-4.5 animate-in fade-in duration-200">
-      {/* 1. Compact Header Card with Integrated Tabs */}
-      <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          {/* Title & Context */}
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] flex items-center justify-center shrink-0 shadow-2xs">
-              <Receipt size={20} />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-black text-[#17251D] tracking-tight leading-none">
-                  Rent &amp; Collections
-                </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EAF4EF] text-[#28513D] border border-[#C5DCCE]">
-                  {monthPeriod ? formatMonthPeriodLabel(monthPeriod) : "All Months"}
-                </span>
-              </div>
-              <p className="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5 truncate">
-                Track rent dues, collect payments, and send WhatsApp receipts.
-              </p>
-            </div>
+    <div className="max-w-7xl mx-auto space-y-4">
+      {/* 1. Compact Borderless Header */}
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-[#164E35] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <Receipt size={20} />
           </div>
-
-          {/* Right Header Actions (Deposits + Fallback Bill Gen; PG selected in top navbar) */}
-          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
-            <Link
-              to="/deposits"
-              className="h-9 px-3 rounded-xl border border-[#EDE8DA] bg-[#F5F1E8] hover:bg-[#EDE8DA] text-slate-700 hover:text-[#28513D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-            >
-              <ShieldCheck size={14} className="text-[#28513D]" />
-              <span className="hidden sm:inline">Security Deposits</span>
-              <span className="sm:hidden">Deposits</span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setIsGenerateModalOpen(true)}
-              title="Monthly bills auto-generate on each bed's due day. Use this to generate any missing bills."
-              className="h-9 px-3 rounded-xl border border-[#28513D]/30 bg-white hover:bg-[#EAF4EF] text-[#28513D] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-2xs"
-            >
-              <Plus size={14} />
-              <span className="hidden md:inline">Generate Missing Bills</span>
-              <span className="md:hidden">Generate</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Tab Navigation Row */}
-        <div className="flex items-center gap-2 pt-2.5 border-t border-[#EDE8DA] overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("bills");
-              updateUrlParams("tab", "bills");
-            }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${activeTab === "bills"
-              ? "bg-[#28513D] text-white shadow-2xs"
-              : "text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D]"
-              }`}
-          >
-            <Receipt size={14} />
-            <span>Monthly Bills</span>
-            <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] ${activeTab === "bills" ? "bg-white/20 text-white font-black" : "bg-[#F5F1E8] text-slate-700 border border-[#EDE8DA]"
-                }`}
-            >
-              {bills.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("by-resident");
-              updateUrlParams("tab", "by-resident");
-            }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${activeTab === "by-resident"
-              ? "bg-[#28513D] text-white shadow-2xs"
-              : "text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D]"
-              }`}
-          >
-            <Users size={14} />
-            <span>Total Dues</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("payments");
-              updateUrlParams("tab", "payments");
-            }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${activeTab === "payments"
-              ? "bg-[#28513D] text-white shadow-2xs"
-              : "text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D]"
-              }`}
-          >
-            <History size={14} />
-            <span>Payments &amp; Receipts</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("reminders");
-              updateUrlParams("tab", "reminders");
-            }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${activeTab === "reminders"
-              ? "bg-[#28513D] text-white shadow-2xs"
-              : "text-slate-600 hover:bg-[#F5F1E8] hover:text-[#28513D]"
-              }`}
-          >
-            <Bell size={14} className={activeTab === "reminders" ? "text-white" : "text-[#28513D]"} />
-            <span>Overdue Follow-up</span>
-            {realOverdueCount > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-rose-500 text-white font-black animate-pulse">
-                {realOverdueCount}
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-lg sm:text-xl font-extrabold text-[#17251D] tracking-tight leading-tight">
+                Rent &amp; Collections
+              </h1>
+              <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#EEF5F0] text-[#164E35] border border-[#CBEAD6]">
+                {monthPeriod
+                  ? formatMonthPeriodLabel(monthPeriod)
+                  : "All Months"}
               </span>
-            )}
-          </button>
+            </div>
+            <p className="text-xs text-[#5C6B62] truncate">
+              Track dues, collect payments, and share receipts
+            </p>
+          </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setIsGenerateModalOpen(true)}
+          title="Monthly bills auto-generate on each bed's due day. Use this to generate any missing bills."
+          className="h-10 px-4 rounded-xl bg-[#164E35] hover:bg-[#103A27] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-[#164E35]/20 transition cursor-pointer shrink-0 self-start sm:self-auto"
+        >
+          <Plus size={15} />
+          <span>Generate Missing Bills</span>
+        </button>
+      </header>
+
+      {/* 2. Clean Navigation Tabs */}
+      <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-white border border-[#DCE5DF] shadow-[0_1px_2px_rgba(23,37,29,0.03)] overflow-x-auto max-w-full">
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab("bills");
+            updateUrlParams("tab", "bills");
+          }}
+          className={`h-9 px-3 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+            activeTab === "bills"
+              ? "bg-[#164E35] text-white shadow-2xs"
+              : "text-[#5C6B62] hover:text-[#17251D] hover:bg-[#F4F7F5]"
+          }`}
+        >
+          <Receipt size={13} />
+          <span>Monthly Bills</span>
+          <span
+            className={`px-1.5 py-px rounded-full text-[10px] tabular-nums ${
+              activeTab === "bills"
+                ? "bg-white/20 text-white"
+                : "bg-[#F4F7F5] text-[#5C6B62] border border-[#DCE5DF]"
+            }`}
+          >
+            {bills.length}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab("by-resident");
+            updateUrlParams("tab", "by-resident");
+          }}
+          className={`h-9 px-3 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+            activeTab === "by-resident"
+              ? "bg-[#164E35] text-white shadow-2xs"
+              : "text-[#5C6B62] hover:text-[#17251D] hover:bg-[#F4F7F5]"
+          }`}
+        >
+          <Users size={13} />
+          <span>Total Dues</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab("payments");
+            updateUrlParams("tab", "payments");
+          }}
+          className={`h-9 px-3 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+            activeTab === "payments"
+              ? "bg-[#164E35] text-white shadow-2xs"
+              : "text-[#5C6B62] hover:text-[#17251D] hover:bg-[#F4F7F5]"
+          }`}
+        >
+          <History size={13} />
+          <span>Payments &amp; Receipts</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab("reminders");
+            updateUrlParams("tab", "reminders");
+          }}
+          className={`h-9 px-3 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+            activeTab === "reminders"
+              ? "bg-[#164E35] text-white shadow-2xs"
+              : "text-[#5C6B62] hover:text-[#17251D] hover:bg-[#F4F7F5]"
+          }`}
+        >
+          <Bell size={13} />
+          <span>Overdue Follow-up</span>
+          {realOverdueCount > 0 && (
+            <span className="px-1.5 py-px rounded-full text-[10px] bg-rose-600 text-white font-bold tabular-nums">
+              {realOverdueCount}
+            </span>
+          )}
+        </button>
       </div>
 
-      {/* 2. Collection Progress Strip + Clickable Metric Cards (Visible on Bills Tab) */}
-      {activeTab === "bills" && (
-        <div className="space-y-3">
-          {stats.totalInvoiced > 0 && (
-            <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-              <div className="flex items-center justify-between gap-2 text-xs mb-2 flex-wrap">
-                <span className="font-bold text-[#17251D]">
-                  ₹{stats.totalCollected.toLocaleString("en-IN")}{" "}
-                  <span className="font-medium text-slate-500">
-                    collected of ₹{stats.totalInvoiced.toLocaleString("en-IN")}
-                  </span>
-                </span>
-                <span className="font-black text-[#28513D] font-mono">
-                  {stats.collectionRate}% collected
-                </span>
-              </div>
-              <div className="h-2 w-full rounded-full bg-[#F5F1E8] overflow-hidden border border-[#EDE8DA]/80">
-                <div
-                  className="h-full rounded-full bg-[#28513D] transition-all duration-300"
-                  style={{ width: `${Math.min(100, Math.max(0, stats.collectionRate))}%` }}
-                />
-              </div>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {/* Card 1: Total Billed */}
-          <div
-            onClick={() => {
-              setStatusFilter("ALL");
-              setIsOverdueOnly(false);
-              setUnpaidOnly(false);
-              updateUrlParams("status", "ALL");
-              updateUrlParams("isOverdue", "");
-              updateUrlParams("unpaidOnly", "");
-            }}
-            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${statusFilter === "ALL" && !isOverdueOnly && !unpaidOnly
-              ? "bg-white border-[#28513D] ring-1 ring-[#28513D]/15"
-              : "bg-white border-[#EDE8DA] hover:border-slate-300"
-              }`}
-            title="Click to view all invoices"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                Total Billed
-              </span>
-              <Receipt size={14} className="text-slate-400" />
-            </div>
-            <p className="text-xl sm:text-2xl font-black text-[#17251D] tracking-tight mt-1">
-              ₹{stats.totalInvoiced.toLocaleString("en-IN")}
-            </p>
-            <p className="text-[11px] text-slate-500 mt-0.5 truncate">
-              {stats.billsCount} bill(s) this view
-            </p>
-          </div>
-
-          {/* Card 2: Total Collected */}
-          <div
-            onClick={() => {
-              setStatusFilter("PAID");
-              setIsOverdueOnly(false);
-              setUnpaidOnly(false);
-              updateUrlParams("status", "PAID");
-              updateUrlParams("isOverdue", "");
-              updateUrlParams("unpaidOnly", "");
-            }}
-            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${statusFilter === "PAID"
-              ? "bg-emerald-50/70 border-emerald-500 ring-1 ring-emerald-500/20"
-              : "bg-white border-[#EDE8DA] hover:border-emerald-300"
-              }`}
-            title="Click to filter Paid invoices"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">
-                Collected
-              </span>
-              <CheckCircle2 size={14} className="text-emerald-600" />
-            </div>
-            <p className="text-xl sm:text-2xl font-black text-emerald-800 tracking-tight mt-1">
-              ₹{stats.totalCollected.toLocaleString("en-IN")}
-            </p>
-            <p className="text-[11px] text-emerald-700 font-semibold mt-0.5 truncate">
-              {stats.collectionRate}% collected
-            </p>
-          </div>
-
-          {/* Card 3: Outstanding Dues (Unpaid = Pending + Partial + Overdue) */}
-          <div
-            onClick={() => {
-              setStatusFilter("ALL");
-              setIsOverdueOnly(false);
-              setUnpaidOnly(true);
-              updateUrlParams("status", "ALL");
-              updateUrlParams("isOverdue", "");
-              updateUrlParams("unpaidOnly", "true");
-            }}
-            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${unpaidOnly && !isOverdueOnly
-              ? "bg-amber-50/70 border-amber-500 ring-1 ring-amber-500/20"
-              : "bg-white border-[#EDE8DA] hover:border-amber-300"
-              }`}
-            title="Click to view all unpaid bills (Pending, Partially Paid & Overdue)"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">
-                Unpaid Dues
-              </span>
-              <Clock size={14} className="text-amber-600" />
-            </div>
-            <p className="text-xl sm:text-2xl font-black text-amber-900 tracking-tight mt-1">
-              ₹{stats.totalOutstanding.toLocaleString("en-IN")}
-            </p>
-            <p className="text-[11px] text-amber-700 font-semibold mt-0.5 truncate">
-              Pending, partial &amp; overdue
-            </p>
-          </div>
-
-          {/* Card 4: Overdue Invoices */}
-          <div
-            onClick={() => {
-              setIsOverdueOnly(true);
-              setStatusFilter("OVERDUE");
-              setUnpaidOnly(false);
-              updateUrlParams("isOverdue", "true");
-              updateUrlParams("status", "OVERDUE");
-              updateUrlParams("unpaidOnly", "");
-            }}
-            className={`p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border transition shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-xs cursor-pointer select-none ${isOverdueOnly || statusFilter === "OVERDUE"
-              ? "bg-rose-50/70 border-rose-500 ring-1 ring-rose-500/20"
-              : "bg-white border-[#EDE8DA] hover:border-rose-300"
-              }`}
-            title="Click to filter Overdue invoices"
-          >
-            <div className="flex items-center justify-between">
-              <span
-                className={`text-[10px] font-bold uppercase tracking-wider block ${stats.overdueCount > 0 ? "text-rose-700" : "text-emerald-700"
-                  }`}
-              >
-                Overdue Bills
-              </span>
-              <AlertTriangle
-                size={14}
-                className={stats.overdueCount > 0 ? "text-rose-600" : "text-emerald-600"}
-              />
-            </div>
-            <p
-              className={`text-xl sm:text-2xl font-black tracking-tight mt-1 ${stats.overdueCount > 0 ? "text-rose-700" : "text-slate-800"
-                }`}
-            >
-              {stats.overdueCount}
-            </p>
-            <p
-              className={`text-[11px] font-semibold mt-0.5 truncate ${stats.overdueCount > 0 ? "text-rose-700" : "text-emerald-700"
-                }`}
-            >
-              {stats.overdueCount > 0 ? "Needs follow-up" : "All cleared on schedule"}
-            </p>
-          </div>
-          </div>
-        </div>
-      )}
-
-      {/* 3. Main Content: Tabs or Bills Workspace */}
+      {/* 3. Tab Content */}
       {activeTab === "reminders" ? (
         <RentRemindersTab
           onOpenDetails={handleOpenDetailsById}
@@ -1064,12 +694,7 @@ export const RentManagementPage: React.FC = () => {
         />
       ) : activeTab === "by-resident" ? (
         <ResidentDuesTab
-          properties={properties}
           selectedPropertyId={selectedPropertyId}
-          onPropertyChange={(propId) => {
-            setSelectedPropertyId(propId);
-            updateUrlParams("propertyId", propId);
-          }}
           onOpenResidentPay={(residentDues) => {
             setSelectedResidentForPay(residentDues);
             setIsResidentPayOpen(true);
@@ -1081,13 +706,8 @@ export const RentManagementPage: React.FC = () => {
         />
       ) : activeTab === "payments" ? (
         <PaymentHistoryTab
-          properties={properties}
           residents={residents}
           selectedPropertyId={selectedPropertyId}
-          onPropertyChange={(propId) => {
-            setSelectedPropertyId(propId);
-            updateUrlParams("propertyId", propId);
-          }}
           onViewReceipt={(identifier) => handleOpenReceipt(identifier)}
           onReversePayment={(paymentId, amount, ref, residentName) =>
             handleOpenCancelPayment(paymentId, amount, ref, residentName)
@@ -1095,71 +715,266 @@ export const RentManagementPage: React.FC = () => {
           refreshTrigger={refreshTick}
         />
       ) : (
-        <div className="space-y-3.5 sm:space-y-4">
-          {/* Filter Toolbar */}
-          <div className="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-[#EDE8DA] shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-3">
-            <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
-              {/* Search Box */}
-              <div className="relative flex-1 min-w-[200px]">
-                <Search className="absolute left-3 top-2.5 text-slate-400" size={15} />
+        <div className="space-y-4">
+          {/* Collection Progress Strip + 4 Clickable KPI Cards */}
+          <div className="space-y-3">
+            {stats.totalInvoiced > 0 && (
+              <div className="bg-white rounded-2xl border border-[#DCE5DF] px-4 py-3 shadow-[0_1px_2px_rgba(23,37,29,0.03)]">
+                <div className="flex items-center justify-between gap-2 text-xs mb-2 flex-wrap">
+                  <span className="font-bold text-[#17251D] tabular-nums">
+                    ₹{stats.totalCollected.toLocaleString("en-IN")}{" "}
+                    <span className="font-medium text-[#5C6B62]">
+                      collected of ₹
+                      {stats.totalInvoiced.toLocaleString("en-IN")}
+                    </span>
+                  </span>
+                  <span className="font-bold text-[#164E35] tabular-nums">
+                    {stats.collectionRate}% collected
+                  </span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-[#E3EAE5] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#164E35] transition-all duration-300"
+                    style={{
+                      width: `${Math.min(100, Math.max(0, stats.collectionRate))}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter("ALL");
+                  setIsOverdueOnly(false);
+                  setUnpaidOnly(false);
+                  updateUrlParams("status", "ALL");
+                  updateUrlParams("isOverdue", "");
+                  updateUrlParams("unpaidOnly", "");
+                }}
+                className={`text-left p-4 rounded-2xl border transition cursor-pointer shadow-[0_1px_2px_rgba(23,37,29,0.03)] ${
+                  statusFilter === "ALL" && !isOverdueOnly && !unpaidOnly
+                    ? "bg-[#F4F7F5] border-[#164E35] ring-1 ring-[#164E35]/20"
+                    : "bg-white border-[#DCE5DF] hover:border-[#28513D]/40"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#5C6B62]">
+                    Total Billed
+                  </span>
+                  <Receipt size={14} className="text-[#6B7A71]" />
+                </div>
+                <p className="text-xl font-black text-[#17251D] tracking-tight mt-1 tabular-nums">
+                  ₹{stats.totalInvoiced.toLocaleString("en-IN")}
+                </p>
+                <p className="text-[11px] text-[#6B7A71] mt-0.5 tabular-nums">
+                  {stats.billsCount} bill(s)
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter("PAID");
+                  setIsOverdueOnly(false);
+                  setUnpaidOnly(false);
+                  updateUrlParams("status", "PAID");
+                  updateUrlParams("isOverdue", "");
+                  updateUrlParams("unpaidOnly", "");
+                }}
+                className={`text-left p-4 rounded-2xl border transition cursor-pointer shadow-[0_1px_2px_rgba(23,37,29,0.03)] ${
+                  statusFilter === "PAID"
+                    ? "bg-[#E9F8EE] border-[#164E35] ring-1 ring-[#164E35]/20"
+                    : "bg-[#F2FBF5] border-[#CBEAD6] hover:border-[#164E35]/40"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#1E6042]">
+                    Collected
+                  </span>
+                  <CheckCircle2 size={14} className="text-[#164E35]" />
+                </div>
+                <p className="text-xl font-black text-[#164E35] tracking-tight mt-1 tabular-nums">
+                  ₹{stats.totalCollected.toLocaleString("en-IN")}
+                </p>
+                <p className="text-[11px] text-[#2F6A4A] font-medium mt-0.5 tabular-nums">
+                  {stats.collectionRate}% collected
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter("ALL");
+                  setIsOverdueOnly(false);
+                  setUnpaidOnly(true);
+                  updateUrlParams("status", "ALL");
+                  updateUrlParams("isOverdue", "");
+                  updateUrlParams("unpaidOnly", "true");
+                }}
+                className={`text-left p-4 rounded-2xl border transition cursor-pointer shadow-[0_1px_2px_rgba(23,37,29,0.03)] ${
+                  unpaidOnly && !isOverdueOnly
+                    ? "bg-amber-50 border-amber-400 ring-1 ring-amber-400/30"
+                    : "bg-white border-[#DCE5DF] hover:border-amber-300"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-wider text-amber-800">
+                    Unpaid Dues
+                  </span>
+                  <Clock size={14} className="text-amber-600" />
+                </div>
+                <p className="text-xl font-black text-amber-900 tracking-tight mt-1 tabular-nums">
+                  ₹{stats.totalOutstanding.toLocaleString("en-IN")}
+                </p>
+                <p className="text-[11px] text-amber-700 font-medium mt-0.5">
+                  Pending, partial &amp; overdue
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOverdueOnly(true);
+                  setStatusFilter("OVERDUE");
+                  setUnpaidOnly(false);
+                  updateUrlParams("isOverdue", "true");
+                  updateUrlParams("status", "OVERDUE");
+                  updateUrlParams("unpaidOnly", "");
+                }}
+                className={`text-left p-4 rounded-2xl border transition cursor-pointer shadow-[0_1px_2px_rgba(23,37,29,0.03)] ${
+                  isOverdueOnly || statusFilter === "OVERDUE"
+                    ? "bg-rose-50 border-rose-400 ring-1 ring-rose-400/30"
+                    : "bg-white border-[#DCE5DF] hover:border-rose-300"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`text-[10.5px] font-semibold uppercase tracking-wider ${
+                      stats.overdueCount > 0
+                        ? "text-rose-700"
+                        : "text-[#1E6042]"
+                    }`}
+                  >
+                    Overdue Bills
+                  </span>
+                  <AlertTriangle
+                    size={14}
+                    className={
+                      stats.overdueCount > 0
+                        ? "text-rose-600"
+                        : "text-[#164E35]"
+                    }
+                  />
+                </div>
+                <p
+                  className={`text-xl font-black tracking-tight mt-1 tabular-nums ${
+                    stats.overdueCount > 0 ? "text-rose-700" : "text-[#17251D]"
+                  }`}
+                >
+                  {stats.overdueCount}
+                </p>
+                <p
+                  className={`text-[11px] font-medium mt-0.5 ${
+                    stats.overdueCount > 0 ? "text-rose-700" : "text-[#2F6A4A]"
+                  }`}
+                >
+                  {stats.overdueCount > 0
+                    ? "Needs follow-up"
+                    : "All clear on schedule"}
+                </p>
+              </button>
+            </div>
+          </div>
+
+          {/* Unified Compact Toolbar with Visible Period Shortcuts */}
+          <div className="bg-white p-3 rounded-2xl border border-[#DCE5DF] shadow-[0_1px_2px_rgba(23,37,29,0.03)] space-y-2.5">
+            <div className="flex flex-col xl:flex-row xl:items-center gap-2.5">
+              {/* Search */}
+              <div className="relative flex-1 min-w-0">
+                <Search
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7C8A81] pointer-events-none"
+                  size={14}
+                />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search resident, mobile, invoice #, room..."
-                  className="w-full h-9 pl-9 pr-8 rounded-xl border border-[#EDE8DA] text-xs font-medium text-slate-800 bg-[#F5F1E8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#28513D]/20 focus:border-[#28513D] transition"
+                  className="w-full h-9 pl-8.5 pr-8 rounded-xl border border-[#DCE5DF] text-xs font-medium text-[#17251D] bg-[#F8FAF8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] transition"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
-                    <X size={14} />
+                    <X size={13} />
                   </button>
                 )}
               </div>
 
-              {/* Quick Status Filter Segmented Pills */}
-              <div className="flex items-center gap-1 bg-[#F5F1E8] p-1 rounded-xl border border-[#EDE8DA] overflow-x-auto shrink-0">
-                {(
-                  [
-                    { id: "ALL", label: "All" },
-                    { id: "PENDING", label: "Pending" },
-                    { id: "PARTIAL", label: "Partial" },
-                    { id: "PAID", label: "Paid" },
-                    { id: "OVERDUE", label: "Overdue" },
-                  ] as const
-                ).map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => {
-                      setStatusFilter(s.id);
-                      if (s.id === "OVERDUE") {
+              {/* Status Select + Month Controls + Resident Filter Toggle */}
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {/* Status Dropdown (custom chevron) */}
+                <div className="relative w-32">
+                  <select
+                    aria-label="Filter by Bill Status"
+                    value={statusFilter}
+                    onChange={(e) => {
+                      const val = e.target.value as RentBillStatus | "ALL";
+                      setStatusFilter(val);
+                      if (val === "OVERDUE") {
                         setIsOverdueOnly(true);
                         updateUrlParams("isOverdue", "true");
                       } else {
                         setIsOverdueOnly(false);
                         updateUrlParams("isOverdue", "");
                       }
-                      updateUrlParams("status", s.id);
+                      updateUrlParams("status", val);
                     }}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap ${statusFilter === s.id && (s.id !== "OVERDUE" || isOverdueOnly)
-                      ? "bg-[#28513D] text-white shadow-2xs"
-                      : "text-slate-600 hover:text-[#28513D] hover:bg-white"
-                      }`}
+                    className="w-full h-9 appearance-none pl-3 pr-8 rounded-xl border border-[#DCE5DF] bg-[#F8FAF8] hover:bg-white text-xs font-semibold text-[#17251D] focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] cursor-pointer transition"
                   >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
+                    <option value="ALL">All Status</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="PARTIAL">Partial</option>
+                    <option value="PAID">Paid</option>
+                    <option value="OVERDUE">Overdue</option>
+                  </select>
+                  <ChevronDown
+                    size={14}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7A71] pointer-events-none"
+                  />
+                </div>
 
-              {/* Billing Period Selector & Advanced Filters Toggle */}
-              <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
-                {/* Month Picker */}
-                <div className="flex items-center bg-[#F5F1E8] border border-[#EDE8DA] rounded-xl h-9 px-2 gap-1.5 shadow-2xs">
-                  <Calendar size={13} className="text-[#28513D]" />
+                {/* Visible Period Shortcuts */}
+                <div className="flex items-center gap-0.5 bg-[#F4F7F5] p-0.5 rounded-xl border border-[#DCE5DF] h-9">
+                  {[
+                    { value: currentMonthPeriod, label: "Current" },
+                    { value: lastMonthPeriod, label: "Last" },
+                    { value: "", label: "All" },
+                  ].map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => handleSetQuickPeriod(item.value)}
+                      className={`h-full px-2.5 rounded-lg text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
+                        monthPeriod === item.value
+                          ? "bg-white text-[#164E35] border border-[#DCE5DF] shadow-2xs"
+                          : "text-[#5C6B62] hover:text-[#17251D]"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Month Input */}
+                <div className="flex items-center bg-[#F8FAF8] border border-[#DCE5DF] rounded-xl h-9 px-2.5 gap-1.5">
+                  <Calendar size={13} className="text-[#164E35] shrink-0" />
                   <input
                     type="month"
                     value={monthPeriod}
@@ -1167,86 +982,53 @@ export const RentManagementPage: React.FC = () => {
                       setMonthPeriod(e.target.value);
                       updateUrlParams("monthPeriod", e.target.value);
                     }}
-                    className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
+                    className="bg-transparent text-xs font-semibold text-[#17251D] focus:outline-none cursor-pointer"
                     aria-label="Filter by Billing Month"
                   />
                 </div>
 
-                {/* Unpaid Only Toggle */}
+                {/* Resident Filter Toggle (no duplicate Property filter) */}
                 <button
                   type="button"
-                  onClick={() => {
-                    const next = !unpaidOnly;
-                    setUnpaidOnly(next);
-                    updateUrlParams("unpaidOnly", next ? "true" : "");
-                  }}
-                  className={`h-9 px-3 rounded-xl border text-xs font-bold transition cursor-pointer ${
-                    unpaidOnly
-                      ? "bg-[#EAF4EF] text-[#28513D] border-[#C5DCCE]"
-                      : "bg-white text-slate-700 hover:bg-[#F5F1E8] border-[#EDE8DA]"
+                  onClick={() => setShowMoreFilters((prev) => !prev)}
+                  className={`h-9 px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
+                    showMoreFilters || selectedUserId || unpaidOnly
+                      ? "bg-[#EEF5F0] text-[#164E35] border-[#CBEAD6]"
+                      : "bg-white text-[#5C6B62] hover:bg-[#F4F7F5] border-[#DCE5DF]"
                   }`}
                 >
-                  {unpaidOnly ? "Unpaid Only" : "All Balances"}
+                  <Filter size={13} />
+                  <span>More</span>
+                  {showMoreFilters ? (
+                    <ChevronUp size={13} />
+                  ) : (
+                    <ChevronDown size={13} />
+                  )}
                 </button>
 
-                {/* Advanced Filters Button */}
-                <button
-                  type="button"
-                  onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-                  className={`h-9 px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs ${showAdvancedFilters || activeAdvancedFilterCount > 0
-                    ? "bg-[#EAF4EF] text-[#28513D] border-[#C5DCCE]"
-                    : "bg-white text-slate-700 hover:bg-[#F5F1E8] border-[#EDE8DA]"
-                    }`}
-                >
-                  <Filter size={13} />
-                  <span>Filters</span>
-                  {activeAdvancedFilterCount > 0 && (
-                    <span className="w-4 h-4 rounded-full bg-[#28513D] text-white text-[10px] font-black flex items-center justify-center">
-                      {activeAdvancedFilterCount}
-                    </span>
-                  )}
-                  {showAdvancedFilters ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                </button>
+                {hasActiveLocalFilters && (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="h-9 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer transition"
+                  >
+                    Reset
+                  </button>
+                )}
               </div>
             </div>
 
-            {/* Collapsible Advanced Filters */}
-            {showAdvancedFilters && (
-              <div className="pt-3 border-t border-[#EDE8DA] grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 items-center">
-                {/* Property Filter */}
-                <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                    Property
-                  </span>
+            {showMoreFilters && (
+              <div className="pt-2.5 border-t border-[#EDF1EE] flex flex-wrap items-center gap-3">
+                <div className="relative w-64">
                   <select
-                    value={selectedPropertyId}
-                    onChange={(e) => {
-                      setSelectedPropertyId(e.target.value);
-                      updateUrlParams("propertyId", e.target.value);
-                    }}
-                    className="w-full h-8 px-2.5 rounded-lg border border-[#EDE8DA] text-xs font-semibold text-slate-700 bg-[#F5F1E8] focus:bg-white focus:outline-none"
-                  >
-                    <option value="">All Properties ({properties.length})</option>
-                    {properties.map((p) => (
-                      <option key={p._id} value={p._id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Resident Filter */}
-                <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                    Resident
-                  </span>
-                  <select
+                    aria-label="Filter by Resident"
                     value={selectedUserId}
                     onChange={(e) => {
                       setSelectedUserId(e.target.value);
                       updateUrlParams("userId", e.target.value);
                     }}
-                    className="w-full h-8 px-2.5 rounded-lg border border-[#EDE8DA] text-xs font-semibold text-slate-700 bg-[#F5F1E8] focus:bg-white focus:outline-none"
+                    className="w-full h-9 appearance-none pl-3 pr-8 rounded-xl border border-[#DCE5DF] text-xs font-semibold text-[#17251D] bg-[#F8FAF8] hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#28513D]/15 focus:border-[#28513D] cursor-pointer transition"
                   >
                     <option value="">All Residents ({residents.length})</option>
                     {residents.map((r) => {
@@ -1260,121 +1042,134 @@ export const RentManagementPage: React.FC = () => {
                       );
                     })}
                   </select>
+                  <ChevronDown
+                    size={14}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7A71] pointer-events-none"
+                  />
                 </div>
 
-                {/* Quick Shortcuts for Period */}
-                <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                    Period Shortcut
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => handleSetQuickPeriod(currentMonthPeriod)}
-                      className={`flex-1 h-8 px-2 rounded-lg text-[11px] font-bold border transition ${monthPeriod === currentMonthPeriod
-                        ? "bg-[#28513D] text-white border-[#28513D]"
-                        : "bg-[#F5F1E8] text-slate-600 border-[#EDE8DA] hover:bg-white"
-                        }`}
-                    >
-                      Current
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSetQuickPeriod(getLastMonthPeriod())}
-                      className={`flex-1 h-8 px-2 rounded-lg text-[11px] font-bold border transition ${monthPeriod === getLastMonthPeriod()
-                        ? "bg-[#28513D] text-white border-[#28513D]"
-                        : "bg-[#F5F1E8] text-slate-600 border-[#EDE8DA] hover:bg-white"
-                        }`}
-                    >
-                      Last
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSetQuickPeriod("")}
-                      className={`flex-1 h-8 px-2 rounded-lg text-[11px] font-bold border transition ${monthPeriod === ""
-                        ? "bg-[#28513D] text-white border-[#28513D]"
-                        : "bg-[#F5F1E8] text-slate-600 border-[#EDE8DA] hover:bg-white"
-                        }`}
-                    >
-                      All
-                    </button>
-                  </div>
-                </div>
-
-                {/* Reset Filters Button */}
-                <div className="flex items-end pt-4 sm:pt-0">
-                  <button
-                    type="button"
-                    onClick={handleResetFilters}
-                    className="h-8 px-3 rounded-lg border border-[#EDE8DA] bg-white hover:bg-[#F5F1E8] text-slate-600 text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
-                  >
-                    <X size={13} />
-                    <span>Reset All Filters</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !unpaidOnly;
+                    setUnpaidOnly(next);
+                    updateUrlParams("unpaidOnly", next ? "true" : "");
+                  }}
+                  className={`h-9 px-3 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                    unpaidOnly
+                      ? "bg-[#EEF5F0] text-[#164E35] border-[#CBEAD6]"
+                      : "bg-white text-[#5C6B62] hover:bg-[#F4F7F5] border-[#DCE5DF]"
+                  }`}
+                >
+                  {unpaidOnly ? "Unpaid Only ✓" : "Unpaid Only"}
+                </button>
               </div>
             )}
           </div>
 
-          {/* Error Banner */}
           {errorMessage && (
-            <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs flex items-center gap-2 shadow-2xs">
-              <AlertTriangle size={16} className="text-rose-600 shrink-0" />
+            <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs flex items-center gap-2">
+              <AlertTriangle size={15} className="text-rose-600 shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          {/* 4. Desktop & Mobile Invoices Workspace */}
-          <div className="bg-white rounded-xl sm:rounded-2xl border border-[#EDE8DA] shadow-[0_1px_3px_rgba(0,0,0,0.02)] overflow-hidden">
+          {/* Bills Table / Mobile Cards */}
+          <div
+            ref={menuContainerRef}
+            className="bg-white rounded-2xl border border-[#DCE5DF] shadow-[0_1px_2px_rgba(23,37,29,0.03)]"
+          >
             {isLoading ? (
-              <div className="py-20 text-center text-slate-400 space-y-2.5">
-                <div className="w-8 h-8 border-2 border-[#28513D] border-t-transparent rounded-full animate-spin mx-auto" />
-                <p className="text-xs font-semibold">Synchronizing rent bills with server...</p>
+              <div className="divide-y divide-[#EDF1EE] p-4 space-y-3">
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <div
+                    key={i}
+                    className="flex items-center justify-between gap-4 pt-2 first:pt-0"
+                  >
+                    <div className="space-y-1.5 w-28 shrink-0">
+                      <div className="h-3.5 w-24 bg-[#F0F2EF] rounded animate-pulse" />
+                      <div className="h-3 w-16 bg-[#F0F2EF] rounded animate-pulse" />
+                    </div>
+                    <div className="flex items-center gap-2.5 flex-1">
+                      <div className="w-8 h-8 rounded-lg bg-[#F0F2EF] animate-pulse shrink-0" />
+                      <div className="space-y-1.5 flex-1">
+                        <div className="h-3.5 w-32 bg-[#F0F2EF] rounded animate-pulse" />
+                        <div className="h-3 w-44 bg-[#F0F2EF] rounded animate-pulse" />
+                      </div>
+                    </div>
+                    <div className="hidden sm:block h-5 w-16 bg-[#F0F2EF] rounded animate-pulse" />
+                    <div className="hidden md:block h-5 w-16 bg-[#F0F2EF] rounded-md animate-pulse" />
+                    <div className="h-8 w-24 bg-[#F0F2EF] rounded-lg animate-pulse shrink-0" />
+                  </div>
+                ))}
               </div>
             ) : filteredBills.length === 0 ? (
-              <div className="py-16 text-center p-6 space-y-3">
-                <div className="w-12 h-12 rounded-xl bg-[#F5F1E8] text-[#28513D] mx-auto flex items-center justify-center border border-[#D9DED7]">
-                  <Receipt size={24} />
+              <div className="py-12 text-center p-6 space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-[#EEF5F0] text-[#164E35] mx-auto flex items-center justify-center">
+                  <Receipt size={22} />
                 </div>
-                <div className="space-y-0.5">
-                  <h3 className="text-sm font-bold text-[#17251D]">No Rent Invoices Found</h3>
-                  <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                    No rent bills match the selected period or filters. Generate invoices for all active residents now.
+                <div className="space-y-1">
+                  <h3 className="text-sm font-bold text-[#17251D]">
+                    No Rent Invoices Found
+                  </h3>
+                  <p className="text-xs text-[#5C6B62] max-w-sm mx-auto">
+                    {hasActiveLocalFilters
+                      ? "No invoices match the selected period or filters."
+                      : "Generate invoices for active residents to start tracking collections."}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setIsGenerateModalOpen(true)}
-                  className="px-4 py-2 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold shadow-md shadow-[#28513D]/20 inline-flex items-center gap-1.5 cursor-pointer transition mt-2"
-                >
-                  <Plus size={15} />
-                  <span>Generate Monthly Rent Bills</span>
-                </button>
+                <div className="flex items-center justify-center gap-2 pt-1">
+                  {hasActiveLocalFilters && (
+                    <button
+                      type="button"
+                      onClick={handleResetFilters}
+                      className="h-9 px-4 rounded-xl border border-[#DCE5DF] bg-white hover:bg-[#F4F7F5] text-[#17251D] text-xs font-semibold cursor-pointer transition"
+                    >
+                      Reset Filters
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setIsGenerateModalOpen(true)}
+                    className="h-9 px-4 rounded-xl bg-[#164E35] hover:bg-[#103A27] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition"
+                  >
+                    <Plus size={14} />
+                    <span>Generate Missing Bills</span>
+                  </button>
+                </div>
               </div>
             ) : (
               <>
-                {/* Desktop View Table */}
-                <div className="hidden lg:block overflow-x-auto">
-                  <table className="w-full text-xs text-left">
-                    <thead className="bg-[#F5F1E8] text-slate-600 font-bold uppercase tracking-wider text-[10.5px] border-b border-[#EDE8DA]">
+                {/* Desktop Table */}
+                <div className="hidden lg:block overflow-x-auto lg:overflow-visible">
+                  <table className="w-full text-xs text-left border-collapse">
+                    <thead className="bg-[#F4F7F5] text-[#5C6B62] font-bold uppercase tracking-wider text-[10.5px] border-b border-[#DCE5DF]">
                       <tr>
-                        <th className="px-4 py-3">Invoice & Cycle</th>
+                        <th className="px-4 py-3 rounded-tl-2xl">
+                          Invoice &amp; Cycle
+                        </th>
                         <th className="px-4 py-3">Resident</th>
                         <th className="px-4 py-3">Due Date</th>
-                        <th className="px-4 py-3 text-right">Invoice Total</th>
+                        <th className="px-4 py-3 text-right">Total</th>
                         <th className="px-4 py-3 text-right">Paid</th>
-                        <th className="px-4 py-3 text-right">Outstanding Balance</th>
+                        <th className="px-4 py-3 text-right">Balance</th>
                         <th className="px-4 py-3 text-center">Status</th>
-                        <th className="px-4 py-3 text-right">Actions</th>
+                        <th className="px-4 py-3 text-right rounded-tr-2xl">
+                          Actions
+                        </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EDE8DA] text-slate-700">
+                    <tbody className="divide-y divide-[#EDF1EE] text-[#17251D]">
                       {filteredBills.map((b, bIdx) => {
                         const residentFullName =
                           b.residentFullName ||
                           b.residentName ||
-                          (typeof b.userId === "object" && b.userId?.fullName ? b.userId.fullName : null) ||
-                          (typeof b.userId === "object" && b.userId?.name ? b.userId.name : null) ||
+                          (typeof b.userId === "object" && b.userId?.fullName
+                            ? b.userId.fullName
+                            : null) ||
+                          (typeof b.userId === "object" && b.userId?.name
+                            ? b.userId.name
+                            : null) ||
                           (typeof b.userId === "object" && b.userId?.profile
                             ? `${b.userId.profile.firstName || ""} ${b.userId.profile.lastName || ""}`.trim()
                             : "Resident");
@@ -1385,7 +1180,9 @@ export const RentManagementPage: React.FC = () => {
                             : "—";
 
                         const profilePhoto =
-                          typeof b.userId === "object" ? b.userId?.profile?.profilePhoto : undefined;
+                          typeof b.userId === "object"
+                            ? b.userId?.profile?.profilePhoto
+                            : undefined;
 
                         const residentInitials =
                           residentFullName
@@ -1397,12 +1194,18 @@ export const RentManagementPage: React.FC = () => {
                             .toUpperCase() || "R";
 
                         const roomNumber =
-                          typeof b.roomId === "object" ? b.roomId?.roomNumber : "—";
+                          typeof b.roomId === "object"
+                            ? b.roomId?.roomNumber
+                            : "—";
                         const bedNumber =
-                          typeof b.bedId === "object" ? b.bedId?.bedNumber : "—";
+                          typeof b.bedId === "object"
+                            ? b.bedId?.bedNumber
+                            : "—";
 
                         const balance =
-                          b.balanceAmount ?? b.outstandingAmount ?? Math.max(0, b.totalAmount - (b.paidAmount || 0));
+                          b.balanceAmount ??
+                          b.outstandingAmount ??
+                          Math.max(0, b.totalAmount - (b.paidAmount || 0));
 
                         const dueDateCountdown = getDueDateCountdown(
                           b.dueDate,
@@ -1411,25 +1214,29 @@ export const RentManagementPage: React.FC = () => {
                           b.overdueDays,
                         );
 
+                        const menuKey = `desktop-${b._id || bIdx}`;
+                        const isMenuOpen = openMenuKey === menuKey;
+                        const openUpward =
+                          filteredBills.length > 1 &&
+                          bIdx >= filteredBills.length - 2;
+
                         return (
                           <tr
                             key={b._id || b.billNumber || `bill-row-${bIdx}`}
-                            className="hover:bg-[#F5F1E8]/60 transition-colors group"
+                            className="hover:bg-[#F8FAF8] transition-colors"
                           >
-                            {/* Invoice Code & Billing Period */}
                             <td className="px-4 py-3">
                               <span className="font-mono font-bold text-[#17251D] block">
                                 #{b.billNumber || b._id.slice(-6)}
                               </span>
-                              <span className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                              <span className="text-[11px] text-[#5C6B62] flex items-center gap-1 mt-0.5">
                                 <Calendar size={11} /> {b.monthPeriod}
                               </span>
                             </td>
 
-                            {/* Resident Details with Room & Bed Context */}
                             <td className="px-4 py-3">
-                              <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 rounded-full bg-[#F5F1E8] border border-[#D9DED7] text-[#28513D] font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+                              <div className="flex items-center gap-2.5">
+                                <div className="w-7 h-7 rounded-lg bg-[#EEF5F0] border border-[#D8E7DD] text-[#164E35] font-bold text-[10.5px] flex items-center justify-center shrink-0 overflow-hidden">
                                   {profilePhoto ? (
                                     <img
                                       src={profilePhoto}
@@ -1444,28 +1251,32 @@ export const RentManagementPage: React.FC = () => {
                                   <div className="font-bold text-[#17251D] truncate max-w-[150px]">
                                     {residentFullName}
                                   </div>
-                                  <div className="text-[10px] text-slate-500 flex items-center gap-1 truncate max-w-[170px]">
-                                    <span className="font-mono">{residentMobile}</span>
-                                    <span className="text-slate-300">•</span>
-                                    <span className="text-slate-600 font-medium truncate">Rm {roomNumber} ({bedNumber})</span>
+                                  <div className="text-[10.5px] text-[#5C6B62] flex items-center gap-1 truncate max-w-[175px]">
+                                    <span className="font-mono">
+                                      {residentMobile}
+                                    </span>
+                                    <span>·</span>
+                                    <span className="truncate">
+                                      Rm {roomNumber} ({bedNumber})
+                                    </span>
                                   </div>
                                 </div>
                               </div>
                             </td>
 
-                            {/* Due Date & Countdown Column */}
-                            <td className="px-4 py-3">
-                              <span className="font-semibold text-slate-800 block text-xs">
+                            <td className="px-4 py-3 whitespace-nowrap">
+                              <span className="font-semibold text-[#17251D] block">
                                 {formatDueDate(b.dueDate)}
                               </span>
                               {dueDateCountdown && (
                                 <span
-                                  className={`inline-flex items-center gap-0.5 text-[9.5px] font-bold px-1.5 py-0.2 rounded border mt-0.5 ${dueDateCountdown.tone === "danger"
-                                    ? "bg-rose-50 text-rose-700 border-rose-200"
-                                    : dueDateCountdown.tone === "warning"
-                                      ? "bg-amber-50 text-amber-800 border-amber-200"
-                                      : "bg-blue-50 text-blue-700 border-blue-200"
-                                    }`}
+                                  className={`inline-flex items-center gap-0.5 text-[9.5px] font-bold px-1.5 py-px rounded border mt-0.5 ${
+                                    dueDateCountdown.tone === "danger"
+                                      ? "bg-rose-50 text-rose-700 border-rose-200"
+                                      : dueDateCountdown.tone === "warning"
+                                        ? "bg-amber-50 text-amber-800 border-amber-200"
+                                        : "bg-blue-50 text-blue-700 border-blue-200"
+                                  }`}
                                 >
                                   <Clock size={9} />
                                   {dueDateCountdown.label}
@@ -1473,120 +1284,124 @@ export const RentManagementPage: React.FC = () => {
                               )}
                             </td>
 
-                            {/* Total Amount */}
-                            <td className="px-4 py-3 text-right">
-                              <span className="font-black text-[#17251D] text-sm">
+                            <td className="px-4 py-3 text-right whitespace-nowrap">
+                              <span className="font-bold text-[#17251D] tabular-nums block">
                                 ₹{(b.totalAmount || 0).toLocaleString("en-IN")}
                               </span>
-                              <span className="block text-[10px] text-slate-400">
-                                Base: ₹{(b.baseRent || 0).toLocaleString("en-IN")}
+                              <span className="text-[10px] text-[#6B7A71] tabular-nums">
+                                Base: ₹
+                                {(b.baseRent || 0).toLocaleString("en-IN")}
                               </span>
                             </td>
 
-                            {/* Paid Amount */}
-                            <td className="px-4 py-3 text-right">
-                              <span className="font-bold text-slate-700">
+                            <td className="px-4 py-3 text-right whitespace-nowrap">
+                              <span className="font-semibold text-[#5C6B62] tabular-nums">
                                 ₹{(b.paidAmount || 0).toLocaleString("en-IN")}
                               </span>
                             </td>
 
-                            {/* Outstanding Balance (Visually Prominent) */}
-                            <td className="px-4 py-3 text-right">
+                            <td className="px-4 py-3 text-right whitespace-nowrap">
                               <span
-                                className={`font-black text-sm block ${balance > 0 ? "text-rose-700" : "text-emerald-700"
-                                  }`}
+                                className={`font-black tabular-nums block ${
+                                  balance > 0
+                                    ? "text-rose-700"
+                                    : "text-[#164E35]"
+                                }`}
                               >
                                 ₹{balance.toLocaleString("en-IN")}
                               </span>
                               <span
-                                className={`text-[10px] font-bold ${balance > 0 ? "text-rose-600" : "text-emerald-600"
-                                  }`}
+                                className={`text-[10px] font-semibold ${
+                                  balance > 0
+                                    ? "text-rose-600"
+                                    : "text-[#1E6042]"
+                                }`}
                               >
-                                {balance > 0 ? "Due" : "✓ Settled"}
+                                {balance > 0 ? "Due" : "Settled"}
                               </span>
                             </td>
 
-                            {/* Status Indicator */}
-                            <td className="px-4 py-3 text-center">
-                              <RentBillStatusBadge
-                                status={b.status}
-                                isOverdue={b.isOverdue}
-                                size="xs"
-                              />
-
-                              {b.overdueNotified &&
-                                b.status !== "PAID" &&
-                                b.status !== "CANCELLED" &&
-                                balance > 0 && (
-                                <div
-                                  className="inline-flex items-center gap-1 mt-0.5 text-[9px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 px-1 py-0.2 rounded"
-                                  title={
-                                    b.overdueNotifiedAt
-                                      ? `Reminder sent: ${new Date(b.overdueNotifiedAt).toLocaleDateString("en-IN")}`
-                                      : "Reminder sent"
-                                  }
-                                >
-                                  <BellRing size={8} className="text-purple-600 shrink-0" />
-                                  <span>Notified</span>
-                                </div>
-                              )}
+                            <td className="px-4 py-3 text-center whitespace-nowrap">
+                              <div className="inline-flex flex-col items-center gap-0.5">
+                                <RentBillStatusBadge
+                                  status={b.status}
+                                  isOverdue={b.isOverdue}
+                                  size="xs"
+                                />
+                                {b.overdueNotified &&
+                                  b.status !== "PAID" &&
+                                  b.status !== "CANCELLED" &&
+                                  balance > 0 && (
+                                    <span
+                                      className="inline-flex items-center gap-0.5 text-[9px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 px-1 py-px rounded"
+                                      title={
+                                        b.overdueNotifiedAt
+                                          ? `Reminder sent: ${new Date(b.overdueNotifiedAt).toLocaleDateString("en-IN")}`
+                                          : "Reminder sent"
+                                      }
+                                    >
+                                      <BellRing size={8} />
+                                      Notified
+                                    </span>
+                                  )}
+                              </div>
                             </td>
 
-                            {/* Actions */}
-                            <td className="px-4 py-3 text-right">
-                              <div className="flex items-center justify-end gap-1.5">
-                                {/* Primary Action: Collect */}
-                                {balance > 0 && (
+                            {/* Clean Row Actions: Collect (or Receipt if settled) + ⋮ Menu */}
+                            <td className="px-4 py-3 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center justify-end gap-1.5">
+                                {balance > 0 ? (
                                   <button
                                     type="button"
                                     onClick={() => handleOpenRecordPayment(b)}
-                                    className="h-7 px-2.5 rounded-lg bg-[#28513D] hover:bg-[#19382A] text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs transition cursor-pointer"
-                                    title="Collect payment for this bill"
+                                    className="h-8 px-2.5 rounded-lg bg-[#164E35] hover:bg-[#103A27] text-white text-[11px] font-bold inline-flex items-center gap-1 transition cursor-pointer"
+                                    title="Collect payment"
                                   >
                                     <CreditCard size={12} />
                                     <span>Collect</span>
                                   </button>
-                                )}
-
-                                {/* Receipt Action: Shown for both Paid AND Partially Paid bills */}
-                                {(b.paidAmount || 0) > 0 && (
+                                ) : (b.paidAmount || 0) > 0 ? (
                                   <button
                                     type="button"
                                     onClick={() => handleOpenReceiptForBill(b)}
                                     disabled={loadingReceiptBillId === b._id}
-                                    className="h-7 px-2 rounded-lg bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#28513D] border border-[#C5DCCE] text-[11px] font-bold flex items-center gap-1 transition cursor-pointer disabled:opacity-60"
-                                    title="View, download or share receipt on WhatsApp"
+                                    className="h-8 px-2.5 rounded-lg bg-[#EEF5F0] hover:bg-[#DFEEE4] text-[#164E35] border border-[#CBEAD6] text-[11px] font-bold inline-flex items-center gap-1 transition cursor-pointer disabled:opacity-60"
+                                    title="View or share receipt"
                                   >
                                     {loadingReceiptBillId === b._id ? (
-                                      <Loader2 size={12} className="animate-spin text-[#28513D]" />
+                                      <Loader2
+                                        size={12}
+                                        className="animate-spin"
+                                      />
                                     ) : (
                                       <FileCheck2 size={12} />
                                     )}
-                                    <span>{loadingReceiptBillId === b._id ? "..." : "Receipt"}</span>
+                                    <span>Receipt</span>
                                   </button>
-                                )}
+                                ) : null}
 
-
-
-                                {/* Secondary Action: View Bill Details */}
-                                <button
-                                  type="button"
-                                  onClick={() => handleOpenDetails(b)}
-                                  className="p-1.5 rounded-lg border border-[#EDE8DA] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-[#28513D] transition cursor-pointer"
-                                  title="View invoice details"
-                                >
-                                  <Eye size={13} />
-                                </button>
-
-                                {/* Secondary Action: Adjust Charges */}
-                                <button
-                                  type="button"
-                                  onClick={() => handleOpenAdjust(b)}
-                                  className="p-1.5 rounded-lg border border-[#EDE8DA] bg-white hover:bg-[#F5F1E8] text-slate-600 hover:text-[#28513D] transition cursor-pointer"
-                                  title="Adjust charges & discounts"
-                                >
-                                  <Sliders size={13} />
-                                </button>
+                                <div className="relative">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setOpenMenuKey(
+                                        isMenuOpen ? null : menuKey,
+                                      )
+                                    }
+                                    aria-haspopup="menu"
+                                    aria-expanded={isMenuOpen}
+                                    aria-label={`More actions for ${b.billNumber || b._id}`}
+                                    className={`w-8 h-8 rounded-lg flex items-center justify-center border transition cursor-pointer ${
+                                      isMenuOpen
+                                        ? "bg-[#EEF5F0] border-[#CFE1D6] text-[#164E35]"
+                                        : "border-[#DCE5DF] text-[#6B7A71] hover:text-[#17251D] hover:bg-[#F4F7F5]"
+                                    }`}
+                                  >
+                                    <MoreVertical size={14} />
+                                  </button>
+                                  {isMenuOpen &&
+                                    renderBillRowMenu(b, openUpward)}
+                                </div>
                               </div>
                             </td>
                           </tr>
@@ -1596,13 +1411,15 @@ export const RentManagementPage: React.FC = () => {
                   </table>
                 </div>
 
-                {/* Mobile / Tablet Responsive Cards View */}
-                <div className="block lg:hidden divide-y divide-[#EDE8DA]">
+                {/* Mobile / Tablet Responsive Cards */}
+                <div className="block lg:hidden divide-y divide-[#EDF1EE]">
                   {filteredBills.map((b, bIdx) => {
                     const residentFullName =
                       b.residentFullName ||
                       b.residentName ||
-                      (typeof b.userId === "object" && b.userId?.fullName ? b.userId.fullName : null) ||
+                      (typeof b.userId === "object" && b.userId?.fullName
+                        ? b.userId.fullName
+                        : null) ||
                       (typeof b.userId === "object" && b.userId?.profile
                         ? `${b.userId.profile.firstName || ""} ${b.userId.profile.lastName || ""}`.trim()
                         : "Resident");
@@ -1611,11 +1428,18 @@ export const RentManagementPage: React.FC = () => {
                       typeof b.userId === "object"
                         ? formatPhoneDisplay(b.userId?.mobile) || "—"
                         : "—";
-                    const propertyName = typeof b.propertyId === "object" ? b.propertyId?.name : "PG";
-                    const roomNumber = typeof b.roomId === "object" ? b.roomId?.roomNumber : "—";
-                    const bedNumber = typeof b.bedId === "object" ? b.bedId?.bedNumber : "—";
+                    const propertyName =
+                      typeof b.propertyId === "object"
+                        ? b.propertyId?.name
+                        : "";
+                    const roomNumber =
+                      typeof b.roomId === "object" ? b.roomId?.roomNumber : "—";
+                    const bedNumber =
+                      typeof b.bedId === "object" ? b.bedId?.bedNumber : "—";
                     const balance =
-                      b.balanceAmount ?? b.outstandingAmount ?? Math.max(0, b.totalAmount - (b.paidAmount || 0));
+                      b.balanceAmount ??
+                      b.outstandingAmount ??
+                      Math.max(0, b.totalAmount - (b.paidAmount || 0));
 
                     const dueDateCountdown = getDueDateCountdown(
                       b.dueDate,
@@ -1624,36 +1448,46 @@ export const RentManagementPage: React.FC = () => {
                       b.overdueDays,
                     );
 
+                    const menuKey = `mobile-${b._id || bIdx}`;
+                    const isMenuOpen = openMenuKey === menuKey;
+                    const openUpward =
+                      filteredBills.length > 1 &&
+                      bIdx >= filteredBills.length - 1;
+
                     return (
-                      <div key={b._id || b.billNumber || `bill-card-${bIdx}`} className="p-4 space-y-3">
-                        {/* Top Meta: Invoice # & Status */}
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 flex-wrap">
+                      <div
+                        key={b._id || b.billNumber || `bill-card-${bIdx}`}
+                        className="p-4 space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
                             <span className="font-mono font-bold text-xs text-[#17251D]">
                               #{b.billNumber || b._id.slice(-6)}
                             </span>
-                            <span className="text-[11px] text-slate-500">• {formatMonthPeriodLabel(b.monthPeriod)}</span>
+                            <span className="text-[11px] text-[#5C6B62] ml-1.5">
+                              {formatMonthPeriodLabel(b.monthPeriod)}
+                            </span>
                             {b.dueDate && (
-                              <span className="text-[11px] text-slate-500 font-medium">
-                                • Due: {formatDueDate(b.dueDate)}
+                              <span className="text-[11px] text-[#6B7A71] block mt-0.5">
+                                Due {formatDueDate(b.dueDate)}
                               </span>
                             )}
                           </div>
 
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             {dueDateCountdown && (
                               <span
-                                className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded border ${dueDateCountdown.tone === "danger"
-                                  ? "bg-rose-50 text-rose-700 border-rose-200"
-                                  : dueDateCountdown.tone === "warning"
-                                    ? "bg-amber-50 text-amber-800 border-amber-200"
-                                    : "bg-blue-50 text-blue-700 border-blue-200"
-                                  }`}
+                                className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded border ${
+                                  dueDateCountdown.tone === "danger"
+                                    ? "bg-rose-50 text-rose-700 border-rose-200"
+                                    : dueDateCountdown.tone === "warning"
+                                      ? "bg-amber-50 text-amber-800 border-amber-200"
+                                      : "bg-blue-50 text-blue-700 border-blue-200"
+                                }`}
                               >
                                 {dueDateCountdown.label}
                               </span>
                             )}
-
                             <RentBillStatusBadge
                               status={b.status}
                               isOverdue={b.isOverdue}
@@ -1662,91 +1496,107 @@ export const RentManagementPage: React.FC = () => {
                           </div>
                         </div>
 
-                        {/* Resident & Room */}
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <div>
-                            <p className="font-bold text-slate-900">{residentFullName}</p>
-                            <p className="text-[11px] text-slate-500 font-mono">{residentMobile}</p>
+                          <div className="min-w-0">
+                            <p className="font-bold text-[#17251D] truncate">
+                              {residentFullName}
+                            </p>
+                            <p className="text-[11px] text-[#5C6B62] font-mono">
+                              {residentMobile}
+                            </p>
                           </div>
-                          <div className="text-right">
-                            <p className="font-bold text-slate-800">Rm {roomNumber} • Bed {bedNumber}</p>
-                            <p className="text-[11px] text-slate-400">{propertyName}</p>
+                          <div className="text-right shrink-0">
+                            <p className="font-semibold text-[#17251D]">
+                              Rm {roomNumber} · Bed {bedNumber}
+                            </p>
+                            {!selectedPropertyId && propertyName && (
+                              <p className="text-[11px] text-[#6B7A71]">
+                                {propertyName}
+                              </p>
+                            )}
                           </div>
                         </div>
 
-                        {/* Financial Split */}
-                        <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#F5F1E8] border border-[#EDE8DA] text-center text-xs">
+                        <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#F8FAF8] border border-[#E5ECE7] text-center text-xs">
                           <div>
-                            <span className="text-[10px] font-bold uppercase text-slate-500 block">Total</span>
-                            <span className="font-bold text-slate-900 mt-0.5 block">
+                            <span className="text-[10px] font-semibold uppercase text-[#6B7A71] block">
+                              Total
+                            </span>
+                            <span className="font-bold text-[#17251D] mt-0.5 block tabular-nums">
                               ₹{(b.totalAmount || 0).toLocaleString("en-IN")}
                             </span>
                           </div>
                           <div>
-                            <span className="text-[10px] font-bold uppercase text-slate-500 block">Paid</span>
-                            <span className="font-bold text-slate-700 mt-0.5 block">
+                            <span className="text-[10px] font-semibold uppercase text-[#6B7A71] block">
+                              Paid
+                            </span>
+                            <span className="font-semibold text-[#5C6B62] mt-0.5 block tabular-nums">
                               ₹{(b.paidAmount || 0).toLocaleString("en-IN")}
                             </span>
                           </div>
                           <div>
-                            <span className="text-[10px] font-bold uppercase text-slate-500 block">Balance Due</span>
+                            <span className="text-[10px] font-semibold uppercase text-[#6B7A71] block">
+                              Balance
+                            </span>
                             <span
-                              className={`font-black mt-0.5 block ${balance > 0 ? "text-rose-700" : "text-emerald-700"
-                                }`}
+                              className={`font-black mt-0.5 block tabular-nums ${
+                                balance > 0
+                                  ? "text-rose-700"
+                                  : "text-[#164E35]"
+                              }`}
                             >
                               ₹{balance.toLocaleString("en-IN")}
                             </span>
                           </div>
                         </div>
 
-                        {/* Action Toolbar */}
-                        <div className="flex items-center justify-between gap-2 pt-1">
-                          <div className="flex items-center gap-1.5 flex-1">
-                            {balance > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => handleOpenRecordPayment(b)}
-                                className="flex-1 h-9 rounded-xl bg-[#28513D] hover:bg-[#19382A] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer"
-                              >
-                                <CreditCard size={13} />
-                                <span>Collect</span>
-                              </button>
-                            )}
-                            {(b.paidAmount || 0) > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => handleOpenReceiptForBill(b)}
-                                disabled={loadingReceiptBillId === b._id}
-                                className={`${balance > 0 ? "px-3" : "flex-1"} h-9 rounded-xl bg-[#EAF4EF] hover:bg-[#d8ece1] text-[#28513D] border border-[#C5DCCE] text-xs font-bold flex items-center justify-center gap-1.5 transition disabled:opacity-60 cursor-pointer`}
-                              >
-                                {loadingReceiptBillId === b._id ? (
-                                  <Loader2 size={13} className="animate-spin text-[#28513D]" />
-                                ) : (
-                                  <FileCheck2 size={13} />
-                                )}
-                                <span>{loadingReceiptBillId === b._id ? "..." : "Receipt"}</span>
-                              </button>
-                            )}
-                          </div>
-
-                          <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-2">
+                          {balance > 0 ? (
                             <button
                               type="button"
-                              onClick={() => handleOpenDetails(b)}
-                              className="p-2 rounded-xl border border-[#EDE8DA] bg-white text-slate-600 hover:text-[#28513D]"
-                              title="Invoice Details"
+                              onClick={() => handleOpenRecordPayment(b)}
+                              className="flex-1 h-9 rounded-xl bg-[#164E35] hover:bg-[#103A27] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
                             >
-                              <Eye size={14} />
+                              <CreditCard size={13} />
+                              <span>Collect</span>
                             </button>
-
+                          ) : (b.paidAmount || 0) > 0 ? (
                             <button
                               type="button"
-                              onClick={() => handleOpenAdjust(b)}
-                              className="p-2 rounded-xl border border-[#EDE8DA] bg-white text-slate-600 hover:text-[#28513D]"
-                              title="Adjust Charges"
+                              onClick={() => handleOpenReceiptForBill(b)}
+                              disabled={loadingReceiptBillId === b._id}
+                              className="flex-1 h-9 rounded-xl bg-[#EEF5F0] hover:bg-[#DFEEE4] text-[#164E35] border border-[#CBEAD6] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition disabled:opacity-60 cursor-pointer"
                             >
-                              <Sliders size={14} />
+                              {loadingReceiptBillId === b._id ? (
+                                <Loader2 size={13} className="animate-spin" />
+                              ) : (
+                                <FileCheck2 size={13} />
+                              )}
+                              <span>Receipt</span>
                             </button>
+                          ) : (
+                            <div className="flex-1" />
+                          )}
+
+                          <div className="relative">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setOpenMenuKey(isMenuOpen ? null : menuKey)
+                              }
+                              aria-haspopup="menu"
+                              aria-expanded={isMenuOpen}
+                              aria-label="More actions"
+                              className={`w-9 h-9 rounded-xl border flex items-center justify-center transition cursor-pointer ${
+                                isMenuOpen
+                                  ? "bg-[#EEF5F0] border-[#CFE1D6] text-[#164E35]"
+                                  : "border-[#DCE5DF] text-[#6B7A71]"
+                              }`}
+                            >
+                              <MoreVertical size={15} />
+                            </button>
+                            {isMenuOpen &&
+                              renderBillRowMenu(b, openUpward)}
                           </div>
                         </div>
                       </div>
@@ -1759,7 +1609,7 @@ export const RentManagementPage: React.FC = () => {
         </div>
       )}
 
-      {/* Modals - Preserved functionality & workflows */}
+      {/* Modals (all preserved) */}
       <GenerateBillsModal
         isOpen={isGenerateModalOpen}
         onClose={() => setIsGenerateModalOpen(false)}
@@ -1809,7 +1659,11 @@ export const RentManagementPage: React.FC = () => {
         onOpenReceiptModal={(identifier: string) => {
           handleOpenReceipt(identifier);
         }}
-        onOpenCancelPayment={(paymentId: string, amount: number, ref?: string) => {
+        onOpenCancelPayment={(
+          paymentId: string,
+          amount: number,
+          ref?: string,
+        ) => {
           handleOpenCancelPayment(paymentId, amount, ref);
         }}
       />
